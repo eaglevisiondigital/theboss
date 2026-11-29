@@ -197,6 +197,6 @@ jq -s 'map(select(.reference.basis == "human_stat_book") | .activeReviewMs)
 ## Real evidence gate
 
 Real accuracy proof still waits on David's Calvary film and independent
-human stat book. The **SYNTHETIC-VS-SYNTHETIC** dry run exercises the grader
+human stat book. The [SYNTHETIC-VS-SYNTHETIC dry run](dry-run.md) exercises the grader
 and produces no estimate of real-game accuracy. No other Round 4 handoff
 waits on the Calvary materials.
