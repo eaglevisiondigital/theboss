@@ -1,0 +1,7 @@
+Readiness runbook shell block 1/7 passed bash -n
+Readiness runbook shell block 2/7 passed bash -n
+Readiness runbook shell block 3/7 passed bash -n
+Readiness runbook shell block 4/7 passed bash -n
+Readiness runbook shell block 5/7 passed bash -n
+Readiness runbook shell block 6/7 passed bash -n
+Readiness runbook shell block 7/7 passed bash -n

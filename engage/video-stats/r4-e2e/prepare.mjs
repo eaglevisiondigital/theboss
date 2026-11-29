@@ -24,7 +24,7 @@ const court = join(output, 'single-quarter.mp4')
 const video = join(output, 'synthetic-game.mp4')
 const duration = 48000
 const expectedFinalScore = { home: 16, away: 4 }
-const runId = 'r4-full-synthetic'
+const runId = process.env.BOSS_RUN_ID ?? 'r4-full-synthetic'
 const game = { ...structuredClone(baseline), gameId: 'r2-full-synthetic-game' }
 const baselineStats = game.sources.find(source => source.purpose === 'stats')
 baselineStats.segment = { startMs: 0, endMs: duration - 100 }
