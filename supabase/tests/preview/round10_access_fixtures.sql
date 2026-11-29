@@ -30,7 +30,7 @@ $$;
 insert into public.people(id, display_name, date_of_birth)
 select pg_temp.id(split_part(email, '@', 1)), split_part(email, '@', 1),
        case when email like 'youth@%' then current_date - interval '12 years' else date '1980-01-01' end
-from auth.users where email like '%@r5.example.invalid';
+from auth.users where email like '%@r10-preview.example.invalid';
 
 insert into public.user_accounts(auth_user_id, person_id, account_status)
 select id, pg_temp.id(split_part(email, '@', 1)), 'active'
