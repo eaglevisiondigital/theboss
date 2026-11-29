@@ -1,0 +1,143 @@
+{
+  "evidence": "SYNTHETIC",
+  "scores": {
+    "expected": {
+      "home": 16,
+      "away": 4
+    },
+    "draft": {
+      "home": 16,
+      "away": 4
+    },
+    "confirmed": {
+      "home": 16,
+      "away": 4
+    },
+    "draftMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusDraft": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  "coverage": {
+    "matched": 12,
+    "total": 12,
+    "recall": 1,
+    "missedEventIds": []
+  },
+  "ocr": {
+    "confidence": {
+      "count": 48,
+      "min": 0.88162994,
+      "median": 0.9618940699999999,
+      "max": 0.9655699900000001
+    },
+    "generatedAnchorMatches": 48,
+    "generatedAnchorCount": 48
+  },
+  "unattributed": [
+    {
+      "eventId": "draft-shot-3000",
+      "mediaMs": 3000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-9000",
+      "mediaMs": 9000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-15000",
+      "mediaMs": 15000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-21000",
+      "mediaMs": 21000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-27000",
+      "mediaMs": 27000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-33000",
+      "mediaMs": 33000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-39000",
+      "mediaMs": 39000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-45000",
+      "mediaMs": 45000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    }
+  ],
+  "activeReviewMs": 51218,
+  "draftOnly": [],
+  "certifiedOnly": [],
+  "equivalentReplacements": [
+    {
+      "draftEventId": "draft-shot-5000",
+      "certifiedEventId": "a0c4ef0b-5875-455d-ba70-2fb7a2e77f8f",
+      "mediaMs": 5000,
+      "period": 1,
+      "clockRemainingMs": 246000,
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed"
+    }
+  ]
+}

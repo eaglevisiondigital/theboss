@@ -1,0 +1,54 @@
+$ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+$ git ls-remote origin refs/heads/codex/engage-ai-stats-r8-*
+de8aefc4d83a69ad87cd66edfa9272037170650c	refs/heads/codex/engage-ai-stats-r8-acceptance
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+c20a8eed46565f7b27edbd6f3562533ece14e99e	refs/heads/codex/engage-ai-stats-r8-autopsy
+9318c1e780207d438b20a00ac4ec99341a2a40cf	refs/heads/codex/engage-ai-stats-r8-review
+9101f384d82c205b106f662260a455fa07ccf86c	refs/heads/codex/engage-ai-stats-r8-shots
+$ git rev-parse HEAD
+4c6b993bd4192ccd524693b130beae219de3e0d8
+$ git status --porcelain
+$ git diff --name-only 1788357 HEAD
+engage/video-stats/round8-acceptance/README.md
+engage/video-stats/round8-acceptance/host-local.txt
+engage/video-stats/round8-acceptance/jersey.md
+engage/video-stats/round8-acceptance/jersey.txt
+engage/video-stats/round8-accuracy/README.md
+engage/video-stats/round8-accuracy/checkout.txt
+engage/video-stats/round8-accuracy/grading.txt
+engage/video-stats/round8-accuracy/periods.txt
+engage/video-stats/round8-accuracy/readiness.md
+engage/video-stats/round8-accuracy/replay.txt
+engage/video-stats/round8-accuracy/run.sh
+engage/video-stats/round8-accuracy/sources.txt
+engage/video-stats/round8-accuracy/synthetic-authored-grade.json
+engage/video-stats/round8-accuracy/synthetic-grade.json
+engage/video-stats/round8-accuracy/synthetic-scheduled-grade.json
+engage/video-stats/round8-accuracy/tests.txt
+engage/video-stats/round8-autopsy/README.md
+engage/video-stats/round8-autopsy/checkout.txt
+engage/video-stats/round8-autopsy/host-evidence-addendum.md
+engage/video-stats/round8-autopsy/integrated.txt
+engage/video-stats/round8-autopsy/local.txt
+engage/video-stats/round8-autopsy/optical.txt
+engage/video-stats/round8-autopsy/review-browser.txt
+engage/video-stats/round8-autopsy/shots-browser.txt
+engage/video-stats/round8-review/README.md
+engage/video-stats/round8-review/checkout.txt
+engage/video-stats/round8-review/component.txt
+engage/video-stats/round8-review/integrated.txt
+engage/video-stats/round8-review/local-browser.txt
+engage/video-stats/round8-review/local-http.txt
+engage/video-stats/round8-shots/README.md
+engage/video-stats/round8-shots/browser.txt
+engage/video-stats/round8-shots/checkout.txt
+engage/video-stats/round8-shots/component.txt
+engage/video-stats/round8-shots/integrated.txt
+engage/video-stats/round8-shots/opaque-jersey.txt
+engage/video-stats/round8-shots/optical-controls.txt
+engage/video-stats/round8-shots/screens.txt
+engage/video-stats/round8-shots/screens/ambiguous-jersey-unattributed.png
+engage/video-stats/round8-shots/screens/qualified-stats-source.png
+engage/video-stats/round8-shots/screens/unique-tracked-shooter.png
