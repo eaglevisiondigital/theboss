@@ -1,0 +1,129 @@
+{
+  "scoreReconciliation": {
+    "expected": {
+      "home": 4,
+      "away": 1
+    },
+    "draft": {
+      "home": 4,
+      "away": 1
+    },
+    "confirmed": {
+      "home": 4,
+      "away": 1
+    },
+    "draftMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusDraft": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  "ocrConfidence": {
+    "count": 11,
+    "min": 0.89671593,
+    "median": 0.90718948,
+    "max": 0.9621048000000001,
+    "values": [
+      0.90718948,
+      0.90456154,
+      0.89671593,
+      0.89671593,
+      0.89671593,
+      0.89671593,
+      0.9581881,
+      0.92814796,
+      0.9621048000000001,
+      0.9485032699999999,
+      0.95654846
+    ]
+  },
+  "unattributedEvents": {
+    "count": 2,
+    "events": [
+      {
+        "eventId": "draft-shot-3000",
+        "mediaMs": 3000,
+        "side": "home",
+        "flags": [
+          "shot_zone_midrange",
+          "ambiguous_jersey"
+        ]
+      },
+      {
+        "eventId": "draft-shot-9000",
+        "mediaMs": 9000,
+        "side": "home",
+        "flags": [
+          "shot_zone_midrange",
+          "unresolved_shooter"
+        ]
+      }
+    ]
+  },
+  "scoringCoverage": {
+    "matched": 3,
+    "total": 3,
+    "recall": 1,
+    "missedEventIds": []
+  },
+  "activeReviewMs": 6.736291999999594,
+  "coverageBasis": "synthetic_fixture",
+  "reference": {
+    "basis": "synthetic_fixture",
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "demo-game",
+    "sourceId": "stats-1",
+    "tolerancesMs": {
+      "shot": 500,
+      "anchor": 500,
+      "clock": 1000
+    },
+    "attempts": {
+      "matched": 4,
+      "draftCount": 4,
+      "humanCount": 4,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "makes": {
+      "matched": 3,
+      "draftCount": 3,
+      "humanCount": 3,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "scoreSync": {
+      "matched": 11,
+      "draftCount": 11,
+      "humanCount": 11,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "shooterAttribution": {
+      "identifiableMatched": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "exactAfterReview": {
+      "exact": true,
+      "differences": []
+    }
+  }
+}

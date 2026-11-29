@@ -1,0 +1,19 @@
+$ node --test engage/video-stats/ingest.test.mjs engage/video-stats/post-game.test.mjs engage/video-stats/attach-game-video.test.mjs
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (536.692275ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (18.335591ms)
+✔ upload stores bytes and attaches the validated source to the game (43.358061ms)
+✔ only accepts ready recordings under the connected YouTube channel (2.423005ms)
+✔ checks the team grant and fixed-view requirement before external I/O (5.963827ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.547276ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.376849ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (1.255794ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (245.700446ms)
+✔ pipeline refuses a mismatched resolver before analysis (17.615321ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 694.973419

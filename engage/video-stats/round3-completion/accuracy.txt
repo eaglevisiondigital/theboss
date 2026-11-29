@@ -1,0 +1,17 @@
+$ node --test engage/video-stats/accuracy.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (27.151551ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.877904ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (2.919645ms)
+✔ bad scope and empty observations have explicit outcomes (5.549862ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.587506ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (2.090905ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.471211ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (2.854146ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.260503
