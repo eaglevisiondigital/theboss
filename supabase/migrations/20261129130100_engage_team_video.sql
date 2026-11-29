@@ -1,4 +1,4 @@
-create table public.engage_team_video_sources (
+create table boss_private.engage_team_video_sources (
   team_id uuid primary key,
   organization_id uuid not null,
   source_url text,
@@ -12,9 +12,9 @@ create table public.engage_team_video_sources (
   ))
 );
 create index engage_team_video_sources_organization_team_idx
-  on public.engage_team_video_sources(organization_id, team_id);
-alter table public.engage_team_video_sources enable row level security;
-revoke all on table public.engage_team_video_sources from public, anon, authenticated, service_role;
+  on boss_private.engage_team_video_sources(organization_id, team_id);
+alter table boss_private.engage_team_video_sources enable row level security;
+revoke all on table boss_private.engage_team_video_sources from public, anon, authenticated, service_role;
 
 create function boss_private.engage_team_video_viewer(p_team_id uuid)
 returns boolean language sql volatile security definer set search_path = '' as $$
@@ -49,7 +49,7 @@ begin
       'source_url', source.source_url, 'revision', coalesce(source.revision, 0)
     )
     from public.teams t
-    left join public.engage_team_video_sources source on source.team_id = t.id
+    left join boss_private.engage_team_video_sources source on source.team_id = t.id
     where t.id = p_team_id
   );
 end;
@@ -75,14 +75,14 @@ begin
     or not boss_private.has_permission('team.manage', team.organization_id, team.parent_unit_id, team.id)
   then raise exception 'Access denied' using errcode = 'PT403'; end if;
 
-  select revision into current_revision from public.engage_team_video_sources where team_id = p_team_id;
+  select revision into current_revision from boss_private.engage_team_video_sources where team_id = p_team_id;
   current_revision := coalesce(current_revision, 0);
   if p_expected_revision is distinct from current_revision
   then raise exception 'Configuration changed' using errcode = 'PT409'; end if;
 
   if p_source_url is null and current_revision = 0 then return 0; end if;
   next_revision := current_revision + 1;
-  insert into public.engage_team_video_sources (team_id, organization_id, source_url, revision)
+  insert into boss_private.engage_team_video_sources (team_id, organization_id, source_url, revision)
     values (team.id, team.organization_id, p_source_url, next_revision)
     on conflict (team_id) do update set source_url = excluded.source_url, revision = excluded.revision;
   insert into public.audit_events (
