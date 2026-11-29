@@ -14,11 +14,20 @@ select pg_temp.check('add 5','CART',pg_temp.cart('add',repeat('a',64),jsonb_buil
 select pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(10)));
 select pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(15)));
 select pg_temp.check('aggregate 30 dollars','CART',pg_temp.cart('read',repeat('a',64))->>'subtotal_minor'='3000');
+insert into group_results values('spin',public.boss_money_board_candidate(
+  pg_temp.fpath('share'),array[pg_temp.tile(5),pg_temp.tile(10),pg_temp.tile(15)])->'candidate');
 select pg_temp.check('Spin suggests another tile and creates no hold or claim','SPIN',(
- select candidate is not null and candidate->>'id' not in (pg_temp.tile(5)::text,pg_temp.tile(10)::text,pg_temp.tile(15)::text)
- from (select public.boss_money_board_candidate(pg_temp.fpath('share'),array[pg_temp.tile(5),pg_temp.tile(10),pg_temp.tile(15)])->'candidate' candidate) q
+ select data->>'id' not in (pg_temp.tile(5)::text,pg_temp.tile(10)::text,pg_temp.tile(15)::text)
+ from group_results where label='spin'
 ) and public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'reserved_count'='0'
 and public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'claimed_count'='0');
+select pg_temp.check('Spin suggestion can be added to the same cart','SPIN',(
+ select (pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',data->>'id'))->>'subtotal_minor')::bigint
+   = 3000 + (data->>'amount_minor')::bigint
+ from group_results where label='spin'
+));
+select pg_temp.cart('remove',repeat('a',64),jsonb_build_object('tile_id',data->>'id'))
+from group_results where label='spin';
 select pg_temp.check('duplicate add is set semantics','CART',jsonb_array_length(pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(5)))->'items')=3);
 insert into group_results values('reserve',pg_temp.cart('reserve',repeat('a',64),'{}',pg_temp.f('group-reserve-request')));
 select pg_temp.check('group atomically reserved','GROUP',(select data->>'state'='reserved'from group_results where label='reserve'));
@@ -27,6 +36,7 @@ select pg_temp.denied('edit held group denied',format('select pg_temp.cart(%L,%L
 select pg_temp.check('reload recovers same authoritative total','RECOVERY',pg_temp.cart('recover',repeat('a',64))->>'subtotal_minor'='3000');
 select pg_temp.check('prepare no provider execution','CHECKOUT',pg_temp.cart('prepare',repeat('a',64),'{"display_name":"Synthetic supporter","anonymous":true}')->>'state'='awaiting_payment');
 select pg_temp.check('unpaid gross zero','PROGRESS',public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'verified_gross_minor'='0');
+select pg_temp.check('prepared unpaid checkout owns no claims','PROGRESS',public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'claimed_count'='0');
 select pg_temp.denied('raw guest cart denied','select *from public.money_board_carts','42501');
 select pg_temp.denied('browser cannot ingest paid',format('select boss_private.fundraising_ingest_success(%L::uuid,%L,%L,3000,%L,now())',pg_temp.f('fake'),'synthetic','fake','USD'),'42501');
 reset role;
