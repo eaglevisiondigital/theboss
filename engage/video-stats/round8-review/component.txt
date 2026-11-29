@@ -1,0 +1,17 @@
+✔ starts a review from developer-supplied draft events and OCR anchors (4.544387ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (1.572579ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.054319ms)
+✔ requires a separate watch source and qualified stats source (6.569965ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.850612ms)
+✔ rejects stale revisions and replays commands without a second mutation (7.152868ms)
+✔ gates certification on attribution, coverage and exact reconciliation (3.80294ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (2.624534ms)
+✔ checked-in UI fixture matches the server outputs (1.485528ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.577233
