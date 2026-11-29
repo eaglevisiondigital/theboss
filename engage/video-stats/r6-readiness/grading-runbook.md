@@ -193,7 +193,8 @@ jq -n --slurpfile reviewed "$BOSS_CASE/reviewed-events.json" \
        away: ([.[] | select(.side == "away") | .value] | add // 0)};
   $reviewed[0] as $events
   | $book[0].humanEvents as $human
-  | [$events[], $human[] | select(.status == "confirmed" and .outcome == "made") | .period]
+  | [$book[0].humanAnchors[].period,
+     (($events[], $human[]) | select(.status == "confirmed" and .outcome == "made") | .period)]
   | unique | map(. as $period
     | {period: $period, certified: ($events | points_by_side($period)),
        independentBook: ($human | points_by_side($period))}
