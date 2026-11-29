@@ -1,6 +1,7 @@
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { promisify } from 'node:util'
 import { validateGame } from './contracts.mjs'
 import { trackBallFrames } from './shot-video.mjs'
 
@@ -113,4 +114,30 @@ export async function renderSyntheticShotVideo(game, outputPath, ffmpeg = 'ffmpe
   if (result.value?.error) throw result.value.error
   if (result.value?.code !== 0) throw new Error('SHOT_VIDEO_RENDER_FAILED: ' + stderr.trim())
   if (written.status === 'rejected') throw written.reason
+}
+
+/** Render an optical test with one readable uniform and optionally preceding possession. */
+export async function renderSyntheticJerseyVideo(sourcePath, outputPath, { possession = true } = {}) {
+  const jerseyRows = ['110110', '110110', '110110', '110110', '110110']
+  // Render one noisy sample so the detector has to distinguish it from the competing template.
+  const observedRows = ['100110', ...jerseyRows.slice(1)]
+  const visible = ':enable=between(t\\,4\\,6)'
+  const filters = ['drawbox=x=504:y=288:w=32:h=40:color=0x2444dd:t=fill' + visible]
+  for (const [row, mask] of observedRows.entries()) {
+    for (const [column, bit] of [...mask].entries()) {
+      if (bit === '0') continue
+      filters.push('drawbox=x=' + (508 + column * 4) + ':y=' + (293 + row * 5) +
+        ':w=4:h=5:color=white:t=fill' + visible)
+    }
+  }
+  if (possession) {
+    filters.push('drawbox=x=516:y=274:w=9:h=9:color=0xed811f:t=fill:enable=between(t\\,4.6\\,4.9)')
+  }
+  await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', sourcePath, '-vf', filters.join(','),
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', outputPath])
+  return {
+    courtTop: 245, colors: { home: [40, 220, 80], away: [36, 68, 221] }, colorTolerance: 40,
+    minWidth: 26, maxWidth: 36, minHeight: 33, maxHeight: 44,
+    jerseyMasks: { [jerseyRows.join('')]: '00', ['010010'.repeat(5)]: '11' }, jerseyMaskTolerance: 1,
+  }
 }
