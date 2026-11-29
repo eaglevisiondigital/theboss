@@ -1,11 +1,6 @@
--- Add an explicit game official assignment through the existing versioned Game
--- Center APIs. Officials never inherit scorekeeper or game-operator authority.
-insert into public.roles(key, name, allowed_scope_types)
-values ('official', 'Official', array['team']);
-insert into public.role_permissions(role_id, permission_id)
-select r.id, p.id from public.roles r cross join public.permissions p
-where r.key = 'official' and p.key in ('team.view', 'games.view');
-
+-- Add the game-scoped official function through the existing versioned Game
+-- Center APIs. A current team staff role makes someone eligible for assignment.
+-- The assignment does not grant scorekeeper or game-operator authority.
 alter table public.game_operator_assignments
   drop constraint game_operator_assignments_function_key_check;
 alter table public.game_operator_assignments
@@ -129,7 +124,7 @@ begin
  perform boss_private.games_require_live_auth();
  if p_actor is distinct from boss_private.require_admin_actor() or not boss_private.games_operation_allowed(p_actor,p_op,g) then raise exception 'Access denied' using errcode='PT403';end if;
  select key into rolekey from public.roles where public.roles.id=ra.role_id;
- if(i->>'function_key'='official' and rolekey<>'official') or(i->>'function_key'='scorekeeper' and rolekey<>'scorekeeper') or(i->>'function_key'='game_administrator' and(rolekey in ('scorekeeper','official') or not boss_private.games_role_permission(ra.person_id,'games.manage',g.organization_id,(i->>'team_id')::uuid,ra.id))) then raise exception 'Access denied' using errcode='PT403';end if;
+ if(i->>'function_key'='official' and rolekey<>'team_staff') or(i->>'function_key'='scorekeeper' and rolekey<>'scorekeeper') or(i->>'function_key'='game_administrator' and(rolekey in ('scorekeeper','team_staff') or not boss_private.games_role_permission(ra.person_id,'games.manage',g.organization_id,(i->>'team_id')::uuid,ra.id))) then raise exception 'Access denied' using errcode='PT403';end if;
  if exists(select 1 from public.game_operator_assignments a where a.game_id=g.id and a.person_id=ra.person_id and a.function_key=i->>'function_key' and a.status='active' and a.ends_at>clock_timestamp()) then raise exception 'Operator assignment overlaps' using errcode='PT409';end if;
  insert into public.game_operator_assignments(organization_id,game_id,person_id,role_assignment_id,team_id,function_key,ends_at,assigned_by_person_id)
  values(g.organization_id,g.id,ra.person_id,ra.id,(i->>'team_id')::uuid,i->>'function_key',(i->>'ends_at')::timestamptz,p_actor) returning public.game_operator_assignments.id into resource_id;
@@ -284,11 +279,11 @@ declare actor uuid;org uuid;gameid uuid;team uuid;unit uuid;season uuid;child uu
  cancreate:=jsonb_array_length(candidates)>0;end if;
  if viewkey='all' and gameid is not null and boss_private.games_permission(actor,'games.manage',g,true,features) and boss_private.games_permission(actor,'games.operate',g,true,features) then
  select coalesce(jsonb_agg(candidate.payload order by candidate.person_id,candidate.role_id,candidate.team_id),'[]') into operators from(
- select a.person_id,a.id role_id,t.id team_id,jsonb_build_object('person_id',a.person_id,'display_name',coalesce(p.display_name,p.preferred_name,nullif(concat_ws(' ',p.first_name,p.last_name),''),'Operator'),'role_assignment_id',a.id,'team_id',t.id,'functions',case when r.key in ('scorekeeper','official') then jsonb_build_array(r.key) else jsonb_build_array('game_administrator') end) payload
+ select a.person_id,a.id role_id,t.id team_id,jsonb_build_object('person_id',a.person_id,'display_name',coalesce(p.display_name,p.preferred_name,nullif(concat_ws(' ',p.first_name,p.last_name),''),'Operator'),'role_assignment_id',a.id,'team_id',t.id,'functions',case when r.key='team_staff' then jsonb_build_array('official') when r.key='scorekeeper' then jsonb_build_array('scorekeeper') else jsonb_build_array('game_administrator') end) payload
  from public.role_assignments a join public.roles r on r.id=a.role_id and r.status='active' join public.people p on p.id=a.person_id and p.status='active'
  join public.teams t on t.id in(g.primary_team_id,g.opponent_team_id)
  where a.status='active' and a.starts_at<=now() and(a.ends_at is null or a.ends_at>now()) and(a.organization_id=org or a.scope_type='platform')
- and ((r.key='official' and boss_private.games_role_permission(a.person_id,'games.view',org,t.id,a.id,features)) or (r.key<>'official' and boss_private.games_role_permission(a.person_id,'games.operate',org,t.id,a.id,features) and(r.key='scorekeeper' or boss_private.games_role_permission(a.person_id,'games.manage',org,t.id,a.id,features))))
+ and ((r.key='team_staff' and boss_private.games_role_permission(a.person_id,'games.view',org,t.id,a.id,features)) or (r.key<>'team_staff' and boss_private.games_role_permission(a.person_id,'games.operate',org,t.id,a.id,features) and(r.key='scorekeeper' or boss_private.games_role_permission(a.person_id,'games.manage',org,t.id,a.id,features))))
  order by a.person_id,a.id,t.id limit 100)candidate;
  end if;end if;
  return jsonb_build_object('navigation_available',org is not null and boss_private.games_feature(org,'game_center',features) and boss_private.calendar_module_enabled(org),'organization_id',org,'view',viewkey,'range',jsonb_build_object('from',from_at,'to',to_at),'features',features,'configuration_version',configuration_version,'capabilities',jsonb_build_object('configure',configure and viewkey='all','create',cancreate),'organizations',organizations,'teams',teams,'units',units,'seasons',seasons,'sports',sports,'games',games,'create_candidates',candidates,'operator_candidates',operators,'more',more);
