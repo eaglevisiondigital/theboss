@@ -1,0 +1,38 @@
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (4.907029ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (1.26448ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (1.220185ms)
+✔ bad scope and empty observations have explicit outcomes (1.327053ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (3.050837ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (1.123384ms)
+✔ upload stores bytes and attaches the validated source to the game (17.116373ms)
+✔ only accepts ready recordings under the connected YouTube channel (3.351399ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.624526ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.943455ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.509834ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.895857ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (97.142724ms)
+✔ pipeline refuses a mismatched resolver before analysis (5.467241ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (6.835397ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (2.390948ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.70998ms)
+✔ requires a separate watch source and qualified stats source (4.706705ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (1.490757ms)
+✔ rejects stale revisions and replays commands without a second mutation (2.61871ms)
+✔ gates certification on attribution, coverage and exact reconciliation (3.041348ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (4.627776ms)
+✔ checked-in UI fixture matches the server outputs (2.288377ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (4799.418381ms)
+✔ interpolates running clocks and skips discontinuities (0.79895ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (341.860303ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (77.920928ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (88.182976ms)
+✔ separates two shots when the tracked ball stays visible between attempts (83.413953ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (1160.14054ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5069.192222
