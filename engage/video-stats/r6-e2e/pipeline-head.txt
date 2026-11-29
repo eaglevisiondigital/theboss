@@ -1,0 +1,7 @@
++ git -C /workspace/work/r6-e2e-pipeline ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-accuracy refs/heads/codex/engage-ai-stats-r6-readiness
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d	refs/heads/codex/engage-ai-stats-r6-accuracy
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
++ git -C /workspace/work/r6-e2e-pipeline rev-parse HEAD 'HEAD^'
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d
+115d169e1b3d151dd1a78eea8a7c162777942056
++ git -C /workspace/work/r6-e2e-pipeline status --porcelain
