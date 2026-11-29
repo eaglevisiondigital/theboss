@@ -28,7 +28,9 @@ phase8b1_only=false
 phase8b1_upgrade=false
 grouped_only=false
 global_only=false
-if [[ $# != 0 ]]; then
+if [[ $# == 2 && "$1" == --test && "$2" == decision_67_quarantine.sql ]]; then
+  selected_test=$2
+elif [[ $# != 0 ]]; then
   if [[ $# == 1 && "$1" == --concurrency ]]; then
     concurrency_only=true
   elif [[ $# == 1 && "$1" == --testglobal ]]; then
@@ -189,7 +191,7 @@ if [[ -s "$test_dir/global/generate-types.sh" ]];then
  PG_BINDIR="$postgres_bin_dir" PGHOST="$socket_dir" PGPORT=5432 PGDATABASE=postgres PGUSER=postgres bash "$test_dir/global/generate-types.sh"
 fi
 
-tests=("$test_dir"/phase2[ab]_*.sql "$test_dir"/phase3[ab]_*.sql "$test_dir"/phase4[ab]_*.sql "$test_dir"/phase5a_*.sql "$test_dir"/phase5b_*.sql "$test_dir"/phase5c_*.sql "$test_dir"/phase5d_*.sql "$test_dir"/phase5e_*.sql "$test_dir"/phase5f_*.sql "$test_dir"/phase6a_*.sql "$test_dir"/phase6b_*.sql "$test_dir"/phase6c_*.sql "$test_dir"/phase6d_*.sql "$test_dir"/phase6e_*.sql "$test_dir"/phase7a_*.sql "$test_dir"/phase7b_*.sql "$test_dir"/phase7c_*.sql "$test_dir"/phase7d_*.sql "$test_dir"/phase7e_*.sql "$test_dir"/phase8a_*.sql "$test_dir"/phase8b1_*.sql "$test_dir"/money_board_grouped_*.sql "$test_dir"/global_fundraising_*.sql)
+tests=("$test_dir"/phase2[ab]_*.sql "$test_dir"/phase3[ab]_*.sql "$test_dir"/phase4[ab]_*.sql "$test_dir"/phase5a_*.sql "$test_dir"/phase5b_*.sql "$test_dir"/phase5c_*.sql "$test_dir"/phase5d_*.sql "$test_dir"/phase5e_*.sql "$test_dir"/phase5f_*.sql "$test_dir"/phase6a_*.sql "$test_dir"/phase6b_*.sql "$test_dir"/phase6c_*.sql "$test_dir"/phase6d_*.sql "$test_dir"/phase6e_*.sql "$test_dir"/phase7a_*.sql "$test_dir"/phase7b_*.sql "$test_dir"/phase7c_*.sql "$test_dir"/phase7d_*.sql "$test_dir"/phase7e_*.sql "$test_dir"/phase8a_*.sql "$test_dir"/phase8b1_*.sql "$test_dir"/money_board_grouped_*.sql "$test_dir"/global_fundraising_*.sql "$test_dir"/decision_67_quarantine.sql)
 if [[ "$global_only" == true ]];then tests=("$test_dir"/global_fundraising_*.sql);fi
 if [[ "$grouped_only" == true ]];then tests=("$test_dir"/money_board_grouped_*.sql);fi
 if [[ "$phase5a_only" == true ]]; then tests=("$test_dir"/phase5a_*.sql);fi
