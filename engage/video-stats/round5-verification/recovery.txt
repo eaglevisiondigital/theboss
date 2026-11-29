@@ -1,0 +1,42 @@
+$ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+
+$ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r4-*
+4821675f2ae790d37f8b9529b69bd5310990885f	refs/heads/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c	refs/heads/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d	refs/heads/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff	refs/heads/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c	refs/heads/codex/engage-ai-stats-r4-verification
+
+$ git for-each-ref --format="%(objectname) %(refname)" 'refs/remotes/origin/codex/engage-ai-stats-r4-*'
+4821675f2ae790d37f8b9529b69bd5310990885f refs/remotes/origin/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c refs/remotes/origin/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d refs/remotes/origin/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff refs/remotes/origin/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c refs/remotes/origin/codex/engage-ai-stats-r4-verification
+
+$ git reflog show --all --format="%H %gD" | rg "refs/remotes/origin/codex/engage-ai-stats-r4-"
+4821675f2ae790d37f8b9529b69bd5310990885f refs/remotes/origin/codex/engage-ai-stats-r4-e2e@{0}
+4e03c62381a08a5de99597dd9222af8b452a9e0c refs/remotes/origin/codex/engage-ai-stats-r4-gaps@{0}
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d refs/remotes/origin/codex/engage-ai-stats-r4-readiness@{0}
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff refs/remotes/origin/codex/engage-ai-stats-r4-remediation@{0}
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c refs/remotes/origin/codex/engage-ai-stats-r4-verification@{0}
+
+$ git fsck --full --no-reflogs --unreachable
+exit 0
+
+$ git ls-remote origin refs/pull/4/head
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/pull/4/head
+
+$ git log -1 --format="%H %P" HEAD
+4821675f2ae790d37f8b9529b69bd5310990885f 211fd379ad06e35b69a7588b117e16c1097127bd
+
+$ git diff --exit-code bbd620f4 -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
+exit 0
+
+$ sha256sum /workspace/attachments/*/BOSS_Basketball_Simulation.html
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/df6c4c01-bebc-4e6f-be53-d6ece667b7a3/BOSS_Basketball_Simulation.html
+
+$ stat -c "%s %n" /workspace/attachments/*/BOSS_Basketball_Simulation.html
+73849 /workspace/attachments/df6c4c01-bebc-4e6f-be53-d6ece667b7a3/BOSS_Basketball_Simulation.html
