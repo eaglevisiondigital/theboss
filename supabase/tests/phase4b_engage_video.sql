@@ -18,8 +18,11 @@ values
 -- otherwise valid organization and team tag carrying no viewing role.
 update public.role_assignments set status='inactive' where id=pg_temp.f('role-program');
 
+select pg_temp.check('source table is private and has RLS','acl',
+ to_regclass('public.engage_team_video_sources') is null
+ and (select relrowsecurity from pg_class where oid='boss_private.engage_team_video_sources'::regclass));
 select pg_temp.check('authenticated cannot read or write raw sources','acl',
-  not has_table_privilege('authenticated','public.engage_team_video_sources','select,insert,update,delete'));
+  not has_table_privilege('authenticated','boss_private.engage_team_video_sources','select,insert,update,delete'));
 select pg_temp.check('anonymous cannot execute either RPC','acl',
  not has_function_privilege('anon','public.boss_engage_team_video_read(uuid)','execute')
  and not has_function_privilege('anon','public.boss_engage_team_video_set(uuid,integer,text)','execute'));
