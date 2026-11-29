@@ -1,0 +1,25 @@
+SYNTHETIC current browser captures compared with the three committed R6 captures.
+
+$ git show 6d06416b9a96f9717ee8600a746b9da611dbdccc:engage/video-stats/r6-shots/qualified-stats-source.png > ../r9-2-r6-baseline/qualified-stats-source.png
+$ identify -format "%wx%h\n" ../r9-2-r6-baseline/qualified-stats-source.png engage/video-stats/round9-shots/screens/qualified-stats-source.png
+1340x1120
+1340x1120
+$ compare -metric AE ../r9-2-r6-baseline/qualified-stats-source.png engage/video-stats/round9-shots/screens/qualified-stats-source.png null:
+92
+compare exit=1
+
+$ git show 6d06416b9a96f9717ee8600a746b9da611dbdccc:engage/video-stats/r6-shots/unique-tracked-shooter.png > ../r9-2-r6-baseline/unique-tracked-shooter.png
+$ identify -format "%wx%h\n" ../r9-2-r6-baseline/unique-tracked-shooter.png engage/video-stats/round9-shots/screens/unique-tracked-shooter.png
+1340x1120
+1340x1120
+$ compare -metric AE ../r9-2-r6-baseline/unique-tracked-shooter.png engage/video-stats/round9-shots/screens/unique-tracked-shooter.png null:
+23
+compare exit=1
+
+$ git show 6d06416b9a96f9717ee8600a746b9da611dbdccc:engage/video-stats/r6-shots/ambiguous-jersey-unattributed.png > ../r9-2-r6-baseline/ambiguous-jersey-unattributed.png
+$ identify -format "%wx%h\n" ../r9-2-r6-baseline/ambiguous-jersey-unattributed.png engage/video-stats/round9-shots/screens/ambiguous-jersey-unattributed.png
+1340x1672
+1340x1672
+$ compare -metric AE ../r9-2-r6-baseline/ambiguous-jersey-unattributed.png engage/video-stats/round9-shots/screens/ambiguous-jersey-unattributed.png null:
+849
+compare exit=1
