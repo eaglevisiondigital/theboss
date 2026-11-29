@@ -1,7 +1,9 @@
 -- Synthetic team-space acceptance through the signed RPCs. All fixtures roll back.
 begin;
 create temp table engage_fixture (name text primary key, event_id uuid);
+create temp table engage_assertions (label text primary key) on commit drop;
 grant select, insert on engage_fixture to authenticated;
+grant insert on engage_assertions to authenticated, anon, service_role;
 create function pg_temp.id(label text) returns uuid language sql immutable as $$
   select md5('engage-parity:' || label)::uuid
 $$;
@@ -12,6 +14,7 @@ $$;
 create function pg_temp.proof(label text, ok boolean) returns void language plpgsql as $$
 begin
   if ok is distinct from true then raise exception 'FAIL %', label; end if;
+  insert into pg_temp.engage_assertions values (label);
   raise notice 'PASS %', label;
 end $$;
 create function pg_temp.denied(label text, statement text, sql_code text) returns void language plpgsql as $$
@@ -184,4 +187,5 @@ reset role;
 set local role anon;
 select pg_temp.proof('revoked subscription no longer resolves', public.boss_engage_team_calendar(repeat('a',64)) is null);
 reset role;
+select count(*) as passed_assertions from engage_assertions;
 rollback;
