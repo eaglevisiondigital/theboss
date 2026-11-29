@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TeamWorkspace } from "@/components/engage-parity/team-workspace";
+import { TeamWatchLink } from "@/components/engage-video/team-watch-link";
 import { requireSession } from "@/lib/auth/session";
 import { uuid } from "@/lib/communications/input";
 import { loadEngageRoom } from "@/lib/engage-parity/data";
@@ -31,5 +32,6 @@ export default async function EngageTeamPage({ params }: { params: Promise<{ tea
     event.event_id + "/" + event.start_at,
     await getOutdoorForecast(event.latitude!, event.longitude!, event.start_at),
   ] as const)));
-  return <TeamWorkspace {...response} forecasts={forecasts} pushPublicKey={engagePushConfig()?.publicKey ?? null} />;
+  return <TeamWorkspace {...response} forecasts={forecasts}
+    pushPublicKey={engagePushConfig()?.publicKey ?? null} watchLive={<TeamWatchLink teamId={teamId} />} />;
 }

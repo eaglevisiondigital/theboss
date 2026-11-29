@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { localDateTime } from "@/lib/calendar/temporal";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
@@ -12,6 +13,7 @@ type Props = {
   files: TeamFile[] | null;
   forecasts: Record<string, string | null>;
   pushPublicKey: string | null;
+  watchLive: ReactNode;
 };
 
 const read = (fields: FormData, key: string) => String(fields.get(key) ?? "").trim();
@@ -106,7 +108,7 @@ function TeamFiles({ teamId, files }: { teamId: string; files: TeamFile[] | null
   </>;
 }
 
-export function TeamWorkspace({ room, files, forecasts, pushPublicKey }: Props) {
+export function TeamWorkspace({ room, files, forecasts, pushPublicKey, watchLive }: Props) {
   const calendarHref = "/app/calendar?" + new URLSearchParams({
     scope: "team", org: room.team.organization_id, team: room.team.id,
   }).toString();
@@ -116,7 +118,7 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey }: Props) 
       <Link href="/app/teams">← Teams</Link>
       <h1>{room.team.name}</h1>
       <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
-        <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a></div>
+        <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a>{watchLive}</div>
     </header>
     <div className="engage-columns">
       <section className="engage-stack" aria-labelledby="team-schedule">
