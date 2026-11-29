@@ -1,7 +1,8 @@
 import type { CoordinationCommand } from "../coordination/mutation";
 import type { Choice } from "../coordination/input";
 export const attendanceOperations = ["attendance.configure", "event.configure", "response.set", "checkin.set", "reminders.prepare"] as const;
-export const attendanceStatuses = ["attending", "not_attending", "maybe", "pending", "unknown"] as const;
+export const attendanceResponseOptions = ["attending", "not_attending", "maybe", "pending", "unknown"] as const;
+export const attendanceStatuses = [...attendanceResponseOptions, "waitlisted"] as const;
 export const checkinStates = ["expected", "checked_in", "absent", "late", "excused"] as const;
 export const attendanceFeatureKeys = ["attendance", "rsvp", "participant_self_response", "guardian_rsvp", "attendance_reminders", "checkin", "head_coach_management", "assistant_coach_management", "minimum_self_response_age"] as const;
 export type AttendanceCommand = CoordinationCommand & { operation: typeof attendanceOperations[number] };
