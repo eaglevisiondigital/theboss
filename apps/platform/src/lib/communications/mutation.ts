@@ -5,7 +5,7 @@ import { isRecord, parseCommunicationCommand, projectCommunicationResult, readBo
 
 export type GuardedClient = { auth: Parameters<typeof getVerifiedIdentity>[0]["auth"] & { getUser(): Promise<{ data: { user: { id: string; is_anonymous?: boolean } | null }; error: unknown }> } };
 export type CommunicationClient = GuardedClient & { rpc(name: "boss_communications_mutate", args: { p_request_id: string; p_command: Json }): PromiseLike<{ data: unknown; error: { code?: string } | null }> };
-export async function verifiedCommunicationCaller(client: GuardedClient) { const identity = await getVerifiedIdentity(client); if (!identity) return false; const { data, error } = await client.auth.getUser(); return !error && data.user?.id === identity.subject && data.user.is_anonymous !== true; }
+export async function verifiedCommunicationCaller(client: GuardedClient, expectedSubject?: string) { const identity = await getVerifiedIdentity(client); if (!identity || (expectedSubject !== undefined && identity.subject !== expectedSubject)) return false; const { data, error } = await client.auth.getUser(); return !error && data.user?.id === identity.subject && data.user.is_anonymous !== true; }
 export function communicationFailure(code?: string) {
   const status = ({ PT401: 401, PT403: 403, PT409: 409, PT422: 422, PT429: 429 } as Record<string, number>)[code ?? ""] ?? 503;
   const error = ({ 401: "Please sign in again to continue.", 403: "You do not have permission to make this change.", 409: "The conversation changed. Refresh and review it.", 422: "Review the message fields and audience, then try again.", 429: "Please wait before sending another message.", 503: "Communications are unavailable. Please try again." } as Record<number, string>)[status];

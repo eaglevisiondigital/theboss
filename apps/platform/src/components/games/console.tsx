@@ -74,7 +74,7 @@ export function GameDetail({ game, data, query }: { game: Game; data: GameData; 
     {!family && game.finalizations.length > 0 && <details className="game-history-panel"><summary>Sealed final results</summary><ul className="game-final-results">{game.finalizations.map(final => <li key={final.id}><strong>Final {final.epoch}: {game.primary.label} {final.primary_score} · {game.opponent.label} {final.opponent_score}</strong><span>Roster {final.roster_revision} · {displayInstant(final.created_at, game.timezone)}</span></li>)}</ul></details>}
   </article>;
 }
-export function GameConsole({ data, query }: { data: GameData; query: GameQuery }) {
+export function GameConsole({ data, query, offlineActor }: { data: GameData; query: GameQuery; offlineActor?: string }) {
   const detail = query.game_id ? data.games.find(game => game.id === query.game_id) : undefined, enabled = data.features.game_center === true;
   const live = data.games.filter(game => ["live", "paused", "suspended"].includes(game.status)), upcoming = data.games.filter(game => ["scheduled", "pregame", "delayed", "postponed"].includes(game.status)), completed = data.games.filter(game => ["final", "canceled", "abandoned"].includes(game.status));
   const content = data.unavailable ? <p role="alert" className="game-notice">Game Center is temporarily unavailable. Please try again.</p> : data.restricted ? <p role="status" className="game-notice">Games are restricted in this context.</p> : !enabled ? <p className="game-notice">Game Center is not enabled for this organization.</p> : query.game_id && !detail ? <p role="status" className="game-notice">This game is unavailable in your current context.</p> : detail ? <GameDetail game={detail} data={data} query={query} /> : <>
@@ -85,6 +85,6 @@ export function GameConsole({ data, query }: { data: GameData; query: GameQuery 
       {query.view !== "family" && data.capabilities.configure && <p className="game-helper">For an internal matchup, include both participating teams in the Calendar event's targets before opening it in Game Center.</p>}
     </>;
   return <div className="game-console"><header className="game-heading"><div><p className="eyebrow">Boss Sports</p><h1>Game Center</h1><p>{query.view === "family" ? "Your family’s matchups, schedules and results." : "One game. One schedule. Every moment accounted for."}</p></div><Link href={gameHref({ ...query, game_id: undefined, view: query.view === "family" ? "all" : "family" })} className="button button-outline button-small">{query.view === "family" ? "All available games" : "Family games"}</Link></header><GameFilters data={data} query={query} />
-    <GameSettings data={data} /><TrackingManagement data={data} />{query.game_id ? <GameIntentProvider key={query.game_id} version={detail?.version ?? 0}>{content}</GameIntentProvider> : content}
+    <GameSettings data={data} /><TrackingManagement data={data} />{query.game_id ? <GameIntentProvider key={query.game_id} version={detail?.version ?? 0} offline={offlineActor && detail && query.view !== "family" && detail.capabilities.operate ? { actor: offlineActor, gameId: detail.id } : undefined}>{content}</GameIntentProvider> : content}
   </div>;
 }
