@@ -14,6 +14,7 @@ try {
   const game = structuredClone(baseGame)
   const courtClip = join(directory, 'court.mp4')
   const jerseyClip = join(directory, 'jersey.mp4')
+  const noPreludeClip = join(directory, 'jersey-without-possession-prelude.mp4')
   await renderSyntheticShotVideo(game, courtClip)
   const playerCalibration = await renderSyntheticJerseyVideo(courtClip, jerseyClip)
   const digest = createHash('sha256').update(await readFile(jerseyClip)).digest('hex')
@@ -34,6 +35,17 @@ try {
     assert.equal(event.playerId, null, `Footage-only attempt at ${event.mediaMs} ms`)
     assert.equal(event.confidence.player, 0)
   }
+  // Keep the same unreadable mark while removing the S1b possession prelude.
+  await renderSyntheticJerseyVideo(courtClip, noPreludeClip, { possession: false })
+  const noPreludeDigest = createHash('sha256').update(await readFile(noPreludeClip)).digest('hex')
+  const noPreludeGame = structuredClone(game)
+  noPreludeGame.sources.find(source => source.sourceId === game.statsSourceId).digest = noPreludeDigest
+  const noPreludeEvents = await detectDraftShotsFromVideo({ ...input, game: noPreludeGame, path: noPreludeClip })
+  const noPreludeEvent = noPreludeEvents.find(event => Math.abs(event.mediaMs - 5000) <= 200)
+  assert.ok(noPreludeEvent, 'The identity control must inspect the 5000 ms attempt')
+  assert.equal(noPreludeEvent.playerId, null)
+  assert.equal(noPreludeEvent.confidence.player, 0)
+
   console.log(JSON.stringify({
     fixture: 'SYNTHETIC',
     sha256: digest,
@@ -47,6 +59,12 @@ try {
       playerId: event.playerId,
       playerConfidence: event.confidence.player,
     })),
+    noPreludeControl: {
+      sha256: noPreludeDigest,
+      mediaMs: noPreludeEvent.mediaMs,
+      playerId: noPreludeEvent.playerId,
+      playerConfidence: noPreludeEvent.confidence.player,
+    },
     verdict: 'PASS',
   }))
 } finally {
