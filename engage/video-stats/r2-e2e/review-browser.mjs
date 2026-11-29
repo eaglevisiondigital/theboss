@@ -3,7 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const [base, checkout, output] = process.argv.slice(2)
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
+const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
+const { chromium } = playwright.default ?? playwright
 const read = async name => JSON.parse(await readFile(join(output, name + '.json'), 'utf8'))
 const write = (name, value) => writeFile(join(output, name + '.json'), JSON.stringify(value, null, 2) + '\n')
 const run = await read('run')
@@ -85,9 +86,13 @@ try {
     if (event.playerId !== patch.playerId || event.side !== patch.side || event.value !== patch.value ||
         event.outcome !== patch.outcome || patch.playerId === null) {
       await fill(patch)
-      await field('reason').fill(patch.playerId === null
-        ? 'Duplicate home jersey 07. Film verifies the team only.'
-        : 'Verified against the rendered synthetic possession.')
+      let reason = 'Verified against the rendered synthetic possession.'
+      if (event.flags.includes('ambiguous_jersey')) {
+        reason = 'Duplicate home jersey 07. Film verifies the team only.'
+      } else if (patch.playerId === null) {
+        reason = 'No usable jersey hint. Film verifies the team only.'
+      }
+      await field('reason').fill(reason)
       await page.locator('#save').click()
       assert.match(await page.locator('#message').innerText(), /correction/i)
     }

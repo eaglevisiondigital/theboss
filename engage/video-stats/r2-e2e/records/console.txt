@@ -1,0 +1,4 @@
+Upload, OCR and draft command exited 0.
+{"game":"r2-full-synthetic-game","attempts":15,"anchors":48}
+Chromium review command exited 0.
+{"actions":["correct","confirm","exclude","confirm","correct","confirm","correct","confirm","confirm","confirm","correct","confirm","correct","confirm","confirm","correct","confirm","correct","confirm","confirm","confirm","correct","confirm","add","confirm","add","confirm","certify"],"fullPlaybackMs":48000,"activeReviewMs":50969,"officialScore":{"home":16,"away":4}}

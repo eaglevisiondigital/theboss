@@ -1,6 +1,6 @@
 # Boss Stats Round 2 synthetic game configuration
 
-The fixture repeats the contract baseline's rendered shot arcs across four
+The fixture repeats the Phase 1 shot component's rendered arcs across four
 regulation quarters with a cumulative scoreboard. Each quarter runs from
 8:00 to 0:00 on the scoreboard. The media is a 48-second synthetic
 representation of the full game, with large clock advances between
