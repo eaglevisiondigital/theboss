@@ -1,0 +1,49 @@
+$ node --test --test-reporter=spec engage/video-stats/*.test.mjs engage/video-stats/review-preview/*.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (3.961597ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.873426ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.850442ms)
+✔ bad scope and empty observations have explicit outcomes (2.048546ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.483719ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (0.884212ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.565983ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (2.06416ms)
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (339.380532ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (8.45235ms)
+✔ upload stores bytes and attaches the validated source to the game (11.825737ms)
+✔ only accepts ready recordings under the connected YouTube channel (2.033223ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.413052ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.568967ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.333523ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.550339ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (80.64587ms)
+✔ pipeline refuses a mismatched resolver before analysis (6.983439ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (3.942759ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (4.511906ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (0.996491ms)
+✔ requires a separate watch source and qualified stats source (2.684223ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.78361ms)
+✔ rejects stale revisions and replays commands without a second mutation (1.343353ms)
+✔ gates certification on attribution, coverage and exact reconciliation (2.043217ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.638919ms)
+✔ checked-in UI fixture matches the server outputs (1.141369ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (4734.05288ms)
+✔ interpolates running clocks and skips discontinuities (0.779395ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (324.953206ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (79.050823ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (73.286148ms)
+✔ separates two shots when the tracked ball stays visible between attempts (68.682663ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (792.726025ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (0.957091ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (75.996861ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (6158.645042ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (78.49368ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8014.00652
+
+Exit 0

@@ -1,0 +1,10 @@
+$ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-accuracy refs/heads/codex/engage-ai-stats-r7-autopsy
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d	refs/heads/codex/engage-ai-stats-r6-accuracy
+db21fb2b169a54389b792ba879fd239de7116f4e	refs/heads/codex/engage-ai-stats-r7-autopsy
+$ git rev-parse HEAD
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d
+$ git diff --exit-code bbd620f4 -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
+Exit 0

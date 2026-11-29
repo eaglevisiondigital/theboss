@@ -1,0 +1,20 @@
+$ node --test --test-reporter=spec engage/video-stats/review.test.mjs engage/video-stats/review-preview/*.test.mjs
+✔ starts a review from developer-supplied draft events and OCR anchors (5.265361ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (1.767603ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.532609ms)
+✔ requires a separate watch source and qualified stats source (3.784ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (1.270935ms)
+✔ rejects stale revisions and replays commands without a second mutation (2.094315ms)
+✔ gates certification on attribution, coverage and exact reconciliation (12.760721ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (3.718521ms)
+✔ checked-in UI fixture matches the server outputs (1.353579ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.092909
+
+Exit 0
