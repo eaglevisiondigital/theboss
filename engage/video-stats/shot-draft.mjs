@@ -114,6 +114,15 @@ function inspectArc(track, hoop) {
   return { outcome: 'unknown', confidence: 0, rimDistance }
 }
 
+function startsRising(track, index, minSpeed = 0) {
+  if (index + 2 >= track.length) return false
+  const first = track[index]
+  const second = track[index + 1]
+  const third = track[index + 2]
+  return first.ball.y - second.ball.y > minSpeed * (second.mediaMs - first.mediaMs) &&
+    second.ball.y - third.ball.y > minSpeed * (third.mediaMs - second.mediaMs)
+}
+
 /**
  * Analyze ordered ball observations from one fixed view. Supply one calibration per visible basket.
  * floorProjection maps image pixels to the court plane, with (0, 0) directly below the basket.
@@ -140,23 +149,29 @@ export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
     anchorIds.add(anchor.anchorId)
   }
   const usableAnchors = orderedAnchors.filter(anchor => anchor.confidence >= 0.6)
+  const minReleaseSpeed = Math.min(...calibrations.map(({ hoop }) => hoop.width)) / 1200
 
   const events = []
   let track = []
   let previousMs = -1
   function finishTrack() {
+    // Optical tracking can see the possession before the ball starts its flight.
+    // Keep the established timing for an arc that starts rising immediately.
+    const start = startsRising(track, 0) ? 0 : track.findIndex((frame, index) =>
+      frame.release?.possession === true && startsRising(track, index, minReleaseSpeed))
+    const flight = start > 0 ? track.slice(start) : track
     const match = calibrations.map(calibration => ({
-      calibration, arc: inspectArc(track, calibration.hoop),
+      calibration, arc: inspectArc(flight, calibration.hoop),
     })).filter(({ arc }) => arc)
       .sort((left, right) => left.arc.rimDistance - right.arc.rimDistance)[0]
     if (!match) return
     const { arc, calibration } = match
-    const { mediaMs, ball, release } = track[0]
+    const { mediaMs, ball, release } = flight[0]
     const { value, zone } = courtZone(calibration, ball, release)
     const side = release?.side ?? calibration.side ?? null
     const { playerId, flag } = resolveShooter(game, release)
     const detectionConfidence = Math.min(0.85,
-      track.reduce((sum, frame) => sum + frame.ball.confidence, 0) / track.length)
+      flight.reduce((sum, frame) => sum + frame.ball.confidence, 0) / flight.length)
     const event = {
       ...scope, runId, eventId: 'draft-shot-' + mediaMs, eventRevision: 1,
       sourceId: source.sourceId, mediaMs, ...gameTime(mediaMs, usableAnchors), side, playerId,

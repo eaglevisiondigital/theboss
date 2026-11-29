@@ -29,10 +29,11 @@ export function createReleaseTracker(observePlayers) {
       }
     }
     if (!ball || !release) return undefined
-    const { trackId, floorX, floorY, freeThrow, side } = release
+    const { trackId, floorX, floorY, freeThrow, side, possession } = release
     const identity = conflicting.has(trackId) ? undefined : identities.get(trackId)
     const match = identity && (!side || side === identity.side) ? identity : undefined
     return { floorX, floorY, freeThrow, side: match?.side ?? side,
-      jerseyNumber: match?.jerseyNumber, confidence: match?.confidence ?? 0 }
+      jerseyNumber: match?.jerseyNumber, confidence: match?.confidence ?? 0,
+      ...(possession === true ? { possession } : {}) }
   }
 }

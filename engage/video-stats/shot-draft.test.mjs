@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { promisify } from 'node:util'
 import { validateEvent, validateGame } from './contracts.mjs'
 import { game, scope } from './fixture.mjs'
 import { detectDraftShots } from './shot-draft.mjs'
-import { renderSyntheticShotVideo, syntheticShotInput, syntheticShotVideoOptions } from './shot-preview-fixture.mjs'
+import { renderSyntheticJerseyVideo, renderSyntheticShotVideo, syntheticShotInput,
+  syntheticShotVideoOptions } from './shot-preview-fixture.mjs'
 import { detectDraftShotsFromVideo } from './shot-video.mjs'
 import { createReleaseTracker } from './shooter-track.mjs'
 
@@ -146,29 +145,16 @@ test('does not interpolate a game clock increase across a short shot anchor brac
 })
 
 
-test('reads a unique visible jersey from decoded footage and abstains without a matching read', async () => {
+test('reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'engage-player-pixels-test-'))
   try {
     const source = join(folder, 'court.mp4')
     const path = join(folder, 'calibrated-jersey.mp4')
+    const proximityOnly = join(folder, 'proximity-only.mp4')
     await renderSyntheticShotVideo(game, source)
-    const jerseyRows = ['110110', '110110', '110110', '110110', '110110']
-    const filters = ['drawbox=x=504:y=288:w=32:h=40:color=0x2444dd:t=fill:enable=between(t\\,4\\,6)']
-    for (const [row, mask] of jerseyRows.entries()) {
-      for (const [column, bit] of [...mask].entries()) {
-        if (bit === '0') continue
-        filters.push('drawbox=x=' + (508 + column * 4) + ':y=' + (293 + row * 5) +
-          ':w=4:h=5:color=white:t=fill:enable=between(t\\,4\\,6)')
-      }
-    }
-    await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', source, '-vf', filters.join(','),
-      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', path])
+    const playerCalibration = await renderSyntheticJerseyVideo(source, path)
+    await renderSyntheticJerseyVideo(source, proximityOnly, { possession: false })
     const { width, height, fps, court } = syntheticShotVideoOptions()
-    const playerCalibration = {
-      courtTop: 245, colors: { home: [40, 220, 80], away: [36, 68, 221] }, colorTolerance: 40,
-      minWidth: 26, maxWidth: 36, minHeight: 33, maxHeight: 44,
-      jerseyMasks: { [jerseyRows.join('')]: '00' },
-    }
     const input = { game, runId, width, height, fps, court, playerCalibration }
     const identifiable = await detectDraftShotsFromVideo({ ...input, path })
     assert.deepEqual(identifiable.map(event => [event.mediaMs, event.playerId, event.confidence.player]), [
@@ -176,6 +162,16 @@ test('reads a unique visible jersey from decoded footage and abstains without a 
     ])
     const noJerseysVisible = await detectDraftShotsFromVideo({ ...input, path: source })
     assert.ok(noJerseysVisible.every(event => event.playerId === null && event.confidence.player === 0))
+    const noPossession = await detectDraftShotsFromVideo({ ...input, path: proximityOnly })
+    assert.equal(noPossession.find(event => event.mediaMs === 5000).playerId, null)
+    const away = { ...game.rosters.away, players: [...game.rosters.away.players,
+      { playerId: 'another-away-00', name: 'Second jersey 00', jerseyNumber: '00' }] }
+    const ambiguousGame = { ...game, rosters: { ...game.rosters, away } }
+    const ambiguous = await detectDraftShotsFromVideo({ ...input, game: ambiguousGame, path })
+    const duplicate = ambiguous.find(event => event.mediaMs === 5000)
+    assert.equal(duplicate.playerId, null)
+    assert.equal(duplicate.confidence.player, 0)
+    assert.ok(duplicate.flags.includes('ambiguous_jersey'))
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

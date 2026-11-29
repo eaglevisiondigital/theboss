@@ -2,23 +2,52 @@ import { requireCondition } from './contracts.mjs'
 
 const sides = ['home', 'away']
 const trackGapMs = 400
+const possessionGapMs = 220
+const minPossessionMs = 150
 const digitColumns = 6
 const digitRows = 5
 
-function jerseyMask(pixels, width, box) {
+function jerseyMask(pixels, width, box, ink) {
   let mask = ''
   for (let row = 0; row < digitRows; row++) {
     for (let col = 0; col < digitColumns; col++) {
       const x = Math.floor(box.left + (col + 1.5) * (box.right - box.left + 1) / (digitColumns + 2))
       const y = Math.floor(box.top + (row + 1.5) * (box.bottom - box.top + 1) / (digitRows + 3))
       const offset = 3 * (y * width + x)
-      mask += Math.min(...pixels.subarray(offset, offset + 3)) >= 180 ? '1' : '0'
+      const rgb = pixels.subarray(offset, offset + 3)
+      const isInk = ink === 'dark' ? Math.max(...rgb) <= 75 : Math.min(...rgb) >= 180
+      mask += isInk ? '1' : '0'
     }
   }
   return mask
 }
 
-function getSightings(pixels, width, height, calibration) {
+function readJersey(mask, templates, tolerance) {
+  // A blank or fully filled sample carries no readable digits.
+  if (!mask.includes('1') || !mask.includes('0')) return null
+  // The best template must be separated from any competing number.
+  const distances = new Map()
+  for (const [template, candidate] of templates) {
+    let distance = 0
+    for (let bit = 0; bit < mask.length; bit++) distance += Number(mask[bit] !== template[bit])
+    distances.set(candidate, Math.min(distance, distances.get(candidate) ?? Infinity))
+  }
+  let best = Infinity
+  let runnerUp = Infinity
+  let number = null
+  for (const [candidate, distance] of distances) {
+    if (distance < best) {
+      runnerUp = best
+      best = distance
+      number = candidate
+    } else if (distance < runnerUp) {
+      runnerUp = distance
+    }
+  }
+  return best <= tolerance && runnerUp > best + tolerance ? number : null
+}
+
+function getSightings(pixels, width, height, calibration, templates) {
   const mask = new Uint8Array(width * height)
   for (let y = calibration.courtTop; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -62,9 +91,10 @@ function getSightings(pixels, width, height, calibration) {
       boxHeight < calibration.minHeight || boxHeight > calibration.maxHeight ||
       queue.length < boxWidth * boxHeight / 2 ||
       box.left === 0 || box.right === width - 1 || box.top === calibration.courtTop || box.bottom === height - 1) continue
-    const jerseyNumber = calibration.jerseyMasks[jerseyMask(pixels, width, box)] ?? null
+    const side = sides[color - 1]
+    const numberMask = jerseyMask(pixels, width, box, calibration.jerseyInk?.[side])
     players.push({
-      side: sides[color - 1], jerseyNumber,
+      side, jerseyNumber: readJersey(numberMask, templates, calibration.jerseyMaskTolerance ?? 0),
       x: (box.left + box.right) / 2, y: box.top, width: boxWidth, bottom: box.bottom,
     })
   }
@@ -72,26 +102,32 @@ function getSightings(pixels, width, height, calibration) {
 }
 
 function validateCalibration(calibration, height) {
-  const { courtTop, colors, colorTolerance, jerseyMasks, minWidth, minHeight, maxWidth, maxHeight } = calibration
+  const { courtTop, colors, colorTolerance, jerseyMasks, minWidth, minHeight, maxWidth, maxHeight,
+    jerseyInk = {}, jerseyMaskTolerance = 0 } = calibration
   requireCondition(Number.isSafeInteger(courtTop) && courtTop >= 0 && courtTop < height &&
     Number.isFinite(colorTolerance) && colorTolerance >= 0 && colorTolerance < 60 &&
     sides.every(side => Array.isArray(colors?.[side]) && colors[side].length === 3 &&
       colors[side].every(channel => Number.isInteger(channel) && channel >= 0 && channel <= 255)) &&
     [minWidth, minHeight, maxWidth, maxHeight].every(value => Number.isSafeInteger(value) && value > 0) &&
-    minWidth <= maxWidth && minHeight <= maxHeight && jerseyMasks &&
+    minWidth <= maxWidth && minHeight <= maxHeight && jerseyInk &&
+    Object.entries(jerseyInk).every(([side, ink]) => sides.includes(side) && ['light', 'dark'].includes(ink)) &&
+    Number.isInteger(jerseyMaskTolerance) && jerseyMaskTolerance >= 0 && jerseyMaskTolerance <= 2 &&
+    (jerseyMaskTolerance === 0 || new Set(Object.values(jerseyMasks ?? {})).size >= 2) && jerseyMasks &&
     Object.entries(jerseyMasks).every(([mask, number]) => /^[01]{30}$/.test(mask) &&
       mask.includes('1') && mask.includes('0') && typeof number === 'string' && /^\d{1,2}$/.test(number)),
   'INVALID_PLAYER_CALIBRATION')
 }
 
-// Opt-in fixed-view color segmentation with exact visible jersey mask matching.
+// Opt-in fixed-view color segmentation with calibrated jersey templates.
 // A track carries a confirmed read only through a unique, short association.
 export function createCalibratedPlayerObserver(calibration, height) {
   validateCalibration(calibration, height)
+  const templates = Object.entries(calibration.jerseyMasks)
   let nextTrackId = 0
   let tracks = []
+  let possession = null
   return ({ mediaMs, ball, pixels, width }) => {
-    const sightings = getSightings(pixels, width, height, calibration)
+    const sightings = getSightings(pixels, width, height, calibration, templates)
     const recent = tracks.filter(track => mediaMs - track.mediaMs <= trackGapMs)
     const links = sightings.map(player => recent.filter(track => track.side === player.side &&
       Math.hypot(track.x - player.x, track.y - player.y) <= player.width))
@@ -108,13 +144,23 @@ export function createCalibratedPlayerObserver(calibration, height) {
         reset: contradiction, trackId: prior?.trackId ?? String(++nextTrackId) }
     })
     tracks = [...recent.filter(track => !retired.has(track)), ...players]
-    const nearby = ball ? sightings.filter(player =>
+    const nearby = ball ? players.filter(player =>
       Math.abs(player.x - ball.x) <= player.width * 0.7 &&
       ball.y >= player.y - player.width && ball.y <= player.y + player.width / 2) : []
-    if (nearby.length !== 1) return { players }
-    const player = players[sightings.indexOf(nearby[0])]
+    if (nearby.length !== 1) {
+      possession = null
+      return { players }
+    }
+    const [player] = nearby
+    const relativeBall = { x: ball.x - player.x, y: ball.y - player.y }
+    const continuous = possession?.trackId === player.trackId && !player.reset &&
+      mediaMs - possession.mediaMs <= possessionGapMs &&
+      Math.hypot(relativeBall.x - possession.x, relativeBall.y - possession.y) <= player.width / 2
+    const startMs = continuous ? possession.startMs : mediaMs
+    possession = { ...relativeBall, trackId: player.trackId, mediaMs, startMs }
+    if (mediaMs - startMs < minPossessionMs) return { players }
     return { players, release: {
-      trackId: player.trackId, side: player.side, floorX: player.x, floorY: player.bottom,
+      trackId: player.trackId, side: player.side, floorX: player.x, floorY: player.bottom, possession: true,
     } }
   }
 }
