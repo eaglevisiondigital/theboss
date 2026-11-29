@@ -29,7 +29,8 @@ baselineStats.segment = { startMs: 0, endMs: duration - 100 }
 const scope = envelope(game)
 const humanEvents = []
 const humanAnchors = []
-const filters = ['drawbox=x=0:y=0:w=500:h=70:c=white:t=fill']
+// The third-quarter free throw stays visible in gray and exercises a miss in the orange-ball detector.
+const filters = ["hue=s=0:enable='between(t,30,30.8)'", 'drawbox=x=0:y=0:w=500:h=70:c=white:t=fill']
 const clockSeconds = [480, 432, 388, 342, 296, 246, 201, 153, 108, 64, 21, 0]
 
 for (let quarter = 0; quarter < 4; quarter++) {
@@ -89,10 +90,6 @@ const ingest = createVideoIngest({
   storeUpload: createLocalUploadStore(uploads),
 })
 const shotCalibration = syntheticShotVideoOptions(game)
-const resolveRelease = shotCalibration.resolveRelease
-// Exercise the missed-event workflow by withholding the third-quarter free-throw hint.
-shotCalibration.resolveRelease = observation => observation.mediaMs >= 30000 &&
-  observation.mediaMs < 30800 ? undefined : resolveRelease(observation)
 const input = {
   ingest, getGame, resolveMedia: source => join(uploads, source.locatorRef), actor: scorekeeper,
   request: { ...scope, expectedGameRevision: game.gameRevision, ownerTeamId: game.homeTeamId,

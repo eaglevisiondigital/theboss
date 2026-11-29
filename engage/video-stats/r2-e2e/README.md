@@ -6,8 +6,8 @@ regulation quarters with a cumulative scoreboard. Each quarter runs from
 representation of the full game, with large clock advances between
 possessions. No third-party footage or human stat book is used. The two
 home players both have jersey 07. The review preserves those shots as
-team-only. The third-quarter free-throw release hint is withheld to
-exercise adding a missed attempt.
+team-only. The third-quarter free throw appears in grayscale to exercise a miss in
+the orange-ball detector. The ball remains visible in the review film.
 
 Run from the completed integration checkout. Replace the paths below with
 the integration checkout path and this branch's configuration directory.
