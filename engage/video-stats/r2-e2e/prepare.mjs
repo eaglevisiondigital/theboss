@@ -28,7 +28,7 @@ const scope = envelope(game)
 const humanEvents = []
 const humanAnchors = []
 // The third-quarter free throw stays visible in gray and exercises a miss in the orange-ball detector.
-const filters = ["hue=s=0:enable='between(t,30,30.8)'", 'drawbox=x=0:y=0:w=500:h=70:c=white:t=fill']
+const filters = ["hue=s=0:enable='between(t,31,31.8)'", 'drawbox=x=0:y=0:w=500:h=70:c=white:t=fill']
 const clockSeconds = [480, 432, 388, 342, 296, 246, 201, 153, 108, 64, 21, 0]
 
 for (let quarter = 0; quarter < 4; quarter++) {
@@ -39,10 +39,10 @@ for (let quarter = 0; quarter < 4; quarter++) {
     ['home', null, 2, 'made'],
   ]
   for (const [index, [side, playerId, value, outcome]] of attempts.entries()) {
-    const mediaMs = 12000 * quarter + (index + 1) * 2000
+    const mediaMs = 12000 * quarter + 1000 + (index + 1) * 2000
     humanEvents.push({ ...scope, runId, sourceId: baselineStats.sourceId,
       eventId: 'truth-' + (humanEvents.length + 1), eventRevision: 1, mediaMs,
-      period: quarter + 1, clockRemainingMs: clockSeconds[(index + 1) * 2] * 1000,
+      period: quarter + 1, clockRemainingMs: clockSeconds[1 + (index + 1) * 2] * 1000,
       playerId, side, value, outcome, status: 'confirmed', origin: 'reviewer',
       confidence: { detection: 1, player: Number(playerId !== null), value: 1, outcome: 1 },
       anchorRefs: [], flags: playerId ? [] : ['team_only'],
@@ -51,8 +51,8 @@ for (let quarter = 0; quarter < 4; quarter++) {
   for (const [second, clock] of clockSeconds.entries()) {
     const at = quarter * 12 + second
     // Score advances after the rendered ball has reached the cylinder.
-    const home = quarter * 4 + (second >= 9 ? 4 : second >= 3 ? 2 : 0)
-    const away = quarter + Number(second >= 7)
+    const home = quarter * 4 + (second >= 10 ? 4 : second >= 4 ? 2 : 0)
+    const away = quarter + Number(second >= 8)
     humanAnchors.push({ ...scope, anchorId: 'truth-anchor-' + at,
       sourceId: baselineStats.sourceId, mediaMs: at * 1000, period: quarter + 1,
       clockRemainingMs: clock * 1000, homeScore: home, awayScore: away,
