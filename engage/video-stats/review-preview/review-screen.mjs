@@ -5,6 +5,7 @@ import { createReviewService } from '../review.mjs'
 
 const byId = id => document.getElementById(id)
 const form = byId('edit')
+const confirmButton = byId('confirm')
 const field = name => form.elements.namedItem(name)
 const video = byId('video')
 const tableValues = ['FGM', 'FGA', '3PM', '3PA', 'FTM', 'FTA', 'points']
@@ -96,15 +97,28 @@ function renderEvents() {
     button.type = 'button'
     button.dataset.eventId = event.eventId
     button.setAttribute('aria-current', String(selectedId === event.eventId))
-    for (const value of [
-      clock(event.mediaMs),
-      displaySide(event.side) + ' · ' + event.value + ' pt · ' + event.outcome,
-      event.status === 'excluded' ? 'Deleted' : event.status,
-    ]) {
-      const part = document.createElement('span')
-      part.textContent = value
-      button.append(part)
-    }
+    const timestamp = document.createElement('span')
+    timestamp.className = 'timecode'
+    timestamp.textContent = clock(event.mediaMs)
+
+    const label = document.createElement('span')
+    label.className = 'event-label'
+    const value = event.value === 'unknown' ? 'Unknown value' : event.value + ' pt'
+    const outcome = { made: 'Made', missed: 'Missed' }[event.outcome] ?? 'Unknown outcome'
+    label.textContent = value + ' · ' + outcome
+
+    const attribution = document.createElement('span')
+    attribution.className = 'event-meta'
+    const shooter = event.flags.includes('team_only') ? 'Team only' : playerName(event.side, event.playerId)
+    attribution.textContent = displaySide(event.side) + ' · ' + shooter
+    label.append(attribution)
+
+    const status = document.createElement('span')
+    status.className = 'event-status'
+    status.dataset.status = event.status
+    status.textContent = { pending: 'Pending', confirmed: 'Confirmed', excluded: 'Deleted' }[event.status]
+    button.append(timestamp, label, status)
+    button.title = 'Seek to ' + clock(event.mediaMs)
     button.addEventListener('click', () => {
       selectedId = event.eventId
       adding = false
@@ -141,7 +155,8 @@ function renderEditor() {
   const detail = byId('event-detail')
   form.hidden = !adding && !event
   if (form.hidden) {
-    detail.textContent = 'Select an event to review.'
+    confirmButton.hidden = true
+    detail.textContent = 'Select a shot to open its video moment.'
     return
   }
   const mediaMs = event?.mediaMs ?? Math.max(run.source.segment.startMs,
@@ -166,8 +181,8 @@ function renderEditor() {
     : ''
   detail.textContent = (event ? clock(event.mediaMs) + confidenceText : 'Add a shot at ' + clock(mediaMs)) + anchorText
   byId('save').textContent = adding ? 'Add event' : 'Save correction'
-  field('confirm').hidden = adding
-  field('confirm').disabled = event?.status === 'confirmed' || event?.status === 'excluded'
+  confirmButton.hidden = adding
+  confirmButton.disabled = event?.status !== 'pending'
   byId('exclude').hidden = adding
   byId('exclude').disabled = event?.status === 'excluded'
 }
@@ -191,6 +206,7 @@ function renderScore() {
   const body = table.createTBody()
   for (const row of score.rows) {
     const tr = body.insertRow()
+    tr.dataset.kind = row.kind
     const label = document.createElement('th')
     label.scope = 'row'
     label.textContent = row.kind === 'team' ? displaySide(row.side) :
@@ -244,15 +260,23 @@ function saveEvent(confirming) {
   return message
 }
 
-form.addEventListener('submit', event => {
-  event.preventDefault()
+function submitReview(confirming) {
   try {
-    const message = saveEvent(event.submitter === field('confirm'))
+    const message = saveEvent(confirming)
     refresh()
+    if (confirming) byId('events').querySelector('[aria-current="true"]')?.focus({ preventScroll: true })
     byId('message').textContent = message
   } catch (error) {
     showError(error)
   }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault()
+  submitReview(false)
+})
+confirmButton.addEventListener('click', () => {
+  if (form.reportValidity()) submitReview(true)
 })
 
 field('side').addEventListener('change', () => fillPlayers())
@@ -294,7 +318,10 @@ byId('certify').addEventListener('click', () => {
 })
 
 function markPlaybackEvent() {
-  const active = events.findLast(event => event.mediaMs <= playbackMs() && event.status !== 'excluded')
+  const currentMs = playbackMs()
+  // A queued seek does not represent the video's current position.
+  if (pendingSeek === null) byId('playhead').textContent = clock(currentMs)
+  const active = events.findLast(event => event.mediaMs <= currentMs && event.status !== 'excluded')
   for (const button of byId('events').querySelectorAll('button')) {
     button.classList.toggle('at-playhead', button.dataset.eventId === active?.eventId)
   }
