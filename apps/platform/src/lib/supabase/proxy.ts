@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 import { type NextRequest, NextResponse } from "next/server";
 import { getPublicEnvironment } from "../env/public";
+import { discountsNearMePath } from "../discounts/discovery";
+import { NEAR_ME_PERMISSIONS } from "../security-headers";
 import { getServerEnvironment } from "../env/server";
 import { getLoginPath, getSafeNextPath } from "../auth/redirects";
 import { getVerifiedIdentity } from "../auth/verified-identity";
@@ -45,5 +47,9 @@ export async function updateSession(request: NextRequest) {
     return copySessionResponse(response, NextResponse.redirect(login));
   }
 
-  return preventAuthCaching(response);
+  const result = preventAuthCaching(response);
+  if (identity && request.nextUrl.pathname === discountsNearMePath) {
+    result.headers.set("Permissions-Policy", NEAR_ME_PERMISSIONS);
+  }
+  return result;
 }
