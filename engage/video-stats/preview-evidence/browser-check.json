@@ -1,0 +1,70 @@
+{
+  "browser": "Chromium",
+  "seekSeconds": 3,
+  "draftEvents": 4,
+  "actions": [
+    "correct",
+    "confirm",
+    "delete",
+    "add",
+    "confirm",
+    "confirm",
+    "correct",
+    "confirm",
+    "certify"
+  ],
+  "status": "Official · revision 10",
+  "rows": [
+    [
+      "Home",
+      "2",
+      "2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "4"
+    ],
+    [
+      "Away",
+      "0",
+      "1",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "Home · #07 Demo Home One",
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "2"
+    ],
+    [
+      "Away · #00 Demo Away One",
+      "0",
+      "1",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "Home · Unattributed",
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "2"
+    ]
+  ],
+  "browserErrors": []
+}

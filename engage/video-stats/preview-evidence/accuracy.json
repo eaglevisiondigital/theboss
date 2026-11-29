@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "organizationId": "demo-org",
+  "gameId": "demo-game",
+  "sourceId": "stats-1",
+  "tolerancesMs": {
+    "shot": 500,
+    "anchor": 500,
+    "clock": 1000
+  },
+  "attempts": {
+    "matched": 4,
+    "draftCount": 4,
+    "humanCount": 4,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "agreement": 1
+  },
+  "makes": {
+    "matched": 3,
+    "draftCount": 3,
+    "humanCount": 3,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "agreement": 1
+  },
+  "scoreSync": {
+    "matched": 11,
+    "draftCount": 11,
+    "humanCount": 11,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "agreement": 1
+  }
+}

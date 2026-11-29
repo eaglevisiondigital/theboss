@@ -1,0 +1,32 @@
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (10.716908ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (1.167864ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (2.320665ms)
+✔ bad scope and empty observations have explicit outcomes (2.301209ms)
+✔ upload stores bytes and attaches the validated source to the game (40.277896ms)
+✔ only accepts ready recordings under the connected YouTube channel (9.421342ms)
+✔ checks the team grant and fixed-view requirement before external I/O (2.875414ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (3.920505ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (1.618605ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.866696ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (23.5258ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (3.552948ms)
+✔ requires a separate watch source and qualified stats source (4.532019ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (3.12699ms)
+✔ rejects stale revisions and replays commands without a second mutation (2.247274ms)
+✔ gates certification on attribution, coverage and exact reconciliation (6.129727ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (3.270245ms)
+✔ checked-in UI fixture matches the server outputs (3.479631ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (11808.883227ms)
+✔ interpolates running clocks and skips discontinuities (6.528788ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (353.255851ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (202.102479ms)
+✔ separates two shots when the tracked ball stays visible between attempts (285.842694ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (2179.022573ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12276.149003
