@@ -61,7 +61,17 @@ export function allocationQuery(input: Record<string, string | string[] | undefi
  if (!isUuid(input.campaign) || input.team && !isUuid(input.team) || input.unit && !isUuid(input.unit) || input.team && input.unit || input.after && !isUuid(input.after)) return null;
  return { campaign_id: input.campaign, ...(input.team ? { team_id: input.team as string } : {}), ...(input.unit ? { unit_id: input.unit as string } : {}), ...(input.after ? { after: input.after as string } : {}) };
 }
-export type AllocationData = { version: 3; campaign_id: string; organization_id: string; currency: string; can_manage: boolean; can_manage_platform: boolean; accounting_kind: "noncash_designation"; source_page: Record<string, unknown>[]; platform_policies: Record<string, unknown>[]; allocation_policies: Record<string, unknown>[]; next_after: string | null };
+const cardMoneyFields = [
+ "card_price_minor", "team_proceeds_minor", "sales_rep_commission_minor", "regional_manager_commission_minor",
+ "platform_revenue_before_costs_minor", "confirmed_refunds_minor", "wallet_value_issued_minor",
+] as const;
+const cardReviewFields = ["verified_settlement", "reconciled", "contract_recorded", "approved", "eligible_for_payout_review"] as const;
+type SandboxCardEconomics = Record<typeof cardMoneyFields[number], string> & Record<typeof cardReviewFields[number], boolean> & {
+ tier_method: "progressive" | "retroactive";
+ settled_net_cards: number;
+ recognition_issued: boolean;
+};
+export type AllocationData = { version: 3; campaign_id: string; organization_id: string; currency: string; can_manage: boolean; can_manage_platform: boolean; accounting_kind: "noncash_designation"; source_page: Record<string, unknown>[]; platform_policies: Record<string, unknown>[]; allocation_policies: Record<string, unknown>[]; next_after: string | null; sandbox_card_economics?: SandboxCardEconomics };
 const policyFields = ["id", "revision", "channel", "settlement_policy_id", "platform_policy_id", "participant_credit_max_bps", "wallet_permitted", "organization_bps", "destination_bps", "participant_bps", "starts_at", "ends_at"];
 const sourceFields = ["checkout_id", "channel", "currency", "state", "gross_verified_cash_minor", "gross_donation_minor", "confirmed_donation_refunds_minor", "net_donation_minor", "gross_digital_card_sales_minor", "gross_physical_card_sales_minor", "product_sale_refunds_minor", "net_product_sales_minor", "product_sale_organization_credit_minor", "platform_revenue_minor", "actual_processor_cost_minor", "organization_allocation_minor", "wallet_earning_minor", "wallet_source_correction_minor", "pending_payment_minor", "reserved_tile_value_minor", "permanently_claimed_tiles", "provider_settlement", "organization_payout_status", "organization_payable_minor", "organization_paid_minor", "organization_deficit_minor"];
 const snapshotFields = ["brand_id", "fund_code", "platform_policy_id", "allocation_policy_id", "settlement_policy_id", "routing_id", "account_id"];
@@ -72,6 +82,20 @@ function finiteRow(value: Record<string, unknown>, fields: readonly string[]): R
   if (item === null || typeof item === "boolean" || typeof item === "number" && Number.isSafeInteger(item) || typeof item === "string" && item.length <= 120 && !hasControl(item)) result[key] = item;
  }
  return result;
+}
+function safeSandboxCardEconomics(value: unknown): SandboxCardEconomics | null {
+ if (!isRecord(value) || (value.tier_method !== "progressive" && value.tier_method !== "retroactive")
+  || typeof value.settled_net_cards !== "number" || !Number.isSafeInteger(value.settled_net_cards) || value.settled_net_cards < 0
+  || typeof value.recognition_issued !== "boolean") return null;
+ const money = Object.fromEntries(cardMoneyFields.map(field => [field, value[field]]));
+ const review = Object.fromEntries(cardReviewFields.map(field => [field, value[field]]));
+ if (!Object.values(money).every(amount => typeof amount === "string" && /^\d{1,19}$/.test(amount))
+  || !Object.values(review).every(state => typeof state === "boolean")) return null;
+ return {
+  ...money as Record<typeof cardMoneyFields[number], string>,
+  ...review as Record<typeof cardReviewFields[number], boolean>,
+  tier_method: value.tier_method, settled_net_cards: value.settled_net_cards, recognition_issued: value.recognition_issued,
+ };
 }
 export function safeAllocationData(value: unknown): AllocationData | null {
  if (!isRecord(value) || value.version !== 3 || !isUuid(value.campaign_id) || !isUuid(value.organization_id) || typeof value.currency !== "string" || !/^[A-Z]{3}$/.test(value.currency) || value.accounting_kind !== "noncash_designation"
@@ -86,6 +110,9 @@ export function safeAllocationData(value: unknown): AllocationData | null {
  if (sources.some(row => !isUuid(row.checkout_id) || !fundraisingChannels.includes(row.channel as FundraisingChannel) || row.currency !== value.currency)) return null;
  const platform = (value.platform_policies as Record<string, unknown>[]).map(row => finiteRow(row, policyFields)), local = (value.allocation_policies as Record<string, unknown>[]).map(row => finiteRow(row, policyFields));
  if ([...platform, ...local].some(row => !isUuid(row.id) || !fundraisingChannels.includes(row.channel as FundraisingChannel))) return null;
+ const sandbox = safeSandboxCardEconomics(value.sandbox_card_economics);
  return { version: 3, campaign_id: value.campaign_id, organization_id: value.organization_id, currency: value.currency, can_manage: value.can_manage, can_manage_platform: value.can_manage_platform, accounting_kind: "noncash_designation",
- source_page: sources, platform_policies: platform, allocation_policies: local, next_after: value.next_after as string | null };
+ source_page: sources, platform_policies: platform, allocation_policies: local, next_after: value.next_after as string | null,
+ ...(sandbox && value.currency === "USD" ? { sandbox_card_economics: sandbox } : {}),
+ };
 }
