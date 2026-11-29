@@ -4,7 +4,7 @@ import { discountsNearMePath } from "@/lib/discounts/discovery";
 import { uuid } from "@/lib/communications/input";
 import { findNearbyMerchants } from "../discovery-actions";
 import { NearbyDiscounts } from "@/components/discounts/discovery";
-import { DiscountsNavigation } from "@/components/discounts/navigation";
+import { DiscountsFrame } from "@/components/discounts/frame";
 
 export const metadata: Metadata = { title: "Boss Bucks Discounts Near Me" };
 
@@ -14,10 +14,8 @@ export default async function NearMePage({ searchParams }: {
   await requireSession(discountsNearMePath);
   const { org } = await searchParams;
   return (
-    <>
-      <h1>Boss Bucks Discounts</h1>
-      <DiscountsNavigation active="near-me" organizationId={uuid(org) ? org : undefined} />
+    <DiscountsFrame active="near-me" organizationId={uuid(org) ? org : undefined}>
       <NearbyDiscounts findNearby={findNearbyMerchants} />
-    </>
+    </DiscountsFrame>
   );
 }

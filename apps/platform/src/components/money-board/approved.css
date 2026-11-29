@@ -211,3 +211,142 @@
 body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
 
 .money-board .skip-link:not(:focus), body:has(.money-board) > .skip-link:not(:focus) { width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Keep the mockup's compact progress and tile states on phones. */
+.money-board .tile[data-state="claimed"],
+.money-board .tile[data-state="reserved"],
+.money-board .tile[data-state="payment_pending"] {
+  opacity: 1;
+}
+
+.money-board .tile[data-state="payment_pending"] {
+  background: #271a10;
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.money-board .tile-attribution:empty {
+  display: none;
+}
+
+.money-board .more-cue {
+  min-height: 36px;
+  border: 1px solid #525d62;
+  border-radius: 12px;
+  background: #101619;
+  color: white;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .money-board .hero {
+    padding-block: 4px 7px;
+  }
+
+  .money-board .hero > div:first-child {
+    background: linear-gradient(145deg, #0a0d10 44%, #271710 80%, #66300e);
+    text-align: center;
+  }
+
+  .money-board h1 {
+    font: 900 clamp(26px, 10vw, 55px)/.95 MoneyBoardInter, Arial, sans-serif;
+    letter-spacing: -.07em;
+  }
+
+  .money-board h1 small {
+    margin: 0 0 3px 7%;
+    text-align: left;
+  }
+
+  .money-board .progress-card {
+    position: relative;
+    padding: 9px 12px 24px;
+    background: #101518;
+    border-color: #4b5153;
+  }
+
+  .money-board .raised-row {
+    align-items: start;
+  }
+
+  .money-board .raised,
+  .money-board .goal strong {
+    margin-top: 0;
+    color: white;
+    font-size: clamp(16px, 5vw, 26px);
+    line-height: 1.15;
+  }
+
+  .money-board .progress-track {
+    position: absolute;
+    inset: auto 27% 7px;
+  }
+
+  .money-board progress {
+    height: 14px;
+    border-radius: 999px;
+    margin: 0;
+  }
+
+  .money-board .progress-label {
+    justify-content: center;
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+
+  .money-board .progress-label > span {
+    display: none;
+  }
+
+  .money-board .mode-control button {
+    border-radius: 12px;
+  }
+
+  .money-board .mode-control #donate-mode[aria-pressed="true"] .mode-content svg {
+    fill: currentColor;
+  }
+
+  .money-board .tiles {
+    gap: 6px;
+  }
+
+  .money-board .tile {
+    min-height: 56px;
+    border-radius: 11px;
+  }
+
+  .money-board .tile[data-state="available"]::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+.money-board:has(> .preview-ribbon) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.money-board .brand .brand-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: var(--orange);
+  color: #fff;
+  font-size: 1.1em;
+}
+
+@media (max-width: 600px) {
+  .money-board .mode-control .mode-heading,
+  .money-board .tile-amount {
+    font-family: MoneyBoardInter, Arial, sans-serif;
+    font-weight: 900;
+    letter-spacing: -.05em;
+  }
+
+  .money-board .tile-state {
+    max-width: 100%;
+  }
+}

@@ -5,7 +5,7 @@ import { loadMerchants } from "@/lib/merchants/data";
 import { merchantQuery } from "@/lib/merchants/input";
 import { MerchantDirectory } from "@/components/merchants/discovery";
 import { DiscountMerchants } from "@/components/discounts/discovery";
-import { DiscountsNavigation } from "@/components/discounts/navigation";
+import { DiscountsFrame } from "@/components/discounts/frame";
 import { browseRange, browseRanges, discountsDealsPath } from "@/lib/discounts/discovery";
 import { loadDiscountDirectory } from "@/lib/discounts/discovery-data";
 import { hasControlCharacters, uuid } from "@/lib/communications/input";
@@ -32,9 +32,8 @@ export default async function DealsPage({ searchParams }: {
   ]);
 
   return (
-    <>
-      <h1>Boss Bucks member deals</h1>
-      <DiscountsNavigation active="deals" organizationId={uuid(input.org) ? input.org : undefined} />
+    <DiscountsFrame active="deals" organizationId={uuid(input.org) ? input.org : undefined}>
+      <h1>Deals</h1>
       <section className="discount-panel" aria-labelledby="deals-coverage">
         <h2 id="deals-coverage">Browse by area</h2>
         <p>Local searches one city. Metro searches the whole selected market. Statewide and Nationwide use the market&apos;s state and country. Your membership determines which offers you can redeem.</p>
@@ -52,8 +51,8 @@ export default async function DealsPage({ searchParams }: {
         {range === "local" && !validCity && <p role="status">Enter a city to search locally.</p>}
         {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating merchants in this area." />}
       </section>
-      {!range && <MerchantDirectory query={query} data={data} member marketId={marketId} />}
+      {!range && <div id="merchant-directory"><MerchantDirectory query={query} data={data} member marketId={marketId} /></div>}
       <p><Link href="/merchant-directory">Public merchant directory</Link> · <Link href="/app/boss-bucks">Your separate Wallet</Link></p>
-    </>
+    </DiscountsFrame>
   );
 }
