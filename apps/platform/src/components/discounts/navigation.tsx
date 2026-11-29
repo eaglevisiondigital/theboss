@@ -15,12 +15,17 @@ export function DiscountsNavigation({ active, organizationId }: {
 }) {
   return (
     <nav className="bucks-tabs" aria-label="Boss Bucks Discounts">
-      {surfaces.map(([key, label, href]) => (
-        <Link key={key} aria-current={active === key ? "page" : undefined}
-          href={organizationId ? href + (href.includes("?") ? "&" : "?") + new URLSearchParams({org: organizationId}) : href}>
-          {label}
-        </Link>
-      ))}
+      {surfaces.map(([key, label, href]) => {
+        const target = organizationId ? href + (href.includes("?") ? "&" : "?") +
+          new URLSearchParams({ org: organizationId }) : href;
+        const current = active === key ? "page" : undefined;
+        // Permissions-Policy is attached to the rendered document, so entering
+        // or leaving the geolocation page requires a document navigation.
+        if (key === "near-me" || active === "near-me") {
+          return <a key={key} aria-current={current} href={target}>{label}</a>;
+        }
+        return <Link key={key} aria-current={current} href={target}>{label}</Link>;
+      })}
     </nav>
   );
 }
