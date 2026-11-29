@@ -64,7 +64,7 @@ function gameTime(mediaMs, anchors) {
     const clockDelta = before.clockRemainingMs - after.clockRemainingMs
     const mediaDelta = after.mediaMs - before.mediaMs
     // Only interpolate an observed stopped clock or a consistently running clock.
-    if (clockDelta === 0 || Math.abs(clockDelta - mediaDelta) <= 500) {
+    if (clockDelta === 0 || (clockDelta > 0 && Math.abs(clockDelta - mediaDelta) <= 500)) {
       const fraction = (mediaMs - before.mediaMs) / mediaDelta
       return {
         period: before.period,

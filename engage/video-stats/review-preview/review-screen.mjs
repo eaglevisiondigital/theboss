@@ -13,6 +13,7 @@ const initial = setup()
 const previewActor = { id: 'preview-reviewer' }
 const errorMessages = {
   ATTRIBUTION_REVIEW_REQUIRED: 'Provide the team, shot value, outcome, and player or team-only attribution.',
+  STATS_MEDIA_NOT_READY: 'Open the attached stats video before certifying.',
   COVERAGE_REVIEW_REQUIRED: 'Review the full video segment before certifying.',
   INVALID_CONTRACT: 'Check the event fields or review run JSON and try again.',
   REVIEW_REQUIRED: 'Confirm or delete all events before certifying.',
@@ -33,6 +34,7 @@ let youtubeScript
 let youtubeTime = 0
 let mediaGeneration = 0
 let pendingSeek = null
+let mediaReady = false
 
 function makeRun(game, runId, expectedFinalScore, anchors, draftEvents) {
   const source = validateGame(game)
@@ -310,6 +312,7 @@ byId('exclude').addEventListener('click', () => {
 byId('certify').addEventListener('click', () => {
   const target = byId('certification-status')
   try {
+    requireCondition(mediaReady, 'STATS_MEDIA_NOT_READY')
     send('certify', { patch: { coverageReviewed: byId('coverage').checked } })
     refresh()
     target.textContent = 'Official box score certified.'
@@ -358,6 +361,8 @@ function seek(mediaMs) {
 
 function resetMedia() {
   mediaGeneration++
+  mediaReady = false
+  byId('coverage').checked = false
   youtube?.destroy()
   youtube = null
   youtubeReady = false
@@ -370,14 +375,23 @@ function resetMedia() {
 }
 
 video.addEventListener('loadedmetadata', () => {
+  mediaReady = Boolean(uploadUrl) && video.currentSrc === uploadUrl && coversStatsSegment(video.duration)
   seek(pendingSeek ?? run.source.segment.startMs)
 })
 video.addEventListener('timeupdate', markPlaybackEvent)
 video.addEventListener('error', () => {
+  mediaReady = false
+  byId('coverage').checked = false
   byId('playback-status').textContent = 'This video could not be played. Check its format or URL.'
 })
+function coversStatsSegment(duration) {
+  return Number.isFinite(duration) && Math.round(duration * 1000) >= run.source.segment.endMs
+}
+
 async function bindLocalMedia(file, generation) {
-  const { digest } = run.source
+  const { digest, provider, kind } = run.source
+  requireCondition(kind === 'uploaded_file' && (digest || provider === 'synthetic'),
+    'STATS_MEDIA_DIGEST_MISMATCH')
   if (digest) {
     const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
     const actual = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -450,9 +464,15 @@ async function attachMedia(media) {
       onReady: () => {
         if (generation !== mediaGeneration) return
         youtubeReady = true
+        mediaReady = coversStatsSegment(youtube.getDuration())
         seek(pendingSeek ?? run.source.segment.startMs)
       },
-      onError: () => { status.textContent = 'The attached YouTube video could not be played.' },
+      onError: () => {
+        if (generation !== mediaGeneration) return
+        mediaReady = false
+        byId('coverage').checked = false
+        status.textContent = 'The attached YouTube video could not be played.'
+      },
     },
   })
 }

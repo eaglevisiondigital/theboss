@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import { requireCondition, validateGame } from './contracts.mjs'
 import { detectDraftShots } from './shot-draft.mjs'
+import { createReleaseTracker } from './shooter-track.mjs'
 
 const orange = (r, g, b) => r >= 130 && g >= 45 && r - g >= 35 && g - b >= 20 && r - b >= 85
 
@@ -59,12 +60,14 @@ export function locateBall(pixels, width, height, previous = null, isBallColor =
   return candidates[0]?.ball ?? null
 }
 
-export function trackBallFrames({ frames, width, height, resolveRelease, isBallColor }) {
+export function trackBallFrames({ frames, width, height, resolveRelease, observePlayers, isBallColor }) {
   let previous = null
+  const observe = observePlayers && createReleaseTracker(observePlayers)
   return Array.from(frames, ({ mediaMs, pixels }) => {
     const ball = locateBall(pixels, width, height, previous, isBallColor)
     previous = ball
-    const release = ball ? resolveRelease?.({ mediaMs, ball }) : undefined
+    const release = observe ? observe({ mediaMs, ball, pixels, width, height }) :
+      ball ? resolveRelease?.({ mediaMs, ball }) : undefined
     return { mediaMs, ball, release }
   })
 }
@@ -73,7 +76,7 @@ export function trackBallFrames({ frames, width, height, resolveRelease, isBallC
  * The caller supplies the resolved stats media path and may supply trusted release observations.
  */
 export async function detectDraftShotsFromVideo({ game, runId, path, court, anchors = [],
-  width = 320, height = 180, fps = 12, resolveRelease, isBallColor, ffmpeg = 'ffmpeg' }) {
+  width = 320, height = 180, fps = 12, resolveRelease, observePlayers, isBallColor, ffmpeg = 'ffmpeg' }) {
   const { segment } = validateGame(game)
   requireCondition(typeof path === 'string' && path.length > 0 && Number.isSafeInteger(width) &&
     width >= 32 && width <= 1920 && Number.isSafeInteger(height) && height >= 32 && height <= 1080 &&
@@ -91,6 +94,7 @@ export async function detectDraftShotsFromVideo({ game, runId, path, court, anch
 
   const frameBytes = width * height * 3
   const observations = []
+  const observe = observePlayers && createReleaseTracker(observePlayers)
   let pending = Buffer.alloc(0)
   let previous = null
   let frameIndex = 0
@@ -101,8 +105,10 @@ export async function detectDraftShotsFromVideo({ game, runId, path, court, anch
         const mediaMs = segment.startMs + Math.round(frameIndex * 1000 / fps)
         frameIndex++
         if (mediaMs <= segment.endMs) {
-          const ball = locateBall(pending.subarray(0, frameBytes), width, height, previous, isBallColor)
-          const release = ball ? resolveRelease?.({ mediaMs, ball }) : undefined
+          const pixels = pending.subarray(0, frameBytes)
+          const ball = locateBall(pixels, width, height, previous, isBallColor)
+          const release = observe ? observe({ mediaMs, ball, pixels, width, height }) :
+            ball ? resolveRelease?.({ mediaMs, ball }) : undefined
           observations.push({ mediaMs, ball, release })
           previous = ball
         }

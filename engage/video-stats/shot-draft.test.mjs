@@ -8,6 +8,7 @@ import { game, scope } from './fixture.mjs'
 import { detectDraftShots } from './shot-draft.mjs'
 import { renderSyntheticShotVideo, syntheticShotInput, syntheticShotVideoOptions } from './shot-preview-fixture.mjs'
 import { detectDraftShotsFromVideo } from './shot-video.mjs'
+import { createReleaseTracker } from './shooter-track.mjs'
 
 const runId = 'shot-test-run'
 const results = [
@@ -108,4 +109,36 @@ test('decodes an encoded post-game clip and emits v1 attempts at media timestamp
   } finally {
     await rm(folder, { recursive: true, force: true })
   }
+})
+
+test('carries a unique jersey by track through brief occlusion and reacquires after expiry', () => {
+  const observe = createReleaseTracker(({ mediaMs }) => {
+    const release = { trackId: 'away-track', side: 'away', floorX: 0, floorY: 0 }
+    if (mediaMs === 100 || mediaMs === 3500) {
+      return { players: [{ ...release, jerseyNumber: '00', confidence: 0.9 }] }
+    }
+    if (mediaMs === 3700) {
+      return { players: [{ ...release, jerseyNumber: '00', confidence: 0.9 },
+        { ...release, jerseyNumber: '8', confidence: 0.8 }], release }
+    }
+    return { release }
+  })
+  assert.equal(observe({ mediaMs: 100, ball: null }), undefined)
+  assert.equal(observe({ mediaMs: 300, ball: {} }).jerseyNumber, '00')
+  assert.equal(observe({ mediaMs: 2500, ball: {} }).jerseyNumber, undefined)
+  assert.equal(observe({ mediaMs: 3500, ball: null }), undefined)
+  assert.equal(observe({ mediaMs: 3600, ball: {} }).jerseyNumber, '00')
+  assert.equal(observe({ mediaMs: 3700, ball: {} }).jerseyNumber, undefined)
+  assert.equal(observe({ mediaMs: 3800, ball: {} }).jerseyNumber, undefined)
+})
+
+test('does not interpolate a game clock increase across a short shot anchor bracket', () => {
+  const anchors = [2900, 3100].map(mediaMs => ({
+    ...scope, anchorId: 'anchor-' + mediaMs, sourceId: game.statsSourceId, mediaMs, period: 1,
+    clockRemainingMs: 450000 + (mediaMs - 2900) / 4, homeScore: 0, awayScore: 0,
+    provenance: 'ocr', confidence: 0.9,
+  }))
+  const [event] = detectDraftShots({ game, runId, anchors, ...syntheticShotInput(game) })
+  assert.equal(event.clockRemainingMs, null)
+  assert.deepEqual(event.anchorRefs, [])
 })
