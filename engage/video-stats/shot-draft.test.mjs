@@ -151,9 +151,13 @@ test('reads a visible jersey with possession evidence and abstains on proximity 
     const source = join(folder, 'court.mp4')
     const path = join(folder, 'calibrated-jersey.mp4')
     const proximityOnly = join(folder, 'proximity-only.mp4')
+    const briefOcclusion = join(folder, 'brief-occlusion.mp4')
+    const longOcclusion = join(folder, 'long-occlusion.mp4')
     await renderSyntheticShotVideo(game, source)
     const playerCalibration = await renderSyntheticJerseyVideo(source, path)
     await renderSyntheticJerseyVideo(source, proximityOnly, { possession: false })
+    await renderSyntheticJerseyVideo(source, briefOcclusion, { hideBallBetween: [4.79, 4.81] })
+    await renderSyntheticJerseyVideo(source, longOcclusion, { hideBallBetween: [4.69, 4.91] })
     const { width, height, fps, court } = syntheticShotVideoOptions()
     const input = { game, runId, width, height, fps, court, playerCalibration }
     const identifiable = await detectDraftShotsFromVideo({ ...input, path })
@@ -164,6 +168,14 @@ test('reads a visible jersey with possession evidence and abstains on proximity 
     assert.ok(noJerseysVisible.every(event => event.playerId === null && event.confidence.player === 0))
     const noPossession = await detectDraftShotsFromVideo({ ...input, path: proximityOnly })
     assert.equal(noPossession.find(event => event.mediaMs === 5000).playerId, null)
+    const brieflyHidden = await detectDraftShotsFromVideo({ ...input, path: briefOcclusion })
+    const recovered = brieflyHidden.find(event => event.mediaMs === 5000)
+    assert.equal(recovered.playerId, 'a1')
+    assert.equal(recovered.confidence.player, 0.65)
+    const longHidden = await detectDraftShotsFromVideo({ ...input, path: longOcclusion })
+    const unresolved = longHidden.find(event => event.mediaMs === 5000)
+    assert.equal(unresolved.playerId, null)
+    assert.equal(unresolved.confidence.player, 0)
     const away = { ...game.rosters.away, players: [...game.rosters.away.players,
       { playerId: 'another-away-00', name: 'Second jersey 00', jerseyNumber: '00' }] }
     const ambiguousGame = { ...game, rosters: { ...game.rosters, away } }

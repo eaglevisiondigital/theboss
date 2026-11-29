@@ -117,7 +117,7 @@ export async function renderSyntheticShotVideo(game, outputPath, ffmpeg = 'ffmpe
 }
 
 /** Render an optical test with one readable uniform and optionally preceding possession. */
-export async function renderSyntheticJerseyVideo(sourcePath, outputPath, { possession = true } = {}) {
+export async function renderSyntheticJerseyVideo(sourcePath, outputPath, { possession = true, hideBallBetween = null } = {}) {
   const jerseyRows = ['110110', '110110', '110110', '110110', '110110']
   // Render one noisy sample so the detector has to distinguish it from the competing template.
   const observedRows = ['100110', ...jerseyRows.slice(1)]
@@ -131,7 +131,10 @@ export async function renderSyntheticJerseyVideo(sourcePath, outputPath, { posse
     }
   }
   if (possession) {
-    filters.push('drawbox=x=516:y=274:w=9:h=9:color=0xed811f:t=fill:enable=between(t\\,4.6\\,4.9)')
+    const visibleBall = 'between(t\\,4.6\\,4.9)'
+    const enable = hideBallBetween
+      ? visibleBall + '*not(between(t\\,' + hideBallBetween.join('\\,') + '))' : visibleBall
+    filters.push('drawbox=x=516:y=274:w=9:h=9:color=0xed811f:t=fill:enable=' + enable)
   }
   await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', sourcePath, '-vf', filters.join(','),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', outputPath])
