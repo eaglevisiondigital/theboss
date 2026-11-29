@@ -194,8 +194,6 @@ create policy engage_team_files_read on storage.objects for select to authentica
   using (bucket_id = 'boss-engage-team-files' and boss_private.engage_file_scope(name, false));
 create policy engage_team_files_create on storage.objects for insert to authenticated
   with check (bucket_id = 'boss-engage-team-files' and boss_private.engage_file_scope(name, true));
-create policy engage_team_files_remove on storage.objects for delete to authenticated
-  using (bucket_id = 'boss-engage-team-files' and boss_private.engage_file_scope(name, true));
 revoke all on function boss_private.engage_file_scope(text,boolean) from public, anon, authenticated, service_role;
 grant execute on function boss_private.engage_file_scope(text,boolean) to authenticated;
 

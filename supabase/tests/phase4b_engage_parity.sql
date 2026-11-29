@@ -101,6 +101,9 @@ select public.boss_engage_team_mutate(pg_temp.id('team'), jsonb_build_object('op
 insert into storage.objects (bucket_id, name, metadata) values
   ('boss-engage-team-files', pg_temp.id('team') || '/' || pg_temp.id('photo') || '_practice.png', '{"mimetype":"image/png"}'),
   ('boss-engage-team-files', pg_temp.id('team') || '/' || pg_temp.id('file') || '_practice.txt', '{"mimetype":"text/plain"}');
+select pg_temp.proof('team attachments have no authenticated replacement or erasure policy',
+  not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects'
+    and cmd in ('UPDATE','DELETE','ALL') and coalesce(qual, '') like '%boss-engage-team-files%'));
 select pg_temp.actor('player1');
 select public.boss_attendance_mutate(pg_temp.rsvp('player1','attending',0), pg_temp.id('rsvp1'));
 select public.boss_engage_team_mutate(pg_temp.id('team'), jsonb_build_object('operation','push.subscribe',
