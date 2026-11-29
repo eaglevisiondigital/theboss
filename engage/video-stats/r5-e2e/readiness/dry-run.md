@@ -61,6 +61,27 @@ The final extract returned the following SYNTHETIC-VS-SYNTHETIC values.
 
 [Full SYNTHETIC-VS-SYNTHETIC schedule-matched output](baseline-scheduled-synthetic-vs-synthetic.json)
 
+## SYNTHETIC-VS-SYNTHETIC Round 5 closing re-run
+
+The same harness ran on remote-verified pipeline head `55727aba184a2da2c428c218579ed5e8f6051aa3`
+using the R5 closing pass's certified ledger and action log. The event-time
+reference and the independent fixture-author schedule use the same
+certified-derived event rows. The exact commands and both sets of results
+are in the [closing script](../closing-run.sh) and
+[console output](../records/console.txt).
+
+| Measure | SYNTHETIC-VS-SYNTHETIC certified event-time anchors | SYNTHETIC-VS-SYNTHETIC fixture-authored scheduled anchors |
+| --- | --- | --- |
+| Attempts | 16/16 draft and 16/16 book pairs. Precision 1, recall 1, F1 1. | 16/16 draft and 16/16 book pairs. Precision 1, recall 1, F1 1. |
+| Makes | 12/12 draft and 12/12 book pairs. Precision 1, recall 1, F1 1. | 12/12 draft and 12/12 book pairs. Precision 1, recall 1, F1 1. |
+| Score sync | 4/48 draft and 4/16 book pairs. Precision 0.08333333333333333, recall 0.25, F1 0.125. | 48/48 draft and 48/48 book pairs. Precision 1, recall 1, F1 1. |
+| Shooter attribution | `{"identifiableMatched":8,"correct":8,"accuracy":1}` | `{"identifiableMatched":8,"correct":8,"accuracy":1}` |
+| Certified rows exactly agree | `{"exact":true,"differences":[]}` | `{"exact":true,"differences":[]}` |
+| Active review | 51357 ms, agent-operated Chromium | 51357 ms, same agent-operated Chromium pass |
+
+[Closing grade with certified event-time anchors](../records/synthetic-grade.json) ·
+[Closing grade with scheduled fixture anchors](../records/synthetic-scheduled-grade.json)
+
 Real accuracy proof still waits on David's Calvary film and independent
 human stat book. The certified-line dry run exercises the grader and
 provides no estimate of real-game accuracy.

@@ -1,0 +1,161 @@
+{
+  "boxScore": {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "revision": 28,
+    "state": "official",
+    "rows": [
+      {
+        "kind": "team",
+        "side": "home",
+        "playerId": null,
+        "FGM": 8,
+        "FGA": 8,
+        "3PM": 0,
+        "3PA": 0,
+        "FTM": 0,
+        "FTA": 0,
+        "points": 16
+      },
+      {
+        "kind": "team",
+        "side": "away",
+        "playerId": null,
+        "FGM": 0,
+        "FGA": 4,
+        "3PM": 0,
+        "3PA": 4,
+        "FTM": 4,
+        "FTA": 4,
+        "points": 4
+      },
+      {
+        "kind": "unattributed",
+        "side": "home",
+        "playerId": null,
+        "FGM": 8,
+        "FGA": 8,
+        "3PM": 0,
+        "3PA": 0,
+        "FTM": 0,
+        "FTA": 0,
+        "points": 16
+      },
+      {
+        "kind": "player",
+        "side": "away",
+        "playerId": "a1",
+        "FGM": 0,
+        "FGA": 4,
+        "3PM": 0,
+        "3PA": 4,
+        "FTM": 4,
+        "FTA": 4,
+        "points": 4
+      }
+    ],
+    "reviewNeeded": false,
+    "certifiedAt": "2026-11-29T19:25:07.553Z",
+    "certifiedBy": "synthetic-reviewer"
+  },
+  "highlights": [
+    {
+      "eventId": "draft-shot-3000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 0,
+      "endMs": 5000
+    },
+    {
+      "eventId": "draft-shot-7000",
+      "eventRevision": 2,
+      "playerId": "a1",
+      "sourceId": "stats-1",
+      "startMs": 4000,
+      "endMs": 9000
+    },
+    {
+      "eventId": "draft-shot-9000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 6000,
+      "endMs": 11000
+    },
+    {
+      "eventId": "draft-shot-15000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 12000,
+      "endMs": 17000
+    },
+    {
+      "eventId": "draft-shot-19000",
+      "eventRevision": 2,
+      "playerId": "a1",
+      "sourceId": "stats-1",
+      "startMs": 16000,
+      "endMs": 21000
+    },
+    {
+      "eventId": "draft-shot-21000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 18000,
+      "endMs": 23000
+    },
+    {
+      "eventId": "draft-shot-27000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 24000,
+      "endMs": 29000
+    },
+    {
+      "eventId": "draft-shot-31000",
+      "eventRevision": 2,
+      "playerId": "a1",
+      "sourceId": "stats-1",
+      "startMs": 28000,
+      "endMs": 33000
+    },
+    {
+      "eventId": "draft-shot-33000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 30000,
+      "endMs": 35000
+    },
+    {
+      "eventId": "draft-shot-39000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 36000,
+      "endMs": 41000
+    },
+    {
+      "eventId": "draft-shot-43000",
+      "eventRevision": 2,
+      "playerId": "a1",
+      "sourceId": "stats-1",
+      "startMs": 40000,
+      "endMs": 45000
+    },
+    {
+      "eventId": "draft-shot-45000",
+      "eventRevision": 3,
+      "playerId": null,
+      "sourceId": "stats-1",
+      "startMs": 42000,
+      "endMs": 47000
+    }
+  ]
+}

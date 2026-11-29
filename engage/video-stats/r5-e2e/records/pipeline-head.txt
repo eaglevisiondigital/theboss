@@ -1,0 +1,6 @@
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r5-accuracy
+55727aba184a2da2c428c218579ed5e8f6051aa3	refs/heads/codex/engage-ai-stats-r5-accuracy
+$ git rev-parse HEAD HEAD^ (in detached pipeline checkout)
+55727aba184a2da2c428c218579ed5e8f6051aa3
+728437db38949e6b51aa47cd279416b81f8eec84
+$ git status --porcelain (in detached pipeline checkout)

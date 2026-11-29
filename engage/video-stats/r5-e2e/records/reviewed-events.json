@@ -1,0 +1,524 @@
+[
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-3000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 3000,
+    "period": 1,
+    "clockRemainingMs": 342000,
+    "anchorRefs": [
+      "ocr-3000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.7802500000000001,
+      "player": 0,
+      "value": 0.7802500000000001,
+      "outcome": 0.7802500000000001
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "ambiguous_jersey",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "eventId": "adad769b-d105-4733-a5f9-32be1fc3e1ec",
+    "runId": "r5-full-synthetic",
+    "sourceId": "stats-1",
+    "period": 1,
+    "clockRemainingMs": 246000,
+    "side": "away",
+    "playerId": "a1",
+    "value": 3,
+    "outcome": "missed",
+    "flags": [],
+    "anchorRefs": [],
+    "confidence": {
+      "detection": 0,
+      "player": 0,
+      "value": 0,
+      "outcome": 0
+    },
+    "mediaMs": 5000,
+    "eventRevision": 2,
+    "status": "confirmed",
+    "origin": "reviewer"
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-5000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 5000,
+    "period": 1,
+    "clockRemainingMs": 246000,
+    "anchorRefs": [
+      "ocr-5000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 3,
+    "outcome": "missed",
+    "status": "excluded",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7806249999999999,
+      "player": 0.9,
+      "value": 0.7806249999999999,
+      "outcome": 0.7806249999999999
+    },
+    "flags": [
+      "shot_zone_above_arc_three"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-7000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 7000,
+    "period": 1,
+    "clockRemainingMs": 153000,
+    "anchorRefs": [
+      "ocr-7000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 1,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7695340909090909,
+      "player": 0.9,
+      "value": 0.7695340909090909,
+      "outcome": 0.7695340909090909
+    },
+    "flags": [
+      "shot_zone_free_throw"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-9000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 9000,
+    "period": 1,
+    "clockRemainingMs": 64000,
+    "anchorRefs": [
+      "ocr-9000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.77875,
+      "player": 0,
+      "value": 0,
+      "outcome": 0.77875
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "unresolved_shooter",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-15000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 15000,
+    "period": 2,
+    "clockRemainingMs": 342000,
+    "anchorRefs": [
+      "ocr-15000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.7802500000000001,
+      "player": 0,
+      "value": 0.7802500000000001,
+      "outcome": 0.7802500000000001
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "ambiguous_jersey",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-17000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 17000,
+    "period": 2,
+    "clockRemainingMs": 246000,
+    "anchorRefs": [
+      "ocr-17000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 3,
+    "outcome": "missed",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7806249999999999,
+      "player": 0.9,
+      "value": 0.7806249999999999,
+      "outcome": 0.7806249999999999
+    },
+    "flags": [
+      "shot_zone_above_arc_three"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-19000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 19000,
+    "period": 2,
+    "clockRemainingMs": 153000,
+    "anchorRefs": [
+      "ocr-19000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 1,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7695340909090909,
+      "player": 0.9,
+      "value": 0.7695340909090909,
+      "outcome": 0.7695340909090909
+    },
+    "flags": [
+      "shot_zone_free_throw"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-21000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 21000,
+    "period": 2,
+    "clockRemainingMs": 64000,
+    "anchorRefs": [
+      "ocr-21000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.77875,
+      "player": 0,
+      "value": 0,
+      "outcome": 0.77875
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "unresolved_shooter",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-27000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 27000,
+    "period": 3,
+    "clockRemainingMs": 342000,
+    "anchorRefs": [
+      "ocr-27000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.7802500000000001,
+      "player": 0,
+      "value": 0.7802500000000001,
+      "outcome": 0.7802500000000001
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "ambiguous_jersey",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-29000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 29000,
+    "period": 3,
+    "clockRemainingMs": 246000,
+    "anchorRefs": [
+      "ocr-29000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 3,
+    "outcome": "missed",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7809999999999999,
+      "player": 0.9,
+      "value": 0.7809999999999999,
+      "outcome": 0.7809999999999999
+    },
+    "flags": [
+      "shot_zone_above_arc_three"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-31000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 31000,
+    "period": 3,
+    "clockRemainingMs": 153000,
+    "anchorRefs": [
+      "ocr-31000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 1,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.5178719008264462,
+      "player": 0.9,
+      "value": 0.5178719008264462,
+      "outcome": 0.5178719008264462
+    },
+    "flags": [
+      "shot_zone_free_throw"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-33000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 33000,
+    "period": 3,
+    "clockRemainingMs": 64000,
+    "anchorRefs": [
+      "ocr-33000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.778375,
+      "player": 0,
+      "value": 0,
+      "outcome": 0.778375
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "unresolved_shooter",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-39000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 39000,
+    "period": 4,
+    "clockRemainingMs": 342000,
+    "anchorRefs": [
+      "ocr-39000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.7802500000000001,
+      "player": 0,
+      "value": 0.7802500000000001,
+      "outcome": 0.7802500000000001
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "ambiguous_jersey",
+      "team_only"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-41000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 41000,
+    "period": 4,
+    "clockRemainingMs": 246000,
+    "anchorRefs": [
+      "ocr-41000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 3,
+    "outcome": "missed",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7809999999999999,
+      "player": 0.9,
+      "value": 0.7809999999999999,
+      "outcome": 0.7809999999999999
+    },
+    "flags": [
+      "shot_zone_above_arc_three"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-43000",
+    "eventRevision": 2,
+    "sourceId": "stats-1",
+    "mediaMs": 43000,
+    "period": 4,
+    "clockRemainingMs": 153000,
+    "anchorRefs": [
+      "ocr-43000"
+    ],
+    "side": "away",
+    "playerId": "a1",
+    "value": 1,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "model",
+    "confidence": {
+      "detection": 0.7695340909090909,
+      "player": 0.9,
+      "value": 0.7695340909090909,
+      "outcome": 0.7695340909090909
+    },
+    "flags": [
+      "shot_zone_free_throw"
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "runId": "r5-full-synthetic",
+    "eventId": "draft-shot-45000",
+    "eventRevision": 3,
+    "sourceId": "stats-1",
+    "mediaMs": 45000,
+    "period": 4,
+    "clockRemainingMs": 64000,
+    "anchorRefs": [
+      "ocr-45000"
+    ],
+    "side": "home",
+    "playerId": null,
+    "value": 2,
+    "outcome": "made",
+    "status": "confirmed",
+    "origin": "reviewer",
+    "confidence": {
+      "detection": 0.778375,
+      "player": 0,
+      "value": 0,
+      "outcome": 0.778375
+    },
+    "flags": [
+      "shot_zone_midrange",
+      "unresolved_shooter",
+      "team_only"
+    ]
+  }
+]
