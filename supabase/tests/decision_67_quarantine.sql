@@ -118,6 +118,10 @@ select pg_temp.check('guardian can read child and family thread before set',
   exists(select 1 from public.people where id = pg_temp.id('child'))
     and public.boss_communications_read(jsonb_build_object('thread_id',pg_temp.resource('thread')))
         ->'detail'->'thread'->>'id' = pg_temp.resource('thread')::text);
+select pg_temp.check('child and co-guardian are discoverable as messaging contacts before set',
+  (select count(*) = 2 from jsonb_array_elements(
+    public.boss_communications_read(jsonb_build_object('organization_id',pg_temp.id('org')))->'candidates'
+  ) candidate where candidate->>'id' in (pg_temp.id('child')::text,pg_temp.id('representative')::text)));
 select pg_temp.deny('guardian cannot set quarantine', $$
   select public.boss_guardianship_quarantine(pg_temp.id('guardian'),pg_temp.id('participant'),null,'Unauthorized')
 $$);
@@ -181,6 +185,10 @@ select pg_temp.deny('Engage athlete profile participation denied', $$
     'request_id',pg_temp.id('engage-denied'),'input',jsonb_build_object(
       'participant_id',pg_temp.id('participant'),'safe_fields','{}'::jsonb)))
 $$);
+select pg_temp.check('messaging contact discovery excludes the child and co-guardian',
+  not exists (select 1 from jsonb_array_elements(
+    public.boss_communications_read(jsonb_build_object('organization_id',pg_temp.id('org')))->'candidates'
+  ) candidate where candidate->>'id' in (pg_temp.id('child')::text,pg_temp.id('representative')::text)));
 select pg_temp.deny('existing family thread read denied', $$
   select public.boss_communications_read(jsonb_build_object('thread_id',pg_temp.resource('thread')))
 $$);

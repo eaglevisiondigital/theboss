@@ -321,17 +321,41 @@ begin
 end
 $migration$;
 
+create function boss_private.guardianship_contact_restricted(p_actor uuid, p_contact uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select case when exists (
+    select 1 from boss_private.guardianship_disputes d
+    where d.guardian_person_id = p_actor and d.released_at is null
+  ) then boss_private.guardianship_restricted(p_actor, p_contact)
+    or exists (
+      select 1 from public.guardian_relationships g
+      where g.guardian_person_id = p_contact and g.authority_status = 'active'
+        and g.verified_at <= now() and g.starts_at <= now()
+        and (g.ends_at is null or g.ends_at > now())
+        and boss_private.guardianship_restricted(p_actor, g.dependent_person_id)
+    ) else false end
+$$;
+revoke all on function boss_private.guardianship_contact_restricted(uuid,uuid)
+  from public, anon, authenticated, service_role;
+
 -- A group can remain safe for other members while a disputed guardian loses
 -- access. Check the current viewer against the thread's actual participants.
 create function boss_private.guardianship_thread_restricted(p_actor uuid, p_thread uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (
+  select case when exists (
+    select 1 from boss_private.guardianship_disputes d
+    where d.guardian_person_id = p_actor and d.released_at is null
+  ) then exists (
     select 1 from public.communication_threads t where t.id = p_thread and (
       boss_private.guardianship_restricted(p_actor, null, t.household_id)
       or exists (
         select 1 from public.communication_thread_members m
         where m.thread_id = t.id
           and boss_private.guardianship_restricted(p_actor, m.person_id)
+      )
+      or exists (
+        select 1 from public.communication_messages m where m.thread_id = t.id
+          and boss_private.guardianship_restricted(p_actor, m.author_person_id)
       )
       or (t.scope_type = 'team' and exists (
         select 1 from public.team_memberships m
@@ -341,7 +365,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
           and boss_private.guardianship_restricted(p_actor, m.person_id)
       ))
     )
-  )
+  ) else false end
 $$;
 revoke all on function boss_private.guardianship_thread_restricted(uuid,uuid)
   from public, anon, authenticated, service_role;
@@ -366,6 +390,13 @@ begin
   end if;
   execute replace(definition, anchor, anchor ||
     ' if boss_private.guardianship_restricted(p_actor,v,p_household) then raise exception ''Access denied.'' using errcode=''PT403''; end if;');
+
+  definition := pg_catalog.pg_get_functiondef('boss_private.comm_read(jsonb)'::regprocedure);
+  anchor := 'where p.status=''active'' and p.id<>actor';
+  if strpos(definition, anchor) = 0 then
+    raise exception 'Expected communication candidate projection';
+  end if;
+  execute replace(definition, anchor, anchor || ' and not boss_private.guardianship_contact_restricted(actor,p.id)');
 end
 $migration$;
 
