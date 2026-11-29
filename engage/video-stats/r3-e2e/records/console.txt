@@ -1,0 +1,19 @@
+Pipeline HEAD: 1f73791bd30ea60d143a14d863b3a3fd6451e78e
+Origin: https://github.com/eaglevisiondigital/theboss.git
+v24.22.3
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+tesseract 5.5.0
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+1.57.0
+
+$ node "$R3_E2E_CONFIG/prepare.mjs" "$PWD" .r3-e2e "$R2_MATERIAL_CHECKOUT"
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":15,"anchors":48}
+Prepare command exited 0.
+
+$ python3 -m http.server 8765 --bind 127.0.0.1
+
+$ node "$R3_E2E_CONFIG/review-browser.mjs" http://127.0.0.1:8765 "$PWD" .r3-e2e
+{"actions":{"correct":8,"confirm":16,"exclude":1,"add":2,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":50824,"officialScore":{"home":16,"away":4}}
+Chromium review and grading command exited 0.
