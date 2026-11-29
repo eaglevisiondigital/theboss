@@ -1,0 +1,8 @@
+$ compare -metric AE <committed Round 6 PNG> <fresh Round 9 PNG> null:
+01-scoped-timestamp.png 1440x1603 vs 1440x1603 changed pixels=790
+02-stale-replay.png 1440x1639 vs 1440x1639 changed pixels=586
+03-ambiguous-jersey.png 1440x1680 vs 1440x1680 changed pixels=901
+04-coverage-gate.png 1440x1714 vs 1440x1714 changed pixels=0
+05-official-score.png 1440x1714 vs 1440x1714 changed pixels=0
+06-scorekeeper-draft.png 1280x1520 vs 1280x1520 changed pixels=1571
+Original Round 4 screenshot reproduction: FAIL; original screenshots, per-screenshot assertions, rendering target and seed unavailable.

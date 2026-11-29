@@ -1,0 +1,38 @@
+$ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+$ git ls-remote origin refs/heads/codex/engage-ai-stats-r8-* refs/pull/4/head
+de8aefc4d83a69ad87cd66edfa9272037170650c	refs/heads/codex/engage-ai-stats-r8-acceptance
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+c20a8eed46565f7b27edbd6f3562533ece14e99e	refs/heads/codex/engage-ai-stats-r8-autopsy
+81d99d6797fe47834aae920da39f123d25e7b951	refs/heads/codex/engage-ai-stats-r8-e2e
+9318c1e780207d438b20a00ac4ec99341a2a40cf	refs/heads/codex/engage-ai-stats-r8-review
+9101f384d82c205b106f662260a455fa07ccf86c	refs/heads/codex/engage-ai-stats-r8-shots
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/pull/4/head
+$ git rev-parse HEAD
+4c6b993bd4192ccd524693b130beae219de3e0d8
+$ sha256sum /workspace/attachments/*/BOSS_Basketball_Simulation.html
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/ea29a6bb-01e8-4d62-8e88-a7f70cd4e083/BOSS_Basketball_Simulation.html
+$ git ls-remote origin refs/heads/codex/engage-ai-stats-r4-*
+4821675f2ae790d37f8b9529b69bd5310990885f	refs/heads/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c	refs/heads/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d	refs/heads/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff	refs/heads/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c	refs/heads/codex/engage-ai-stats-r4-verification
+$ git ls-tree -r --name-only <R4 SHA> -- engage/video-stats | count files matching "\.(png|jpe?g|webp|gif|svg|pdf|zip)$"
+da777a8 0
+50c19f9 0
+4821675 0
+4e03c62 0
+dff91ef 0
+$ curl -sS -w "%{http_code}\n" https://chatgpt.com/codex
+Domain forbidden403
+$ curl -sS -w "%{http_code}\n" https://chatgpt.com/codex/tasks/6b0c6e0c
+Domain forbidden403
+$ curl -sS -w "%{http_code}\n" https://chatgpt.com/codex/tasks/6b0c97a4
+Domain forbidden403
+$ sha256sum engage/video-stats/round9-autopsy/s1c-fixtures/*
+7e9c9f614119745e2260f94b1d1aedc699d27c4711054920d45d35b6045e7b6b  engage/video-stats/round9-autopsy/s1c-fixtures/overlap.labels.json
+c5ecca6f044fc8a84b4dd022411be94e4a9ec2a001f877e5c8486fad47328366  engage/video-stats/round9-autopsy/s1c-fixtures/overlap.mp4
+7418bacee50bf588e0df3ca045e9c374702c9dbabef88598cc2c49c41ede4a46  engage/video-stats/round9-autopsy/s1c-fixtures/separated.labels.json
+bbeb2f8daea94587eb3522d97ad8eb755aa7f7adfefd54e0b2c4c118efa51fe1  engage/video-stats/round9-autopsy/s1c-fixtures/separated.mp4
