@@ -1,0 +1,2 @@
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}

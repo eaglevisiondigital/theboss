@@ -1,0 +1,13 @@
+v24.22.3
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+tesseract 5.5.0
+YouTube API key absent
+https://www.youtube.com/watch?v=KQhC5yYb-7U curl: (56) CONNECT tunnel failed, response 403
+http=000 connect=403
+https://www.youtube.com/iframe_api curl: (56) CONNECT tunnel failed, response 403
+http=000 connect=403
+https://www.googleapis.com/youtube/v3/videos?part=snippet&id=KQhC5yYb-7U curl: (56) CONNECT tunnel failed, response 403
+http=000 connect=403
+https://commons.wikimedia.org/wiki/File:BSU_Basketball_Getting_Ready_For_Conference_Play.webm curl: (56) CONNECT tunnel failed, response 403
+http=000 connect=403
