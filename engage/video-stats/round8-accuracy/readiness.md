@@ -1,0 +1,14 @@
+# Calvary readiness establishment
+
+Boss Stats is a basketball post-game development preview inside Boss Engage.
+
+The Round 7 confirmation at `17883573dbd3cebb58fd619fadcd9dcaf021327a` identifies the four final parts on Round 6 readiness head `aec8d64a1e8d0775b54094e0b4d671a3f03aae1a`. Both heads resolved at their advertised GitHub refs. Each readiness blob was read directly from the Round 6 tree and compared against the Round 7 confirmation. [Round 7 confirmation](https://github.com/eaglevisiondigital/theboss/blob/17883573dbd3cebb58fd619fadcd9dcaf021327a/engage/video-stats/round7-accuracy/readiness.md) · [Remote refs and committed blobs](sources.txt)
+
+| Part | Verdict at `aec8d64a1e8d0775b54094e0b4d671a3f03aae1a` | Readback |
+| --- | --- | --- |
+| Intake spec | PRESENT AND COMMITTED | Calls for fixed elevated wide full-game capture, scoreboard visibility, gaps and source offsets. Lists MP4, WebM, QuickTime MOV and completed connected-channel YouTube recordings. Requires an independent ledger for attempts, makes, score anchors, player and team subtotals, plus a timed owning-team human reviewer and interval log. [Intake spec](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/intake-for-david.md) |
+| Grading runbook | PRESENT AND COMMITTED | Gives exact shell commands and input schemas to pin and verify the pipeline, preserve the original draft, collect the independent book, run the local review and export the audit, and grade attempts, makes, score sync, shooter attribution, exact agreement and the measured median human review time. Includes period reconciliation. [Grading runbook](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/grading-runbook.md) |
+| Dry run | PRESENT AND COMMITTED | Documents the executed grading workflow at the pinned Round 6 accuracy head, the archived fixture hash, the two reference-anchor cadences and the SYNTHETIC-VS-SYNTHETIC results. Links the executed transcript and both grade outputs. [Dry run](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/dry-run.md) |
+| Pack index | PRESENT AND COMMITTED | Links the intake, runbook and dry run, traces the preceding evidence index and states the pack's closing state and real-evidence gate. [Pack index](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/README.md) |
+
+The pack is final and ready for David to carry personally to Calvary alongside the tester offer. The real accuracy proof still awaits David's Calvary film, an independent stat book and a timed human review. All three remain outstanding.

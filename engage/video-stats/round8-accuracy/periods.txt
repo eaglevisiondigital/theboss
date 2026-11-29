@@ -1,0 +1,58 @@
++ jq -n --slurpfile reference /workspace/work/r8-accuracy-run/reference-synthetic-authored.json --slurpfile reviewed /workspace/work/r8-accuracy-run/reviewed-events.json '
+    def period_totals:
+      map(select(.status == "confirmed" and .outcome == "made")) | group_by(.period)
+      | map({period: .[0].period,
+             home: (map(select(.side == "home") | .value) | add // 0),
+             away: (map(select(.side == "away") | .value) | add // 0)});
+    {evidence: "SYNTHETIC",
+     authoredBook: ($reference[0].reference.humanEvents | period_totals),
+     certified: ($reviewed[0] | period_totals)}
+    | . + {exact: (.authoredBook == .certified)}'
+{
+  "evidence": "SYNTHETIC",
+  "authoredBook": [
+    {
+      "period": 1,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 2,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 3,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 4,
+      "home": 4,
+      "away": 1
+    }
+  ],
+  "certified": [
+    {
+      "period": 1,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 2,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 3,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 4,
+      "home": 4,
+      "away": 1
+    }
+  ],
+  "exact": true
+}

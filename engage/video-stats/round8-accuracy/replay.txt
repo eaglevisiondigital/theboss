@@ -1,0 +1,38 @@
++ git -C /workspace/work/r8-accuracy rev-parse HEAD
+501f7a730b10921163acb44d9f591b2746e10c56
++ git -C /workspace/work/r8-accuracy-harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/r8-accuracy-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+++ git -C /workspace/work/r8-accuracy status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ sed -n 1p
++ ffmpeg -version
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ ffprobe -version
++ sed -n 1p
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ mkdir /workspace/work/r8-accuracy-run
++ printf '%s\n' 'SYNTHETIC byte-identical fixture regeneration, draft, and browser review'
+SYNTHETIC byte-identical fixture regeneration, draft, and browser review
++ BOSS_RUN_ID=r8-accuracy-synthetic
++ node /workspace/work/r8-accuracy-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/r8-accuracy /workspace/work/r8-accuracy-run /workspace/work/r8-accuracy-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ sha256sum /workspace/work/r8-accuracy-run/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r8-accuracy-run/synthetic-game.mp4
++ sha256sum --check
++ echo 'deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r8-accuracy-run/synthetic-game.mp4'
+/workspace/work/r8-accuracy-run/synthetic-game.mp4: OK
++ stat -c '%s bytes' /workspace/work/r8-accuracy-run/synthetic-game.mp4
+79057 bytes
++ node /workspace/work/r8-accuracy-harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/r8-accuracy /workspace/work/r8-accuracy-run
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51245,"officialScore":{"home":16,"away":4}}
++ node /workspace/work/r8-accuracy-harness/engage/video-stats/r5-e2e/summarize.mjs /workspace/work/r8-accuracy-run
