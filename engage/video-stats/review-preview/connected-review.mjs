@@ -19,6 +19,10 @@ export async function connectReview(endpoint) {
     draft: () => state.draft,
     events: () => state.events,
     official: () => state.official,
+    async reload() {
+      const current = await request(endpoint)
+      if (current.draft.boxScore.revision >= state.draft.boxScore.revision) state = current
+    },
     async command(command) {
       const output = await request(endpoint + '/commands', {
         method: 'POST',
