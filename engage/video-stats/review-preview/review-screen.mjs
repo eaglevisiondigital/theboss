@@ -19,12 +19,12 @@ const errorMessages = {
   INVALID_CONTRACT: 'Check the event fields or review run JSON and try again.',
   REVIEW_REQUIRED: 'Confirm or delete all events before certifying.',
   SCORE_MISMATCH: 'Confirmed shots must match the expected final score.',
-  STALE_EVENT: 'This event has changed. Select it again before editing.',
+  STALE_EVENT: 'This event has changed. Review the current event before editing.',
   STATS_MEDIA_DIGEST_MISMATCH: 'Choose the stats video attached to this game.',
-  STALE_RUN: 'This run has changed. Reopen it before editing.',
+  STALE_RUN: 'This run has changed. Review the current draft before editing.',
   TEAM_NOTE_REQUIRED: 'Explain the team-only attribution in the review note.',
 }
-let run = makeRun(fixtureGame, initial.runId, { home: 4, away: 1 }, initial.draft().anchors)
+let run
 let events = []
 let selectedId = null
 let adding = false
@@ -55,6 +55,18 @@ function makeRun(game, runId, expectedFinalScore, anchors, draftEvents) {
 
 function showError(error, target = byId('message')) {
   target.textContent = errorMessages[error.code] ?? error.message
+}
+
+async function showCommandError(error, target) {
+  showError(error, target)
+  if (!run.reload || !['STALE_RUN', 'STALE_EVENT'].includes(error.code)) return
+  try {
+    await run.reload()
+    byId('coverage').checked = false
+    refresh()
+  } catch (reloadError) {
+    showError(reloadError, target)
+  }
 }
 
 function draft() {
@@ -276,7 +288,7 @@ async function submitReview(confirming) {
     if (confirming) byId('events').querySelector('[aria-current="true"]')?.focus({ preventScroll: true })
     byId('message').textContent = message
   } catch (error) {
-    showError(error)
+    await showCommandError(error)
   }
 }
 
@@ -312,7 +324,7 @@ byId('exclude').addEventListener('click', async () => {
     refresh()
     byId('message').textContent = 'Event deleted from the box score.'
   } catch (error) {
-    showError(error)
+    await showCommandError(error)
   }
 })
 byId('certify').addEventListener('click', async () => {
@@ -323,7 +335,7 @@ byId('certify').addEventListener('click', async () => {
     refresh()
     target.textContent = 'Official box score certified.'
   } catch (error) {
-    showError(error, target)
+    await showCommandError(error, target)
   }
 })
 
@@ -519,13 +531,20 @@ byId('run-file').addEventListener('change', async event => {
 })
 
 const params = new URLSearchParams(document.location.search)
-refresh()
+const workspace = document.querySelector('.workspace')
+workspace.inert = true
+if (!params.has('connected')) {
+  run = makeRun(fixtureGame, initial.runId, { home: 4, away: 1 }, initial.draft().anchors)
+  refresh()
+  workspace.inert = false
+}
 try {
   if (params.has('connected')) {
     byId('run-file').parentElement.hidden = true
     byId('media').parentElement.hidden = true
     run = await connectReview(sameOriginUrl(params.get('connected')))
     refresh()
+    workspace.inert = false
     await attachMedia(run.media)
   } else if (params.has('run')) {
     const response = await fetch(sameOriginUrl(params.get('run')))
