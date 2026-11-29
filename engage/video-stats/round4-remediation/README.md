@@ -1,0 +1,24 @@
+# Boss Stats Round 4 remediation
+
+Basketball post-game development preview. The branch starts at pipeline head `1f73791bd30ea60d143a14d863b3a3fd6451e78e` named by Round 3 run record `3fad35d251cb4c5d4a085bf489f7480612fee026`. Origin is `https://github.com/eaglevisiondigital/theboss.git`. The attached presentation standard SHA-256 was `016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17`.
+
+Round 3's authoritative remediation record at `bc67b26882513d08fefffc3ad7c265b738f02c4d` reports one open Shots work item and one open Review work item. Its 7/7 and 9/9 counts are passing test counts. Its table records the other dispositions as closed or, for the media readiness guard, implemented with browser verification outstanding at that point. The Round 3 browser run exercised the local review flow. R4-1's baseline cross-check against `d47586b0443406fd74eeb4b8e86c7b54636c1996` identified the same remaining component deviations and distinguished the trusted caller media-path boundary from the integrated upload provenance check. The R2-1 counts of 10 and 8 are the verification inventory. The tests on this branch measure its changed behavior and retain the original coverage.
+
+## Open-item dispositions
+
+| Work item and frozen clause | Round 3 finding | Round 4 disposition and evidence |
+| --- | --- | --- |
+| Shots — continuous fixed-view player tracks, jersey reads and release-to-track observations. The architecture's roster identity ruling and `contracts.mjs` `validateEvent` keep player identity nullable and restrict any populated ID to the event side's roster. | `8fc4867f3af34189e25822c2e2e2cda7a870f9d3` passed the supplied-observation track and reacquisition proof. No automatic player detector, jersey reader or release association supplied those observations from decoded footage. | **Partial** at `2171d655df475a3b9bfaf8edfad13b507e0b5d35`. The opt-in calibrated path uses uniform-color connected components, two agreeing exact visible jersey masks, one-to-one spatial track links, and unique proximity at the start of a validated ball arc. A short occlusion can carry verified identity on an unambiguous track. Conflicts reset identity. The existing roster check keeps duplicate jerseys, missing reads and unsupported IDs unresolved. The encoded test recovered `a1` at 5,000 ms with confidence 0.65 and returned null at the other three shot times. The same clip without added jerseys returned four null identities at zero confidence. Optical proof used a separate synthetic clip with a rendered jersey. The archived comparison material contains no jersey pixels. The footage observer requires supplied camera and uniform calibration, has no general player detector or perspective-robust jersey reader, and proximity has no validated release accuracy on real footage. Real-capture robustness remains open to Lane 9. |
+| Review — connected Engage host, owning-team scorekeeper policy and persistent official snapshots under the game's contract envelope. Review service authorization and revision checks are exercised separately. | The supplied preview grants permissions to its own local principal and maintains review state in memory. The repo lacks the connected Engage principal, ownership policy and review storage integration. | **Open on this branch.** The service suite passed scoped writes and official reads, stale run/event checks, idempotent replay, and certification that requires confirmation, coverage attestation and exact score reconciliation. A reasoned team-only correction leaves the ambiguous jersey player ID null and certifies those points in the unattributed row. R4-4 owns the hosted contract-interface proof. The BOSS ecosystem lane owns the actual Engage authenticated principal, game ownership and role policy, and durable publication and retrieval of the confirmed box score keyed by game ID. |
+
+The shot entry points now also reject matching watch/stats provider and locator (or digest) through the existing separation guard before analysis. The new test exercises both entry points. The trusted integrated host still resolves the attached upload, verifies its digest and segment duration, and rejects changed game state before returning the draft. Standalone shot functions still accept a resolved path from a trusted caller. No Phase 1 contract change was required.
+
+**Current verdicts.** Shots **STILL DEVIATES** for automatic player tracking and release attribution across supported real fixed-view footage. Review **STILL DEVIATES** for actual connected Engage host and persistence. The R4-4 boundary proof is reported separately.
+
+## Runs
+
+- [Shots](shots.txt) — 9 passed, zero failed, exit 0.
+- [Review](review.txt) — 9 passed, zero failed, exit 0.
+- [Integrated](integrated.txt) — 39 passed, zero failed, exit 0.
+
+Runs used Node v24.22.3 and FFmpeg 7.1.5. The checkout has a clean frozen contract diff against `bbd620f4d197cc66040d37e0eb880a02408990d7`.

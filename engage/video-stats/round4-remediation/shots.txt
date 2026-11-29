@@ -1,0 +1,18 @@
+$ node --test engage/video-stats/shot-draft.test.mjs
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (464.601553ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (78.676155ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (75.143734ms)
+✔ separates two shots when the tracked ball stays visible between attempts (68.720981ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (774.75709ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (1.037713ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (67.488737ms)
+✔ reads a unique visible jersey from decoded footage and abstains without a matching read (3911.930103ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (144.177733ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5748.457749
