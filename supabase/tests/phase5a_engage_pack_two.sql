@@ -101,5 +101,5 @@ select pg_temp.conflict('a stale offline version is refused',format('select publ
   pg_temp.f('stale-quarter'),pg_temp.game_command('basketball.event.add','pack-quarter','{"event_type":"made_3","side":"primary"}',
   (select version-1 from pg_temp.phase5a_games where label='pack-quarter'))));
 reset role;
-table pg_temp.phase5a_assertions;
+select count(*) as passed_assertions from pg_temp.phase5a_assertions;
 rollback;

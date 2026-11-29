@@ -114,13 +114,13 @@ begin
       join public.competition_entries ce on ce.id=sr.entry_id and ce.edition_id=rs.edition_id
       join public.teams t on t.id=ce.team_id and t.organization_id=widget.organization_id and t.status='active' and t.visibility='public'
       where rs.edition_id=widget.source_id and rs.product='standings' and rs.group_id is null and rs.state='current'
-        and rs.published_generation=rs.target_generation and (rs.valid_until is null or rs.valid_until>now())
-        and ce.status='active' and ce.entered_at<=now() and (ce.ended_at is null or ce.ended_at>now())
+        and rs.published_generation=rs.target_generation and (rs.valid_until is null or rs.valid_until>clock_timestamp())
+        and ce.status='active' and ce.entered_at<=clock_timestamp() and (ce.ended_at is null or ce.ended_at>clock_timestamp())
         and not exists (select 1 from public.competition_entries entry
           left join public.teams team on team.id=entry.team_id and team.organization_id=widget.organization_id
             and team.status='active' and team.visibility='public'
           where entry.edition_id=rs.edition_id and entry.status='active'
-            and (entry.ended_at is null or entry.ended_at>now()) and team.id is null)
+            and (entry.ended_at is null or entry.ended_at>clock_timestamp()) and team.id is null)
       order by sr.rank,t.name limit 100
     ) r;
   else

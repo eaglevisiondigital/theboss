@@ -66,5 +66,5 @@ set local role anon;
 select pg_temp.check('revoked schedule widget disappears immediately','WIDGET ISOLATION',
   public.boss_engage_widget_public((select id from widgets where kind='schedule')) is null);
 reset role;
-table pg_temp.phase5a_assertions;
+select count(*) as passed_assertions from pg_temp.phase5a_assertions;
 rollback;
