@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { performPaymentMutation, type PaymentClient } from "../src/lib/payments/mutation";
@@ -94,6 +94,10 @@ test("operator retrieval admits finite payment denial schema and denies unprotec
  try { const input = join(dir, "protected.log"), output = join(dir, "safe.json");const lines = records.map(r => FUNDRAISING_DIAGNOSTIC_PREFIX + JSON.stringify(r)).join("\n") + "\n";writeFileSync(input, lines, { mode: 0o600 });
   const args = ["--import", "tsx", "scripts/retrieve-fundraising-diagnostics.ts", "--input", input, "--correlation", correlation, "--output"];
   const result = spawnSync(process.execPath, [...args, output], { encoding: "utf8" });assert.equal(result.status, 0, result.stderr);assert.equal(JSON.parse(readFileSync(output, "utf8")).records.length, records.length);
-  const unsafe = join(dir, "public.log");writeFileSync(unsafe, lines, { mode: 0o644 });const denied = spawnSync(process.execPath, args.map(a => a === input ? unsafe : a).concat(join(dir, "denied.json")), { encoding: "utf8" });assert.notEqual(denied.status, 0);
+  const unsafe = join(dir, "public.log");
+  writeFileSync(unsafe, lines, { mode: 0o600 });
+  chmodSync(unsafe, 0o644);
+  const denied = spawnSync(process.execPath, args.map(a => a === input ? unsafe : a).concat(join(dir, "denied.json")), { encoding: "utf8" });
+  assert.notEqual(denied.status, 0);
  } finally { rmSync(dir, { recursive: true }); }
 });
