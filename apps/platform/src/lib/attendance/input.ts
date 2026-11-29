@@ -1,5 +1,5 @@
 import type { Json } from "../supabase/database.types";
-import { attendanceFeatureKeys, attendanceOperations, attendanceStatuses, checkinStates, emptyAttendance, type AttendanceCommand, type AttendanceHistory, type AttendanceData, type AttendanceOccurrence, type AttendanceQuery, type AttendanceSubject } from "./contracts";
+import { attendanceFeatureKeys, attendanceOperations, attendanceResponseOptions, attendanceStatuses, checkinStates, emptyAttendance, type AttendanceCommand, type AttendanceHistory, type AttendanceData, type AttendanceOccurrence, type AttendanceQuery, type AttendanceSubject } from "./contracts";
 import { boundedText, choice, collection, count, dateRange, finiteKeys, integer, isRecord, nullable, oneOf, optionalId, optionalTime, queryTimes, text, uuid, validOccurrenceKey, validTimezone, version } from "../coordination/input";
 
 const operations: Record<typeof attendanceOperations[number], string[]> = {
@@ -26,7 +26,7 @@ export function parseAttendanceCommand(value: unknown): AttendanceCommand | null
     if (!uuid(input.event_id) || !integer(input.expected_version) || !oneOf(input.rsvp_mode, ["not_required", "optional", "required"]) || !oneOf(input.deadline_policy, ["lock", "allow_late"]) || !oneOf(input.change_policy, ["keep", "needs_reconfirmation"]) || !Array.isArray(input.audience) || !input.audience.length || input.audience.length > 2 || !input.audience.every(item => oneOf(item, ["participants", "staff"])) || new Set(input.audience).size !== input.audience.length || !nullable(input.response_deadline_at, optionalTimeCheck) || !nullable(input.deadline_offset_minutes, value => integer(value, 0, 44_640)) || input.response_deadline_at !== null && input.deadline_offset_minutes !== null) return null;
   } else if (operation === "response.set" || operation === "checkin.set") {
     if (!uuid(input.event_id) || !uuid(input.person_id) || typeof input.occurrence_key !== "string" || !validOccurrenceKey(input.occurrence_key) || !nullable(input.participant_id, uuid) || !oneOf(input.subject_kind, ["participant", "staff"]) || !integer(input.expected_version) || input.subject_kind === "participant" && !uuid(input.participant_id) || input.subject_kind === "staff" && input.participant_id !== null) return null;
-    if (operation === "response.set" ? !oneOf(input.status, attendanceStatuses) : !oneOf(input.state, checkinStates)) return null;
+    if (operation === "response.set" ? !oneOf(input.status, attendanceResponseOptions) : !oneOf(input.state, checkinStates)) return null;
   } else if (!uuid(input.organization_id) || !dateRange(input.from, input.to) || !oneOf(input.kind, ["requested", "deadline", "no_response"])) return null;
   return { operation, input: input as Record<string, Json | undefined> };
 }
