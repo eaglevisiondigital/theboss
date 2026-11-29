@@ -54,6 +54,7 @@ async function readCommand(request) {
 
 export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, principals }) {
   const { game, runId, expectedFinalScore, anchors, draftEvents } = run
+  requireCondition(Array.isArray(anchors) && Array.isArray(draftEvents))
   const source = validateGame(game)
   const scope = envelope(game)
   const owner = { ...scope, teamId: source.ownerTeamId }
