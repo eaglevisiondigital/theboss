@@ -1,6 +1,6 @@
 import type { GameCommand } from "./contracts";
 import { gameResultMatchesCommand, parseGameCommand, projectGameResult } from "./input";
-export type GameIntentOutcome = { kind: "saved" | "busy" | "refresh" | "denied" | "invalid" | "unknown"; message: string; version?: number; event_id?: string };
+export type GameIntentOutcome = { kind: "saved" | "queued" | "busy" | "refresh" | "denied" | "invalid" | "unknown"; message: string; version?: number; event_id?: string };
 type Transport = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 /** One intent keeps its request ID until confirmed; a subsequent play is a new intent. */
 export class GameIntent {

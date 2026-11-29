@@ -3,6 +3,7 @@ import { isSameOriginPost } from "../auth/request-security";
 import { verifiedCommunicationCaller, type GuardedClient } from "../communications/mutation";
 import { readBoundedJson } from "../communications/input";
 import { finiteKeys, isRecord, uuid } from "../coordination/input";
+import { isOfflineScore, offlineActorHeader } from "./offline-score";
 import { gameResultMatchesCommand, parseGameCommand, projectGameResult } from "./input";
 
 export type GameClient = GuardedClient & { rpc(name: "boss_games_mutate", args: { p_request_id: string; p_command: Json }): PromiseLike<{ data: unknown; error: { code?: string } | null }> };
@@ -18,7 +19,9 @@ export async function performGameMutation(request: Request, client: GameClient, 
   if (!isRecord(input) || !finiteKeys(input, ["request_id", "command"]) || !uuid(input.request_id)) return gameFailure("PT422");
   const command = parseGameCommand(input.command); if (!command) return gameFailure("PT422");
   try {
-    if (!await verifiedCommunicationCaller(client)) return gameFailure("PT401");
+    const offlineActor = request.headers.get(offlineActorHeader);
+    if (offlineActor !== null && (!uuid(offlineActor) || !isOfflineScore(command))) return gameFailure("PT403");
+    if (!await verifiedCommunicationCaller(client, offlineActor ?? undefined)) return gameFailure("PT401");
     const { data, error } = await client.rpc("boss_games_mutate", { p_request_id: input.request_id, p_command: command });
     if (error) return gameFailure(error.code);
     const result = projectGameResult(data);

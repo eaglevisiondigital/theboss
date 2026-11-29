@@ -15,7 +15,9 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd()),
   async headers() {
     return [
-      { source: "/:path*", headers: [...SECURITY_HEADERS] },
+      { source: "/((?!widgets/engage/[^/]+$).*)", headers: [...SECURITY_HEADERS] },
+      { source: "/widgets/engage/:widgetId", headers: SECURITY_HEADERS.filter(header =>
+        !["X-Frame-Options", "Content-Security-Policy", "Content-Security-Policy-Report-Only"].includes(header.key)) },
       ...["/app/:path*", "/auth/:path*", "/login", "/health"].map((source) => ({
         source,
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
