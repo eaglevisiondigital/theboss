@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareAccuracy, measurePostGameReview, syntheticAccuracyInput } from './accuracy.mjs'
+import { compareAccuracy, gradePostGame, measurePostGameReview, syntheticAccuracyInput } from './accuracy.mjs'
+import { deriveBoxScore } from './box-score.mjs'
 
 test('frozen synthetic fixture agrees with the independently authored shot and score book', () => {
   const report = compareAccuracy(syntheticAccuracyInput())
@@ -67,4 +68,46 @@ test('reports score deltas, OCR confidence, coverage, and review time', () => {
   assert.equal(report.unattributedEvents.count, 1)
   assert.deepEqual(report.scoringCoverage, { matched: 2, total: 3, recall: 2 / 3, missedEventIds: ['book-shot-1'] })
   assert.equal(report.activeReviewMs, 25)
+})
+
+test('shooter grading follows the closest shot pairing independently of input order and shooter IDs', () => {
+  const input = syntheticAccuracyInput()
+  const event = input.humanEvents[0]
+  const second = { ...event, eventId: 'book-second', mediaMs: event.mediaMs + 300, playerId: 'h2' }
+  input.humanEvents = [second, event]
+  input.draftEvents = [
+    { ...event, eventId: 'draft-first', mediaMs: event.mediaMs + 100, playerId: 'h2' },
+    { ...second, eventId: 'draft-second', mediaMs: second.mediaMs + 100, playerId: 'h1' },
+  ]
+  const evaluate = () => compareAccuracy(input).shooterAttribution
+  assert.deepEqual(evaluate(), { identifiableMatched: 2, correct: 0, accuracy: 0 })
+  input.draftEvents.reverse()
+  input.humanEvents.reverse()
+  assert.deepEqual(evaluate(), { identifiableMatched: 2, correct: 0, accuracy: 0 })
+})
+
+test('grades the certified run and keeps external agreement conditional on an independent reference', () => {
+  const { game, draftEvents, draftAnchors, humanEvents, humanAnchors } = syntheticAccuracyInput()
+  const runId = draftEvents[0].runId
+  const run = { game, draftEvents, anchors: draftAnchors, runId, expectedFinalScore: { home: 4, away: 1 } }
+  const reviewedEvents = humanEvents.map(event => ({ ...event, runId }))
+  const official = { boxScore: deriveBoxScore(game, {
+    runId, revision: 2, events: new Map(reviewedEvents.map(event => [event.eventId, event])),
+  }, { at: '2026-01-01T00:00:00Z', actorId: 'reviewer' }) }
+  const input = { run, official, reviewedEvents, activeReviewMs: 200 }
+  const internal = gradePostGame(input)
+  assert.equal(internal.reference, null)
+  assert.equal(internal.coverageBasis, 'certified review events')
+  assert.equal(internal.scoringCoverage.matched, 3)
+  const reference = { basis: 'synthetic_fixture', humanEvents, humanAnchors }
+  assert.deepEqual(gradePostGame({ ...input, reference }).reference.exactAfterReview,
+    { exact: true, differences: [] })
+  const changedBook = [{ ...humanEvents[0], playerId: 'h2' }, ...humanEvents.slice(1)]
+  const changed = gradePostGame({ ...input, reference: { ...reference, humanEvents: changedBook } })
+  assert.equal(changed.reference.exactAfterReview.exact, false)
+  assert.deepEqual(changed.scoreReconciliation.confirmedMinusExpected, { home: 0, away: 0 })
+  assert.throws(() => gradePostGame({ ...input, official: { boxScore: { ...official.boxScore, runId: 'other' } } }),
+    { code: 'ACCURACY_RUN_MISMATCH' })
+  assert.throws(() => gradePostGame({ ...input, reviewedEvents: reviewedEvents.slice(1) }),
+    { code: 'ACCURACY_REVIEW_MISMATCH' })
 })

@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { envelope, requireCondition, validateAnchor, validateEvent, validateGame } from './contracts.mjs'
-import { deriveBoxScore } from './box-score.mjs'
+import { envelope, requireCondition, validateAnchor, validateEvent, validateFinalScore, validateGame } from './contracts.mjs'
+import { completeShot, deriveBoxScore } from './box-score.mjs'
 import { game } from './fixture.mjs'
 import { syntheticShots } from './synthetic.mjs'
 
@@ -39,9 +39,42 @@ function matchRecords(draft, human, matches) {
 
 const isAttempt = event => event.status !== 'excluded'
 const isMake = event => isAttempt(event) && event.outcome === 'made'
-const shotMatches = (candidate, reference, toleranceMs) =>
-  Math.abs(candidate.mediaMs - reference.mediaMs) <= toleranceMs &&
-  candidate.side === reference.side && candidate.value === reference.value
+const shotGroup = event => JSON.stringify([event.side, event.value])
+const shotOrder = (a, b) => a.mediaMs - b.mediaMs ||
+  (a.eventId < b.eventId ? -1 : Number(a.eventId > b.eventId))
+
+// Within a side and point value, ordered matching can maximize count and then
+// minimize total timestamp error. Player IDs never influence shot pairing.
+function matchShots(draft, human, toleranceMs) {
+  const pairs = []
+  for (const group of new Set(human.map(shotGroup))) {
+    const predictions = draft.filter(event => shotGroup(event) === group).sort(shotOrder)
+    const references = human.filter(event => shotGroup(event) === group).sort(shotOrder)
+    const empty = { count: 0, distance: 0 }
+    const cells = Array.from({ length: predictions.length + 1 },
+      () => Array(references.length + 1).fill(empty))
+    for (let i = 1; i <= predictions.length; i++) {
+      for (let j = 1; j <= references.length; j++) {
+        const options = [cells[i - 1][j], cells[i][j - 1]]
+        const candidate = predictions[i - 1]
+        const reference = references[j - 1]
+        const distance = Math.abs(candidate.mediaMs - reference.mediaMs)
+        if (distance <= toleranceMs) {
+          const previous = cells[i - 1][j - 1]
+          options.push({ count: previous.count + 1, distance: previous.distance + distance,
+            pair: [candidate, reference], previous })
+        }
+        cells[i][j] = options.reduce((best, option) =>
+          option.count > best.count || (option.count === best.count && option.distance < best.distance)
+            ? option : best)
+      }
+    }
+    for (let match = cells.at(-1).at(-1); match.pair; match = match.previous) {
+      pairs.push(match.pair)
+    }
+  }
+  return pairs
+}
 
 function teamPoints(boxScore) {
   return Object.fromEntries(boxScore.rows.filter(row => row.kind === 'team').map(row => [row.side, row.points]))
@@ -66,7 +99,7 @@ export function measurePostGameReview({ run, official, scoringPlays, activeRevie
   let scoringCoverage = null
   if (scoringPlays !== undefined) {
     const reference = scoringPlays.filter(isMake)
-    const pairs = matchRecords(draftEvents.filter(isMake), reference, (draft, truth) => shotMatches(draft, truth, 500))
+    const pairs = matchShots(draftEvents.filter(isMake), reference, 500)
     const covered = new Set(pairs.map(([, truth]) => truth.eventId))
     scoringCoverage = {
       matched: pairs.length, total: reference.length,
@@ -88,15 +121,10 @@ export function measurePostGameReview({ run, official, scoringPlays, activeRevie
   }
 }
 
-export function compareAccuracy(input, { shotToleranceMs = 500, anchorToleranceMs = 500,
-  clockToleranceMs = 1000 } = {}) {
-  const { game, draftEvents, draftAnchors, humanEvents, humanAnchors } = input
-  const source = validateGame(game)
+function validateRecords(game, source, eventLists, anchorLists) {
   for (const [records, validate, identifier] of [
-    [draftEvents, event => validateEvent(event, game, source), 'eventId'],
-    [humanEvents, event => validateEvent(event, game, source), 'eventId'],
-    [draftAnchors, anchor => validateAnchor(anchor, source), 'anchorId'],
-    [humanAnchors, anchor => validateAnchor(anchor, source), 'anchorId'],
+    ...eventLists.map(events => [events, event => validateEvent(event, game, source), 'eventId']),
+    ...anchorLists.map(anchors => [anchors, anchor => validateAnchor(anchor, source), 'anchorId']),
   ]) {
     requireCondition(Array.isArray(records), 'ACCURACY_INPUT_ARRAY_REQUIRED')
     requireCondition(new Set(records.map(record => record?.[identifier])).size === records.length,
@@ -107,6 +135,13 @@ export function compareAccuracy(input, { shotToleranceMs = 500, anchorToleranceM
         'ACCURACY_GAME_SCOPE_MISMATCH')
     }
   }
+}
+
+export function compareAccuracy(input, { shotToleranceMs = 500, anchorToleranceMs = 500,
+  clockToleranceMs = 1000 } = {}) {
+  const { game, draftEvents, draftAnchors, humanEvents, humanAnchors } = input
+  const source = validateGame(game)
+  validateRecords(game, source, [draftEvents, humanEvents], [draftAnchors, humanAnchors])
   for (const tolerance of [shotToleranceMs, anchorToleranceMs, clockToleranceMs]) {
     requireCondition(Number.isSafeInteger(tolerance) && tolerance >= 0, 'ACCURACY_INVALID_TOLERANCE')
   }
@@ -114,13 +149,12 @@ export function compareAccuracy(input, { shotToleranceMs = 500, anchorToleranceM
   const human = humanEvents.filter(isAttempt)
   const draftMakes = draftEvents.filter(isMake)
   const humanMakes = humanEvents.filter(isMake)
-  const matchesShot = (candidate, reference) => shotMatches(candidate, reference, shotToleranceMs)
   const anchorMatches = (candidate, reference) =>
     Math.abs(candidate.mediaMs - reference.mediaMs) <= anchorToleranceMs &&
     candidate.period === reference.period &&
     Math.abs(candidate.clockRemainingMs - reference.clockRemainingMs) <= clockToleranceMs &&
     candidate.homeScore === reference.homeScore && candidate.awayScore === reference.awayScore
-  const attempts = matchRecords(draft, human, matchesShot)
+  const attempts = matchShots(draft, human, shotToleranceMs)
   const identifiable = attempts.filter(([, reference]) => reference.playerId !== null)
   const correct = identifiable.filter(([candidate, reference]) => candidate.playerId === reference.playerId).length
   return {
@@ -128,11 +162,62 @@ export function compareAccuracy(input, { shotToleranceMs = 500, anchorToleranceM
     sourceId: source.sourceId,
     tolerancesMs: { shot: shotToleranceMs, anchor: anchorToleranceMs, clock: clockToleranceMs },
     attempts: agreement(draft.length, human.length, attempts.length),
-    makes: agreement(draftMakes.length, humanMakes.length, matchRecords(draftMakes, humanMakes, matchesShot).length),
+    makes: agreement(draftMakes.length, humanMakes.length, matchShots(draftMakes, humanMakes, shotToleranceMs).length),
     scoreSync: agreement(draftAnchors.length, humanAnchors.length,
       matchRecords(draftAnchors, humanAnchors, anchorMatches).length),
     shooterAttribution: { identifiableMatched: identifiable.length, correct,
       accuracy: identifiable.length ? correct / identifiable.length : null },
+  }
+}
+
+function scoreRowDifferences(actual, expected) {
+  const key = row => JSON.stringify([row.kind, row.side, row.playerId])
+  const actualByKey = new Map(actual.map(row => [key(row), row]))
+  const expectedByKey = new Map(expected.map(row => [key(row), row]))
+  return [...new Set([...actualByKey.keys(), ...expectedByKey.keys()])].flatMap(id => {
+    const left = actualByKey.get(id) ?? null
+    const right = expectedByKey.get(id) ?? null
+    return left && right && Object.keys(right).every(field => left[field] === right[field])
+      ? [] : [{ actual: left, expected: right }]
+  })
+}
+
+export function gradePostGame({ run, official, reviewedEvents, activeReviewMs, reference }) {
+  const { game, runId, expectedFinalScore, anchors, draftEvents } = run
+  const source = validateGame(game)
+  const { boxScore } = official
+  const scope = envelope(game)
+  validateFinalScore(expectedFinalScore)
+  validateRecords(game, source, [draftEvents, reviewedEvents], [anchors])
+  requireCondition(Object.entries(scope).every(([field, value]) => boxScore[field] === value) &&
+    boxScore.runId === runId && boxScore.state === 'official' &&
+    draftEvents.every(event => event.runId === runId && event.status === 'pending') &&
+    reviewedEvents.every(event => event.runId === runId &&
+      (event.status === 'excluded' || (event.status === 'confirmed' && completeShot(event)))),
+  'ACCURACY_RUN_MISMATCH')
+  const reviewRows = deriveBoxScore(game, {
+    runId, revision: boxScore.revision, events: new Map(reviewedEvents.map(event => [event.eventId, event])),
+  }).rows
+  requireCondition(boxScore.rows.length === reviewRows.length &&
+    scoreRowDifferences(boxScore.rows, reviewRows).length === 0, 'ACCURACY_REVIEW_MISMATCH')
+  if (!reference) return {
+    ...measurePostGameReview({ run, official, scoringPlays: reviewedEvents, activeReviewMs }),
+    coverageBasis: 'certified review events', reference: null,
+  }
+
+  const { humanEvents, humanAnchors, basis } = reference
+  requireCondition(['synthetic_fixture', 'human_stat_book'].includes(basis), 'ACCURACY_REFERENCE_BASIS_REQUIRED')
+  const agreementReport = compareAccuracy({ game, draftEvents, draftAnchors: anchors, humanEvents, humanAnchors })
+  requireCondition(humanEvents.every(event => event.status === 'excluded' ||
+    (event.status === 'confirmed' && completeShot(event))), 'ACCURACY_REFERENCE_INCOMPLETE')
+  const referenceRows = deriveBoxScore(game, {
+    runId, revision: 0, events: new Map(humanEvents.map(event => [event.eventId, event])),
+  }).rows
+  const differences = scoreRowDifferences(boxScore.rows, referenceRows)
+  return { ...measurePostGameReview({ run, official, scoringPlays: humanEvents, activeReviewMs }),
+    coverageBasis: basis, reference: {
+    basis, ...agreementReport, exactAfterReview: { exact: differences.length === 0, differences },
+    },
   }
 }
 
@@ -172,8 +257,14 @@ export function syntheticAccuracyInput() {
 }
 
 async function main(args) {
+  if (args.length === 2 && args[0] === '--post-game') {
+    const input = JSON.parse(await readFile(args[1], 'utf8'))
+    console.log(JSON.stringify(gradePostGame(input), null, 2))
+    return
+  }
   if (args.length !== 1 || args[0] === '--help') {
     console.log('Usage: node engage/video-stats/accuracy.mjs --synthetic | <comparison.json>')
+    console.log('       node engage/video-stats/accuracy.mjs --post-game <graded-review-input.json>')
     console.log('JSON fields: game, draftEvents, draftAnchors, humanEvents, humanAnchors')
     console.log('Agreement is event-level F1. Score sync requires matching period and both scores.')
     process.exitCode = args[0] === '--help' ? 0 : 1

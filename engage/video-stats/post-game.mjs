@@ -16,11 +16,11 @@ const exec = promisify(execFile)
 const sameScope = (left, right) => left.schemaVersion === right.schemaVersion &&
   left.organizationId === right.organizationId && left.gameId === right.gameId
 
-export async function readVideoDuration(path) {
+export async function readVideoDuration(path, inputFormat) {
   try {
     const { stdout } = await exec('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file',
       '-select_streams', 'v:0', '-show_entries', 'stream=duration:format=duration',
-      '-of', 'json', '-i', path], { timeout: 15000 })
+      '-of', 'json', ...(inputFormat ? ['-f', inputFormat] : []), '-i', path], { timeout: 15000 })
     const { streams, format } = JSON.parse(stdout)
     const duration = Math.round(Number(streams?.[0]?.duration ?? format?.duration) * 1000)
     requireCondition(streams?.length === 1 && Number.isSafeInteger(duration) && duration > 0)
@@ -30,31 +30,42 @@ export async function readVideoDuration(path) {
   }
 }
 
-function hasGrant(actor, owner) {
-  return actor.grants?.some(grant => grant.organizationId === owner.organizationId &&
-    grant.teamId === owner.teamId && grant.permissions.includes('scorekeep')) === true
+async function inspectUpload(path, segment, mimeType) {
+  const inputFormat = mimeType === 'video/webm' ? 'matroska' : 'mov'
+  const durationMs = await readVideoDuration(path, inputFormat)
+  requireCondition(segment.endMs <= durationMs, 'VIDEO_SEGMENT_OUT_OF_RANGE')
+  try {
+    const { stdout } = await exec('ffmpeg', ['-v', 'error', '-xerror', '-nostdin',
+      '-protocol_whitelist', 'file', '-ss', String(segment.startMs / 1000),
+      '-f', inputFormat, '-i', path, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=1:1',
+      '-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'], { encoding: 'buffer', timeout: 15000 })
+    requireCondition(stdout.length === 1)
+  } catch {
+    requireCondition(false, 'UNREADABLE_STATS_VIDEO')
+  }
+  return durationMs
 }
 
-// Local development host for one authorized game. Provider resolution is injected by the host.
-export function createPostGamePreviewHost({ game, uploadDirectory, getConnectedYouTubeChannel,
-  getYouTubeVideo, resolveYouTubeMedia }) {
-  let record = structuredClone(game)
-  const getGame = scope => sameScope(record, scope) ? structuredClone(record) : null
+function hasGrant(actor, owner) {
+  return actor.grants?.some(grant => grant.organizationId === owner.organizationId &&
+    grant.teamId === owner.teamId && grant.permissions?.includes('scorekeep')) === true
+}
+
+// Both development hosts use the same scoped ingest and media checks.
+export function createPostGameHost({ getGame, saveGame, uploadDirectory, getConnectedYouTubeChannel,
+  getYouTubeVideo, resolveYouTubeMedia, getUploadBytes }) {
   const store = createLocalUploadStore(uploadDirectory)
   const ingest = createVideoIngest({
     getGame,
-    saveGame(scope, next, revision) {
-      if (!sameScope(record, scope) || record.gameRevision !== revision) return false
-      record = structuredClone(next)
-      return true
-    },
+    saveGame,
     canAttachVideo: hasGrant,
+    getUploadBytes,
     async storeUpload(input) {
       const directory = await mkdtemp(join(tmpdir(), 'boss-stats-upload-'))
       try {
         const path = join(directory, 'video')
         await writeFile(path, input.bytes, { mode: 0o600 })
-        const durationMs = await readVideoDuration(path)
+        const durationMs = await inspectUpload(path, input.segment, input.mimeType)
         return { ...await store(input), durationMs }
       } finally {
         await rm(directory, { recursive: true, force: true })
@@ -71,6 +82,19 @@ export function createPostGamePreviewHost({ game, uploadDirectory, getConnectedY
       return resolveYouTubeMedia(source.locatorRef, scope)
     },
   }
+}
+
+export function createPostGamePreviewHost({ game, ...options }) {
+  let record = structuredClone(game)
+  return createPostGameHost({
+    ...options,
+    getGame: scope => sameScope(record, scope) ? structuredClone(record) : null,
+    saveGame(scope, next, revision) {
+      if (!sameScope(record, scope) || record.gameRevision !== revision) return false
+      record = structuredClone(next)
+      return true
+    },
+  })
 }
 
 // The caller supplies trusted host adapters. Only the attached stats source is passed to the decoders.

@@ -27,6 +27,7 @@ export function parseYouTubeVideoId(link) {
 // compare-and-set save keyed by the v1 envelope.
 export function createVideoIngest({
   getGame, saveGame, canAttachVideo, storeUpload, getConnectedYouTubeChannel, getYouTubeVideo,
+  getUploadBytes = upload => upload?.bytes,
 }) {
   return {
     async attachVideo(actor, input) {
@@ -64,11 +65,12 @@ export function createVideoIngest({
       validateGame(updated)
 
       if (hasUpload) {
-        const { bytes, mimeType } = request.upload ?? {}
-        requireCondition(bytes instanceof Uint8Array && bytes.byteLength > 0 && mimeTypes.has(mimeType),
-          'INVALID_UPLOAD')
+        const { mimeType } = request.upload ?? {}
+        requireCondition(mimeTypes.has(mimeType), 'INVALID_UPLOAD')
+        const bytes = await getUploadBytes(request.upload)
+        requireCondition(bytes instanceof Uint8Array && bytes.byteLength > 0, 'INVALID_UPLOAD')
         const digest = createHash('sha256').update(bytes).digest('hex')
-        const stored = await storeUpload({ scope, bytes, mimeType, digest })
+        const stored = await storeUpload({ scope, bytes, mimeType, digest, segment })
         requireCondition(typeof stored?.locatorRef === 'string', 'UPLOAD_STORAGE_FAILED')
         source.locatorRef = stored.locatorRef
         source.digest = digest

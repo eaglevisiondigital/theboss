@@ -5,7 +5,7 @@ import { envelope, validateGame } from './contracts.mjs'
 import { family, scorekeeper } from './fixture.mjs'
 import { createPostGamePreviewHost, processPostGame } from './post-game.mjs'
 import { renderSyntheticScoreboard, SCOREBOARD_REGIONS, syntheticScoreboardTruth } from './test-media-scoreboard.mjs'
-import { compareAccuracy, syntheticStatBook } from './accuracy.mjs'
+import { gradePostGame, syntheticStatBook } from './accuracy.mjs'
 import { createReviewService } from './review.mjs'
 import { renderSyntheticShotVideo, syntheticShotVideoOptions } from './shot-preview-fixture.mjs'
 
@@ -64,7 +64,8 @@ function reviewDemo(game, runId, draftEvents, anchors, humanEvents) {
     Object.fromEntries(official.boxScore.rows.filter(row => row.kind === 'team').map(row => [row.side, row.points])),
     expectedFinalScore,
   )
-  return { audit, beforeCertification: before, official }
+  const reviewedEvents = service.readEventPage(scorekeeper, scope, runId).events
+  return { audit, beforeCertification: before, official, reviewedEvents }
 }
 
 async function writeJson(directory, filename, value) {
@@ -98,13 +99,22 @@ export async function runPreview(output) {
   assert(anchors.length > 0, 'OCR must read the attached video')
   const comparison = { game, draftEvents, draftAnchors: anchors,
     humanEvents: book.humanEvents, humanAnchors: syntheticScoreboardTruth(game) }
-  const accuracy = compareAccuracy(comparison)
+  const startedReview = performance.now()
   const review = reviewDemo(game, runId, draftEvents, anchors, book.humanEvents)
+  const activeReviewMs = performance.now() - startedReview
+  const gradingInput = { run, official: review.official, reviewedEvents: review.reviewedEvents,
+    activeReviewMs, reference: { basis: 'synthetic_fixture', humanEvents: comparison.humanEvents,
+      humanAnchors: comparison.humanAnchors } }
+  const grading = gradePostGame(gradingInput)
+  const accuracy = grading.reference
   const record = { evidence: 'rendered synthetic basketball video', game, runId, expectedFinalScore,
-    anchors, draftEvents, ...review, accuracy, realFilm: 'Accuracy awaits Calvary game film.' }
+    anchors, draftEvents, ...review, grading, timingBasis: 'scripted synthetic review',
+    accuracy, realFilm: 'Accuracy awaits Calvary game film and stat book.' }
   await writeJson(output, 'review-run.json', run)
   await writeJson(output, 'comparison.json', comparison)
   await writeJson(output, 'accuracy.json', accuracy)
+  await writeJson(output, 'graded-review-input.json', gradingInput)
+  await writeJson(output, 'graded-review.json', grading)
   await writeJson(output, 'demo-run.json', record)
   console.log(JSON.stringify({ runId, gameId: game.gameId, gameRevision: game.gameRevision,
     anchors: anchors.length, draftEvents: draftEvents.length, reviewActions: review.audit.map(entry => entry.action),
