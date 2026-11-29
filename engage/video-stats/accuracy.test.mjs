@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { compareAccuracy, syntheticAccuracyInput } from './accuracy.mjs'
+
+test('frozen synthetic fixture agrees with the independently authored shot and score book', () => {
+  const report = compareAccuracy(syntheticAccuracyInput())
+  assert.deepEqual([report.attempts.matched, report.makes.matched, report.scoreSync.matched], [4, 3, 1])
+  for (const category of ['attempts', 'makes', 'scoreSync']) {
+    assert.equal(report[category].agreement, 1)
+  }
+})
+
+test('one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings', () => {
+  const input = syntheticAccuracyInput()
+  input.draftEvents[0].outcome = 'missed'
+  input.draftEvents.push({ ...input.draftEvents[1], eventId: 'duplicate' })
+  input.draftAnchors[0].homeScore++
+  const { attempts, makes, scoreSync } = compareAccuracy(input)
+  assert.deepEqual([attempts.matched, attempts.falsePositives, attempts.falseNegatives], [4, 1, 0])
+  assert.deepEqual([makes.matched, makes.falsePositives, makes.falseNegatives], [2, 0, 1])
+  assert.deepEqual([scoreSync.matched, scoreSync.falsePositives, scoreSync.falseNegatives], [0, 1, 1])
+})
+
+test('timestamp tolerance is inclusive and matching reassigns competing candidates', () => {
+  const input = syntheticAccuracyInput()
+  const draft = input.draftEvents[0]
+  const human = input.humanEvents[0]
+  input.draftEvents = [{ ...draft, mediaMs: 3100 }, { ...draft, mediaMs: 2900, eventId: 'other' }]
+  input.humanEvents = [human, { ...human, mediaMs: 3200, eventId: 'other-human' }]
+  assert.equal(compareAccuracy(input, { shotToleranceMs: 100 }).attempts.matched, 2)
+  assert.equal(compareAccuracy(input, { shotToleranceMs: 99 }).attempts.matched, 0)
+})
+
+test('bad scope and empty observations have explicit outcomes', () => {
+  const input = syntheticAccuracyInput()
+  input.draftAnchors = []
+  input.humanAnchors = []
+  assert.equal(compareAccuracy(input).scoreSync.agreement, null)
+  input.draftEvents[0].organizationId = 'other-org'
+  assert.throws(() => compareAccuracy(input), /ACCURACY_GAME_SCOPE_MISMATCH/)
+})
