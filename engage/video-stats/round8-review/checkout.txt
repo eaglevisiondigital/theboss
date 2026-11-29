@@ -1,0 +1,92 @@
++ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ git ls-remote origin refs/heads/codex/engage-ai-stats-r7-accuracy refs/heads/codex/engage-ai-stats-r7-e2e refs/heads/codex/engage-ai-stats-r7-review refs/heads/codex/engage-ai-stats-r7-acceptance refs/heads/codex/engage-ai-stats-r6-gaps refs/heads/codex/engage-ai-stats-r8-autopsy
+fdc2305dfb932f363737cf82a97497ebd04a5b40	refs/heads/codex/engage-ai-stats-r6-gaps
+83fc7621d5b85937ee00e331e4ec8da80a9eeeb6	refs/heads/codex/engage-ai-stats-r7-acceptance
+17883573dbd3cebb58fd619fadcd9dcaf021327a	refs/heads/codex/engage-ai-stats-r7-accuracy
+bdb298577da1af873762e5dc72be83cc0c98244b	refs/heads/codex/engage-ai-stats-r7-e2e
+f303ae37c010031304d201a5323ac6c126e5976e	refs/heads/codex/engage-ai-stats-r7-review
+947b6bebe7007764188b7adc208cf28a34d6ffd5	refs/heads/codex/engage-ai-stats-r8-autopsy
++ git rev-parse HEAD
+17883573dbd3cebb58fd619fadcd9dcaf021327a
++ git ls-tree -r --name-only f303ae3 engage/video-stats/round7-review
+engage/video-stats/round7-review/README.md
+engage/video-stats/round7-review/checkout.txt
+engage/video-stats/round7-review/component.txt
+engage/video-stats/round7-review/integrated.txt
++ git ls-tree -r --name-only 83fc762 engage/video-stats/round7-acceptance
+engage/video-stats/round7-acceptance/README.md
+engage/video-stats/round7-acceptance/local-proof.txt
+engage/video-stats/round7-acceptance/opaque-jersey.mjs
+engage/video-stats/round7-acceptance/opaque-jersey.txt
++ git grep -in -E 'netlify|CONNECT|production replay|https?://' f303ae3 -- engage/video-stats/round7-review
+f303ae3:engage/video-stats/round7-review/README.md:11:[R7-1 classification table](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#classification-table)
+f303ae3:engage/video-stats/round7-review/checkout.txt:2:origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+f303ae3:engage/video-stats/round7-review/checkout.txt:3:origin	https://github.com/eaglevisiondigital/theboss.git (push)
+f303ae3:engage/video-stats/round7-review/integrated.txt:11:✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (8.45235ms)
+f303ae3:engage/video-stats/round7-review/integrated.txt:13:✔ only accepts ready recordings under the connected YouTube channel (2.033223ms)
++ git grep -in -E 'netlify|CONNECT|production replay|https?://' 83fc762 -- engage/video-stats/round7-acceptance/README.md
+83fc762:engage/video-stats/round7-acceptance/README.md:5:The branch starts at the GitHub-verified Round 6 tested line `1ea13c1482c19869ff7dbcd9105487b1dfadb55d`. The landed R7-1 classification at `db21fb2b169a54389b792ba879fd239de7116f4e` assigns one external dependency to this handoff. The verified autopsy addendum at `72c1c9f922f490334517d9c53e1a1f9834ac1dc4` adds a Shots acceptance defect. [Round 6 pipeline receipt](https://github.com/eaglevisiondigital/theboss/blob/2ff9636f3e42cd8ef627868a9cf31c16c83ca21b/engage/video-stats/r6-e2e/pipeline-head.txt) · [Autopsy classification table](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#classification-table)
+83fc762:engage/video-stats/round7-acceptance/README.md:9:**Owner.** The BOSS ecosystem lane owns the connected Engage review host. Architecture ruling 3 assigns app access by organization, team and role. The frozen review service specifies, “The host supplies authenticated principals and trusted team-policy decisions.” The retained R6 gap specifies the connected host's authorized media and durable review state obligations. [Frozen review boundary](https://github.com/eaglevisiondigital/theboss/blob/bbd620f4d197cc66040d37e0eb880a02408990d7/engage/video-stats/review.mjs#L18-L65) · [Round 6 gaps](https://github.com/eaglevisiondigital/theboss/blob/fdc2305dfb932f363737cf82a97497ebd04a5b40/engage/video-stats/round6-gaps/README.md#connected-engage-review-host--remainder)
+83fc762:engage/video-stats/round7-acceptance/README.md:11:**Delivery for acceptance.** Provide a connected Engage development-preview host and a shared basketball post-game test game. The host must resolve authenticated Engage actors, enforce the owning-team scorekeep grant and separate certified-read grant, serve the game's authorized attached stats recording, and persist game/run state atomically. Persistence must retain event and run revisions, audit entries, replay results and immutable certified snapshots across host instances. The test game and fixture actors must permit running the scoped media and review checks under those real host adapters. To close V1, reopen the run in a new host instance, verify the previous revision and audit entries, replay the same command without another mutation, reject a stale command, and confirm the separately authorized official read returns the same certified score and linked clips.
+83fc762:engage/video-stats/round7-acceptance/README.md:13:**Interim local evidence.** The loopback host with configured fixture principals and in-memory review state is a stand-in for the frozen interface. On canonical SYNTHETIC media, the HTTP probe and all six connected browser scenarios exited zero. The media bytes matched the qualified attachment digest. The probe observed these exact results.
+83fc762:engage/video-stats/round7-acceptance/README.md:21:The SYNTHETIC browser run produced a game-keyed certified score of 16–4 at revision 29 with 12 linked clips. A scorekeeper without the separate official grant received HTTP 403 and retained the Draft display. The restart result establishes why the loopback proof leaves real host acceptance open. [Executed commands and full output](local-proof.txt) · [Autopsy host evidence](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#v1-actual-connected-engage-review-authorization-and-durable-records)
+83fc762:engage/video-stats/round7-acceptance/README.md:25:The original check expected `playerId:"a1"` with player calibration removed. The rendered mark consists of five identical `110110` rows. The initial test interpreted the two bars as `00` using the private fixture dictionary, although the footage supplies no independently readable `00`. The frozen event contract permits null when identity is unresolved and requires a populated ID to match the roster for the event side. Architecture ruling 5 requires reading visible jersey numbers and matching them to the roster. The corrected check keeps the calibrated positive control and requires null identity and zero player confidence on every emitted attempt in the same footage without trusted mapping. The calibrated test explicitly supplies the mapping and expects the `a1` event at 5,000 ms with positive confidence. The uncalibrated test must inspect at least one emitted attempt. A second uncalibrated control retains the same unreadable mark, disables the possession prelude and requires null identity and zero player confidence specifically on the 5,000 ms attempt. [Autopsy addendum](https://github.com/eaglevisiondigital/theboss/blob/72c1c9f922f490334517d9c53e1a1f9834ac1dc4/engage/video-stats/round7-autopsy/s1-addendum.md#s1a-optical-identity-demand) · [Frozen event validator](https://github.com/eaglevisiondigital/theboss/blob/bbd620f4d197cc66040d37e0eb880a02408990d7/engage/video-stats/contracts.mjs#L59-L75)
+83fc762:engage/video-stats/round7-acceptance/README.md:34:| Review V1 | **DEPENDENCY NAMED** | Owner, delivery, expected connected-host acceptance and observed stand-in results above. |
+83fc762:engage/video-stats/round7-acceptance/README.md:36:The revised classification identifies zero criterion findings for David. The historical screenshot archive items and general optical tracking remain UNCLASSIFIED in R7-1. The R6 YouTube-link remainder is a separate path from this uploaded-media acceptance item. [Classification and archive evidence](https://github.com/eaglevisiondigital/theboss/tree/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy)
++ git diff --exit-code bbd620f4 -- engage/video-stats/review.mjs engage/video-stats/contracts.mjs
+diff --git a/engage/video-stats/review.mjs b/engage/video-stats/review.mjs
+index 5724c16..813a621 100644
+--- a/engage/video-stats/review.mjs
++++ b/engage/video-stats/review.mjs
+@@ -1,7 +1,9 @@
++import { requireSeparateWatchSource } from './stats-source.mjs'
+ import { envelope, requireCondition, validateAnchor, validateCommand, validateEvent,
+   validateFinalScore, validateGame } from './contracts.mjs'
+ import { completeShot, deriveBoxScore, highlight } from './box-score.mjs'
+ import { syntheticShots } from './synthetic.mjs'
++import { validateImportedEvent } from './imported-events.mjs'
+
+ const copy = structuredClone
+ const key = (...parts) => JSON.stringify(parts)
+@@ -51,9 +53,10 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
+   }
+
+   return {
+-    startRun(actor, input, runId, expectedFinalScore, anchors = []) {
++    startRun(actor, input, runId, expectedFinalScore, anchors = [], draftEvents = undefined) {
+       const game = copy(input)
+       const source = validateGame(game)
++      requireSeparateWatchSource(game, source)
+       const owner = Object.freeze({ ...envelope(game), teamId: source.ownerTeamId })
+       authorize(actor, owner, canScorekeep)
+       validateFinalScore(expectedFinalScore)
+@@ -69,11 +72,22 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
+         requireCondition(gameKey(anchor) === gameKey(game) && !anchorIds.has(anchor.anchorId))
+         anchorIds.add(anchor.anchorId)
+       }
+-      const events = syntheticShots(game, source, runId)
+-      events.forEach(event => validateEvent(event, game, source))
++      const events = draftEvents === undefined ? syntheticShots(game, source, runId) : copy(draftEvents)
++      requireCondition(Array.isArray(events))
++      const eventMap = new Map()
++      for (const event of events) {
++        validateImportedEvent(event, game, source)
++        requireCondition(gameKey(event) === gameKey(game) && event.runId === runId &&
++          event.status === 'pending' && event.origin === 'model' &&
++          !event.flags.includes('team_only') &&
++          (event.playerId === null || !event.flags.some(flag => /ambiguous.*jersey|jersey.*ambiguous/.test(flag))) &&
++          new Set(event.anchorRefs).size === event.anchorRefs.length &&
++          event.anchorRefs.every(id => anchorIds.has(id)) && !eventMap.has(event.eventId))
++        eventMap.set(event.eventId, event)
++      }
+       state.runs.set(runId, { game, source, runId, revision: 1,
+         expectedFinalScore: copy(expectedFinalScore), lastCertifiedRevision: null,
+-        anchors: anchorList, anchorIds, audit: [], events: new Map(events.map(e => [e.eventId, e])) })
++        anchors: anchorList, anchorIds, audit: [], events: eventMap })
+       games.set(gameKey(game), state)
+       return { ...envelope(game), runId, revision: 1 }
+     },
++ sha256sum /workspace/work/r8-autopsy-material/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r8-autopsy-material/synthetic-game.mp4
