@@ -1,0 +1,334 @@
+.discounts-frame {
+  --discounts-orange: #c63b00;
+  --discounts-ink: #161411;
+  --discounts-bg: #f6f4f1;
+  color: var(--discounts-ink);
+  background: var(--discounts-bg);
+  border-radius: 20px;
+  overflow: clip;
+}
+
+.discounts-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: linear-gradient(125deg, #e44a00, #a62e00);
+  color: #fff;
+}
+
+.discounts-header > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: inherit;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: .72rem;
+  letter-spacing: .18em;
+}
+
+.discounts-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .55rem;
+  color: inherit;
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: clamp(.9rem, 4.5vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.discounts-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: .4em;
+}
+
+.discounts-brand small {
+  display: block;
+  margin-top: .3rem;
+  font-size: .50em;
+  font-weight: 600;
+  letter-spacing: .33em;
+  text-align: center;
+}
+
+.discounts-menu {
+  position: relative;
+  margin: 0;
+  z-index: 2;
+}
+
+.discounts-menu summary,
+.discounts-search {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.discounts-menu summary::-webkit-details-marker { display: none; }
+
+.discounts-menu > div {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  min-width: 170px;
+  padding: .5rem;
+  border-radius: .5rem;
+  background: white;
+  box-shadow: 0 4px 15px #0002;
+  color: var(--discounts-ink);
+}
+
+.discounts-menu > div a,
+.discounts-menu > div button {
+  display: block;
+  padding: .55rem;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+}
+
+.discounts-content {
+  padding: 14px 14px 24px;
+}
+
+.discounts-frame :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.discounts-frame svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.discounts-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: white;
+  border-top: 1px solid #e4ddd6;
+}
+
+.discounts-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-height: 60px;
+  padding: .35rem 0;
+  color: #35302b;
+  text-decoration: none;
+  font-size: clamp(.65rem, 2.8vw, .875rem);
+}
+
+.discounts-bottom-nav a[aria-current="page"] {
+  color: var(--discounts-orange);
+  font-weight: 800;
+}
+
+.discounts-featured,
+.discounts-deal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 14px #3d200919;
+  color: var(--discounts-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.discounts-featured {
+  min-height: 200px;
+  justify-content: center;
+  padding: clamp(.85rem, 4vw, 1.8rem);
+  border: 5px solid white;
+  background: linear-gradient(125deg, white 60%, #fff0e5);
+}
+
+.discounts-featured-label,
+.discounts-browse-link {
+  border-radius: 999px;
+  background: var(--discounts-orange);
+  color: white;
+  padding: .5rem .75rem;
+  text-transform: uppercase;
+  font-size: .68rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.discounts-featured b,
+.discounts-deal b {
+  color: var(--discounts-orange);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.discounts-featured b { font-size: clamp(1.5rem, 7vw, 3rem); }
+.discounts-deal b { font-size: clamp(.9rem, 3.4vw, 1.35rem); }
+
+.discounts-unlimited {
+  display: flex;
+  gap: .3em;
+  align-items: center;
+  padding: .2rem .35rem;
+  border-radius: 6px;
+  background: #f3f0ed;
+  font-size: .64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.discounts-unlimited > span { font-size: 1.4em; }
+
+.discounts-more-heading,
+.discounts-browse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.discounts-more-heading h2,
+.discounts-browse h2 {
+  margin: 0;
+  font-size: clamp(.95rem, 3.5vw, 1.35rem);
+}
+
+.discounts-more-heading {
+  margin: 1.15rem 0 .6rem;
+}
+
+.discounts-more-heading a {
+  flex: none;
+  color: var(--discounts-orange);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.discounts-deal-grid {
+  display: grid;
+  gap: .45rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.discounts-deal {
+  padding: .55rem;
+  font-size: .8rem;
+}
+
+.discounts-browse {
+  margin-top: 1rem;
+  padding: .8rem;
+  border-radius: 12px;
+  border-inline-start: 5px solid var(--discounts-orange);
+  background: white;
+}
+
+.discounts-browse p {
+  margin: .2rem 0 0;
+  font-size: .8rem;
+}
+
+.discounts-browse-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  flex: none;
+}
+
+.discounts-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .authenticated-page > .app-main:has(.discounts-frame) {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .discounts-frame {
+    border-radius: 0;
+  }
+
+  .discounts-content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .discounts-bottom-nav {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.discounts-market {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.discounts-market label {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.discounts-market select {
+  min-height: 44px;
+  width: 100%;
+}
+
+.discounts-market button {
+  border: 0;
+  cursor: pointer;
+}
+
+.discounts-frame .discount-form .button-primary,
+.discounts-frame .merchant-form .button-primary,
+.discounts-frame .discounts-content > section > .button-primary {
+  background: var(--discounts-orange);
+  border-color: var(--discounts-orange);
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .authenticated-page:has(> .app-main .discounts-frame) > .app-header,
+  .authenticated-page:has(> .app-main .discounts-frame) > .app-footer {
+    display: none;
+  }
+}
