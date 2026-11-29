@@ -54,6 +54,7 @@ async function readCommand(request) {
 
 export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, principals }) {
   const { game, runId, expectedFinalScore, anchors, draftEvents } = run
+  requireCondition(Array.isArray(anchors) && Array.isArray(draftEvents))
   const source = validateGame(game)
   const scope = envelope(game)
   const owner = { ...scope, teamId: source.ownerTeamId }
@@ -158,6 +159,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const configPath = resolve(process.argv[2] ?? '')
   try {
     const config = JSON.parse(await readFile(configPath, 'utf8'))
+    const port = config.port ?? 8765
+    requireCondition(Number.isInteger(port) && port >= 0 && port <= 65535, 'INVALID_PREVIEW_PORT')
     const here = dirname(configPath)
     const readJSON = async path => JSON.parse(await readFile(resolve(here, path), 'utf8'))
     const { server } = await createLocalReviewHost({
@@ -166,7 +169,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       mediaPath: config.mediaPath && resolve(here, config.mediaPath),
       principals: config.principals,
     })
-    server.listen(config.port ?? 8765, '127.0.0.1', () => {
+    server.listen(port, '127.0.0.1', () => {
       console.log('Boss Stats development review preview at http://127.0.0.1:' + server.address().port)
     })
   } catch (error) {
