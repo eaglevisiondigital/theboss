@@ -26,6 +26,7 @@
 .swatch {
   display: grid;
   place-items: center;
+  width: 100%;
   min-height: 210px;
   aspect-ratio: 2 / 1;
   background: #171916;
