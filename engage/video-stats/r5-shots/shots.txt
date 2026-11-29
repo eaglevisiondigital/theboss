@@ -1,0 +1,17 @@
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (386.247359ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (164.006481ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (86.949143ms)
+✔ separates two shots when the tracked ball stays visible between attempts (74.089518ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (1018.868082ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (5.862951ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (108.81787ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (4642.945587ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (77.763818ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6685.028704
