@@ -1,0 +1,11 @@
+211fd379ad06e35b69a7588b117e16c1097127bd
+curl: (56) CONNECT tunnel failed, response 403
+https://www.youtube.com/watch?v=KQhC5yYb-7U HTTP 000
+curl: (56) CONNECT tunnel failed, response 403
+https://www.youtube.com/iframe_api HTTP 000
+curl: (56) CONNECT tunnel failed, response 403
+https://www.googleapis.com/youtube/v3/videos HTTP 000
+{"step":"real sample metadata","code":"YOUTUBE_LOOKUP_UNAVAILABLE"}
+{"step":"default host decoder boundary","code":"STATS_MEDIA_UNAVAILABLE"}
+{"step":"synthetic provider metadata and local decoder","gameId":"r4-youtube-probe","locatorRef":"abcDEF12345","events":15,"anchors":48}
+{"step":"real review playback","sampleId":"KQhC5yYb-7U","status":"YouTube could not be loaded.","network":[{"url":"https://www.youtube.com/iframe_api","error":"net::ERR_TUNNEL_CONNECTION_FAILED"}],"playbackEstablished":false}

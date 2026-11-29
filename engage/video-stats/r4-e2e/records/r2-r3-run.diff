@@ -1,0 +1,38 @@
+--- r2-run.json
++++ r3-run.json
+@@ -771,7 +771,7 @@
+         "detection": 0.77875,
+         "outcome": 0.77875,
+         "player": 0,
+-        "value": 0.77875
++        "value": 0
+       },
+       "eventId": "draft-shot-9000",
+       "eventRevision": 1,
+@@ -889,7 +889,7 @@
+         "detection": 0.77875,
+         "outcome": 0.77875,
+         "player": 0,
+-        "value": 0.77875
++        "value": 0
+       },
+       "eventId": "draft-shot-21000",
+       "eventRevision": 1,
+@@ -978,7 +978,7 @@
+         "detection": 0.778375,
+         "outcome": 0.778375,
+         "player": 0,
+-        "value": 0.778375
++        "value": 0
+       },
+       "eventId": "draft-shot-33000",
+       "eventRevision": 1,
+@@ -1096,7 +1096,7 @@
+         "detection": 0.778375,
+         "outcome": 0.778375,
+         "player": 0,
+-        "value": 0.778375
++        "value": 0
+       },
+       "eventId": "draft-shot-45000",
+       "eventRevision": 1,

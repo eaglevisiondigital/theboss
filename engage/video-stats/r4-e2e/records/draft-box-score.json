@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "organizationId": "demo-org",
+  "gameId": "r2-full-synthetic-game",
+  "runId": "r4-full-synthetic",
+  "revision": 1,
+  "state": "draft",
+  "rows": [
+    {
+      "kind": "team",
+      "side": "home",
+      "playerId": null,
+      "FGM": 8,
+      "FGA": 8,
+      "3PM": 0,
+      "3PA": 0,
+      "FTM": 0,
+      "FTA": 0,
+      "points": 16
+    },
+    {
+      "kind": "team",
+      "side": "away",
+      "playerId": null,
+      "FGM": 0,
+      "FGA": 4,
+      "3PM": 0,
+      "3PA": 4,
+      "FTM": 4,
+      "FTA": 4,
+      "points": 4
+    },
+    {
+      "kind": "player",
+      "side": "away",
+      "playerId": "a1",
+      "FGM": 0,
+      "FGA": 4,
+      "3PM": 0,
+      "3PA": 4,
+      "FTM": 4,
+      "FTA": 4,
+      "points": 4
+    }
+  ],
+  "reviewNeeded": true,
+  "certifiedAt": null,
+  "certifiedBy": null
+}
