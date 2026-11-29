@@ -1,0 +1,14 @@
+$ for head in da777a8 50c19f9 4821675 4e03c62 dff91ef; do git ls-tree -r --name-only "$head" -- engage/video-stats | rg -i "\\.(png|jpe?g|webp|gif|avif|bmp|tiff?)$"; done
+da777a8
+image-search exit=1
+50c19f9
+image-search exit=1
+4821675
+image-search exit=1
+4e03c62
+image-search exit=1
+dff91ef
+image-search exit=1
+$ git log --all --format="%h %s" -- engage/video-stats
+4821675 Record the Round 4 Boss Stats synthetic post-game run
+50c19f9 Record Boss Stats Round 4 remediation evidence and remaining boundaries
