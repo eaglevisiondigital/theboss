@@ -144,9 +144,18 @@ export function createCalibratedPlayerObserver(calibration, height) {
         reset: contradiction, trackId: prior?.trackId ?? String(++nextTrackId) }
     })
     tracks = [...recent.filter(track => !retired.has(track)), ...players]
-    const nearby = ball ? players.filter(player =>
+    if (!ball) {
+      // A missing ball sample is unknown. Retain only the prior observation and
+      // require a unique, spatially consistent sighting before using it again.
+      const track = tracks.find(track => track.trackId === possession?.trackId)
+      if (possession && (!track || track.reset || mediaMs - possession.mediaMs > possessionGapMs)) {
+        possession = null
+      }
+      return { players }
+    }
+    const nearby = players.filter(player =>
       Math.abs(player.x - ball.x) <= player.width * 0.7 &&
-      ball.y >= player.y - player.width && ball.y <= player.y + player.width / 2) : []
+      ball.y >= player.y - player.width && ball.y <= player.y + player.width / 2)
     if (nearby.length !== 1) {
       possession = null
       return { players }
@@ -157,8 +166,9 @@ export function createCalibratedPlayerObserver(calibration, height) {
       mediaMs - possession.mediaMs <= possessionGapMs &&
       Math.hypot(relativeBall.x - possession.x, relativeBall.y - possession.y) <= player.width / 2
     const startMs = continuous ? possession.startMs : mediaMs
-    possession = { ...relativeBall, trackId: player.trackId, mediaMs, startMs }
-    if (mediaMs - startMs < minPossessionMs) return { players }
+    const samples = continuous ? possession.samples + 1 : 1
+    possession = { ...relativeBall, trackId: player.trackId, mediaMs, startMs, samples }
+    if (samples < 3 || mediaMs - startMs < minPossessionMs) return { players }
     return { players, release: {
       trackId: player.trackId, side: player.side, floorX: player.x, floorY: player.bottom, possession: true,
     } }
