@@ -467,8 +467,14 @@ async function attachMedia(media) {
         mediaReady = coversStatsSegment(youtube.getDuration())
         seek(pendingSeek ?? run.source.segment.startMs)
       },
+      onStateChange: ({ target }) => {
+        if (generation !== mediaGeneration || !youtubeReady) return
+        mediaReady = coversStatsSegment(target.getDuration())
+        if (!mediaReady) byId('coverage').checked = false
+      },
       onError: () => {
         if (generation !== mediaGeneration) return
+        youtubeReady = false
         mediaReady = false
         byId('coverage').checked = false
         status.textContent = 'The attached YouTube video could not be played.'
