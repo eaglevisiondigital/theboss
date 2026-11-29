@@ -139,8 +139,9 @@ select pg_temp.proof('promotion retained in attendance history', exists (
     and snapshot->>'reason_code' = 'automatic_waitlist_promotion'));
 set local role authenticated;
 select pg_temp.actor('admin');
-select public.boss_attendance_mutate(jsonb_set(pg_temp.rsvp('player2','attending',0),'{operation}','"checkin.set"') #- '{input,status}'
-  || jsonb_build_object('input', (pg_temp.rsvp('player2','attending',0)->'input' - 'status') || '{"state":"checked_in"}'::jsonb), pg_temp.id('checkin'));
+select public.boss_attendance_mutate(jsonb_build_object('operation', 'checkin.set',
+  'input', ((pg_temp.rsvp('player2','attending',0)->'input') - 'status') || '{"state":"checked_in"}'::jsonb),
+  pg_temp.id('checkin'));
 select public.boss_engage_team_mutate(pg_temp.id('team'), jsonb_build_object('operation','poll.close','poll_id',pg_temp.id('poll')));
 select public.boss_calendar_mutate(pg_temp.event_command('event.update', 0, 'scheduled', true) ||
   jsonb_build_object('input', (pg_temp.event_command('event.update', 1, 'scheduled', true)->'input') ||
