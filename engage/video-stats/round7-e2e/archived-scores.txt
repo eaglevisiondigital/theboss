@@ -1,0 +1,49 @@
++ cd /workspace/theboss
++ for spec in '11e69769 r2-e2e/records' '3fad35d2 r3-e2e/records' 'aee5b772 r5-e2e/records' '2ff9636f r6-e2e'
++ read -r commit round
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r2-e2e/records draft-box-score
+SYNTHETIC r2-e2e/records draft-box-score + git show 11e69769:engage/video-stats/r2-e2e/records/draft-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":3}
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r2-e2e/records confirmed-box-score
+SYNTHETIC r2-e2e/records confirmed-box-score + git show 11e69769:engage/video-stats/r2-e2e/records/confirmed-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}
++ for spec in '11e69769 r2-e2e/records' '3fad35d2 r3-e2e/records' 'aee5b772 r5-e2e/records' '2ff9636f r6-e2e'
++ read -r commit round
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r3-e2e/records draft-box-score
+SYNTHETIC r3-e2e/records draft-box-score + git show 3fad35d2:engage/video-stats/r3-e2e/records/draft-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":3}
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r3-e2e/records confirmed-box-score
+SYNTHETIC r3-e2e/records confirmed-box-score + git show 3fad35d2:engage/video-stats/r3-e2e/records/confirmed-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}
++ for spec in '11e69769 r2-e2e/records' '3fad35d2 r3-e2e/records' 'aee5b772 r5-e2e/records' '2ff9636f r6-e2e'
++ read -r commit round
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r5-e2e/records draft-box-score
+SYNTHETIC r5-e2e/records draft-box-score + git show aee5b772:engage/video-stats/r5-e2e/records/draft-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r5-e2e/records confirmed-box-score
+SYNTHETIC r5-e2e/records confirmed-box-score + git show aee5b772:engage/video-stats/r5-e2e/records/confirmed-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}
++ for spec in '11e69769 r2-e2e/records' '3fad35d2 r3-e2e/records' 'aee5b772 r5-e2e/records' '2ff9636f r6-e2e'
++ read -r commit round
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r6-e2e draft-box-score
+SYNTHETIC r6-e2e draft-box-score + git show 2ff9636f:engage/video-stats/r6-e2e/draft-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}
++ for name in draft-box-score confirmed-box-score
++ printf 'SYNTHETIC %s %s ' r6-e2e confirmed-box-score
+SYNTHETIC r6-e2e confirmed-box-score + git show 2ff9636f:engage/video-stats/r6-e2e/confirmed-box-score.json
++ jq -c '(.boxScore // .).rows | map(select(.kind == "team") | {key: .side, value: .points}) | from_entries'
+{"home":16,"away":4}

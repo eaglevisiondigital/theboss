@@ -1,0 +1,184 @@
++ pipeline=/workspace/work/r7-e2e-pipeline
++ harness=/workspace/work/r7-e2e-harness/engage/video-stats
++ renderer=/workspace/work/r7-e2e-renderer
++ output=/workspace/work/r7-e2e-closing
++ git -C /workspace/work/r7-e2e-pipeline rev-parse HEAD
+17883573dbd3cebb58fd619fadcd9dcaf021327a
+++ git -C /workspace/work/r7-e2e-pipeline status --porcelain
++ test -z ''
++ git -C /workspace/work/r7-e2e-harness/engage/video-stats rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/r7-e2e-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
++ node --version
+v24.22.3
++ ffmpeg -version
++ sed -n 1p
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ ffprobe -version
++ sed -n 1p
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ /usr/bin/chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ export PLAYWRIGHT_MODULE=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs
++ PLAYWRIGHT_MODULE=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs
++ mkdir /workspace/work/r7-e2e-closing
++ BOSS_RUN_ID=r7-full-synthetic
++ node /workspace/work/r7-e2e-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/r7-e2e-pipeline /workspace/work/r7-e2e-closing /workspace/work/r7-e2e-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ printf '%s  %s\n' deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd /workspace/work/r7-e2e-closing/synthetic-game.mp4
++ sha256sum -c
+/workspace/work/r7-e2e-closing/synthetic-game.mp4: OK
++ sha256sum /workspace/work/r7-e2e-closing/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r7-e2e-closing/synthetic-game.mp4
++ node /workspace/work/r7-e2e-harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/r7-e2e-pipeline /workspace/work/r7-e2e-closing
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51402,"officialScore":{"home":16,"away":4}}
++ node /workspace/work/r7-e2e-harness/engage/video-stats/r5-e2e/summarize.mjs /workspace/work/r7-e2e-closing
++ cat /workspace/work/r7-e2e-closing/summary.json
+{
+  "evidence": "SYNTHETIC",
+  "scores": {
+    "expected": {
+      "home": 16,
+      "away": 4
+    },
+    "draft": {
+      "home": 16,
+      "away": 4
+    },
+    "confirmed": {
+      "home": 16,
+      "away": 4
+    },
+    "draftMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusDraft": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  "coverage": {
+    "matched": 12,
+    "total": 12,
+    "recall": 1,
+    "missedEventIds": []
+  },
+  "ocr": {
+    "confidence": {
+      "count": 48,
+      "min": 0.88162994,
+      "median": 0.9618940699999999,
+      "max": 0.9655699900000001
+    },
+    "generatedAnchorMatches": 48,
+    "generatedAnchorCount": 48
+  },
+  "unattributed": [
+    {
+      "eventId": "draft-shot-3000",
+      "mediaMs": 3000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-9000",
+      "mediaMs": 9000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-15000",
+      "mediaMs": 15000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-21000",
+      "mediaMs": 21000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-27000",
+      "mediaMs": 27000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-33000",
+      "mediaMs": 33000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-39000",
+      "mediaMs": 39000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ],
+      "origin": "model"
+    },
+    {
+      "eventId": "draft-shot-45000",
+      "mediaMs": 45000,
+      "side": "home",
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ],
+      "origin": "model"
+    }
+  ],
+  "activeReviewMs": 51402,
+  "draftOnly": [],
+  "certifiedOnly": [],
+  "equivalentReplacements": [
+    {
+      "draftEventId": "draft-shot-5000",
+      "certifiedEventId": "3367db6e-004c-4122-8e01-4271ac7ea406",
+      "mediaMs": 5000,
+      "period": 1,
+      "clockRemainingMs": 246000,
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed"
+    }
+  ]
+}

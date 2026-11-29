@@ -1,0 +1,10 @@
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r7-*
+83fc7621d5b85937ee00e331e4ec8da80a9eeeb6	refs/heads/codex/engage-ai-stats-r7-acceptance
+17883573dbd3cebb58fd619fadcd9dcaf021327a	refs/heads/codex/engage-ai-stats-r7-accuracy
+72c1c9f922f490334517d9c53e1a1f9834ac1dc4	refs/heads/codex/engage-ai-stats-r7-autopsy
+f303ae37c010031304d201a5323ac6c126e5976e	refs/heads/codex/engage-ai-stats-r7-review
+72a82aa731b2a6692f6050ccf3d26741a3833036	refs/heads/codex/engage-ai-stats-r7-shots
+$ git rev-parse HEAD HEAD^
+17883573dbd3cebb58fd619fadcd9dcaf021327a
+29b963865050d9533e018866eed8de6592311155
+$ git status --porcelain
