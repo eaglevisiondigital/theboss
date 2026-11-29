@@ -2,6 +2,7 @@ import { requireCondition } from './contracts.mjs'
 
 const sides = ['home', 'away']
 const trackGapMs = 400
+const confirmedOcclusionGapMs = 600
 const possessionGapMs = 220
 const minPossessionMs = 150
 const digitColumns = 6
@@ -118,19 +119,35 @@ function validateCalibration(calibration, height) {
   'INVALID_PLAYER_CALIBRATION')
 }
 
+function linksToTrack(player, track, mediaMs, previousFrameMs) {
+  if (track.side !== player.side) return false
+  const elapsedMs = mediaMs - track.mediaMs
+  if (track.mediaMs === previousFrameMs) {
+    return elapsedMs <= trackGapMs &&
+      Math.hypot(track.x - player.x, track.y - player.y) <= player.width
+  }
+
+  // After missed sightings, use both the visible number and the motion before
+  // the gap. A plausible position alone cannot distinguish crossing players.
+  return track.agreeing >= 2 && player.jerseyNumber === track.read &&
+    Math.hypot(track.x + track.velocityX * elapsedMs - player.x,
+      track.y + track.velocityY * elapsedMs - player.y) <= player.width
+}
+
 // Opt-in fixed-view color segmentation with calibrated jersey templates.
-// A track carries a confirmed read only through a unique, short association.
 export function createCalibratedPlayerObserver(calibration, height) {
   validateCalibration(calibration, height)
   const templates = Object.entries(calibration.jerseyMasks)
   let nextTrackId = 0
   let tracks = []
+  let previousFrameMs = null
   let possession = null
   return ({ mediaMs, ball, pixels, width }) => {
     const sightings = getSightings(pixels, width, height, calibration, templates)
-    const recent = tracks.filter(track => mediaMs - track.mediaMs <= trackGapMs)
-    const links = sightings.map(player => recent.filter(track => track.side === player.side &&
-      Math.hypot(track.x - player.x, track.y - player.y) <= player.width))
+    const recent = tracks.filter(track => mediaMs - track.mediaMs <=
+      (track.agreeing >= 2 ? confirmedOcclusionGapMs : trackGapMs))
+    const links = sightings.map(player => recent.filter(track =>
+      linksToTrack(player, track, mediaMs, previousFrameMs)))
     const retired = new Set(links.flat())
     const players = sightings.map((player, index) => {
       const [candidate] = links[index]
@@ -139,11 +156,15 @@ export function createCalibratedPlayerObserver(calibration, height) {
       const contradiction = Boolean(prior?.read && player.jerseyNumber && prior.read !== player.jerseyNumber)
       const read = player.jerseyNumber ?? prior?.read
       const agreeing = player.jerseyNumber ? (prior?.read === read ? prior.agreeing + 1 : 1) : prior?.agreeing ?? 0
+      const elapsedMs = prior && !contradiction ? mediaMs - prior.mediaMs : 0
       return { ...player, mediaMs, read, agreeing,
+        velocityX: elapsedMs > 0 ? (player.x - prior.x) / elapsedMs : 0,
+        velocityY: elapsedMs > 0 ? (player.y - prior.y) / elapsedMs : 0,
         confidence: agreeing >= 2 && player.jerseyNumber ? 0.65 : 0,
         reset: contradiction, trackId: prior?.trackId ?? String(++nextTrackId) }
     })
     tracks = [...recent.filter(track => !retired.has(track)), ...players]
+    previousFrameMs = mediaMs
     if (!ball) {
       // A missing ball sample is unknown. Retain only the prior observation and
       // require a unique, spatially consistent sighting before using it again.
