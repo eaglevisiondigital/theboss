@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { requireCondition, validateGame } from './contracts.mjs'
 import { detectDraftShots } from './shot-draft.mjs'
 import { createReleaseTracker } from './shooter-track.mjs'
+import { createMotionShutter } from './motion-shutter.mjs'
 
 const orange = (r, g, b) => r >= 130 && g >= 45 && r - g >= 35 && g - b >= 20 && r - b >= 85
 
@@ -76,11 +77,13 @@ export function trackBallFrames({ frames, width, height, resolveRelease, observe
  * The caller supplies the resolved stats media path and may supply trusted release observations.
  */
 export async function detectDraftShotsFromVideo({ game, runId, path, court, anchors = [],
-  width = 320, height = 180, fps = 12, resolveRelease, observePlayers, isBallColor, ffmpeg = 'ffmpeg' }) {
+  width = 320, height = 180, fps = 12, resolveRelease, observePlayers, isBallColor,
+  motionRegion, onMotionObservation, ffmpeg = 'ffmpeg' }) {
   const { segment } = validateGame(game)
   requireCondition(typeof path === 'string' && path.length > 0 && Number.isSafeInteger(width) &&
     width >= 32 && width <= 1920 && Number.isSafeInteger(height) && height >= 32 && height <= 1080 &&
     Number.isInteger(fps) && fps >= 5 && fps <= 60, 'INVALID_SHOT_DECODER')
+  const observeMotion = motionRegion && createMotionShutter({ width, height, region: motionRegion })
   const decoder = spawn(ffmpeg, ['-nostdin', '-v', 'error', '-ss', String(segment.startMs / 1000),
     '-protocol_whitelist', 'file', '-i', path, '-t', String((segment.endMs - segment.startMs) / 1000), '-an',
     '-vf', 'fps=' + fps + ':start_time=0,scale=' + width + ':' + height,
@@ -106,7 +109,10 @@ export async function detectDraftShotsFromVideo({ game, runId, path, court, anch
         frameIndex++
         if (mediaMs <= segment.endMs) {
           const pixels = pending.subarray(0, frameBytes)
-          const ball = locateBall(pixels, width, height, previous, isBallColor)
+          const movingBall = observeMotion?.(pixels, previous)
+          const colorBall = locateBall(pixels, width, height, previous, isBallColor)
+          const ball = colorBall ?? movingBall ?? null
+          if (!colorBall && movingBall) onMotionObservation?.({ mediaMs, ball: movingBall })
           const release = observe ? observe({ mediaMs, ball, pixels, width, height }) :
             ball ? resolveRelease?.({ mediaMs, ball }) : undefined
           observations.push({ mediaMs, ball, release })
