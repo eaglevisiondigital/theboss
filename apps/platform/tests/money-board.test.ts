@@ -27,6 +27,14 @@ test("real grouped component renders approved controls, net progress and zero pa
 
 test("nonaligned starting amounts never render outside their labeled range",()=>{const data={campaign:{name:"Synthetic",organization_name:"Synthetic",currency:"USD",allow_anonymous:true,allow_fee_cover:false},supporters:[]}as unknown as PublicFundraising;const initial:MoneyBoard={...board,tiles:Array.from({length:50},(_,n)=>({id:`10000000-0000-4000-8000-${String(n+1).padStart(12,"0")}`,ordinal:n+1,amount_minor:2501+n*100,state:"available"as const,display_name:null}))};const html=renderToStaticMarkup(createElement(GroupedMoneyBoard,{initial,data,path}));assert.equal((html.match(/<button class="tile(?: large-amount)?"/g)??[]).length,25);assert.match(html,/\$25\.01–\$49\.01/);assert.doesNotMatch(html,/data-ordinal="26"/);});
 
+test("board projection rejects duplicate ordinals even with different tile IDs and enforces 8–10 minutes", () => {
+ const duplicate = {...board.tiles[0],id:"10000000-0000-4000-8000-000000000002"};
+ assert.equal(safeBoard({...board,tiles:[board.tiles[0],duplicate]}),null);
+ assert.equal(safeCart({...cart,items:[cart.items[0],{...cart.items[0],tile_id:duplicate.id}],subtotal_minor:5002}),null);
+ for (const duration of [480,540,600]) assert.equal(safeBoard({...board,reservation_seconds:duration})?.reservation_seconds,duration);
+ for (const duration of [479,601]) assert.equal(safeBoard({...board,reservation_seconds:duration}),null);
+});
+
 test("Money Board Deals navigation reaches the signed member offers route", () => {
  const data={campaign:{name:"Synthetic",organization_name:"Synthetic",currency:"USD",allow_anonymous:true,allow_fee_cover:false},supporters:[]}as unknown as PublicFundraising;
  const html=renderToStaticMarkup(createElement(GroupedMoneyBoard,{initial:board,data,path}));

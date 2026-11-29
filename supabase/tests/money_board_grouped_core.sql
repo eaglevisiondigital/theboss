@@ -14,6 +14,11 @@ select pg_temp.check('add 5','CART',pg_temp.cart('add',repeat('a',64),jsonb_buil
 select pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(10)));
 select pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(15)));
 select pg_temp.check('aggregate 30 dollars','CART',pg_temp.cart('read',repeat('a',64))->>'subtotal_minor'='3000');
+select pg_temp.check('Spin suggests another tile and creates no hold or claim','SPIN',(
+ select candidate is not null and candidate->>'id' not in (pg_temp.tile(5)::text,pg_temp.tile(10)::text,pg_temp.tile(15)::text)
+ from (select public.boss_money_board_candidate(pg_temp.fpath('share'),array[pg_temp.tile(5),pg_temp.tile(10),pg_temp.tile(15)])->'candidate' candidate) q
+) and public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'reserved_count'='0'
+and public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'claimed_count'='0');
 select pg_temp.check('duplicate add is set semantics','CART',jsonb_array_length(pg_temp.cart('add',repeat('a',64),jsonb_build_object('tile_id',pg_temp.tile(5)))->'items')=3);
 insert into group_results values('reserve',pg_temp.cart('reserve',repeat('a',64),'{}',pg_temp.f('group-reserve-request')));
 select pg_temp.check('group atomically reserved','GROUP',(select data->>'state'='reserved'from group_results where label='reserve'));
@@ -25,6 +30,8 @@ select pg_temp.check('unpaid gross zero','PROGRESS',public.boss_money_board_publ
 select pg_temp.denied('raw guest cart denied','select *from public.money_board_carts','42501');
 select pg_temp.denied('browser cannot ingest paid',format('select boss_private.fundraising_ingest_success(%L::uuid,%L,%L,3000,%L,now())',pg_temp.f('fake'),'synthetic','fake','USD'),'42501');
 reset role;
+select pg_temp.check('Checkout hold is exactly 600 seconds on the default board','GROUP',
+  (select extract(epoch from expires_at-starts_at)=600 from public.money_board_groups));
 select pg_temp.check('three durable single-winner reservations','GROUP',(select count(*)=3 and count(distinct capability_digest)=3 and count(distinct request_id)=3 and count(distinct expires_at)=1 from public.money_board_reservations where tile_id in(pg_temp.tile(5),pg_temp.tile(10),pg_temp.tile(15))));
 select pg_temp.check('no recurring commitment created','CHECKOUT',(select count(*)=0 from public.fundraising_recurring_commitments));
 select pg_temp.check('one intent and prepared checkout','CHECKOUT',(select count(*)=1 from public.money_board_checkout_preparations));

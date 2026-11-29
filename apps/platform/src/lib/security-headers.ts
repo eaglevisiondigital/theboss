@@ -18,3 +18,6 @@ export function applySecurityHeaders<T extends { headers: Headers }>(response: T
   SECURITY_HEADERS.forEach(({ key, value }) => response.headers.set(key, value));
   return response;
 }
+
+// Browsers still require an explicit geolocation grant on the signed Near Me page.
+export const NEAR_ME_PERMISSIONS = "camera=(), microphone=(), geolocation=(self)";
