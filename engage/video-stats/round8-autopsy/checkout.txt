@@ -1,0 +1,65 @@
++ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ git ls-remote --exit-code origin 'refs/heads/codex/engage-ai-stats-r7-*' 'refs/heads/codex/engage-ai-stats-r4-*' refs/heads/codex/engage-ai-stats-phase1-contracts
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/heads/codex/engage-ai-stats-phase1-contracts
+4821675f2ae790d37f8b9529b69bd5310990885f	refs/heads/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c	refs/heads/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d	refs/heads/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff	refs/heads/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c	refs/heads/codex/engage-ai-stats-r4-verification
+83fc7621d5b85937ee00e331e4ec8da80a9eeeb6	refs/heads/codex/engage-ai-stats-r7-acceptance
+17883573dbd3cebb58fd619fadcd9dcaf021327a	refs/heads/codex/engage-ai-stats-r7-accuracy
+72c1c9f922f490334517d9c53e1a1f9834ac1dc4	refs/heads/codex/engage-ai-stats-r7-autopsy
+bdb298577da1af873762e5dc72be83cc0c98244b	refs/heads/codex/engage-ai-stats-r7-e2e
+f303ae37c010031304d201a5323ac6c126e5976e	refs/heads/codex/engage-ai-stats-r7-review
+72a82aa731b2a6692f6050ccf3d26741a3833036	refs/heads/codex/engage-ai-stats-r7-shots
++ git rev-parse HEAD
+17883573dbd3cebb58fd619fadcd9dcaf021327a
++ sha256sum /workspace/attachments/a7b811d5-1f10-42a0-af7b-250834a82a55/BOSS_Basketball_Simulation.html
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/a7b811d5-1f10-42a0-af7b-250834a82a55/BOSS_Basketball_Simulation.html
++ git ls-tree -r --name-only 72c1c9f engage/video-stats/round7-autopsy
+engage/video-stats/round7-autopsy/README.md
+engage/video-stats/round7-autopsy/archive.txt
+engage/video-stats/round7-autopsy/baseline-probe.mjs
+engage/video-stats/round7-autopsy/baseline.txt
+engage/video-stats/round7-autopsy/checkout.txt
+engage/video-stats/round7-autopsy/integrated.txt
+engage/video-stats/round7-autopsy/material.txt
+engage/video-stats/round7-autopsy/optical-controls.mjs
+engage/video-stats/round7-autopsy/optical-controls.txt
+engage/video-stats/round7-autopsy/optical-probe.mjs
+engage/video-stats/round7-autopsy/optical.txt
+engage/video-stats/round7-autopsy/review.txt
+engage/video-stats/round7-autopsy/s1-addendum.md
+engage/video-stats/round7-autopsy/shots.txt
++ for sha in da777a8 50c19f9 4821675 4e03c62 dff91ef
++ git ls-tree -r --name-only da777a8 engage/video-stats
++ rg -i '\.(png|jpe?g|webp|gif|svg|bmp|tiff?|avif)$'
++ echo 'image path search status=1'
+image path search status=1
++ for sha in da777a8 50c19f9 4821675 4e03c62 dff91ef
++ git ls-tree -r --name-only 50c19f9 engage/video-stats
++ rg -i '\.(png|jpe?g|webp|gif|svg|bmp|tiff?|avif)$'
++ echo 'image path search status=1'
+image path search status=1
++ for sha in da777a8 50c19f9 4821675 4e03c62 dff91ef
++ git ls-tree -r --name-only 4821675 engage/video-stats
++ rg -i '\.(png|jpe?g|webp|gif|svg|bmp|tiff?|avif)$'
++ echo 'image path search status=1'
+image path search status=1
++ for sha in da777a8 50c19f9 4821675 4e03c62 dff91ef
++ git ls-tree -r --name-only 4e03c62 engage/video-stats
++ rg -i '\.(png|jpe?g|webp|gif|svg|bmp|tiff?|avif)$'
++ echo 'image path search status=1'
+image path search status=1
++ for sha in da777a8 50c19f9 4821675 4e03c62 dff91ef
++ git ls-tree -r --name-only dff91ef engage/video-stats
++ rg -i '\.(png|jpe?g|webp|gif|svg|bmp|tiff?|avif)$'
++ echo 'image path search status=1'
+image path search status=1
++ git diff --name-status bbd620f4 HEAD -- engage/video-stats/review.mjs
+M	engage/video-stats/review.mjs
++ git diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs engage/video-stats/fixture.mjs engage/video-stats/synthetic.mjs engage/video-stats/ui-fixture.v1.json
++ echo 'frozen file diff status=0'
+frozen file diff status=0

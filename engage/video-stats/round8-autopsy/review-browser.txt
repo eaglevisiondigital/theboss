@@ -1,0 +1,10 @@
++ PLAYWRIGHT_MODULE=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs
++ node engage/video-stats/round6-review/acceptance.mjs /workspace/work/r8-autopsy-material/synthetic-game.mp4 /workspace/work/r8-autopsy-review-captures
+PASS 01-scoped-timestamp {"gameId":"r2-full-synthetic-game","eventId":"draft-shot-3000","requestedMs":3000,"actualMs":3000,"unsigned":401,"wrongTeam":403,"wrongOrg":403,"readerDraft":403,"deniedConnectedFixture":false}
+PASS 02-stale-replay {"writeDenied":403,"replayRevision":2,"auditCount":1,"staleAttemptMutations":0}
+PASS 03-ambiguous-jersey {"eventId":"draft-shot-3000","playerId":null,"flags":["shot_zone_midrange","ambiguous_jersey","team_only"],"status":"confirmed"}
+PASS 04-coverage-gate {"actions":["add","confirm","correct","exclude"],"coverageUncheckedRejected":true,"certifiedSnapshot":null}
+PASS 06-scorekeeper-draft {"status":"Draft · certification recorded","officialSnapshot":null,"certifiedRevision":29,"certifyDisabled":true}
+PASS 05-official-score {"score":{"home":16,"away":4},"revision":29,"clips":12,"readerAuthorized":true,"scorekeeperOnlyOfficial":403,"pageErrors":[]}
++ echo status=0
+status=0
