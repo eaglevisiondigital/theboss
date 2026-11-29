@@ -1,0 +1,10 @@
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/5e86bdd4-4be3-4b27-9a2a-9a69bd8fa390/BOSS_Basketball_Simulation.html
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d	refs/heads/codex/engage-ai-stats-r6-accuracy
+2ff9636f3e42cd8ef627868a9cf31c16c83ca21b	refs/heads/codex/engage-ai-stats-r6-e2e
+fdc2305dfb932f363737cf82a97497ebd04a5b40	refs/heads/codex/engage-ai-stats-r6-gaps
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+ac40467683716b8a4cb841212eb76ef797ca95fc	refs/heads/codex/engage-ai-stats-r6-review
+6d06416b9a96f9717ee8600a746b9da611dbdccc	refs/heads/codex/engage-ai-stats-r6-shots
