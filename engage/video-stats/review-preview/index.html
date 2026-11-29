@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game film review · BOSS Engage</title>
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review-screen.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="brand">BOSS <span>ENGAGE</span></p>
+    <div>
+      <label for="run-file">Open review run (JSON)</label>
+      <input id="run-file" type="file" accept=".json,application/json">
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Game film review</h1>
+        <p id="scope"></p>
+      </div>
+      <p id="game-score" class="game-score"></p>
+    </div>
+    <div class="workspace">
+      <section class="panel film" aria-labelledby="film-title">
+        <h2 id="film-title">Game video</h2>
+        <div id="player">
+          <video id="video" controls playsinline preload="metadata" aria-label="Game video"></video>
+        </div>
+        <div class="film-controls">
+          <label for="media">Open video file</label>
+          <input id="media" type="file" accept="video/*">
+        </div>
+        <p id="playback-status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="events-title">
+        <div class="section-heading">
+          <h2 id="events-title">Shot events</h2>
+          <button type="button" id="add">Add missed event</button>
+        </div>
+        <p id="event-summary"></p>
+        <ol id="events" class="events" aria-label="Shot events by video timestamp"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="edit-title">
+        <h2 id="edit-title">Review event</h2>
+        <p id="event-detail">Select an event to review.</p>
+        <form id="edit" hidden>
+          <div class="fields">
+            <label>Video time (ms) <input name="mediaMs" type="number" min="0" step="1" required></label>
+            <label>Period <input name="period" type="number" min="1" step="1"></label>
+            <label>Clock remaining (ms) <input name="clockRemainingMs" type="number" min="0" step="1"></label>
+            <label><span id="label-side">Team</span>
+              <select aria-labelledby="label-side" name="side"><option value="">Unknown</option><option value="home">Home</option><option value="away">Away</option></select>
+            </label>
+            <label><span id="label-playerId">Player</span> <select aria-labelledby="label-playerId" name="playerId"></select></label>
+            <label><span id="label-value">Shot value</span>
+              <select aria-labelledby="label-value" name="value"><option value="unknown">Unknown</option><option>1</option><option>2</option><option>3</option></select>
+            </label>
+            <label><span id="label-outcome">Outcome</span>
+              <select aria-labelledby="label-outcome" name="outcome"><option value="unknown">Unknown</option><option value="made">Made</option><option value="missed">Missed</option></select>
+            </label>
+            <label class="check"><input name="teamOnly" type="checkbox"> Attribute to team only</label>
+          </div>
+          <label>Review note <input name="reason" type="text"></label>
+          <div class="actions">
+            <button type="submit" id="save">Save correction</button>
+            <button type="submit" name="confirm" class="primary">Confirm event</button>
+            <button type="button" id="exclude">Delete from box score</button>
+          </div>
+        </form>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel box-score" aria-labelledby="box-title">
+        <h2 id="box-title">Box score</h2>
+        <p id="box-status"></p>
+        <div id="score-table"></div>
+        <label class="check"><input type="checkbox" id="coverage"> I reviewed the full video segment</label>
+        <button type="button" id="certify" class="primary">Certify official box score</button>
+        <p id="certification-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
