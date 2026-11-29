@@ -81,9 +81,9 @@ values (pg_temp.id('org'),pg_temp.id('team'),pg_temp.id('child'),pg_temp.id('par
 
 insert into public.guardian_relationships(id,guardian_person_id,dependent_person_id,authority_status,
   verified_at,starts_at,can_manage_profile,can_register,can_sign_waivers,can_view_documents,
-  can_receive_communications,can_send_communications)
+  can_receive_communications,can_send_communications,can_manage_payments)
 select pg_temp.id(p || '-' || child), pg_temp.id(p), pg_temp.id(child), 'active',
-  now() - interval '1 day',now() - interval '1 day',true,true,true,true,true,true
+  now() - interval '1 day',now() - interval '1 day',true,true,true,true,true,true,true
 from (values ('guardian','child'),('representative','child'),('guardian','sibling')) v(p,child);
 insert into public.households(id,name) values (pg_temp.id('household'),'Synthetic household');
 insert into public.household_memberships(household_id,person_id,starts_at,is_primary_contact)
@@ -139,6 +139,10 @@ insert into resources select 'old-verification',id from public.audit_events wher
 select pg_temp.check('quarantine engages on the exact guardian and child',
   boss_private.guardianship_restricted(pg_temp.id('guardian'),pg_temp.id('child'))
   and not boss_private.guardianship_restricted(pg_temp.id('guardian'),pg_temp.id('sibling')));
+select pg_temp.act('guardian');
+select pg_temp.check('registration quarantine leaves shared payment capability checks unchanged',
+  boss_private.registration_guardian(pg_temp.id('participant'),'can_manage_payments')
+  and not boss_private.registration_family_guardian(pg_temp.id('participant'),'can_manage_payments'));
 select pg_temp.check('child roster and Engage authority are removed',
   not boss_private.games_team_related(pg_temp.id('guardian'),pg_temp.id('org'),pg_temp.id('team'),pg_temp.id('child'))
   and not boss_private.athlete_guardian(pg_temp.id('guardian'),pg_temp.id('child'),true)
