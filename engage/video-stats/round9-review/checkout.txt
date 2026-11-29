@@ -1,0 +1,12 @@
+https://github.com/eaglevisiondigital/theboss.git
+4c6b993bd4192ccd524693b130beae219de3e0d8
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+81d99d6797fe47834aae920da39f123d25e7b951	refs/heads/codex/engage-ai-stats-r8-e2e
+c310013d77dce954b88fa01756d943842b7b0103	refs/heads/codex/engage-ai-stats-r9-autopsy
+$ git diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
+Frozen event and box-score files diff exit: 0
+$ git diff --name-status bbd620f4 HEAD -- engage/video-stats/review.mjs
+M	engage/video-stats/review.mjs
+The pre-existing integrated implementation adds watch/stats separation and imported draft validation.
+$ git diff --exit-code 4c6b993b HEAD -- engage/video-stats/review.mjs
+Round 9 Review implementation diff exit: 0
