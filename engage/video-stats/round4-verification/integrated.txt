@@ -1,0 +1,139 @@
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (4.887142ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.69067ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.648607ms)
+✔ bad scope and empty observations have explicit outcomes (1.915075ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.49774ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (1.024784ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.545762ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (2.666667ms)
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (342.028805ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (9.140354ms)
+✔ upload stores bytes and attaches the validated source to the game (13.35022ms)
+✔ only accepts ready recordings under the connected YouTube channel (2.896664ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.680015ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.775248ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.513013ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.93618ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (72.425586ms)
+✔ pipeline refuses a mismatched resolver before analysis (4.984629ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (5.807208ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (1.977669ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.180107ms)
+✔ requires a separate watch source and qualified stats source (3.789728ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (2.268798ms)
+✔ rejects stale revisions and replays commands without a second mutation (1.40079ms)
+✔ gates certification on attribution, coverage and exact reconciliation (2.231721ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.889756ms)
+✔ checked-in UI fixture matches the server outputs (1.156392ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (4002.83142ms)
+✔ interpolates running clocks and skips discontinuities (0.605181ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (351.547894ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (68.615297ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (114.871809ms)
+✔ separates two shots when the tracked ball stays visible between attempts (70.291341ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (672.329189ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (0.897772ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (84.239642ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4328.222157
+{
+  "runId": "lane9-synthetic-preview",
+  "gameId": "demo-game",
+  "gameRevision": 2,
+  "anchors": 11,
+  "draftEvents": 4,
+  "reviewActions": [
+    "correct",
+    "confirm",
+    "exclude",
+    "add",
+    "confirm",
+    "confirm",
+    "correct",
+    "confirm",
+    "certify"
+  ],
+  "official": [
+    {
+      "kind": "team",
+      "side": "home",
+      "playerId": null,
+      "FGM": 2,
+      "FGA": 2,
+      "3PM": 0,
+      "3PA": 0,
+      "FTM": 0,
+      "FTA": 0,
+      "points": 4
+    },
+    {
+      "kind": "team",
+      "side": "away",
+      "playerId": null,
+      "FGM": 0,
+      "FGA": 1,
+      "3PM": 0,
+      "3PA": 1,
+      "FTM": 1,
+      "FTA": 1,
+      "points": 1
+    }
+  ],
+  "accuracy": {
+    "basis": "synthetic_fixture",
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "demo-game",
+    "sourceId": "stats-1",
+    "tolerancesMs": {
+      "shot": 500,
+      "anchor": 500,
+      "clock": 1000
+    },
+    "attempts": {
+      "matched": 4,
+      "draftCount": 4,
+      "humanCount": 4,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "makes": {
+      "matched": 3,
+      "draftCount": 3,
+      "humanCount": 3,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "scoreSync": {
+      "matched": 11,
+      "draftCount": 11,
+      "humanCount": 11,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1,
+      "agreement": 1
+    },
+    "shooterAttribution": {
+      "identifiableMatched": 3,
+      "correct": 2,
+      "accuracy": 0.6666666666666666
+    },
+    "exactAfterReview": {
+      "exact": true,
+      "differences": []
+    }
+  }
+}

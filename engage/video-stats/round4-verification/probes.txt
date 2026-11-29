@@ -1,0 +1,5 @@
+OCR preserves attribution {"playerId":null,"playerConfidence":0,"flags":["ambiguous_jersey"],"anchorRefs":["truth-8"]}
+OCR rejects extra event and confidence keys: INVALID_CONTRACT
+OCR short upward clock remains unset: 450000 -> null -> 450050
+Decoded clip without release/player adapter [[3000,null,0,["shot_zone_midrange","projected_release","unresolved_shooter"]],[5000,null,0,["shot_zone_above_arc_three","projected_release","unresolved_shooter"]],[7000,null,0,["shot_zone_at_rim","projected_release","unresolved_shooter"]],[9000,null,0,["shot_zone_midrange","projected_release","unresolved_shooter"]]]
+Review injected policy rejects family start; recreating service loses prior run: FORBIDDEN
