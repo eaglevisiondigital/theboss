@@ -1,0 +1,224 @@
+{
+  "evidence": "SYNTHETIC",
+  "book": "synthetic-scheduled",
+  "report": {
+    "scoreReconciliation": {
+      "expected": {
+        "home": 16,
+        "away": 4
+      },
+      "draft": {
+        "home": 16,
+        "away": 4
+      },
+      "confirmed": {
+        "home": 16,
+        "away": 4
+      },
+      "draftMinusExpected": {
+        "home": 0,
+        "away": 0
+      },
+      "confirmedMinusExpected": {
+        "home": 0,
+        "away": 0
+      },
+      "confirmedMinusDraft": {
+        "home": 0,
+        "away": 0
+      }
+    },
+    "ocrConfidence": {
+      "count": 48,
+      "min": 0.88162994,
+      "median": 0.9618940699999999,
+      "max": 0.9655699900000001,
+      "values": [
+        0.88162994,
+        0.8912043799999999,
+        0.8912043799999999,
+        0.89043442,
+        0.8912043799999999,
+        0.8912043799999999,
+        0.8912043799999999,
+        0.8912043799999999,
+        0.96405647,
+        0.96380142,
+        0.9500827,
+        0.96247215,
+        0.9592555199999999,
+        0.9587303199999999,
+        0.95818466,
+        0.96444244,
+        0.96405647,
+        0.96380142,
+        0.96325218,
+        0.96380142,
+        0.96444244,
+        0.96444244,
+        0.95780807,
+        0.9602694700000001,
+        0.9602694700000001,
+        0.95608665,
+        0.95672974,
+        0.9613159899999999,
+        0.96281563,
+        0.96281563,
+        0.96281563,
+        0.96281563,
+        0.96431534,
+        0.96431534,
+        0.95769661,
+        0.96049622,
+        0.95717323,
+        0.95725189,
+        0.95706406,
+        0.9655699900000001,
+        0.9655699900000001,
+        0.9655699900000001,
+        0.96553719,
+        0.9655699900000001,
+        0.9642125699999999,
+        0.9655699900000001,
+        0.9589262399999999,
+        0.96335854
+      ]
+    },
+    "unattributedEvents": {
+      "count": 8,
+      "events": [
+        {
+          "eventId": "draft-shot-3000",
+          "mediaMs": 3000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey"
+          ]
+        },
+        {
+          "eventId": "draft-shot-9000",
+          "mediaMs": 9000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter"
+          ]
+        },
+        {
+          "eventId": "draft-shot-15000",
+          "mediaMs": 15000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey"
+          ]
+        },
+        {
+          "eventId": "draft-shot-21000",
+          "mediaMs": 21000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter"
+          ]
+        },
+        {
+          "eventId": "draft-shot-27000",
+          "mediaMs": 27000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey"
+          ]
+        },
+        {
+          "eventId": "draft-shot-33000",
+          "mediaMs": 33000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter"
+          ]
+        },
+        {
+          "eventId": "draft-shot-39000",
+          "mediaMs": 39000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey"
+          ]
+        },
+        {
+          "eventId": "draft-shot-45000",
+          "mediaMs": 45000,
+          "side": "home",
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter"
+          ]
+        }
+      ]
+    },
+    "scoringCoverage": {
+      "matched": 12,
+      "total": 12,
+      "recall": 1,
+      "missedEventIds": []
+    },
+    "activeReviewMs": 51331,
+    "coverageBasis": "synthetic_fixture",
+    "reference": {
+      "basis": "synthetic_fixture",
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "sourceId": "stats-1",
+      "tolerancesMs": {
+        "shot": 500,
+        "anchor": 500,
+        "clock": 1000
+      },
+      "attempts": {
+        "matched": 16,
+        "draftCount": 16,
+        "humanCount": 16,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "agreement": 1
+      },
+      "makes": {
+        "matched": 12,
+        "draftCount": 12,
+        "humanCount": 12,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "agreement": 1
+      },
+      "scoreSync": {
+        "matched": 48,
+        "draftCount": 48,
+        "humanCount": 48,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1,
+        "agreement": 1
+      },
+      "shooterAttribution": {
+        "identifiableMatched": 8,
+        "correct": 8,
+        "accuracy": 1
+      },
+      "exactAfterReview": {
+        "exact": true,
+        "differences": []
+      }
+    }
+  }
+}

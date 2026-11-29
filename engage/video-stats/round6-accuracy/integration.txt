@@ -1,0 +1,72 @@
++ git -C /workspace/work/accuracy remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ for item in shots review
++ git -C /workspace/work/accuracy ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-shots
+6d06416b9a96f9717ee8600a746b9da611dbdccc	refs/heads/codex/engage-ai-stats-r6-shots
++ git -C /workspace/work/accuracy fetch origin codex/engage-ai-stats-r6-shots
+From https://github.com/eaglevisiondigital/theboss
+ * branch            codex/engage-ai-stats-r6-shots -> FETCH_HEAD
++ for item in shots review
++ git -C /workspace/work/accuracy ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-review
+ac40467683716b8a4cb841212eb76ef797ca95fc	refs/heads/codex/engage-ai-stats-r6-review
++ git -C /workspace/work/accuracy fetch origin codex/engage-ai-stats-r6-review
+From https://github.com/eaglevisiondigital/theboss
+ * branch            codex/engage-ai-stats-r6-review -> FETCH_HEAD
++ git -C /workspace/work/accuracy log --reverse --format=%H 55727aba..6d06416b
+4b8f6b470e6395294652e5683cfda85d83421aa8
+6d06416b9a96f9717ee8600a746b9da611dbdccc
++ git -C /workspace/work/accuracy log --reverse --format=%H 55727aba..ac404676
+60d52918e1483e462b7af6afb94acfe3c82ccc62
+ac40467683716b8a4cb841212eb76ef797ca95fc
++ git -C /workspace/work/accuracy cherry-pick -x 55727aba..6d06416b
+[codex/engage-ai-stats-r6-accuracy 404ee19] Preserve corroborated shot possession through brief ball occlusion
+ Date: Sun Nov 29 13:56:29 2026 -0600
+ 3 files changed, 31 insertions(+), 6 deletions(-)
+[codex/engage-ai-stats-r6-accuracy 7973aab] Record Round 6 Boss Stats Shots acceptance and remaining boundaries
+ Date: Sun Nov 29 13:58:28 2026 -0600
+ 9 files changed, 364 insertions(+)
+ create mode 100644 engage/video-stats/r6-shots/README.md
+ create mode 100644 engage/video-stats/r6-shots/acceptance.mjs
+ create mode 100644 engage/video-stats/r6-shots/acceptance.txt
+ create mode 100644 engage/video-stats/r6-shots/ambiguous-jersey-unattributed.png
+ create mode 100644 engage/video-stats/r6-shots/integrated.txt
+ create mode 100644 engage/video-stats/r6-shots/occlusion-before.txt
+ create mode 100644 engage/video-stats/r6-shots/qualified-stats-source.png
+ create mode 100644 engage/video-stats/r6-shots/shots.txt
+ create mode 100644 engage/video-stats/r6-shots/unique-tracked-shooter.png
++ git -C /workspace/work/accuracy cherry-pick -x 55727aba..ac404676
+[codex/engage-ai-stats-r6-accuracy c653fcb] Keep scorekeeper-only review totals labeled as draft
+ Date: Sun Nov 29 13:56:28 2026 -0600
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+[codex/engage-ai-stats-r6-accuracy 115d169] Record Boss Stats Round 6 Review conformance evidence
+ Date: Sun Nov 29 13:57:51 2026 -0600
+ 13 files changed, 351 insertions(+)
+ create mode 100644 engage/video-stats/round6-review/README.md
+ create mode 100644 engage/video-stats/round6-review/acceptance.mjs
+ create mode 100644 engage/video-stats/round6-review/browser.txt
+ create mode 100644 engage/video-stats/round6-review/checkout.txt
+ create mode 100644 engage/video-stats/round6-review/component.txt
+ create mode 100644 engage/video-stats/round6-review/integrated.txt
+ create mode 100644 engage/video-stats/round6-review/material.txt
+ create mode 100644 engage/video-stats/round6-review/screens/01-scoped-timestamp.png
+ create mode 100644 engage/video-stats/round6-review/screens/02-stale-replay.png
+ create mode 100644 engage/video-stats/round6-review/screens/03-ambiguous-jersey.png
+ create mode 100644 engage/video-stats/round6-review/screens/04-coverage-gate.png
+ create mode 100644 engage/video-stats/round6-review/screens/05-official-score.png
+ create mode 100644 engage/video-stats/round6-review/screens/06-scorekeeper-draft.png
++ git -C /workspace/work/accuracy log --reverse '--format=%H %s%n%b' 55727aba..HEAD
+404ee19174463d469a3c357892572a8d7c40591d Preserve corroborated shot possession through brief ball occlusion
+(cherry picked from commit 4b8f6b470e6395294652e5683cfda85d83421aa8)
+
+7973aabd7c6991668af9808e504229bffcb73644 Record Round 6 Boss Stats Shots acceptance and remaining boundaries
+(cherry picked from commit 6d06416b9a96f9717ee8600a746b9da611dbdccc)
+
+c653fcbaae31df2079ba3f60ef5ad8e4e524e055 Keep scorekeeper-only review totals labeled as draft
+(cherry picked from commit 60d52918e1483e462b7af6afb94acfe3c82ccc62)
+
+115d169e1b3d151dd1a78eea8a7c162777942056 Record Boss Stats Round 6 Review conformance evidence
+(cherry picked from commit ac40467683716b8a4cb841212eb76ef797ca95fc)
+
++ git -C /workspace/work/accuracy diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git -C /workspace/work/accuracy ls-remote origin refs/heads/codex/engage-ai-stats-r6-readiness

@@ -1,0 +1,19 @@
++ git -C /workspace/work/accuracy rev-parse HEAD
+115d169e1b3d151dd1a78eea8a7c162777942056
++ git -C /workspace/work/accuracy-harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/accuracy-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
++ git -C /workspace/work/accuracy status --short --untracked-files=no
++ mkdir /workspace/work/r6-accuracy-run
++ BOSS_RUN_ID=r6-accuracy-synthetic
++ node /workspace/work/accuracy-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/accuracy /workspace/work/r6-accuracy-run /workspace/work/accuracy-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ sha256sum /workspace/work/r6-accuracy-run/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r6-accuracy-run/synthetic-game.mp4
++ stat -c '%s bytes' /workspace/work/r6-accuracy-run/synthetic-game.mp4
+79057 bytes
++ node /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/accuracy /workspace/work/r6-accuracy-run
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51331,"officialScore":{"home":16,"away":4}}
++ node /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/summarize.mjs /workspace/work/r6-accuracy-run

@@ -1,0 +1,29 @@
++ for mode in synthetic synthetic-scheduled
++ schedule=()
++ [[ synthetic == synthetic-scheduled ]]
++ node /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/readiness/build-grade-input.mjs synthetic /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/records /workspace/work/r6-accuracy-run/reference-synthetic.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled
++ jq --slurpfile comparison /workspace/work/r6-accuracy-run/reference-synthetic.json --slurpfile official /workspace/work/r6-accuracy-run/confirmed-box-score.json --slurpfile reviewed /workspace/work/r6-accuracy-run/reviewed-events.json --slurpfile timing /workspace/work/r6-accuracy-run/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+        reference:$comparison[0].reference}' /workspace/work/r6-accuracy-run/run.json
++ node /workspace/work/accuracy/engage/video-stats/accuracy.mjs --post-game /workspace/work/r6-accuracy-run/synthetic-input.json
++ jq --arg book synthetic '{evidence:"SYNTHETIC", book:$book, report:.}'
++ jq -c '{evidence,book,activeReviewMs:.report.activeReviewMs,reference:(.report.reference |
+      {attempts,makes,scoreSync,shooterAttribution,exactAfterReview})}' /workspace/work/accuracy/engage/video-stats/round6-accuracy/synthetic-grade.json
+{"evidence":"SYNTHETIC","book":"synthetic","activeReviewMs":51331,"reference":{"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":4,"draftCount":48,"humanCount":16,"falsePositives":44,"falseNegatives":12,"precision":0.08333333333333333,"recall":0.25,"agreement":0.125},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}}
++ for mode in synthetic synthetic-scheduled
++ schedule=()
++ [[ synthetic-scheduled == synthetic-scheduled ]]
++ schedule+=("$reference/truth.json")
++ node /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/readiness/build-grade-input.mjs synthetic-scheduled /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/records /workspace/work/r6-accuracy-run/reference-synthetic-scheduled.json /workspace/work/accuracy-harness/engage/video-stats/r5-e2e/records/truth.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled using certified events and fixture-authored scheduled anchors
++ jq --slurpfile comparison /workspace/work/r6-accuracy-run/reference-synthetic-scheduled.json --slurpfile official /workspace/work/r6-accuracy-run/confirmed-box-score.json --slurpfile reviewed /workspace/work/r6-accuracy-run/reviewed-events.json --slurpfile timing /workspace/work/r6-accuracy-run/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+        reference:$comparison[0].reference}' /workspace/work/r6-accuracy-run/run.json
++ node /workspace/work/accuracy/engage/video-stats/accuracy.mjs --post-game /workspace/work/r6-accuracy-run/synthetic-scheduled-input.json
++ jq --arg book synthetic-scheduled '{evidence:"SYNTHETIC", book:$book, report:.}'
++ jq -c '{evidence,book,activeReviewMs:.report.activeReviewMs,reference:(.report.reference |
+      {attempts,makes,scoreSync,shooterAttribution,exactAfterReview})}' /workspace/work/accuracy/engage/video-stats/round6-accuracy/synthetic-scheduled-grade.json
+{"evidence":"SYNTHETIC","book":"synthetic-scheduled","activeReviewMs":51331,"reference":{"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}}
++ jq -c '{evidence:"SYNTHETIC", activeReviewMs, timingBasis, fullPlaybackMs, commands:(.commands|length)}' /workspace/work/r6-accuracy-run/reviewer-action-log.json
+{"evidence":"SYNTHETIC","activeReviewMs":51331,"timingBasis":"synthetic_agent_operated_browser","fullPlaybackMs":48000,"commands":27}
++ jq -c '{evidence,scores,coverage,ocr,activeReviewMs}' /workspace/work/r6-accuracy-run/summary.json
+{"evidence":"SYNTHETIC","scores":{"expected":{"home":16,"away":4},"draft":{"home":16,"away":4},"confirmed":{"home":16,"away":4},"draftMinusExpected":{"home":0,"away":0},"confirmedMinusExpected":{"home":0,"away":0},"confirmedMinusDraft":{"home":0,"away":0}},"coverage":{"matched":12,"total":12,"recall":1,"missedEventIds":[]},"ocr":{"confidence":{"count":48,"min":0.88162994,"median":0.9618940699999999,"max":0.9655699900000001},"generatedAnchorMatches":48,"generatedAnchorCount":48},"activeReviewMs":51331}
