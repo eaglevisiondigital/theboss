@@ -2,6 +2,7 @@ import { completeShot } from '../box-score.mjs'
 import { envelope, requireCondition, validateGame } from '../contracts.mjs'
 import { game as fixtureGame, setup } from '../fixture.mjs'
 import { createReviewService } from '../review.mjs'
+import { connectReview } from './connected-review.mjs'
 
 const byId = id => document.getElementById(id)
 const form = byId('edit')
@@ -44,7 +45,12 @@ function makeRun(game, runId, expectedFinalScore, anchors, draftEvents) {
     canReadCertified: actor => actor === previewActor,
   })
   service.startRun(previewActor, game, runId, expectedFinalScore, anchors, draftEvents)
-  return { game, scope, runId, source, expectedFinalScore, service }
+  return { game, scope, runId, source, expectedFinalScore,
+    draft: () => service.readDraft(previewActor, scope, runId),
+    events: () => readEvents(service, scope, runId),
+    official: () => service.readOfficial(previewActor, scope),
+    command: command => service.command(previewActor, command),
+  }
 }
 
 function showError(error, target = byId('message')) {
@@ -52,14 +58,14 @@ function showError(error, target = byId('message')) {
 }
 
 function draft() {
-  return run.service.readDraft(previewActor, run.scope, run.runId)
+  return run.draft()
 }
 
-function readEvents() {
+function readEvents(service, scope, runId) {
   const result = []
   let after = null
   do {
-    const page = run.service.readEventPage(previewActor, run.scope, run.runId, { limit: 100, after })
+    const page = service.readEventPage(previewActor, scope, runId, { limit: 100, after })
     result.push(...page.events)
     after = page.next
   } while (after)
@@ -82,7 +88,7 @@ function playerName(side, playerId) {
 }
 
 function refresh() {
-  events = readEvents()
+  events = run.events()
   byId('scope').textContent = run.scope.gameId + ' · ' + run.scope.organizationId
   byId('game-score').textContent = 'Expected final • Home ' + run.expectedFinalScore.home +
     ' · Away ' + run.expectedFinalScore.away
@@ -192,9 +198,9 @@ function renderEditor() {
 
 function renderScore() {
   const { boxScore, officialPointer } = draft()
-  const snapshot = run.service.readOfficial(previewActor, run.scope)
+  const snapshot = run.official()
   const isCurrent = officialPointer?.runId === run.runId && officialPointer?.revision === boxScore.revision
-  const score = isCurrent ? snapshot.boxScore : boxScore
+  const score = isCurrent && snapshot ? snapshot.boxScore : boxScore
   byId('box-status').textContent = isCurrent ? 'Official · revision ' + score.revision :
     (score.reviewNeeded ? 'Draft · review pending' : 'Draft · ready for certification') +
     (snapshot ? ' · last official revision ' + snapshot.boxScore.revision : '')
@@ -222,7 +228,7 @@ function renderScore() {
 }
 
 function send(action, fields = {}) {
-  return run.service.command(previewActor, {
+  return run.command({
     ...run.scope, runId: run.runId, action, commandId: crypto.randomUUID(),
     expectedRunRevision: draft().boxScore.revision, ...fields,
   })
@@ -239,7 +245,7 @@ function formPatch() {
   }
 }
 
-function saveEvent(confirming) {
+async function saveEvent(confirming) {
   const event = selectedEvent()
   const patch = formPatch()
   const reason = field('reason').value.trim()
@@ -248,13 +254,13 @@ function saveEvent(confirming) {
     const changed = Object.keys(patch).some(key => key === 'teamOnly'
       ? patch[key] !== event.flags.includes('team_only') : patch[key] !== event[key])
     if (changed) throw new Error('Save the correction before confirming.')
-    send('confirm', { eventId: event.eventId, expectedEventRevision: event.eventRevision, ...(reason && { reason }) })
+    await send('confirm', { eventId: event.eventId, expectedEventRevision: event.eventRevision, ...(reason && { reason }) })
     return 'Event confirmed.'
   }
 
   requireCondition(!patch.teamOnly || reason, 'TEAM_NOTE_REQUIRED')
   const eventId = event?.eventId ?? crypto.randomUUID()
-  send(adding ? 'add' : 'correct', {
+  await send(adding ? 'add' : 'correct', {
     eventId, ...(event && { expectedEventRevision: event.eventRevision }), patch, ...(reason && { reason }),
   })
   const message = adding ? 'Event added. Confirm when reviewed.' : 'Correction saved. Confirm when reviewed.'
@@ -263,9 +269,9 @@ function saveEvent(confirming) {
   return message
 }
 
-function submitReview(confirming) {
+async function submitReview(confirming) {
   try {
-    const message = saveEvent(confirming)
+    const message = await saveEvent(confirming)
     refresh()
     if (confirming) byId('events').querySelector('[aria-current="true"]')?.focus({ preventScroll: true })
     byId('message').textContent = message
@@ -298,22 +304,22 @@ byId('add').addEventListener('click', () => {
   renderEditor()
   field('mediaMs').focus()
 })
-byId('exclude').addEventListener('click', () => {
+byId('exclude').addEventListener('click', async () => {
   const event = selectedEvent()
   const reason = field('reason').value.trim()
   try {
-    send('exclude', { eventId: event.eventId, expectedEventRevision: event.eventRevision, ...(reason && { reason }) })
+    await send('exclude', { eventId: event.eventId, expectedEventRevision: event.eventRevision, ...(reason && { reason }) })
     refresh()
     byId('message').textContent = 'Event deleted from the box score.'
   } catch (error) {
     showError(error)
   }
 })
-byId('certify').addEventListener('click', () => {
+byId('certify').addEventListener('click', async () => {
   const target = byId('certification-status')
   try {
     requireCondition(mediaReady, 'STATS_MEDIA_NOT_READY')
-    send('certify', { patch: { coverageReviewed: byId('coverage').checked } })
+    await send('certify', { patch: { coverageReviewed: byId('coverage').checked } })
     refresh()
     target.textContent = 'Official box score certified.'
   } catch (error) {
@@ -515,7 +521,13 @@ byId('run-file').addEventListener('change', async event => {
 const params = new URLSearchParams(document.location.search)
 refresh()
 try {
-  if (params.has('run')) {
+  if (params.has('connected')) {
+    byId('run-file').parentElement.hidden = true
+    byId('media').parentElement.hidden = true
+    run = await connectReview(sameOriginUrl(params.get('connected')))
+    refresh()
+    await attachMedia(run.media)
+  } else if (params.has('run')) {
     const response = await fetch(sameOriginUrl(params.get('run')))
     if (!response.ok) throw new Error('Review run could not be opened.')
     await openRun(await response.json(), params.get('media'))
