@@ -1,0 +1,16 @@
+SYNTHETIC replacement captures on the canonical clip.
+Exact original Round 4 screenshot reproduction: FAIL. Original capture images, per-screenshot assertions, render target and seed were unavailable.
+$ compare -metric AE <R9-1 capture> <replacement capture> null:
+01-scoped-timestamp.png R9-1=1440x1603 replay=1440x1603 absolute pixel difference=291 compare_exit=1
+02-stale-replay.png R9-1=1440x1639 replay=1440x1639 absolute pixel difference=889 compare_exit=1
+03-ambiguous-jersey.png R9-1=1440x1680 replay=1440x1680 absolute pixel difference=1099 compare_exit=1
+04-coverage-gate.png R9-1=1440x1714 replay=1440x1714 absolute pixel difference=0 compare_exit=0
+05-official-score.png R9-1=1440x1714 replay=1440x1714 absolute pixel difference=0 compare_exit=0
+06-scorekeeper-draft.png R9-1=1280x1520 replay=1280x1520 absolute pixel difference=0 compare_exit=0
+$ sha256sum engage/video-stats/round9-acceptance/screens/*.png
+7c719ca627a5ffd9452e44ad7738ad2e9076f46fa7087bd81ac2e1a49f1bf631  engage/video-stats/round9-acceptance/screens/01-scoped-timestamp.png
+fbe06b6d8204d7fac8c9a84fbe5ba03fbe62c16f9a666e29af3fd022d46e47a8  engage/video-stats/round9-acceptance/screens/02-stale-replay.png
+20b8bfcff4c9ff753677c1cdfe1132ae9aec11f425f594b052243ca2d59cb1e0  engage/video-stats/round9-acceptance/screens/03-ambiguous-jersey.png
+03f5699a774f1c8be7cc7374aee00fc810bee857ba9ca75c70a04fdf004b639f  engage/video-stats/round9-acceptance/screens/04-coverage-gate.png
+515d1fc3538a12b0872873c57597f2d7fbf53e69c3c4084d8f8907039f5246f7  engage/video-stats/round9-acceptance/screens/05-official-score.png
+8d917b13fc9cc27d02619b8c6f9d4c1c2dd8c77a8eea971453d264e31af1f3ad  engage/video-stats/round9-acceptance/screens/06-scorekeeper-draft.png
