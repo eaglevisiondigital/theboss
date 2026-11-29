@@ -2,6 +2,8 @@
 
 Boss Stats is a basketball post-game development preview inside Boss Engage. This handoff diagnoses the carried Shots and Review deviations.
 
+**The S1 classification in this original record was superseded after inspecting the fixture and isolating the ball trajectory. Use the [addendum and revised classification table](s1-addendum.md) for handoff scope and counts.**
+
 ## Checkout and material
 
 The checkout origin was `https://github.com/eaglevisiondigital/theboss.git`. The R6 closing record at `2ff9636f3e42cd8ef627868a9cf31c16c83ca21b` names `1ea13c1482c19869ff7dbcd9105487b1dfadb55d` as its tested pipeline head. Fresh `git ls-remote` output confirms both and all four other R6 heads. The presentation document SHA-256 is `016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17`. [Checkout and attachment receipt](checkout.txt) · [R6 closing record](https://github.com/eaglevisiondigital/theboss/blob/2ff9636f3e42cd8ef627868a9cf31c16c83ca21b/engage/video-stats/r6-e2e/README.md)
