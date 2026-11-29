@@ -65,14 +65,16 @@ function Search({ data, label, query, preserveContext = true }: { data: AdminVie
   return <form method="get" className="record-search"><label htmlFor="record-search">{label}</label><div>{preserveContext && data.organizationId && <input type="hidden" name="org" value={data.organizationId} />}<input id="record-search" name="q" type="search" maxLength={80} defaultValue={query ?? ""} placeholder="Search by name" /><button className="button button-outline button-small" type="submit">Search</button></div></form>;
 }
 
-export function AdminConsole(props: { view: AdminView; data: AdminViewData; query?: string }) {
+type ConsoleProps = { view: AdminView; data: AdminViewData; query?: string; embedded?: boolean };
+
+export function AdminConsole(props: ConsoleProps) {
   return <ConsoleContent key={`${props.view}:${props.data.organizationId ?? "platform"}`} {...props} />;
 }
 
-function ConsoleContent({ view, data, query }: { view: AdminView; data: AdminViewData; query?: string }) {
+function ConsoleContent({ view, data, query, embedded }: ConsoleProps) {
   const copy = viewCopy[view];
   return <>
-    <div className="page-heading admin-page-heading"><p className="eyebrow muted">{view === "home" ? "Your workspace" : view}</p><h1>{copy.title}</h1><p>{copy.description}</p></div>
+    {!embedded && <div className="page-heading admin-page-heading"><p className="eyebrow muted">{view === "home" ? "Your workspace" : view}</p><h1>{copy.title}</h1><p>{copy.description}</p></div>}
     {data.accessDenied ? <div className="form-notice" role="status">{view === "families" ? "Family records are restricted in this context." : "You do not have access to this workspace in the selected context."}</div> : data.unavailable ? <div className="form-notice" role="status">Your workspace is temporarily unavailable. Refresh the page to try again.</div> : !data.provisioned ? <Provisioning /> : <>
       {view !== "account" && <OrganizationContext organizations={data.organizations} selected={data.organizationId} />}
       {view === "home" && <Home data={data} />}
@@ -95,7 +97,7 @@ function Provisioning() {
 
 function Home({ data }: { data: AdminViewData }) {
   const destinations = data.navigation.filter((item) => item !== "audit");
-  const labels: Record<string, string> = { organizations: "Organizations", people: "People", families: "Families", teams: "Teams", access: "Access" };
+  const labels: Record<string, string> = { organizations: "Organizations", people: "People", families: "Family Hub", teams: "Teams", access: "Access" };
   const descriptions: Record<string, string> = { organizations: "Configure an organization, its units and seasons.", people: "Find people and manage participant identities.", families: "Connect households and verify guardian authority.", teams: "Manage teams and their foundational rosters.", access: "Manage memberships and scoped roles." };
   return <>
     <section className="workspace-intro"><div><p className="eyebrow"><span className="eyebrow-mark" aria-hidden="true" />Boss operational core</p><h2>Welcome, {data.person?.label ?? "Boss member"}.</h2><p>Your available tools follow your current permissions and relationships.</p></div><span className="workspace-word" aria-hidden="true">BOSS.</span></section>

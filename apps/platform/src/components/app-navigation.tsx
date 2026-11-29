@@ -9,9 +9,10 @@ export function AppNavigation({ navigation = [], calendarAvailable = false, regi
   const pathname = usePathname();
   const organization = useSearchParams().get("org");
   const context = organization && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(organization) ? `?org=${organization}` : "";
-  const labels: Record<AdminNavigation, string> = { organizations: "Organizations", people: "People", families: "Families", teams: "Teams", access: "Access", audit: "Audit" };
+  const labels: Record<AdminNavigation, string> = { organizations: "Organizations", people: "People", families: "Family Hub", teams: "Teams", access: "Access", audit: "Audit" };
   const destinations = [
     { href: "/app", label: "Home" },
+    { href: "/app/families", label: labels.families },
     { href: "/app/achievements", label: "Awards & achievements" },
     { href: "/app/boss-bucks", label: "Boss Bucks Wallet" },
     { href: "/app/boss-bucks/discounts", label: "Boss Bucks Discounts" },
@@ -20,8 +21,7 @@ export function AppNavigation({ navigation = [], calendarAvailable = false, regi
     { href: "/app/merchant-sales", label: "Merchant sales" },
     { href: "/app/payments", label: "Payments" },
     ...(fundraisingAvailable ? [{ href: "/app/fundraising", label: "Fundraising" }] : []),
-    ...navigation.map((view) => ({ href: `/app/${view}`, label: labels[view] })),
-    ...((attendanceAvailable || volunteersAvailable || gamesAvailable || fundraisingAvailable) && !navigation.includes("families") ? [{ href: "/app/families", label: "Family Hub" }] : []),
+    ...navigation.filter(view => view !== "families").map((view) => ({ href: `/app/${view}`, label: labels[view] })),
     ...(calendarAvailable ? [{ href: "/app/calendar", label: "Calendar" }] : []),
     ...(rankingsAvailable ? [{ href: "/app/competitions", label: "Standings & records" }] : []),
     ...(tournamentsAvailable ? [{ href: "/app/tournaments", label: "Tournaments" }] : []),
