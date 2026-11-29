@@ -46,5 +46,5 @@ probes completed on each replay.
 | `phase7b_wallet.sql` | PASS, 268/268 | The noncash Wallet SQL checks passed. The approved-expense and scope checks through the hosted application remain NOT RUN because no compatible hosted household session could be issued. |
 
 Reproduction uses the same read-only, network-disabled PostgreSQL container as
-the [repository CI workflow](../.github/workflows/platform-ci.yml), with
+the [repository CI workflow](../.github/workflows/platform-validation.yml), with
 `supabase/tests/run-local.sh --test` and each filename above in turn.
