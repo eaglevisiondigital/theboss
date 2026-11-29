@@ -1,0 +1,12 @@
+$ node --test engage/video-stats/scoreboard-ocr.test.mjs
+✔ reads period, clock and score from synthetic video at the contract media timestamps (6659.752503ms)
+✔ interpolates running clocks and skips discontinuities (0.993669ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6845.533324
+Exit 0
