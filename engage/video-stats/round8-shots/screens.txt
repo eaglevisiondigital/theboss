@@ -1,0 +1,30 @@
+SYNTHETIC current screenshots compared with committed R6 captures.
+
+$ git show 6d06416b:engage/video-stats/r6-shots/qualified-stats-source.png > <baseline>
+$ identify -format "%wx%h\n" <baseline> engage/video-stats/round8-shots/screens/qualified-stats-source.png
+1340x1120
+1340x1120
+$ compare -metric AE <baseline> engage/video-stats/round8-shots/screens/qualified-stats-source.png null:
+810
+compare exit=1
+
+$ git show 6d06416b:engage/video-stats/r6-shots/unique-tracked-shooter.png > <baseline>
+$ identify -format "%wx%h\n" <baseline> engage/video-stats/round8-shots/screens/unique-tracked-shooter.png
+1340x1120
+1340x1120
+$ compare -metric AE <baseline> engage/video-stats/round8-shots/screens/unique-tracked-shooter.png null:
+1181
+compare exit=1
+
+$ git show 6d06416b:engage/video-stats/r6-shots/ambiguous-jersey-unattributed.png > <baseline>
+$ identify -format "%wx%h\n" <baseline> engage/video-stats/round8-shots/screens/ambiguous-jersey-unattributed.png
+1340x1672
+1340x1672
+$ compare -metric AE <baseline> engage/video-stats/round8-shots/screens/ambiguous-jersey-unattributed.png null:
+1059
+compare exit=1
+
+Exact differing-pixel bounds, (left, top, right, bottom):
+ambiguous-jersey-unattributed.png (266, 440, 440, 628)
+qualified-stats-source.png (368, 262, 741, 510)
+unique-tracked-shooter.png (368, 262, 741, 646)

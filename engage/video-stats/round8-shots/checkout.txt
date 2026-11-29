@@ -1,0 +1,11 @@
++ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ git rev-parse HEAD
+17883573dbd3cebb58fd619fadcd9dcaf021327a
++ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r7-accuracy refs/heads/codex/engage-ai-stats-r7-e2e refs/heads/codex/engage-ai-stats-r8-autopsy
+17883573dbd3cebb58fd619fadcd9dcaf021327a	refs/heads/codex/engage-ai-stats-r7-accuracy
+bdb298577da1af873762e5dc72be83cc0c98244b	refs/heads/codex/engage-ai-stats-r7-e2e
+947b6bebe7007764188b7adc208cf28a34d6ffd5	refs/heads/codex/engage-ai-stats-r8-autopsy
++ sha256sum /workspace/work/r8-autopsy-material/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r8-autopsy-material/synthetic-game.mp4
