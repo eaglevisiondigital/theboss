@@ -6,7 +6,7 @@ The verified Round 5 pipeline base is `55727aba184a2da2c428c218579ed5e8f6051aa3`
 
 ## Automatic motion-shutter observations — RESOLVED on SYNTHETIC material
 
-Round 5 proved automatic extraction on the canonical fixed-view SYNTHETIC clip. Round 6 reproduced it on the verified base and on the R6-2 review fix `60d52918e1483e462b7af6afb94acfe3c82ccc62`. The motion extraction implementation remains the one recovered at `ac33694`; the Round 6 Shots work concerns player attribution.
+Round 5 proved automatic extraction on the canonical fixed-view SYNTHETIC clip. Round 6 reproduced it on the verified base and on the landed R6-2 review head `ac40467683716b8a4cb841212eb76ef797ca95fc`. The motion extraction implementation remains the one recovered at `ac33694`; the Round 6 Shots work concerns player attribution.
 
 The SYNTHETIC clip was 79,057 bytes and matched SHA-256 `deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd`. The baseline color detector returned 15 events. With the geometry and fallback rectangle configured and zero hand-entered release or player observations, the SYNTHETIC run returned 16 events and 8 fallback observations from 31,000 to 31,700 ms. The recovered v1 event `draft-shot-31000` remained pending with null side and player and player confidence zero. The provisional two-point value still needs human review against the SYNTHETIC free throw. Observer validation under real court motion, changing lighting, and occlusion remains with the Boss Stats pipeline owner.
 
@@ -14,7 +14,7 @@ The SYNTHETIC clip was 79,057 bytes and matched SHA-256 `deaa89c0a14e425e2294e6e
 
 ## Connected Engage review host — REMAINDER
 
-Round 5 demonstrated the game-scoped connection on loopback and assigned Engage host integration to the BOSS ecosystem lane. Round 6 reran the connected browser proof with R6-2's change to the review surface at `60d52918e1483e462b7af6afb94acfe3c82ccc62` and freshly generated pipeline output from the verified base. The host loaded the exact timestamped event stream and draft box score and rejected an absent event array and a mismatched game ID. The browser sought to 3,000 ms and excluded the selected event, moving the SYNTHETIC draft from 16–4 to 14–4. The command endpoint accepted idempotent replay and rejected a stale command with HTTP 409. Browser certification with coverage review emitted the SYNTHETIC confirmed 16–4 game box score at revision 50 and 12 highlight entries. Anonymous access returned 401. Wrong-team, wrong-organization, certified-reader draft access, wrong-team mutation and scorekeeper-only certified access returned 403. Both focused proofs passed on the review fix.
+Round 5 demonstrated the game-scoped connection on loopback and assigned Engage host integration to the BOSS ecosystem lane. Round 6 reran the connected browser proof with R6-2's review surface change `60d52918e1483e462b7af6afb94acfe3c82ccc62` on the landed R6-2 head `ac40467683716b8a4cb841212eb76ef797ca95fc`, using freshly generated pipeline output from the verified base. The host loaded the exact timestamped event stream and draft box score and rejected an absent event array and a mismatched game ID. The browser sought to 3,000 ms and excluded the selected event, moving the SYNTHETIC draft from 16–4 to 14–4. The command endpoint accepted idempotent replay and rejected a stale command with HTTP 409. Browser certification with coverage review emitted the SYNTHETIC confirmed 16–4 game box score at revision 50 and 12 highlight entries. Anonymous access returned 401. Wrong-team, wrong-organization, certified-reader draft access, wrong-team mutation and scorekeeper-only certified access returned 403. Both focused proofs passed on the review fix.
 
 The BOSS ecosystem lane owns the host boundary. Its Engage host supplies an actor from the authenticated organization, team and role context, enforces the attached source's owning-team `scorekeep` permission and the separate `read-certified` permission, resolves the authorized stats recording and persists review state by organization, game and run. Each review mutation atomically persists event and run revisions, the audit entry, the replay result and any certified snapshot. The loopback proof used configured preview principals and in-memory state, demonstrated the existing v1 interface and touched no contracts.
 
@@ -34,7 +34,7 @@ Round 5 proved controlled metadata attachment and game-keyed local decode. Real 
 
 ## Commands and output
 
-Run from the pinned base checkout. `RUN_DIR` is a scratch output directory, `RENDERER_CHECKOUT` points to `801ba28d769585baf8fa7e861cad9b3d9b1cbc58`, `REVIEW_CHECKOUT` points to the R6-2 fix named above, and `PLAYWRIGHT_MODULE` points to the installed Playwright entry. The historical proof and fixture retain their original R4 filenames and run IDs.
+Run from the pinned base checkout. `RUN_DIR` is a scratch output directory, `RENDERER_CHECKOUT` points to `801ba28d769585baf8fa7e861cad9b3d9b1cbc58`, `REVIEW_CHECKOUT` points to the landed R6-2 head named above, and `PLAYWRIGHT_MODULE` points to the installed Playwright entry. The historical proof and fixture retain their original R4 filenames and run IDs.
 
 ```sh
 node engage/video-stats/r4-e2e/prepare.mjs "$PWD" "$RUN_DIR" "$RENDERER_CHECKOUT"

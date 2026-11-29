@@ -1,7 +1,7 @@
-60d52918e1483e462b7af6afb94acfe3c82ccc62
-✔ automatic fixed-view motion observations from the canonical synthetic bytes (8050.782768ms)
+ac40467683716b8a4cb841212eb76ef797ca95fc
+✔ automatic fixed-view motion observations from the canonical synthetic bytes (3118.219075ms)
 ℹ {"videoDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd","bytes":79057,"colorOnlyEvents":15,"motionEnabledEvents":16,"fallbackObservations":8,"redactedArc":[{"mediaMs":31000,"ball":{"x":305,"y":278,"confidence":0.5173553719008264}},{"mediaMs":31100,"ball":{"x":309,"y":228,"confidence":0.5173553719008264}},{"mediaMs":31200,"ball":{"x":313.0487804878049,"y":184.0487804878049,"confidence":0.5194214876033058}},{"mediaMs":31300,"ball":{"x":316.9634146341463,"y":152.0609756097561,"confidence":0.5194214876033058}},{"mediaMs":31400,"ball":{"x":319,"y":169,"confidence":0.5173553719008264}},{"mediaMs":31500,"ball":{"x":320,"y":193,"confidence":0.5173553719008264}},{"mediaMs":31600,"ball":{"x":321,"y":214,"confidence":0.5173553719008264}},{"mediaMs":31700,"ball":{"x":322,"y":234,"confidence":0.5173553719008264}}],"recovered":{"schemaVersion":1,"organizationId":"demo-org","gameId":"r2-full-synthetic-game","runId":"r4-full-synthetic","eventId":"draft-shot-31000","eventRevision":1,"sourceId":"stats-1","mediaMs":31000,"period":3,"clockRemainingMs":153000,"anchorRefs":["ocr-31000"],"side":null,"playerId":null,"value":2,"outcome":"made","status":"pending","origin":"model","confidence":{"detection":0.5178719008264462,"player":0,"value":0.45,"outcome":0.5178719008264462},"flags":["shot_zone_at_rim","projected_release","unresolved_shooter"]}}
-✔ connected review checks owning-team grants and publishes exact game-scoped certification (4077.810189ms)
+✔ connected review checks owning-team grants and publishes exact game-scoped certification (1568.422433ms)
 ℹ {"scope":{"schemaVersion":1,"organizationId":"demo-org","gameId":"r2-full-synthetic-game"},"loadedDraft":[{"kind":"team","side":"home","playerId":null,"FGM":8,"FGA":8,"3PM":0,"3PA":0,"FTM":0,"FTA":0,"points":16},{"kind":"team","side":"away","playerId":null,"FGM":0,"FGA":4,"3PM":0,"3PA":4,"FTM":4,"FTA":4,"points":4}],"firstEvent":"draft-shot-3000","requestedMs":3000,"seekMs":3000,"firstEditedDraft":[{"kind":"team","side":"home","playerId":null,"FGM":7,"FGA":7,"3PM":0,"3PA":0,"FTM":0,"FTA":0,"points":14},{"kind":"team","side":"away","playerId":null,"FGM":0,"FGA":4,"3PM":0,"3PA":4,"FTM":4,"FTA":4,"points":4}],"permissionsHttp":{"unauthorized":401,"wrongTeam":403,"wrongOrg":403,"officialOnlyDraft":403,"wrongTeamCommand":403,"reviewOnlyOfficial":403},"certifiedTotals":[16,4],"officialRevision":50,"highlights":12}
 ℹ tests 2
 ℹ suites 0
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12150.958727
+ℹ duration_ms 4692.740368
