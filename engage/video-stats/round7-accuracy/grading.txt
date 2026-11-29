@@ -1,0 +1,48 @@
++ sha256sum /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/truth.json /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/reviewed-events.json /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/confirmed-box-score.json /workspace/work/r7-accuracy-run/truth.json
+afc56bac701c61c109025072b34ff7e2cd76866835b00ae64691e80898f258f6  /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/truth.json
+f598f421619f604593d8c571284286e828335ae0a04444a0dbd992ba11cdcc39  /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/reviewed-events.json
+653b52cc9bb096df6ec58834e47319f5d63c6b358094fa9ad11520897a66fc34  /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/confirmed-box-score.json
+44bae9ebf88d4b2391b2f2cc80dd2aaafc3dd42ca29ee48b12c58d43491905e4  /workspace/work/r7-accuracy-run/truth.json
++ for mode in synthetic synthetic-scheduled synthetic-authored
++ schedule=()
++ [[ synthetic == synthetic-scheduled ]]
++ [[ synthetic == synthetic-authored ]]
++ node /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/readiness/build-grade-input.mjs synthetic /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records /workspace/work/r7-accuracy-run/reference-synthetic.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled
++ jq --slurpfile comparison /workspace/work/r7-accuracy-run/reference-synthetic.json --slurpfile official /workspace/work/r7-accuracy-run/confirmed-box-score.json --slurpfile reviewed /workspace/work/r7-accuracy-run/reviewed-events.json --slurpfile timing /workspace/work/r7-accuracy-run/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+        reference:$comparison[0].reference}' /workspace/work/r7-accuracy-run/run.json
++ jq --arg book synthetic '{evidence:"SYNTHETIC", book:$book, report:.}'
++ node /workspace/work/r7-accuracy-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/r7-accuracy-run/synthetic-input.json
++ jq -c '{evidence,book,activeReviewMs:.report.activeReviewMs,reference:(.report.reference |
+      {attempts,makes,scoreSync,shooterAttribution,exactAfterReview})}' /workspace/work/r7-accuracy-records/synthetic-grade.json
+{"evidence":"SYNTHETIC","book":"synthetic","activeReviewMs":51298,"reference":{"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":4,"draftCount":48,"humanCount":16,"falsePositives":44,"falseNegatives":12,"precision":0.08333333333333333,"recall":0.25,"agreement":0.125},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}}
++ for mode in synthetic synthetic-scheduled synthetic-authored
++ schedule=()
++ [[ synthetic-scheduled == synthetic-scheduled ]]
++ schedule+=("$reference/truth.json")
++ [[ synthetic-scheduled == synthetic-authored ]]
++ node /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/readiness/build-grade-input.mjs synthetic-scheduled /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records /workspace/work/r7-accuracy-run/reference-synthetic-scheduled.json /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/truth.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled using certified events and fixture-authored scheduled anchors
++ jq --slurpfile comparison /workspace/work/r7-accuracy-run/reference-synthetic-scheduled.json --slurpfile official /workspace/work/r7-accuracy-run/confirmed-box-score.json --slurpfile reviewed /workspace/work/r7-accuracy-run/reviewed-events.json --slurpfile timing /workspace/work/r7-accuracy-run/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+        reference:$comparison[0].reference}' /workspace/work/r7-accuracy-run/run.json
++ node /workspace/work/r7-accuracy-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/r7-accuracy-run/synthetic-scheduled-input.json
++ jq --arg book synthetic-scheduled '{evidence:"SYNTHETIC", book:$book, report:.}'
++ jq -c '{evidence,book,activeReviewMs:.report.activeReviewMs,reference:(.report.reference |
+      {attempts,makes,scoreSync,shooterAttribution,exactAfterReview})}' /workspace/work/r7-accuracy-records/synthetic-scheduled-grade.json
+{"evidence":"SYNTHETIC","book":"synthetic-scheduled","activeReviewMs":51298,"reference":{"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}}
++ for mode in synthetic synthetic-scheduled synthetic-authored
++ schedule=()
++ [[ synthetic-authored == synthetic-scheduled ]]
++ [[ synthetic-authored == synthetic-authored ]]
++ jq '{reference: (. + {basis: "synthetic_fixture"})}' /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/records/truth.json
++ jq --slurpfile comparison /workspace/work/r7-accuracy-run/reference-synthetic-authored.json --slurpfile official /workspace/work/r7-accuracy-run/confirmed-box-score.json --slurpfile reviewed /workspace/work/r7-accuracy-run/reviewed-events.json --slurpfile timing /workspace/work/r7-accuracy-run/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+        reference:$comparison[0].reference}' /workspace/work/r7-accuracy-run/run.json
++ node /workspace/work/r7-accuracy-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/r7-accuracy-run/synthetic-authored-input.json
++ jq --arg book synthetic-authored '{evidence:"SYNTHETIC", book:$book, report:.}'
++ jq -c '{evidence,book,activeReviewMs:.report.activeReviewMs,reference:(.report.reference |
+      {attempts,makes,scoreSync,shooterAttribution,exactAfterReview})}' /workspace/work/r7-accuracy-records/synthetic-authored-grade.json
+{"evidence":"SYNTHETIC","book":"synthetic-authored","activeReviewMs":51298,"reference":{"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}}
++ jq -c '{evidence:"SYNTHETIC", activeReviewMs, timingBasis, fullPlaybackMs, commands:(.commands|length)}' /workspace/work/r7-accuracy-run/reviewer-action-log.json
+{"evidence":"SYNTHETIC","activeReviewMs":51298,"timingBasis":"synthetic_agent_operated_browser","fullPlaybackMs":48000,"commands":27}
++ jq -c '{evidence,scores,coverage,ocr,activeReviewMs}' /workspace/work/r7-accuracy-run/summary.json
+{"evidence":"SYNTHETIC","scores":{"expected":{"home":16,"away":4},"draft":{"home":16,"away":4},"confirmed":{"home":16,"away":4},"draftMinusExpected":{"home":0,"away":0},"confirmedMinusExpected":{"home":0,"away":0},"confirmedMinusDraft":{"home":0,"away":0}},"coverage":{"matched":12,"total":12,"recall":1,"missedEventIds":[]},"ocr":{"confidence":{"count":48,"min":0.88162994,"median":0.9618940699999999,"max":0.9655699900000001},"generatedAnchorMatches":48,"generatedAnchorCount":48},"activeReviewMs":51298}

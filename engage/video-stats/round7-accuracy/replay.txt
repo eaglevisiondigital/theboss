@@ -1,0 +1,38 @@
++ git -C /workspace/work/r7-accuracy-pipeline rev-parse HEAD
+29b963865050d9533e018866eed8de6592311155
++ git -C /workspace/work/r7-accuracy-harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/r7-accuracy-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+++ git -C /workspace/work/r7-accuracy-pipeline status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ ffmpeg -version
++ sed -n 1p
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ ffprobe -version
++ sed -n 1p
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ mkdir /workspace/work/r7-accuracy-run
++ printf '%s\n' 'SYNTHETIC byte-identical fixture regeneration, draft, and browser review'
+SYNTHETIC byte-identical fixture regeneration, draft, and browser review
++ BOSS_RUN_ID=r7-accuracy-synthetic
++ node /workspace/work/r7-accuracy-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/r7-accuracy-pipeline /workspace/work/r7-accuracy-run /workspace/work/r7-accuracy-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ sha256sum /workspace/work/r7-accuracy-run/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r7-accuracy-run/synthetic-game.mp4
++ echo 'deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r7-accuracy-run/synthetic-game.mp4'
++ sha256sum --check
+/workspace/work/r7-accuracy-run/synthetic-game.mp4: OK
++ stat -c '%s bytes' /workspace/work/r7-accuracy-run/synthetic-game.mp4
+79057 bytes
++ node /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/r7-accuracy-pipeline /workspace/work/r7-accuracy-run
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51298,"officialScore":{"home":16,"away":4}}
++ node /workspace/work/r7-accuracy-harness/engage/video-stats/r5-e2e/summarize.mjs /workspace/work/r7-accuracy-run

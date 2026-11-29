@@ -1,0 +1,35 @@
++ git -C /workspace/theboss ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-readiness
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
++ git -C /workspace/theboss ls-tree -r aec8d64a1e8d0775b54094e0b4d671a3f03aae1a engage/video-stats/r6-readiness
+100644 blob 95002ab0a27e320635c19b21158ddb541fad18f7	engage/video-stats/r6-readiness/README.md
+100644 blob 60d68ac3f7dd7814a2f5218e6d56715ecff72c19	engage/video-stats/r6-readiness/build-grade-input.mjs
+100644 blob ed61293ab9d16442e392ca3bdf63e382f42282e5	engage/video-stats/r6-readiness/dry-run.md
+100644 blob d9b57c5ec9e792e33817ca066902f35eac6e72bf	engage/video-stats/r6-readiness/dry-run.sh
+100644 blob 170826bade18f082df2a305b6f387debf4c331d4	engage/video-stats/r6-readiness/grading-runbook.md
+100644 blob cb42af5c2d826532476189bdf923bccc2f3a2635	engage/video-stats/r6-readiness/intake-for-david.md
+100644 blob 6a99b9b056c53bedcd7daf99907eebd84e4f8247	engage/video-stats/r6-readiness/prepare-draft.mjs
+100644 blob d64c2ed292135917470ed4c76a1d886365df181e	engage/video-stats/r6-readiness/records/certified-event-time-book.json
+100644 blob 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd	engage/video-stats/r6-readiness/records/console.txt
+100644 blob 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a	engage/video-stats/r6-readiness/records/event-time-grade.json
+100644 blob 8b02065824823ed983e994377b52f9ec243633d3	engage/video-stats/r6-readiness/records/schedule-matched-grade.json
++ git -C /workspace/theboss show aec8d64a:engage/video-stats/r6-readiness/records/console.txt
++ tail -19
+    makes:.report.reference.makes, scoreSync:.report.reference.scoreSync,
+    shooterAttribution:.report.reference.shooterAttribution,
+    exactAfterReview:.report.reference.exactAfterReview, activeReviewMs:.report.activeReviewMs}' /workspace/work/readiness-final-dry-run/synthetic-grade.json
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":4,"draftCount":48,"humanCount":16,"falsePositives":44,"falseNegatives":12,"precision":0.08333333333333333,"recall":0.25,"agreement":0.125},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]},"activeReviewMs":51396}
++ for mode in synthetic synthetic-scheduled
++ book_args=()
++ [[ synthetic-scheduled == synthetic-scheduled ]]
++ book_args+=("$output/truth.json")
++ input=/workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json
++ grade=/workspace/work/readiness-final-dry-run/synthetic-scheduled-grade.json
++ node /workspace/work/r6-readiness/engage/video-stats/r6-readiness/build-grade-input.mjs synthetic-scheduled /workspace/work/readiness-final-dry-run /workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json /workspace/work/readiness-final-dry-run/truth.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled using certified events and fixture-authored scheduled anchors
++ node /workspace/work/readiness-final-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json
++ jq --arg book synthetic-scheduled '{evidence:"SYNTHETIC-VS-SYNTHETIC",book:$book,report:.}'
++ jq -c '{evidence, book, attempts:.report.reference.attempts,
+    makes:.report.reference.makes, scoreSync:.report.reference.scoreSync,
+    shooterAttribution:.report.reference.shooterAttribution,
+    exactAfterReview:.report.reference.exactAfterReview, activeReviewMs:.report.activeReviewMs}' /workspace/work/readiness-final-dry-run/synthetic-scheduled-grade.json
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic-scheduled","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]},"activeReviewMs":51396}
