@@ -691,6 +691,10 @@ $test$;
 SELECT pg_temp.act_as('guardian-unverified');
 SELECT pg_temp.expect_true('future-dated guardian verification cannot authorize now', 'E',
   NOT boss_private.can_manage_dependent_profile(pg_temp.fixture_id('bob')));
+SELECT pg_temp.expect_count('future-dated guardian verification cannot expose the person profile', 'E',
+  $$ SELECT count(*) FROM public.people WHERE id = pg_temp.fixture_id('bob') $$, 0);
+SELECT pg_temp.expect_count('future-dated guardian verification cannot expose the participant profile', 'E',
+  $$ SELECT count(*) FROM public.participants WHERE id = pg_temp.fixture_id('participant-bob') $$, 0);
 
 DO $test$
 DECLARE actor text; kind text; prefix text;
