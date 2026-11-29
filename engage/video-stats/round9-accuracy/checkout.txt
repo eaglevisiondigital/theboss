@@ -1,0 +1,35 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git ls-remote origin refs/heads/codex/engage-ai-stats-r8-e2e refs/heads/codex/engage-ai-stats-r8-accuracy refs/heads/codex/engage-ai-stats-r6-readiness 'refs/heads/codex/engage-ai-stats-r9-*'
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+81d99d6797fe47834aae920da39f123d25e7b951	refs/heads/codex/engage-ai-stats-r8-e2e
+63150dbc7948f9d7f72c106bb42ab5722ccc290f	refs/heads/codex/engage-ai-stats-r9-acceptance
+c310013d77dce954b88fa01756d943842b7b0103	refs/heads/codex/engage-ai-stats-r9-autopsy
+2671d5d3876fff2a470de2ed3934f8d601f1bd76	refs/heads/codex/engage-ai-stats-r9-review
+5f21a5db2abaeb3545d8603a9e93ab51356ef402	refs/heads/codex/engage-ai-stats-r9-shots
++ git log -8 '--format=%H %s'
+b55bb59bf41596ba9d1fcd74e4f71128ca42a16a Record the Round 9 acceptance and connected host disposition
+e50f5b825baf551a33bbbfb19f41987ca0058b68 Replace the unavailable Review screenshot acceptance baseline
+38ea741a3173d8bcccc1d34739cddcebd7e21e20 Verify the corrected Boss Stats jersey acceptance in Round 9
+7c69a1bc3c5e2f6be33a661c935ead7a32466ef7 Record Round 9 Boss Stats Review replay evidence [skip netlify]
+8b232a388c57dd0c2e543239e66735a2ac0590e9 Record Round 9 Shots acceptance and regression evidence
+cbeb299ec33b4977a6a88fbdaf5c8c8bc0ea774e Preserve confirmed optical tracks through brief overlap
+c310013d77dce954b88fa01756d943842b7b0103 Classify Boss Stats overlap continuity and Review acceptance evidence
+4c6b993bd4192ccd524693b130beae219de3e0d8 Record Round 8 Boss Stats synthetic accuracy and Calvary readiness
++ git status --porcelain
++ git diff --name-status 4c6b993b HEAD -- engage/video-stats ':(exclude)engage/video-stats/round9-*'
+M	engage/video-stats/calibrated-players.mjs
++ git diff --exit-code 4c6b993b HEAD -- engage/video-stats/accuracy.mjs engage/video-stats/accuracy.test.mjs engage/video-stats/contracts.mjs engage/video-stats/ingest.mjs engage/video-stats/post-game.mjs engage/video-stats/review-host.mjs
++ git ls-tree -r aec8d64a -- engage/video-stats/r6-readiness
+100644 blob 95002ab0a27e320635c19b21158ddb541fad18f7	engage/video-stats/r6-readiness/README.md
+100644 blob 60d68ac3f7dd7814a2f5218e6d56715ecff72c19	engage/video-stats/r6-readiness/build-grade-input.mjs
+100644 blob ed61293ab9d16442e392ca3bdf63e382f42282e5	engage/video-stats/r6-readiness/dry-run.md
+100644 blob d9b57c5ec9e792e33817ca066902f35eac6e72bf	engage/video-stats/r6-readiness/dry-run.sh
+100644 blob 170826bade18f082df2a305b6f387debf4c331d4	engage/video-stats/r6-readiness/grading-runbook.md
+100644 blob cb42af5c2d826532476189bdf923bccc2f3a2635	engage/video-stats/r6-readiness/intake-for-david.md
+100644 blob 6a99b9b056c53bedcd7daf99907eebd84e4f8247	engage/video-stats/r6-readiness/prepare-draft.mjs
+100644 blob d64c2ed292135917470ed4c76a1d886365df181e	engage/video-stats/r6-readiness/records/certified-event-time-book.json
+100644 blob 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd	engage/video-stats/r6-readiness/records/console.txt
+100644 blob 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a	engage/video-stats/r6-readiness/records/event-time-grade.json
+100644 blob 8b02065824823ed983e994377b52f9ec243633d3	engage/video-stats/r6-readiness/records/schedule-matched-grade.json
