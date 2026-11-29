@@ -5,7 +5,11 @@ import { useState } from "react";
 import { dealLocationLink, type DirectoryHit } from "@/lib/discounts/discovery";
 import { useMerchantAction } from "@/components/merchants/shared";
 
-export function DiscountMerchants({ hits, empty }: { hits: DirectoryHit[] | null; empty: string }) {
+export function DiscountMerchants({ hits, empty, documentNavigation = false }: {
+  hits: DirectoryHit[] | null;
+  empty: string;
+  documentNavigation?: boolean;
+}) {
   const { act, busy, status } = useMerchantAction();
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   if (hits === null) return <p role="status">Merchant discovery is currently unavailable.</p>;
@@ -22,7 +26,9 @@ export function DiscountMerchants({ hits, empty }: { hits: DirectoryHit[] | null
               <p>{hit.location_name} · {hit.address}, {hit.city}, {hit.region} {hit.postal_code}</p>
               {hit.distance_km !== null && <p>About {hit.distance_km.toFixed(1)} km away</p>}
               <div className="merchant-actions">
-                <Link className="button button-outline" href={dealLocationLink(hit)}>View location deals</Link>
+                {documentNavigation
+                  ? <a className="button button-outline" href={dealLocationLink(hit)}>View location deals</a>
+                  : <Link className="button button-outline" href={dealLocationLink(hit)}>View location deals</Link>}
                 <button type="button" className="button button-outline" disabled={busy}
                   aria-pressed={saved}
                   onClick={async () => {
@@ -78,7 +84,7 @@ export function NearbyDiscounts({ findNearby }: {
       <p>Use your approximate location to find up to 30 nearby participating merchants.</p>
       <button type="button" className="button button-primary" onClick={locate} disabled={working}>Use my location</button>
       <p role="status">{status}</p>
-      {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating locations have been mapped yet." />}
+      {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating locations have been mapped yet." documentNavigation />}
     </section>
   );
 }

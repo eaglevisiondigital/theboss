@@ -34,7 +34,7 @@ export default async function DiscountsPage({ searchParams }: {
           <h2 id="discounts-intro">Find your next deal</h2>
           <p>Explore participating businesses, save favorites, or manage your Discounts membership.</p>
           <Link className="button button-primary" href={discountsDealsPath}>Browse Deals</Link>
-          <Link className="button button-outline" href={discountsNearMePath}>Find merchants Near Me</Link>
+          <a className="button button-outline" href={discountsNearMePath}>Find merchants Near Me</a>
         </section>}
         {surface === "favorites" && <section aria-labelledby="favorites-heading">
           <h2 id="favorites-heading">Favorites</h2>
