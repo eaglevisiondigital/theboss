@@ -180,9 +180,31 @@ one-to-one. Attempts and makes match within 500 ms by team side and shot
 value, independent of player identity. Score-sync anchors match within
 500 ms by period, both cumulative scores, and a 1,000 ms clock tolerance.
 When diagnosing a score-sync mismatch, report its period and timecode using
-the anchor ledger. Compare certified event points by period to the independent
-period-end totals too. The automated exact check compares aggregate v1
-box-score rows for teams, players, and team-only entries.
+the anchor ledger. The exact check compares aggregate v1 box-score rows for
+teams, players, and team-only entries. Calculate certified and independent
+book points by period alongside the aggregate comparison.
+
+```sh
+jq -n --slurpfile reviewed "$BOSS_CASE/reviewed-events.json" \
+  --slurpfile book "$BOSS_CASE/human-stat-book.json" '
+  def points_by_side($period):
+    [.[] | select(.period == $period and .status == "confirmed" and .outcome == "made")]
+    | {home: ([.[] | select(.side == "home") | .value] | add // 0),
+       away: ([.[] | select(.side == "away") | .value] | add // 0)};
+  $reviewed[0] as $events
+  | $book[0].humanEvents as $human
+  | [$events[], $human[] | select(.status == "confirmed" and .outcome == "made") | .period]
+  | unique | map(. as $period
+    | {period: $period, certified: ($events | points_by_side($period)),
+       independentBook: ($human | points_by_side($period))}
+    | . + {equal: (.certified == .independentBook)})' \
+  | tee "$BOSS_CASE/period-reconciliation.json"
+```
+
+Compare each book subtotal with the source book and its period-end anchors.
+Resolve any discrepancy in the book transcription before using the report.
+Investigate a null period on a scored event and record any unresolved
+timing, score or attribution discrepancy with the evidence.
 
 | Pilot gate | What to measure on arrival | Pass/fail line |
 | --- | --- | --- |
