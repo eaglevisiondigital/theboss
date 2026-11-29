@@ -48,3 +48,5 @@ PLAYWRIGHT_MODULE="$PLAYWRIGHT_ESM" node engage/video-stats/round6-review/accept
 ```
 
 All listed commands exited zero. The byte-identical SYNTHETIC comparison media from renderer `801ba28d769585baf8fa7e861cad9b3d9b1cbc58` is 79,057 bytes and 48,000 ms, SHA-256 `deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd`. The separate optical control is also labeled SYNTHETIC and its hash is in the replay. The integrated transcript prints `tests 38`, `pass 38`, `fail 0`. This branch changes evidence records only. [Local and media output](local.txt) · [Integrated output](integrated.txt) · [Optical controls](optical.txt) · [Shots browser](shots-browser.txt) · [Review browser](review-browser.txt)
+
+[Host evidence addendum](host-evidence-addendum.md)
