@@ -18,6 +18,7 @@ const errorMessages = {
   REVIEW_REQUIRED: 'Confirm or delete all events before certifying.',
   SCORE_MISMATCH: 'Confirmed shots must match the expected final score.',
   STALE_EVENT: 'This event has changed. Select it again before editing.',
+  STATS_MEDIA_DIGEST_MISMATCH: 'Choose the stats video attached to this game.',
   STALE_RUN: 'This run has changed. Reopen it before editing.',
   TEAM_NOTE_REQUIRED: 'Explain the team-only attribution in the review note.',
 }
@@ -375,12 +376,27 @@ video.addEventListener('timeupdate', markPlaybackEvent)
 video.addEventListener('error', () => {
   byId('playback-status').textContent = 'This video could not be played. Check its format or URL.'
 })
-byId('media').addEventListener('change', event => {
+async function bindLocalMedia(file, generation) {
+  const { digest } = run.source
+  if (digest) {
+    const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+    const actual = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('')
+    requireCondition(actual === digest, 'STATS_MEDIA_DIGEST_MISMATCH')
+  }
+  if (generation !== mediaGeneration) return
+  uploadUrl = URL.createObjectURL(file)
+  video.src = uploadUrl
+}
+
+byId('media').addEventListener('change', async event => {
   const file = event.target.files[0]
-  if (file) {
-    resetMedia()
-    uploadUrl = URL.createObjectURL(file)
-    video.src = uploadUrl
+  if (!file) return
+  resetMedia()
+  const generation = mediaGeneration
+  try {
+    await bindLocalMedia(file, generation)
+  } catch (error) {
+    if (generation === mediaGeneration) showError(error, byId('playback-status'))
   }
 })
 
@@ -409,8 +425,11 @@ function loadYouTube() {
 async function attachMedia(media) {
   resetMedia()
   const status = byId('playback-status')
-  if (media) {
-    video.src = sameOriginUrl(media)
+  if (media && run.source.provider.toLowerCase() !== 'youtube') {
+    const generation = mediaGeneration
+    const response = await fetch(sameOriginUrl(media))
+    if (!response.ok) throw new Error('The attached media could not be opened.')
+    await bindLocalMedia(await response.blob(), generation)
     return
   }
   if (run.source.provider.toLowerCase() !== 'youtube' || !/^[A-Za-z0-9_-]{11}$/.test(run.source.locatorRef)) {

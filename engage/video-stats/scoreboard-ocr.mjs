@@ -1,9 +1,10 @@
+import { validateImportedEvent } from './imported-events.mjs'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { envelope, requireCondition, validateAnchor, validateEvent, validateGame } from './contracts.mjs'
+import { envelope, requireCondition, validateAnchor, validateGame } from './contracts.mjs'
 
 const run = promisify(execFile)
 const fields = ['period', 'clock', 'homeScore', 'awayScore']
@@ -108,13 +109,15 @@ export function syncEventsToScoreboard(game, events, anchors, { maxGapMs = 2500 
   const scope = envelope(game)
   const belongsToGame = item => item.gameId === scope.gameId && item.organizationId === scope.organizationId
   requireCondition(Array.isArray(events) && Array.isArray(anchors) && milliseconds(maxGapMs))
+  const anchorIds = new Set()
   for (const anchor of anchors) {
     validateAnchor(anchor, source)
-    requireCondition(belongsToGame(anchor))
+    requireCondition(belongsToGame(anchor) && !anchorIds.has(anchor.anchorId))
+    anchorIds.add(anchor.anchorId)
   }
   const ordered = [...anchors].sort((a, b) => a.mediaMs - b.mediaMs || b.confidence - a.confidence)
   return events.map(event => {
-    validateEvent(event, game, source)
+    validateImportedEvent(event, game, source)
     requireCondition(belongsToGame(event))
     if (event.status !== 'pending' || event.period !== null || event.clockRemainingMs !== null) return event
     const firstAtOrAfter = ordered.findIndex(anchor => anchor.mediaMs >= event.mediaMs)
@@ -128,7 +131,7 @@ export function syncEventsToScoreboard(game, events, anchors, { maxGapMs = 2500 
     const gap = after.mediaMs - before.mediaMs
     const clockDelta = before.clockRemainingMs - after.clockRemainingMs
     // Only infer a clock during a detected pause or a countdown at normal speed.
-    if (gap > maxGapMs || (clockDelta !== 0 && Math.abs(clockDelta - gap) > 250)) return event
+    if (gap > maxGapMs || clockDelta < 0 || (clockDelta !== 0 && Math.abs(clockDelta - gap) > 250)) return event
     const clockRemainingMs = before.clockRemainingMs -
       Math.round(clockDelta * (event.mediaMs - before.mediaMs) / gap)
     return { ...event, period: before.period, clockRemainingMs,

@@ -69,7 +69,9 @@ export function trackBallFrames({ frames, width, height, resolveRelease, isBallC
   })
 }
 
-/** Decode a local post-game clip with FFmpeg and analyze the qualified source segment. */
+/** Decode a local post-game clip with FFmpeg and analyze the qualified source segment.
+ * The caller supplies the resolved stats media path and may supply trusted release observations.
+ */
 export async function detectDraftShotsFromVideo({ game, runId, path, court, anchors = [],
   width = 320, height = 180, fps = 12, resolveRelease, isBallColor, ffmpeg = 'ffmpeg' }) {
   const { segment } = validateGame(game)
@@ -77,7 +79,7 @@ export async function detectDraftShotsFromVideo({ game, runId, path, court, anch
     width >= 32 && width <= 1920 && Number.isSafeInteger(height) && height >= 32 && height <= 1080 &&
     Number.isInteger(fps) && fps >= 5 && fps <= 60, 'INVALID_SHOT_DECODER')
   const decoder = spawn(ffmpeg, ['-nostdin', '-v', 'error', '-ss', String(segment.startMs / 1000),
-    '-i', path, '-t', String((segment.endMs - segment.startMs) / 1000), '-an',
+    '-protocol_whitelist', 'file', '-i', path, '-t', String((segment.endMs - segment.startMs) / 1000), '-an',
     '-vf', 'fps=' + fps + ':start_time=0,scale=' + width + ':' + height,
     '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1'], { stdio: ['ignore', 'pipe', 'pipe'] })
   let stderr = ''
@@ -91,15 +93,19 @@ export async function detectDraftShotsFromVideo({ game, runId, path, court, anch
   const observations = []
   let pending = Buffer.alloc(0)
   let previous = null
+  let frameIndex = 0
   try {
     for await (const chunk of decoder.stdout) {
       pending = Buffer.concat([pending, chunk])
       while (pending.length >= frameBytes) {
-        const mediaMs = segment.startMs + Math.round(observations.length * 1000 / fps)
-        const ball = locateBall(pending.subarray(0, frameBytes), width, height, previous, isBallColor)
-        const release = ball ? resolveRelease?.({ mediaMs, ball }) : undefined
-        observations.push({ mediaMs, ball, release })
-        previous = ball
+        const mediaMs = segment.startMs + Math.round(frameIndex * 1000 / fps)
+        frameIndex++
+        if (mediaMs <= segment.endMs) {
+          const ball = locateBall(pending.subarray(0, frameBytes), width, height, previous, isBallColor)
+          const release = ball ? resolveRelease?.({ mediaMs, ball }) : undefined
+          observations.push({ mediaMs, ball, release })
+          previous = ball
+        }
         pending = pending.subarray(frameBytes)
       }
     }

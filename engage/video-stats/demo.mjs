@@ -3,13 +3,10 @@ import { join } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { envelope, validateGame } from './contracts.mjs'
 import { family, scorekeeper } from './fixture.mjs'
-import { createVideoIngest } from './ingest.mjs'
-import { createLocalUploadStore } from './ingest-adapters.mjs'
-import { readScoreboardAnchors, syncEventsToScoreboard } from './scoreboard-ocr.mjs'
+import { createPostGamePreviewHost, processPostGame } from './post-game.mjs'
 import { renderSyntheticScoreboard, SCOREBOARD_REGIONS, syntheticScoreboardTruth } from './test-media-scoreboard.mjs'
 import { compareAccuracy, syntheticStatBook } from './accuracy.mjs'
 import { createReviewService } from './review.mjs'
-import { detectDraftShotsFromVideo } from './shot-video.mjs'
 import { renderSyntheticShotVideo, syntheticShotVideoOptions } from './shot-preview-fixture.mjs'
 
 function reviewDemo(game, runId, draftEvents, anchors, humanEvents) {
@@ -74,34 +71,6 @@ async function writeJson(directory, filename, value) {
   await writeFile(join(directory, filename), JSON.stringify(value, null, 2) + '\n')
 }
 
-async function attachFixtureVideo(book, video, output) {
-  const { game: fixtureGame } = book
-  let savedGame = { ...fixtureGame, statsSourceId: null,
-    sources: fixtureGame.sources.filter(source => source.purpose === 'watch') }
-  const uploadDirectory = join(output, 'uploads')
-  const ingest = createVideoIngest({
-    getGame: () => structuredClone(savedGame),
-    saveGame: (_, next, revision) => {
-      if (savedGame.gameRevision !== revision) return false
-      savedGame = structuredClone(next)
-      return true
-    },
-    canAttachVideo: (actor, owner) => actor.grants.some(grant =>
-      grant.organizationId === owner.organizationId && grant.teamId === owner.teamId &&
-      grant.permissions.includes('scorekeep')),
-    storeUpload: createLocalUploadStore(uploadDirectory),
-  })
-  await ingest.attachVideo(scorekeeper, {
-    ...envelope(fixtureGame), expectedGameRevision: fixtureGame.gameRevision,
-    ownerTeamId: fixtureGame.homeTeamId, sourceId: fixtureGame.statsSourceId,
-    upload: { bytes: await readFile(video), mimeType: 'video/mp4' },
-    segment: validateGame(fixtureGame).segment, qualifiedFixedView: true,
-  })
-  const source = validateGame(savedGame)
-  assert.equal(savedGame.gameRevision, fixtureGame.gameRevision + 1)
-  return { game: savedGame, source, videoPath: join(uploadDirectory, source.locatorRef) }
-}
-
 export async function runPreview(output) {
   const book = syntheticStatBook()
   const mediaDirectory = join(output, 'media')
@@ -110,20 +79,30 @@ export async function runPreview(output) {
   const courtVideo = join(mediaDirectory, 'court.mp4')
   await renderSyntheticShotVideo(book.game, courtVideo)
   await renderSyntheticScoreboard(video, { inputVideoPath: courtVideo })
-  const { game, videoPath } = await attachFixtureVideo(book, video, output)
-  const runId = 'lane9-synthetic-preview'
-  const expectedFinalScore = { home: 4, away: 1 }
-  const anchors = await readScoreboardAnchors(game, { videoPath, regions: SCOREBOARD_REGIONS })
+  const { game: fixtureGame } = book
+  const host = createPostGamePreviewHost({
+    game: { ...fixtureGame, statsSourceId: null,
+      sources: fixtureGame.sources.filter(source => source.purpose === 'watch') },
+    uploadDirectory: join(output, 'uploads'),
+  })
+  const run = await processPostGame({
+    ...host, actor: scorekeeper, runId: 'lane9-synthetic-preview',
+    request: { ...envelope(fixtureGame), expectedGameRevision: fixtureGame.gameRevision,
+      ownerTeamId: fixtureGame.homeTeamId, sourceId: fixtureGame.statsSourceId,
+      upload: { bytes: await readFile(video), mimeType: 'video/mp4' },
+      segment: validateGame(fixtureGame).segment, qualifiedFixedView: true },
+    expectedFinalScore: { home: 4, away: 1 }, ocr: { regions: SCOREBOARD_REGIONS },
+    shots: syntheticShotVideoOptions(fixtureGame),
+  })
+  const { game, runId, expectedFinalScore, anchors, draftEvents } = run
   assert(anchors.length > 0, 'OCR must read the attached video')
-  const events = await detectDraftShotsFromVideo({ game, runId, path: videoPath, ...syntheticShotVideoOptions(game) })
-  const draftEvents = syncEventsToScoreboard(game, events, anchors)
   const comparison = { game, draftEvents, draftAnchors: anchors,
     humanEvents: book.humanEvents, humanAnchors: syntheticScoreboardTruth(game) }
   const accuracy = compareAccuracy(comparison)
   const review = reviewDemo(game, runId, draftEvents, anchors, book.humanEvents)
   const record = { evidence: 'rendered synthetic basketball video', game, runId, expectedFinalScore,
     anchors, draftEvents, ...review, accuracy, realFilm: 'Accuracy awaits Calvary game film.' }
-  await writeJson(output, 'review-run.json', { game, runId, expectedFinalScore, anchors, draftEvents })
+  await writeJson(output, 'review-run.json', run)
   await writeJson(output, 'comparison.json', comparison)
   await writeJson(output, 'accuracy.json', accuracy)
   await writeJson(output, 'demo-run.json', record)

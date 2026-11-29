@@ -5,6 +5,24 @@ const point = value => finite(value?.x) && finite(value?.y)
 const probability = value => finite(value) && value >= 0 && value <= 1
 const maxFrameGapMs = 250
 
+function normalizeJerseyNumber(value) {
+  if (typeof value !== 'string') return null
+  const jersey = value.trim()
+  // Keep 0 and 00 distinct basketball jersey numbers.
+  return /^\d+$/.test(jersey) ? jersey.replace(/^0+(?=[1-9])/, '') : null
+}
+
+function resolveShooter(game, release) {
+  const jersey = normalizeJerseyNumber(release?.jerseyNumber)
+  if (jersey === null || !['home', 'away'].includes(release.side) || release.confidence === 0) {
+    return { playerId: null, flag: 'unresolved_shooter' }
+  }
+  const matches = game.rosters[release.side].players.filter(player =>
+    normalizeJerseyNumber(player.jerseyNumber) === jersey)
+  if (matches.length === 1) return { playerId: matches[0].playerId, flag: null }
+  return { playerId: null, flag: matches.length > 1 ? 'ambiguous_jersey' : 'unresolved_shooter' }
+}
+
 function courtZone(court, release, hint) {
   const [a, b, c, d, e, f, g, h, i] = court.floorProjection
   const x = hint?.floorX ?? release.x
@@ -99,6 +117,7 @@ function inspectArc(track, hoop) {
  * Analyze ordered ball observations from one fixed view. Supply one calibration per visible basket.
  * floorProjection maps image pixels to the court plane, with (0, 0) directly below the basket.
  * releaseOffsetY approximates the floor below an airborne release when the tracker provides no floor point.
+ * For shooter attribution, a trusted release observation supplies the side and observed jersey string.
  */
 export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
   const source = validateGame(game)
@@ -111,9 +130,12 @@ export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
       ['releaseOffsetY', 'cornerDepth', 'cornerThree', 'arcThree', 'atRim', 'halfWidth']
         .every(key => finite(calibration[key]))), 'INVALID_SHOT_CALIBRATION')
   const orderedAnchors = anchors.slice().sort((left, right) => left.mediaMs - right.mediaMs)
+  const anchorIds = new Set()
   for (const anchor of orderedAnchors) {
     validateAnchor(anchor, source)
-    requireCondition(anchor.organizationId === scope.organizationId && anchor.gameId === scope.gameId)
+    requireCondition(anchor.organizationId === scope.organizationId && anchor.gameId === scope.gameId &&
+      !anchorIds.has(anchor.anchorId))
+    anchorIds.add(anchor.anchorId)
   }
   const usableAnchors = orderedAnchors.filter(anchor => anchor.confidence >= 0.6)
 
@@ -130,7 +152,7 @@ export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
     const { mediaMs, ball, release } = track[0]
     const { value, zone } = courtZone(calibration, ball, release)
     const side = release?.side ?? calibration.side ?? null
-    const playerId = release?.playerId ?? null
+    const { playerId, flag } = resolveShooter(game, release)
     const detectionConfidence = Math.min(0.85,
       track.reduce((sum, frame) => sum + frame.ball.confidence, 0) / track.length)
     const event = {
@@ -147,6 +169,7 @@ export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
     }
     if (!release) event.flags.push('projected_release')
     if (arc.outcome === 'unknown') event.flags.push('uncertain_outcome')
+    if (flag !== null) event.flags.push(flag)
     validateEvent(event, game, source)
     events.push(event)
   }

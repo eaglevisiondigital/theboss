@@ -37,6 +37,9 @@ test('detects and projects attempts from rendered fixed-view RGB trajectories', 
   assert.equal(events[0].clockRemainingMs, 597000)
   assert.deepEqual(events[0].anchorRefs, ['anchor-2000', 'anchor-4000'])
   assert.equal(events[1].clockRemainingMs, null)
+  const duplicateAnchors = [anchors[0], { ...anchors[1], anchorId: anchors[0].anchorId }]
+  assert.throws(() => detectDraftShots({ game, runId, anchors: duplicateAnchors, ...syntheticShotInput(game) }),
+    { code: 'INVALID_CONTRACT' })
 })
 
 test('keeps outcome and attribution uncertain when the descending ball is obscured', () => {
@@ -48,7 +51,39 @@ test('keeps outcome and attribution uncertain when the descending ball is obscur
   assert.equal(event.confidence.outcome, 0)
   assert.equal(event.side, null)
   assert.equal(event.playerId, null)
-  assert.deepEqual(event.flags, ['shot_zone_midrange', 'projected_release', 'uncertain_outcome'])
+  assert.deepEqual(event.flags, ['shot_zone_midrange', 'projected_release', 'uncertain_outcome', 'unresolved_shooter'])
+})
+
+test('attributes a shooter only with positive release evidence for a unique jersey on that side', () => {
+  const { frames, court } = syntheticShotInput(game)
+  const release = frames.find(({ mediaMs }) => mediaMs === 3000).release
+  const home = { ...game.rosters.home, players: [
+    game.rosters.home.players[0], { ...game.rosters.home.players[1], jerseyNumber: '7' },
+  ] }
+  const [first, second] = home.players
+  const getShot = (players, patch = {}) => detectDraftShots({
+    game: { ...game, rosters: { ...game.rosters, home: { ...home, players } } }, runId, court,
+    frames: frames.map(frame => frame.mediaMs === 3000 ? { ...frame, release: { ...release, ...patch } } : frame),
+  })[0]
+  const duplicate = getShot(home.players)
+  assert.equal(duplicate.playerId, null)
+  assert.equal(duplicate.confidence.player, 0)
+  assert.ok(duplicate.flags.includes('ambiguous_jersey'))
+
+  const unique = getShot([first], { jerseyNumber: ' 7 ' })
+  assert.equal(unique.playerId, first.playerId)
+  assert.equal(unique.confidence.player, release.confidence)
+
+  for (const patch of [{ confidence: 0 }, { jerseyNumber: '00' }, { jerseyNumber: null, playerId: first.playerId },
+    { side: null }]) {
+    const unresolved = getShot([first], patch)
+    assert.equal(unresolved.playerId, null)
+    assert.equal(unresolved.confidence.player, 0)
+    assert.ok(unresolved.flags.includes('unresolved_shooter'))
+  }
+
+  const zeroes = [{ ...first, jerseyNumber: '0' }, { ...second, jerseyNumber: '00' }]
+  assert.equal(getShot(zeroes, { jerseyNumber: '00' }).playerId, second.playerId)
 })
 
 test('separates two shots when the tracked ball stays visible between attempts', () => {
@@ -66,8 +101,10 @@ test('decodes an encoded post-game clip and emits v1 attempts at media timestamp
   try {
     const path = join(folder, 'fixture.mp4')
     await renderSyntheticShotVideo(game, path)
-    const events = await detectDraftShotsFromVideo({ game, runId, path, ...syntheticShotVideoOptions(game) })
+    const events = await detectDraftShotsFromVideo({ game, runId, path, ...syntheticShotVideoOptions() })
     assert.deepEqual(summary(events), results)
+    assert.deepEqual(events.map(({ playerId }) => playerId), [null, 'a1', 'a1', null])
+    assert.ok(events[0].flags.includes('ambiguous_jersey'))
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

@@ -41,3 +41,21 @@ test('rejects foreign, confirmed, duplicate and unanchored draft events before s
   review.startRun(scorekeeper, game, runId, expectedFinalScore, [], [])
   assert.deepEqual(review.readEventPage(scorekeeper, scope, runId).events, [])
 })
+
+test('rejects extra draft data and attribution that bypasses the reviewer', () => {
+  const [event] = setup().page().events
+  for (const invalid of [
+    { ...event, debugNote: 'unrecognized data' },
+    { ...event, confidence: { ...event.confidence, identity: 1 } },
+    { ...event, playerId: null, flags: ['team_only'] },
+    { ...event, flags: ['ambiguous_jersey'] },
+  ]) {
+    assert.throws(() => service().startRun(scorekeeper, game, runId, expectedFinalScore, [], [invalid]),
+      { code: 'INVALID_CONTRACT' })
+  }
+  const watch = game.sources.find(source => source.purpose === 'watch')
+  const stats = game.sources.find(source => source.purpose === 'stats')
+  const sharedMediaGame = { ...game, sources: [stats, { ...watch, locatorRef: stats.locatorRef }] }
+  assert.throws(() => service().startRun(scorekeeper, sharedMediaGame, runId, expectedFinalScore, [], [event]),
+    { code: 'WATCH_STATS_SOURCE_COLLISION' })
+})

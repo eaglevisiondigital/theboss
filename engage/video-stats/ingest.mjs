@@ -1,3 +1,4 @@
+import { requireSeparateWatchSource } from './stats-source.mjs'
 import { createHash } from 'node:crypto'
 import { envelope, requireCondition, validateGame } from './contracts.mjs'
 
@@ -85,7 +86,7 @@ export function createVideoIngest({
         requireCondition(segment.endMs <= video.durationMs, 'VIDEO_SEGMENT_OUT_OF_RANGE')
       }
 
-      validateGame(updated)
+      requireSeparateWatchSource(updated, validateGame(updated))
       requireCondition(await saveGame(scope, updated, expectedGameRevision) === true, 'STALE_GAME')
       return structuredClone(updated)
     },

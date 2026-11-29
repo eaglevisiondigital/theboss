@@ -1,7 +1,9 @@
+import { requireSeparateWatchSource } from './stats-source.mjs'
 import { envelope, requireCondition, validateAnchor, validateCommand, validateEvent,
   validateFinalScore, validateGame } from './contracts.mjs'
 import { completeShot, deriveBoxScore, highlight } from './box-score.mjs'
 import { syntheticShots } from './synthetic.mjs'
+import { validateImportedEvent } from './imported-events.mjs'
 
 const copy = structuredClone
 const key = (...parts) => JSON.stringify(parts)
@@ -54,6 +56,7 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
     startRun(actor, input, runId, expectedFinalScore, anchors = [], draftEvents = undefined) {
       const game = copy(input)
       const source = validateGame(game)
+      requireSeparateWatchSource(game, source)
       const owner = Object.freeze({ ...envelope(game), teamId: source.ownerTeamId })
       authorize(actor, owner, canScorekeep)
       validateFinalScore(expectedFinalScore)
@@ -73,9 +76,12 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
       requireCondition(Array.isArray(events))
       const eventMap = new Map()
       for (const event of events) {
-        validateEvent(event, game, source)
+        validateImportedEvent(event, game, source)
         requireCondition(gameKey(event) === gameKey(game) && event.runId === runId &&
           event.status === 'pending' && event.origin === 'model' &&
+          !event.flags.includes('team_only') &&
+          (event.playerId === null || !event.flags.some(flag => /ambiguous.*jersey|jersey.*ambiguous/.test(flag))) &&
+          new Set(event.anchorRefs).size === event.anchorRefs.length &&
           event.anchorRefs.every(id => anchorIds.has(id)) && !eventMap.has(event.eventId))
         eventMap.set(event.eventId, event)
       }

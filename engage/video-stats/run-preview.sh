@@ -7,32 +7,19 @@ if [[ $# -ne 1 ]]; then
 fi
 
 repo=$(git rev-parse --show-toplevel)
-base=bbd620f4d197cc66040d37e0eb880a02408990d7
 output=$1
 mkdir -- "$output"
 output=$(cd "$output" && pwd)
-preview=$(mktemp -d)
-trap 'rm -rf -- "$preview"' EXIT
-git -C "$repo" archive "$base" | tar -x -C "$preview"
+src="$repo/engage/video-stats"
 
-for part in ingest ocr shots review accuracy; do
-  branch=codex/engage-ai-stats-phase1-"$part"
-  if ! git -C "$repo" rev-parse --verify --quiet "$branch^{commit}" >/dev/null; then
-    branch=origin/codex/engage-ai-stats-phase1-"$part"
-  fi
-  sha=$(git -C "$repo" rev-parse --verify "$branch^{commit}")
-  echo "$part $sha" >> "$output/component-commits.txt"
-  git -C "$repo" diff --binary "$base" "$sha" | (cd "$preview" && git apply)
-done
-
-node --test "$preview"/engage/video-stats/*.test.mjs \
-  "$preview"/engage/video-stats/review-preview/*.test.mjs | tee "$output/tests.txt"
-node "$preview/engage/video-stats/demo.mjs" "$output"
+git -C "$repo" rev-parse HEAD > "$output/integration-commit.txt"
+node --test "$src"/*.test.mjs "$src"/review-preview/*.test.mjs | tee "$output/tests.txt"
+node "$src/demo.mjs" "$output"
 
 ui="$output/engage/video-stats"
 mkdir -p "$ui"
-cp -R "$preview/engage/video-stats/review-preview" "$ui/"
-for file in contracts box-score review synthetic fixture; do
-  cp "$preview/engage/video-stats/$file.mjs" "$ui/"
+cp -R "$src/review-preview" "$ui/"
+for file in contracts box-score review synthetic fixture imported-events stats-source; do
+  cp "$src/$file.mjs" "$ui/"
 done
-cp "$preview/engage/video-stats/ui-fixture.v1.json" "$ui/"
+cp "$src/ui-fixture.v1.json" "$ui/"

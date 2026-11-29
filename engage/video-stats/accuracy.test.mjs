@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareAccuracy, syntheticAccuracyInput } from './accuracy.mjs'
+import { compareAccuracy, measurePostGameReview, syntheticAccuracyInput } from './accuracy.mjs'
 
 test('frozen synthetic fixture agrees with the independently authored shot and score book', () => {
   const report = compareAccuracy(syntheticAccuracyInput())
@@ -38,4 +38,33 @@ test('bad scope and empty observations have explicit outcomes', () => {
   assert.equal(compareAccuracy(input).scoreSync.agreement, null)
   input.draftEvents[0].organizationId = 'other-org'
   assert.throws(() => compareAccuracy(input), /ACCURACY_GAME_SCOPE_MISMATCH/)
+})
+
+test('grades null draft shooters as incorrect on identifiable matched attempts', () => {
+  const input = syntheticAccuracyInput()
+  input.draftEvents[0].playerId = null
+  assert.deepEqual(compareAccuracy(input).shooterAttribution, {
+    identifiableMatched: 3, correct: 2, accuracy: 2 / 3,
+  })
+})
+
+test('reports score deltas, OCR confidence, coverage, and review time', () => {
+  const { game, draftEvents, draftAnchors, humanEvents } = syntheticAccuracyInput()
+  draftEvents[0].outcome = 'missed'
+  const expectedFinalScore = { home: 4, away: 1 }
+  const report = measurePostGameReview({
+    run: { game, runId: 'synthetic', draftEvents, expectedFinalScore,
+      anchors: [...draftAnchors, { provenance: 'ocr', confidence: 0.8 }, { provenance: 'ocr', confidence: 1 }] },
+    official: { boxScore: { rows: [
+      { kind: 'team', side: 'home', points: 4 }, { kind: 'team', side: 'away', points: 1 },
+    ] } },
+    scoringPlays: humanEvents,
+    activeReviewMs: 25,
+  })
+  assert.deepEqual(report.scoreReconciliation.draftMinusExpected, { home: -2, away: 0 })
+  assert.deepEqual(report.scoreReconciliation.confirmedMinusExpected, { home: 0, away: 0 })
+  assert.deepEqual(report.ocrConfidence, { count: 2, min: 0.8, median: 0.9, max: 1, values: [0.8, 1] })
+  assert.equal(report.unattributedEvents.count, 1)
+  assert.deepEqual(report.scoringCoverage, { matched: 2, total: 3, recall: 2 / 3, missedEventIds: ['book-shot-1'] })
+  assert.equal(report.activeReviewMs, 25)
 })

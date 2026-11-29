@@ -70,8 +70,8 @@ function * renderFrames(game, firstMs, finalMs) {
   }
 }
 
-/** Synthetic tracker hints stand in for operator-supplied release context and shooter attribution. */
-export function syntheticShotVideoOptions(game) {
+/** Known synthetic release context and jersey observations for the rendered fixture. */
+export function syntheticShotVideoOptions() {
   const near = (x, reference) => Math.abs(x - reference) < 10
   return {
     width, height, fps, court,
@@ -81,7 +81,7 @@ export function syntheticShotVideoOptions(game) {
       if (index === -1) return undefined
       const side = index === 0 || index === 3 ? 'home' : 'away'
       return { floorX: ball.x, floorY: ball.y + court.releaseOffsetY, side,
-        playerId: index === 3 ? null : game.rosters[side].players[0]?.playerId ?? null,
+        jerseyNumber: ['07', '00', '00', null][index],
         freeThrow: index === 2, confidence: 0.9 }
     },
   }
@@ -89,7 +89,7 @@ export function syntheticShotVideoOptions(game) {
 
 export function syntheticShotInput(game) {
   const { startMs, endMs } = validateGame(game).segment
-  const options = syntheticShotVideoOptions(game)
+  const options = syntheticShotVideoOptions()
   const frames = trackBallFrames({ ...options, frames: renderFrames(game, startMs, endMs) })
   return { frames, court }
 }
