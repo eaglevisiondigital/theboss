@@ -19515,6 +19515,10 @@ export type Database = {
       boss_discounts_mutate: { Args: { command: Json }; Returns: Json }
       boss_discounts_read: { Args: { query?: Json }; Returns: Json }
       boss_discounts_support: { Args: { command: Json }; Returns: Json }
+      boss_family_hub_read: {
+        Args: { p_from: string; p_household_id?: string; p_to: string }
+        Returns: Json
+      }
       boss_fundraising_allocation_mutate: {
         Args: { command: Json }
         Returns: Json
