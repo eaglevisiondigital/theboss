@@ -23,7 +23,8 @@ test("Discounts exposes Home, Deals, Near Me, Favorites and Account with unique 
   for (const [active, label, href] of surfaces) {
     const html = renderToStaticMarkup(createElement(DiscountsNavigation, { active }));
     assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
-    assert.ok(html.includes(`aria-current="page" href="${href}">${label}</a>`), html);
+    const textLinks = html.replace(/<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>/g, "");
+    assert.ok(textLinks.includes(`aria-current="page" href="${href}">${label}</a>`), html);
     assert.equal((html.match(/<a /g) ?? []).length, 5);
   }
   assert.equal(discountsSurface("forged"), "home");
