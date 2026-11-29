@@ -1,0 +1,63 @@
+.shop {
+  min-height: 100svh;
+  background: #fff;
+  color: #171916;
+}
+.header { background: #171916; color: #fff; }
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  gap: 16px;
+}
+.headerInner nav { display: flex; gap: 18px; font-weight: 700; font-size: 0.9rem; }
+.headerInner nav a { padding-block: 12px; }
+.headerInner nav a:hover { color: var(--orange); }
+.main { padding-block: 42px 64px; }
+.main h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -0.045em; }
+.main p { line-height: 1.55; }
+.hero { padding: clamp(25px, 6vw, 65px); background: #171916; color: #fff; border-left: 6px solid var(--orange); }
+.hero p, .details p, .state p, .cartNote { margin-top: 15px; }
+.catalog, .cartList { padding: 0; list-style: none; }
+.catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 28px 0 0; }
+.productCard { display: block; border: 1px solid var(--line); }
+.productCard:hover h2 { text-decoration: underline; }
+.swatch {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+  aspect-ratio: 2 / 1;
+  background: #171916;
+  color: #fff;
+  font-size: clamp(2.4rem, 9vw, 6.5rem);
+  font-weight: 900;
+  letter-spacing: -0.07em;
+}
+.swatch[data-color="orange"] { background: var(--orange); color: #171916; }
+.cardDetails { padding: 20px; }
+.cardDetails h2, .cartList h2 { margin-bottom: 4px; font-size: 1.2rem; }
+.back { display: inline-block; margin-bottom: 22px; text-decoration: underline; }
+.productLayout { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(16px, 5vw, 45px); align-items: start; }
+.productLayout .swatch { aspect-ratio: 5 / 4; }
+.buyForm { margin-top: 24px; display: grid; gap: 10px; max-width: 25rem; }
+.buyForm label, .quantity label { font-weight: 700; }
+.buyForm select, .quantity input { padding: 10px; min-height: 44px; border: 1px solid #74766e; background: #fff; color: #171916; font: inherit; }
+.cartList { margin-block: 24px; }
+.cartList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.cartList li > div { flex: 1 1 220px; }
+.quantity { display: flex; align-items: center; gap: 8px; }
+.quantity input { width: 64px; }
+.summary, .state { border: 1px solid var(--line); padding: 24px; }
+.summary p, .state p { margin-bottom: 20px; }
+.summary strong { margin-inline-start: 10px; }
+@media (max-width: 640px) {
+  .catalog, .productLayout { grid-template-columns: 1fr; }
+}
