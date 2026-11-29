@@ -205,10 +205,13 @@ function FamilyWorkflow({ data }: { data: AdminViewData }) {
 function Teams({ data }: { data: AdminViewData }) {
   if (!data.organizationId) return <p className="empty-state">Choose an organization to view teams and their memberships.</p>;
   const manageableTeams = rows(data, "teams").filter((team) => rowCan(team, "team_membership.add"));
+  const ownTeams = new Set(rows(data, "team_memberships")
+    .filter((record) => record.fields.person_id === data.person?.id && record.status === "active")
+    .map((record) => record.fields.team_id));
   return <>
     <Section title="Team records">
       <TeamCreate data={data} />
-      <RecordList records={rows(data, "teams")} empty="No teams are available in this organization.">{(record) => <><SummaryFields record={record} fields={[["parent_label", "Unit"], ["season_label", "Season"], ["visibility", "Visibility"]]} /><Edit data={data} record={record} operation="team.update" title="Edit team" fields={teamFields(data, true)} /></>}</RecordList>
+      <RecordList records={rows(data, "teams")} empty="No teams are available in this organization.">{(record) => <><SummaryFields record={record} fields={[["parent_label", "Unit"], ["season_label", "Season"], ["visibility", "Visibility"]]} />{ownTeams.has(record.id) && <Link className="button button-outline button-small" href={"/app/teams/" + record.id + "/watch"}>Team video</Link>}<Edit data={data} record={record} operation="team.update" title="Edit team" fields={teamFields(data, true)} /></>}</RecordList>
     </Section>
     <Section title="Team memberships" description="Membership labels organize the roster. Administrative authority comes from an explicit role.">
       {(can(data, "team_membership.add") || manageableTeams.length > 0) && <TeamMemberCreate data={data} manageableTeams={manageableTeams} />}
