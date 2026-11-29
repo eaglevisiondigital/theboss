@@ -2,10 +2,6 @@
 begin;
 \ir phase5b/fixture.sql
 
-insert into public.role_assignments(id,person_id,role_id,scope_type,scope_id,organization_id,starts_at)
-select pg_temp.f('role-official'),pg_temp.f('streamer'),r.id,'team',pg_temp.f('falcons'),pg_temp.f('org'),now()-interval '1 day'
-from public.roles r where r.key='official';
-
 insert into public.volunteer_role_definitions(id,organization_id,name,created_by_person_id,updated_by_person_id)
 values (pg_temp.f('check-volunteer-role'),pg_temp.f('org'),'Synthetic check-required volunteer',pg_temp.f('admin'),pg_temp.f('admin'));
 insert into public.volunteer_shifts(id,organization_id,role_id,title,scope_type,scope_id,start_at,end_at,capacity,status,created_by_person_id,updated_by_person_id)
@@ -78,16 +74,16 @@ select pg_temp.conflict('clearance cannot be revoked while required assignment i
 select pg_temp.bb_create('pack-quarter','internal',true,4,false);
 select pg_temp.check('game management projects an eligible official','OFFICIAL',
   exists(select 1 from jsonb_array_elements(public.boss_games_read(pg_temp.query('pack-quarter'))->'operator_candidates') c
-    where c->>'role_assignment_id'=pg_temp.f('role-official')::text and c->'functions'='["official"]'::jsonb));
+    where c->>'role_assignment_id'=pg_temp.f('role-staff')::text and c->'functions'='["official"]'::jsonb));
 
-select pg_temp.game_op('game.operator.assign','pack-quarter',jsonb_build_object('person_id',pg_temp.f('streamer'),
-  'role_assignment_id',pg_temp.f('role-official'),'function_key','official','team_id',pg_temp.f('falcons'),'ends_at',now()+interval '1 hour'));
+select pg_temp.game_op('game.operator.assign','pack-quarter',jsonb_build_object('person_id',pg_temp.f('staff'),
+  'role_assignment_id',pg_temp.f('role-staff'),'function_key','official','team_id',pg_temp.f('falcons'),'ends_at',now()+interval '1 hour'));
 select pg_temp.game_op('game.operator.assign','pack-quarter',jsonb_build_object('person_id',pg_temp.f('scorer'),
   'role_assignment_id',pg_temp.f('role-scorer'),'function_key','scorekeeper','team_id',pg_temp.f('falcons'),'ends_at',now()+interval '1 hour'));
 select pg_temp.check('game management reads an active official','OFFICIAL',
   exists(select 1 from jsonb_array_elements(public.boss_games_read(pg_temp.query('pack-quarter'))->'games'->0->'operators') o
     where o->>'function_key'='official' and o->>'status'='active'));
-select pg_temp.actor('streamer');
+select pg_temp.actor('staff');
 select pg_temp.denied('official cannot score without scorekeeper authority', format('select public.boss_games_mutate(%L,%L)',
   pg_temp.f('official-cannot-score'),pg_temp.game_command('basketball.event.add','pack-quarter','{"event_type":"made_3","side":"primary"}')));
 select pg_temp.actor('scorer');
