@@ -1,0 +1,22 @@
+.player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+
+.providerLink {
+  margin-top: 1rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 42rem;
+  justify-items: start;
+}
+
+.form input {
+  width: 100%;
+}

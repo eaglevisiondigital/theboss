@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
       { source: "/((?!widgets/engage/[^/]+$).*)", headers: [...SECURITY_HEADERS] },
       { source: "/widgets/engage/:widgetId", headers: SECURITY_HEADERS.filter(header =>
         !["X-Frame-Options", "Content-Security-Policy", "Content-Security-Policy-Report-Only"].includes(header.key)) },
+      {
+        source: "/app/teams/:teamId/watch",
+        headers: SECURITY_HEADERS.filter(({ key }) => key.startsWith("Content-Security-Policy")).map(({ key, value }) => ({
+          key,
+          value: value + "; frame-src https://www.youtube-nocookie.com https://www.facebook.com https://vimeo.com https://player.vimeo.com https://vcloud.blueframetech.com https://pixellot-web-sdk.pixellot.tv",
+        })),
+      },
       ...["/app/:path*", "/auth/:path*", "/login", "/health"].map((source) => ({
         source,
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
