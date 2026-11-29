@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Game film review · BOSS Engage</title>
+  <title>Boss Stats · BOSS Engage</title>
   <link rel="stylesheet" href="review.css">
   <script type="module" src="review-screen.mjs"></script>
 </head>
 <body>
   <header class="site-header">
-    <p class="brand">BOSS <span>ENGAGE</span></p>
+    <p class="brand"><span class="brand-mark" aria-hidden="true">B</span><strong>BOSS <span>ENGAGE</span></strong></p>
     <div>
       <label for="run-file">Open review run (JSON)</label>
       <input id="run-file" type="file" accept=".json,application/json">
@@ -18,14 +18,20 @@
   <main>
     <div class="heading">
       <div>
-        <h1>Game film review</h1>
+        <p class="preview-label">Post-game preview</p>
+        <h1>Boss Stats</h1>
+        <p class="tagline">Keep Stats Like a Boss</p>
         <p id="scope"></p>
       </div>
       <p id="game-score" class="game-score"></p>
     </div>
+    <div class="rule"></div>
     <div class="workspace">
       <section class="panel film" aria-labelledby="film-title">
-        <h2 id="film-title">Game video</h2>
+        <div class="section-heading">
+          <h2 id="film-title">Game film</h2>
+          <span id="playhead" class="timecode" aria-label="Video playhead">0:00.000</span>
+        </div>
         <div id="player">
           <video id="video" controls playsinline preload="metadata" aria-label="Game video"></video>
         </div>
@@ -36,18 +42,19 @@
         <p id="playback-status" role="status"></p>
       </section>
 
-      <section class="panel" aria-labelledby="events-title">
+      <section class="panel event-panel" aria-labelledby="events-title">
         <div class="section-heading">
           <h2 id="events-title">Shot events</h2>
           <button type="button" id="add">Add missed event</button>
         </div>
-        <p id="event-summary"></p>
+        <p id="event-summary" role="status"></p>
         <ol id="events" class="events" aria-label="Shot events by video timestamp"></ol>
       </section>
 
-      <section class="panel" aria-labelledby="edit-title">
+      <section class="panel editor" aria-labelledby="edit-title">
         <h2 id="edit-title">Review event</h2>
         <p id="event-detail">Select an event to review.</p>
+        <button type="button" id="confirm" name="confirm" class="primary confirm-event" hidden>Confirm event</button>
         <form id="edit" hidden>
           <div class="fields">
             <label>Video time (ms) <input name="mediaMs" type="number" min="0" step="1" required></label>
@@ -68,7 +75,6 @@
           <label>Review note <input name="reason" type="text"></label>
           <div class="actions">
             <button type="submit" id="save">Save correction</button>
-            <button type="submit" name="confirm" class="primary">Confirm event</button>
             <button type="button" id="exclude">Delete from box score</button>
           </div>
         </form>
