@@ -17,20 +17,21 @@ export function forecastPeriod(data: unknown, start: string) {
 const forecastOrigin = "https://api.weather.gov";
 const headers = { Accept: "application/geo+json", "User-Agent": "BOSS Engage team calendar (theboss.biz)" };
 
-export async function getOutdoorForecast(latitude: number, longitude: number, start: string) {
-  const daysUntilStart = (Date.parse(start) - Date.now()) / 86_400_000;
-  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 ||
-    !Number.isFinite(daysUntilStart) || daysUntilStart < 0 || daysUntilStart > 7) return null;
+export async function getOutdoorForecasts(latitude: number, longitude: number, starts: string[]) {
+  const fallback = () => new Map(starts.map(start => [start, null] as const));
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || !starts.length) return fallback();
   try {
     const request = { headers, signal: AbortSignal.timeout(3_500), next: { revalidate: 1_800 }, redirect: "error" as const };
     const point = await fetch(forecastOrigin + "/points/" + latitude.toFixed(4) + "," + longitude.toFixed(4), request);
-    if (!point.ok) return null;
+    if (!point.ok) return fallback();
     const data: unknown = await point.json();
-    if (!isRecord(data) || !isRecord(data.properties) || typeof data.properties.forecastHourly !== "string") return null;
+    if (!isRecord(data) || !isRecord(data.properties) || typeof data.properties.forecastHourly !== "string") return fallback();
     const source = new URL(data.properties.forecastHourly);
     if (source.origin !== forecastOrigin || source.search || source.hash ||
-      !/^\/gridpoints\/[A-Z]{3}\/\d+,\d+\/forecast\/hourly$/.test(source.pathname)) return null;
+      !/^\/gridpoints\/[A-Z]{3}\/\d+,\d+\/forecast\/hourly$/.test(source.pathname)) return fallback();
     const forecast = await fetch(source, { ...request, signal: AbortSignal.timeout(3_500) });
-    return forecast.ok ? forecastPeriod(await forecast.json(), start) : null;
-  } catch { return null; }
+    if (!forecast.ok) return fallback();
+    const periods: unknown = await forecast.json();
+    return new Map(starts.map(start => [start, forecastPeriod(periods, start)] as const));
+  } catch { return fallback(); }
 }
