@@ -1,0 +1,4 @@
+$ git diff --exit-code 83fc762 HEAD -- engage/video-stats/round7-acceptance/opaque-jersey.mjs
+$ node engage/video-stats/round7-acceptance/opaque-jersey.mjs
+{"fixture":"SYNTHETIC","sha256":"5f835ec08df1670695dd9e1810561fc977347926d3f120f2b91dcc42fc22bdd2","calibrated":{"mediaMs":5000,"playerId":"a1","playerConfidence":0.65},"footageOnly":[{"mediaMs":3000,"playerId":null,"playerConfidence":0},{"mediaMs":5000,"playerId":null,"playerConfidence":0},{"mediaMs":7000,"playerId":null,"playerConfidence":0},{"mediaMs":9000,"playerId":null,"playerConfidence":0}],"noPreludeControl":{"sha256":"84b0efebffda69330725b8b03da43ce6269a3dc0e3b92d5b33f9a2b4ced574b4","mediaMs":5000,"playerId":null,"playerConfidence":0},"verdict":"PASS"}
+exit=0
