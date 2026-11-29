@@ -76,8 +76,9 @@ export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, pri
   requireCondition(isDeepStrictEqual(draftBoxScore, service.readDraft(editor, scope, runId).boxScore),
     'DRAFT_BOX_SCORE_MISMATCH')
 
-  const mediaType = { '.mp4': 'video/mp4', '.mov': 'video/quicktime',
-    '.webm': 'video/webm' }[mediaPath && extname(mediaPath).toLowerCase()]
+  const mediaTypes = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }
+  const storedFormat = /^[a-f0-9]{64}_[a-f0-9]{64}_(mp4|mov|webm)$/.exec(source.locatorRef)?.[1]
+  const mediaType = mediaPath && mediaTypes[storedFormat ?? extname(mediaPath).slice(1).toLowerCase()]
   if (source.kind === 'uploaded_file') {
     requireCondition(mediaType && typeof source.digest === 'string', 'STATS_MEDIA_UNAVAILABLE')
     const hash = createHash('sha256')
