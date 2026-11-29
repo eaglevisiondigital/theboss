@@ -66,6 +66,29 @@ test("native allocation report renders explicit monetary metrics and noncash cre
  for (const label of ["Net donation principal", "Net product sales", "Prepared checkout reserved tile value", "Permanently claimed tiles", "Organization payable", "Organization paid", "Organization deficit"]) assert.ok(html.includes(label), label);
  assert.match(html, /\$24\.00/);assert.match(html, /\$5\.00.*internal credit/);assert.match(html, /does not create another payable/);assert.doesNotMatch(html, /name="platform_basis_points"/);
 });
+test("sandbox card economics keeps each balance separate in the allocation console", async () => {
+ const [{ createElement }, { renderToStaticMarkup }, { AppRouterContext }, { AllocationConsole }] = await Promise.all([
+  import("react"), import("react-dom/server"), import("next/dist/shared/lib/app-router-context.shared-runtime.js"), import("../src/components/fundraising/allocation-console")
+ ]);
+ const router = { bfcacheId: "synthetic-local", back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {} };
+ const input = { version: 3, campaign_id: id, organization_id: id, currency: "USD", accounting_kind: "noncash_designation",
+  can_manage: false, can_manage_platform: false, source_page: [], platform_policies: [], allocation_policies: [], next_after: null,
+  sandbox_card_economics: {
+   tier_method: "progressive", settled_net_cards: 1, card_price_minor: "2500", team_proceeds_minor: "1000",
+   sales_rep_commission_minor: "100", regional_manager_commission_minor: "50", platform_revenue_before_costs_minor: "1350",
+   confirmed_refunds_minor: "2500", recognition_issued: false, wallet_value_issued_minor: "0", verified_settlement: true,
+   reconciled: true, contract_recorded: true, approved: false, eligible_for_payout_review: false, source_digest: "internal-fixture",
+  },
+ };
+ const data = safeAllocationData(input)!;
+ assert.equal(JSON.stringify(data).includes("internal-fixture"), false);
+ const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(AllocationConsole, { data, scope: { campaign_id: id, team_id: other } })));
+ for (const [label, amount] of [["Team proceeds", "$10.00"], ["Sales rep commission", "$1.00"], ["Regional manager commission", "$0.50"],
+  ["Platform revenue before costs", "$13.50"], ["Confirmed refunds", "$25.00"], ["Recognition", "None issued"], ["Wallet value issued", "$0.00"],
+  ["Payout review", "Held"]]) assert.ok(html.includes(`<dt>${label}</dt><dd>${amount}</dd>`), label);
+ assert.match(html, /Payouts are disabled/);
+ assert.equal(safeAllocationData({ ...input, sandbox_card_economics: { ...input.sandbox_card_economics, approved: "true" } })?.sandbox_card_economics, undefined);
+});
 test("fixed fundraising fee contract preserves old callers and rejects unsupported pricing contexts", async () => {
  const { parsePaymentCommand } = await import("../src/lib/payments/input");
  const policy = { action: "policy.create", request_id: id, input: { organization_id: id, purpose: "fundraising", currency: "USD", organization_basis_points: 7000, platform_basis_points: 3000, product_cost_basis_points: 0, processor_fee_owner: "platform", availability_seconds: 0 } };

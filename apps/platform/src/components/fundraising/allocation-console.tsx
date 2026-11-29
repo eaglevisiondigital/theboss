@@ -15,6 +15,7 @@ export function AllocationConsole({ data, scope, diagnosticId }: { data: Allocat
  useEffect(()=>fundraisingClientRendered(diagnosticId,"src/components/fundraising/allocation-console.tsx"),[diagnosticId]);
  const router = useRouter(), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
  const retry = useRef<{ fingerprint: string; command: AllocationCommand } | null>(null);
+ const sandbox = data.sandbox_card_economics;
  async function save(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();const form = new FormData(event.currentTarget), selected = data.platform_policies.find(policy => policy.id === form.get("platform_policy_id"));
   if (!selected) { setNotice("Select an approved platform policy.");return; }
@@ -35,6 +36,27 @@ export function AllocationConsole({ data, scope, diagnosticId }: { data: Allocat
  return <>
   <p>Platform revenue uses its separately approved policy. Internal fundraising credit is a noncash designation of organization proceeds; it does not create another payable, fee payment or Wallet grant.</p>
   <p role="status" aria-live="polite">{notice}</p>
+  {sandbox && <section>
+   <h2>Sandbox team card economics</h2>
+   <p>Review of synthetic sales. Payouts are disabled.</p>
+   <dl>
+    <dt>Card price</dt><dd>{minor(sandbox.card_price_minor, data.currency)}</dd>
+    <dt>Contracted tier method</dt><dd>{sandbox.tier_method === "progressive" ? "Progressive" : "Retroactive"}</dd>
+    <dt>Settled cards after refunds</dt><dd>{sandbox.settled_net_cards}</dd>
+    <dt>Team proceeds</dt><dd>{minor(sandbox.team_proceeds_minor, data.currency)}</dd>
+    <dt>Sales rep commission</dt><dd>{minor(sandbox.sales_rep_commission_minor, data.currency)}</dd>
+    <dt>Regional manager commission</dt><dd>{minor(sandbox.regional_manager_commission_minor, data.currency)}</dd>
+    <dt>Platform revenue before costs</dt><dd>{minor(sandbox.platform_revenue_before_costs_minor, data.currency)}</dd>
+    <dt>Confirmed refunds</dt><dd>{minor(sandbox.confirmed_refunds_minor, data.currency)}</dd>
+    <dt>Recognition</dt><dd>{sandbox.recognition_issued ? "Issued" : "None issued"}</dd>
+    <dt>Wallet value issued</dt><dd>{minor(sandbox.wallet_value_issued_minor, data.currency)}</dd>
+    <dt>Verified settlement</dt><dd>{sandbox.verified_settlement ? "Verified" : "Pending"}</dd>
+    <dt>Reconciliation</dt><dd>{sandbox.reconciled ? "Matched" : "Pending"}</dd>
+    <dt>Contract</dt><dd>{sandbox.contract_recorded ? "Recorded" : "Pending"}</dd>
+    <dt>Approval</dt><dd>{sandbox.approved ? "Recorded for these sources" : "Pending"}</dd>
+    <dt>Payout review</dt><dd>{sandbox.eligible_for_payout_review ? "Eligible for review" : "Held"}</dd>
+   </dl>
+  </section>}
   {data.can_manage && <section><h2>Local allocation revision</h2>{data.platform_policies.length ? <form className="bucks-form" onSubmit={save}>
    <label>Approved platform policy<select name="platform_policy_id" required><option value="">Select policy</option>{data.platform_policies.map(policy => <option key={text(policy.id)} value={text(policy.id)}>{text(policy.channel)} · revision {text(policy.revision)}</option>)}</select></label>
    <label>Organization designation, basis points<input name="organization_bps" type="number" min={0} max={10000} step={1} required /></label>
