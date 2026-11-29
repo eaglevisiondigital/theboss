@@ -1,0 +1,722 @@
+{
+  "game": {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "demo-game",
+    "gameRevision": 1,
+    "sport": "basketball",
+    "divisionId": "demo-division",
+    "rulesetVersion": "demo-basketball-v1",
+    "homeTeamId": "demo-home",
+    "awayTeamId": "demo-away",
+    "rosters": {
+      "home": {
+        "revision": 1,
+        "players": [
+          {
+            "playerId": "h1",
+            "name": "Demo Home One",
+            "jerseyNumber": "07"
+          },
+          {
+            "playerId": "h2",
+            "name": "Demo Home Two",
+            "jerseyNumber": "07"
+          }
+        ]
+      },
+      "away": {
+        "revision": 1,
+        "players": [
+          {
+            "playerId": "a1",
+            "name": "Demo Away One",
+            "jerseyNumber": "00"
+          }
+        ]
+      }
+    },
+    "statsSourceId": "stats-1",
+    "sources": [
+      {
+        "sourceId": "stats-1",
+        "ownerTeamId": "demo-home",
+        "purpose": "stats",
+        "provider": "synthetic",
+        "kind": "uploaded_file",
+        "locatorRef": "demo_stats",
+        "qualifiedFixedView": true,
+        "segment": {
+          "startMs": 1000,
+          "endMs": 11000
+        }
+      },
+      {
+        "sourceId": "watch-1",
+        "ownerTeamId": "demo-home",
+        "purpose": "watch",
+        "provider": "synthetic",
+        "kind": "external_playback",
+        "locatorRef": "demo_watch",
+        "qualifiedFixedView": false,
+        "segment": {
+          "startMs": 1000,
+          "endMs": 11000
+        }
+      }
+    ]
+  },
+  "initial": {
+    "boxScore": {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "runId": "demo-run",
+      "revision": 1,
+      "state": "draft",
+      "rows": [
+        {
+          "kind": "team",
+          "side": "home",
+          "playerId": null,
+          "FGM": 2,
+          "FGA": 2,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 4
+        },
+        {
+          "kind": "team",
+          "side": "away",
+          "playerId": null,
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        },
+        {
+          "kind": "player",
+          "side": "home",
+          "playerId": "h1",
+          "FGM": 1,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 2
+        },
+        {
+          "kind": "player",
+          "side": "away",
+          "playerId": "a1",
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        }
+      ],
+      "reviewNeeded": true,
+      "certifiedAt": null,
+      "certifiedBy": null
+    },
+    "anchors": [
+      {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "demo-game",
+        "anchorId": "anchor-1",
+        "sourceId": "stats-1",
+        "mediaMs": 3000,
+        "period": 1,
+        "clockRemainingMs": 450000,
+        "homeScore": 2,
+        "awayScore": 0,
+        "provenance": "manual",
+        "confidence": 1
+      }
+    ],
+    "highlights": [],
+    "audit": [],
+    "officialPointer": null,
+    "eventPage": {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "runId": "demo-run",
+      "runRevision": 1,
+      "events": [
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-1",
+          "eventRevision": 1,
+          "sourceId": "stats-1",
+          "mediaMs": 3000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "home",
+          "playerId": "h1",
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "model",
+          "confidence": {
+            "detection": 1,
+            "player": 1,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": []
+        },
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-2",
+          "eventRevision": 1,
+          "sourceId": "stats-1",
+          "mediaMs": 5000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "pending",
+          "origin": "model",
+          "confidence": {
+            "detection": 1,
+            "player": 1,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": []
+        }
+      ],
+      "next": {
+        "runRevision": 1,
+        "mediaMs": 5000,
+        "eventId": "shot-2"
+      }
+    }
+  },
+  "reviewed": {
+    "boxScore": {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "runId": "demo-run",
+      "revision": 10,
+      "state": "draft",
+      "rows": [
+        {
+          "kind": "team",
+          "side": "home",
+          "playerId": null,
+          "FGM": 2,
+          "FGA": 2,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 4
+        },
+        {
+          "kind": "team",
+          "side": "away",
+          "playerId": null,
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        },
+        {
+          "kind": "player",
+          "side": "home",
+          "playerId": "h1",
+          "FGM": 1,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 2
+        },
+        {
+          "kind": "player",
+          "side": "away",
+          "playerId": "a1",
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        },
+        {
+          "kind": "unattributed",
+          "side": "home",
+          "playerId": null,
+          "FGM": 1,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 2
+        }
+      ],
+      "reviewNeeded": false,
+      "certifiedAt": null,
+      "certifiedBy": null
+    },
+    "anchors": [
+      {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "demo-game",
+        "anchorId": "anchor-1",
+        "sourceId": "stats-1",
+        "mediaMs": 3000,
+        "period": 1,
+        "clockRemainingMs": 450000,
+        "homeScore": 2,
+        "awayScore": 0,
+        "provenance": "manual",
+        "confidence": 1
+      }
+    ],
+    "highlights": [
+      {
+        "eventId": "shot-1",
+        "eventRevision": 2,
+        "playerId": "h1",
+        "sourceId": "stats-1",
+        "startMs": 1000,
+        "endMs": 5000
+      },
+      {
+        "eventId": "shot-3",
+        "eventRevision": 2,
+        "playerId": "a1",
+        "sourceId": "stats-1",
+        "startMs": 4000,
+        "endMs": 9000
+      },
+      {
+        "eventId": "shot-4",
+        "eventRevision": 3,
+        "playerId": null,
+        "sourceId": "stats-1",
+        "startMs": 6000,
+        "endMs": 11000
+      }
+    ],
+    "audit": [
+      {
+        "commandId": "demo-command-1",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 1,
+        "toRunRevision": 2,
+        "eventId": "shot-1",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-2",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 2,
+        "toRunRevision": 3,
+        "eventId": "shot-2",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-3",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 3,
+        "toRunRevision": 4,
+        "eventId": "shot-3",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-4",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": "Duplicate jersey. Team attribution verified.",
+        "action": "correct",
+        "fromRunRevision": 4,
+        "toRunRevision": 5,
+        "eventId": "shot-4",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-5",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 5,
+        "toRunRevision": 6,
+        "eventId": "shot-4",
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-6",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "add",
+        "fromRunRevision": 6,
+        "toRunRevision": 7,
+        "eventId": "manual-shot",
+        "fromEventRevision": null,
+        "toEventRevision": 1,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-7",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 7,
+        "toRunRevision": 8,
+        "eventId": "manual-shot",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-8",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": "Duplicate attempt",
+        "action": "exclude",
+        "fromRunRevision": 8,
+        "toRunRevision": 9,
+        "eventId": "manual-shot",
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "demo-command-9",
+        "runId": "demo-run",
+        "actorId": "demo-scorekeeper",
+        "at": "2026-01-01T00:00:00.000Z",
+        "reason": null,
+        "action": "certify",
+        "fromRunRevision": 9,
+        "toRunRevision": 10,
+        "eventId": null,
+        "fromEventRevision": null,
+        "toEventRevision": null,
+        "coverageReviewed": true
+      }
+    ],
+    "officialPointer": {
+      "runId": "demo-run",
+      "revision": 10
+    },
+    "eventPage": {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "runId": "demo-run",
+      "runRevision": 10,
+      "events": [
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-1",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 3000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "home",
+          "playerId": "h1",
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 1,
+            "player": 1,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": []
+        },
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-2",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 5000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 1,
+            "player": 1,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": []
+        },
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-3",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 7000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "away",
+          "playerId": "a1",
+          "value": 1,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 1,
+            "player": 1,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": []
+        },
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "eventId": "manual-shot",
+          "runId": "demo-run",
+          "sourceId": "stats-1",
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "home",
+          "playerId": "h2",
+          "value": 2,
+          "outcome": "missed",
+          "flags": [],
+          "anchorRefs": [],
+          "confidence": {
+            "detection": 0,
+            "player": 0,
+            "value": 0,
+            "outcome": 0
+          },
+          "mediaMs": 9000,
+          "eventRevision": 3,
+          "status": "excluded",
+          "origin": "reviewer"
+        },
+        {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "demo-game",
+          "runId": "demo-run",
+          "eventId": "shot-4",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 9000,
+          "period": null,
+          "clockRemainingMs": null,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 1,
+            "player": 0,
+            "value": 1,
+            "outcome": 1
+          },
+          "anchorRefs": [],
+          "flags": [
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        }
+      ],
+      "next": null
+    }
+  },
+  "official": {
+    "boxScore": {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "runId": "demo-run",
+      "revision": 10,
+      "state": "official",
+      "rows": [
+        {
+          "kind": "team",
+          "side": "home",
+          "playerId": null,
+          "FGM": 2,
+          "FGA": 2,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 4
+        },
+        {
+          "kind": "team",
+          "side": "away",
+          "playerId": null,
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        },
+        {
+          "kind": "player",
+          "side": "home",
+          "playerId": "h1",
+          "FGM": 1,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 2
+        },
+        {
+          "kind": "player",
+          "side": "away",
+          "playerId": "a1",
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 1,
+          "FTM": 1,
+          "FTA": 1,
+          "points": 1
+        },
+        {
+          "kind": "unattributed",
+          "side": "home",
+          "playerId": null,
+          "FGM": 1,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 2
+        }
+      ],
+      "reviewNeeded": false,
+      "certifiedAt": "2026-01-01T00:00:00.000Z",
+      "certifiedBy": "demo-scorekeeper"
+    },
+    "highlights": [
+      {
+        "eventId": "shot-1",
+        "eventRevision": 2,
+        "playerId": "h1",
+        "sourceId": "stats-1",
+        "startMs": 1000,
+        "endMs": 5000
+      },
+      {
+        "eventId": "shot-3",
+        "eventRevision": 2,
+        "playerId": "a1",
+        "sourceId": "stats-1",
+        "startMs": 4000,
+        "endMs": 9000
+      },
+      {
+        "eventId": "shot-4",
+        "eventRevision": 3,
+        "playerId": null,
+        "sourceId": "stats-1",
+        "startMs": 6000,
+        "endMs": 11000
+      }
+    ]
+  },
+  "certification": {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "demo-game",
+    "runId": "demo-run",
+    "revision": 10,
+    "event": null,
+    "officialPointer": {
+      "runId": "demo-run",
+      "revision": 10
+    }
+  }
+}
