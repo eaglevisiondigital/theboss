@@ -1,3 +1,5 @@
+import { isPreviewSurface } from "../preview-surfaces";
+
 export const BOSS_SUPABASE_PROJECT_REF = "ilykgwgmxtrrikreacrz";
 export const BOSS_SUPABASE_URL = `https://${BOSS_SUPABASE_PROJECT_REF}.supabase.co`;
 
@@ -25,6 +27,18 @@ export function parsePublicEnvironment(source: EnvironmentSource): PublicEnviron
   const issues: string[] = [];
   const urlValue = source.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const keyValue = source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const previewSurface = source.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
+  const previewProject = source.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF;
+  let expectedSupabaseUrl = BOSS_SUPABASE_URL;
+
+  if (previewSurface !== undefined) {
+    if (!isPreviewSurface(previewSurface) || !previewProject ||
+      !/^[a-z0-9]{20}$/.test(previewProject) || previewProject === BOSS_SUPABASE_PROJECT_REF) {
+      issues.push("the preview requires a separately pinned synthetic Supabase project");
+    } else {
+      expectedSupabaseUrl = `https://${previewProject}.supabase.co`;
+    }
+  }
 
   if (
     Object.entries(source).some(([name, value]) =>
@@ -42,13 +56,15 @@ export function parsePublicEnvironment(source: EnvironmentSource): PublicEnviron
     try {
       const url = new URL(urlValue);
       if (
-        url.origin !== BOSS_SUPABASE_URL || url.pathname !== "/" ||
+        url.origin !== expectedSupabaseUrl || url.pathname !== "/" ||
         url.search || url.hash || url.username || url.password
       ) {
-        issues.push("NEXT_PUBLIC_SUPABASE_URL must identify the canonical Boss project");
+        issues.push(previewSurface === undefined
+        ? "NEXT_PUBLIC_SUPABASE_URL must identify the canonical Boss project"
+        : "NEXT_PUBLIC_SUPABASE_URL must identify the pinned synthetic preview project");
       }
     } catch {
-      issues.push("NEXT_PUBLIC_SUPABASE_URL must be a valid canonical HTTPS URL");
+      issues.push("NEXT_PUBLIC_SUPABASE_URL must be a valid HTTPS project URL");
     }
   }
 
@@ -64,7 +80,7 @@ export function parsePublicEnvironment(source: EnvironmentSource): PublicEnviron
   if (issues.length > 0) throw new EnvironmentConfigurationError(issues);
 
   return Object.freeze({
-    supabaseUrl: BOSS_SUPABASE_URL,
+    supabaseUrl: expectedSupabaseUrl,
     supabasePublishableKey: keyValue!,
   });
 }
