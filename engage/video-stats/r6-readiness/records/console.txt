@@ -1,0 +1,62 @@
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r6-accuracy
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d	refs/heads/codex/engage-ai-stats-r6-accuracy
+$ git -C /workspace/work/readiness-final-pipeline status --porcelain
+$ export PLAYWRIGHT_MODULE=/opt/codex/cua_node/lib/node_modules/playwright/index.mjs
+$ bash engage/video-stats/r6-readiness/dry-run.sh /workspace/work/readiness-final-pipeline /workspace/work/readiness-final-dry-run /workspace/work/readiness-r5-harness /workspace/work/readiness-r2-renderer
+SYNTHETIC-VS-SYNTHETIC grading dry run
++ git -C /workspace/work/readiness-final-pipeline rev-parse HEAD
+1ea13c1482c19869ff7dbcd9105487b1dfadb55d
++ git -C /workspace/work/readiness-r5-harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/readiness-r2-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
++ node --version
+v24.22.3
++ ffmpeg -version
++ sed -n 1p
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ ffprobe -version
++ sed -n 1p
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ /usr/bin/chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ node /workspace/work/readiness-r5-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/readiness-final-pipeline /workspace/work/readiness-final-dry-run /workspace/work/readiness-r2-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ printf '%s  %s\n' deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd /workspace/work/readiness-final-dry-run/synthetic-game.mp4
++ sha256sum --check
+/workspace/work/readiness-final-dry-run/synthetic-game.mp4: OK
++ node /workspace/work/readiness-r5-harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/readiness-final-pipeline /workspace/work/readiness-final-dry-run
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51396,"officialScore":{"home":16,"away":4}}
++ for mode in synthetic synthetic-scheduled
++ book_args=()
++ [[ synthetic == synthetic-scheduled ]]
++ input=/workspace/work/readiness-final-dry-run/synthetic-input.json
++ grade=/workspace/work/readiness-final-dry-run/synthetic-grade.json
++ node /workspace/work/r6-readiness/engage/video-stats/r6-readiness/build-grade-input.mjs synthetic /workspace/work/readiness-final-dry-run /workspace/work/readiness-final-dry-run/synthetic-input.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled
++ node /workspace/work/readiness-final-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/readiness-final-dry-run/synthetic-input.json
++ jq --arg book synthetic '{evidence:"SYNTHETIC-VS-SYNTHETIC",book:$book,report:.}'
++ jq -c '{evidence, book, attempts:.report.reference.attempts,
+    makes:.report.reference.makes, scoreSync:.report.reference.scoreSync,
+    shooterAttribution:.report.reference.shooterAttribution,
+    exactAfterReview:.report.reference.exactAfterReview, activeReviewMs:.report.activeReviewMs}' /workspace/work/readiness-final-dry-run/synthetic-grade.json
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":4,"draftCount":48,"humanCount":16,"falsePositives":44,"falseNegatives":12,"precision":0.08333333333333333,"recall":0.25,"agreement":0.125},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]},"activeReviewMs":51396}
++ for mode in synthetic synthetic-scheduled
++ book_args=()
++ [[ synthetic-scheduled == synthetic-scheduled ]]
++ book_args+=("$output/truth.json")
++ input=/workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json
++ grade=/workspace/work/readiness-final-dry-run/synthetic-scheduled-grade.json
++ node /workspace/work/r6-readiness/engage/video-stats/r6-readiness/build-grade-input.mjs synthetic-scheduled /workspace/work/readiness-final-dry-run /workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json /workspace/work/readiness-final-dry-run/truth.json
+SYNTHETIC-VS-SYNTHETIC grading input assembled using certified events and fixture-authored scheduled anchors
++ node /workspace/work/readiness-final-pipeline/engage/video-stats/accuracy.mjs --post-game /workspace/work/readiness-final-dry-run/synthetic-scheduled-input.json
++ jq --arg book synthetic-scheduled '{evidence:"SYNTHETIC-VS-SYNTHETIC",book:$book,report:.}'
++ jq -c '{evidence, book, attempts:.report.reference.attempts,
+    makes:.report.reference.makes, scoreSync:.report.reference.scoreSync,
+    shooterAttribution:.report.reference.shooterAttribution,
+    exactAfterReview:.report.reference.exactAfterReview, activeReviewMs:.report.activeReviewMs}' /workspace/work/readiness-final-dry-run/synthetic-scheduled-grade.json
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic-scheduled","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]},"activeReviewMs":51396}
