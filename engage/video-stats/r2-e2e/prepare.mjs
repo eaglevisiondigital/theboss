@@ -9,12 +9,10 @@ const modules = pathToFileURL(resolve(checkout, 'engage/video-stats') + '/')
 const load = name => import(new URL(name + '.mjs', modules))
 const { game: baseline, scorekeeper } = await load('fixture')
 const { envelope } = await load('contracts')
-const { createVideoIngest } = await load('ingest')
-const { createLocalUploadStore } = await load('ingest-adapters')
 const { renderSyntheticShotVideo, syntheticShotVideoOptions } = await load('shot-preview-fixture')
 const { SCOREBOARD_REGIONS } = await load('test-media-scoreboard')
 const { deriveBoxScore } = await load('box-score')
-const { processPostGame } = await load('post-game')
+const { createPostGamePreviewHost, processPostGame } = await load('post-game')
 const execute = promisify(execFile)
 const output = resolve(destination)
 await mkdir(output, { recursive: true })
@@ -73,25 +71,13 @@ await execute('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-stream_loop', '3', '
   '-t', '48', '-an', '-vf', filters.join(','), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
   '-threads', '1', video])
 
-let savedGame = { ...game, statsSourceId: null, sources: game.sources.filter(source => source.purpose === 'watch') }
-const getGame = key => key.gameId === scope.gameId && key.organizationId === scope.organizationId
-  ? structuredClone(savedGame) : null
-const uploads = join(output, 'uploads')
-const ingest = createVideoIngest({
-  getGame,
-  saveGame: (key, next, revision) => {
-    if (getGame(key)?.gameRevision !== revision) return false
-    savedGame = structuredClone(next)
-    return true
-  },
-  canAttachVideo: (actor, owner) => actor.grants.some(grant =>
-    grant.organizationId === owner.organizationId && grant.teamId === owner.teamId &&
-    grant.permissions.includes('scorekeep')),
-  storeUpload: createLocalUploadStore(uploads),
+const host = createPostGamePreviewHost({
+  game: { ...game, statsSourceId: null, sources: game.sources.filter(source => source.purpose === 'watch') },
+  uploadDirectory: join(output, 'uploads'),
 })
 const shotCalibration = syntheticShotVideoOptions(game)
 const input = {
-  ingest, getGame, resolveMedia: source => join(uploads, source.locatorRef), actor: scorekeeper,
+  ...host, actor: scorekeeper,
   request: { ...scope, expectedGameRevision: game.gameRevision, ownerTeamId: game.homeTeamId,
     sourceId: baselineStats.sourceId, upload: { bytes: await readFile(video), mimeType: 'video/mp4' },
     segment: baselineStats.segment, qualifiedFixedView: true },

@@ -121,7 +121,11 @@ try {
   const { compareAccuracy } = await import(new URL('file://' + checkout + '/engage/video-stats/accuracy.mjs'))
   const { measurePostGameReview } = await import(new URL('file://' + checkout + '/engage/video-stats/accuracy.mjs'))
   const comparison = { game: run.game, draftEvents: run.draftEvents, draftAnchors: run.anchors, ...truth }
-  await write('accuracy', { syntheticFixtureComparison: compareAccuracy(comparison),
+  const reviewed = new Map(evidence.commands.filter(entry => entry.result.event)
+    .map(entry => [entry.result.event.eventId, entry.result.event]))
+  await write('accuracy', {
+    syntheticFixtureComparison: compareAccuracy(comparison),
+    confirmedFixtureComparison: compareAccuracy({ ...comparison, draftEvents: [...reviewed.values()] }),
     pipelineReview: measurePostGameReview({ run, official,
       scoringPlays: truth.humanEvents.filter(event => event.outcome === 'made'), activeReviewMs }) })
   console.log(JSON.stringify({ actions: evidence.commands.map(item => item.command.action),
