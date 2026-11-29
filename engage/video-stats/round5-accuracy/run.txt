@@ -1,0 +1,78 @@
+$ PLAYWRIGHT_MODULE=/opt/codex/cua_node/lib/node_modules/playwright/index.mjs bash /workspace/work/r5-e2e/engage/video-stats/r5-e2e/closing-run.sh "$PWD" /workspace/work/r5-accuracy-measurement /workspace/work/r5-e2e-r2
+728437db38949e6b51aa47cd279416b81f8eec84
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+v24.22.3
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+tesseract 5.5.0
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+SYNTHETIC media and draft
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51276,"officialScore":{"home":16,"away":4}}
+SYNTHETIC-VS-SYNTHETIC grading input assembled
+SYNTHETIC-VS-SYNTHETIC grading input assembled using certified events and fixture-authored scheduled anchors
+{
+  "evidence": "SYNTHETIC",
+  "scores": {
+    "expected": {
+      "home": 16,
+      "away": 4
+    },
+    "draft": {
+      "home": 16,
+      "away": 4
+    },
+    "confirmed": {
+      "home": 16,
+      "away": 4
+    },
+    "draftMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusExpected": {
+      "home": 0,
+      "away": 0
+    },
+    "confirmedMinusDraft": {
+      "home": 0,
+      "away": 0
+    }
+  },
+  "coverage": {
+    "matched": 12,
+    "total": 12,
+    "recall": 1,
+    "missedEventIds": []
+  },
+  "ocr": {
+    "confidence": {
+      "count": 48,
+      "min": 0.88162994,
+      "median": 0.9618940699999999,
+      "max": 0.9655699900000001
+    },
+    "generatedAnchorMatches": 48,
+    "generatedAnchorCount": 48
+  },
+  "unattributedCount": 8,
+  "activeReviewMs": 51276,
+  "draftOnly": [],
+  "certifiedOnly": [],
+  "equivalentReplacements": [
+    {
+      "draftEventId": "draft-shot-5000",
+      "certifiedEventId": "5fd0cb0b-c757-4a6c-bd5a-a6ad3b44a9b2",
+      "mediaMs": 5000,
+      "period": 1,
+      "clockRemainingMs": 246000,
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed"
+    }
+  ]
+}
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":4,"draftCount":48,"humanCount":16,"falsePositives":44,"falseNegatives":12,"precision":0.08333333333333333,"recall":0.25,"agreement":0.125},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}
+{"evidence":"SYNTHETIC-VS-SYNTHETIC","book":"synthetic-scheduled","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"scoreSync":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"shooterAttribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}

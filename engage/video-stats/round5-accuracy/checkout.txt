@@ -1,0 +1,29 @@
+$ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
+$ sha256sum /workspace/attachments/*/BOSS_Basketball_Simulation.html
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/df6c4c01-bebc-4e6f-be53-d6ece667b7a3/BOSS_Basketball_Simulation.html
+$ wc -c /workspace/attachments/*/BOSS_Basketball_Simulation.html
+73849 /workspace/attachments/df6c4c01-bebc-4e6f-be53-d6ece667b7a3/BOSS_Basketball_Simulation.html
+$ git log -4 --format="%H %P %s"
+728437db38949e6b51aa47cd279416b81f8eec84 c17bba0fd7229ff4fab4a10caf5e93663b41f3f6 Require explicit pipeline inputs for connected review
+c17bba0fd7229ff4fab4a10caf5e93663b41f3f6 5fbeb11c2252c1aef921b2085e8ff6e9b7a86e9c Keep connected review scoped and reload stale drafts
+5fbeb11c2252c1aef921b2085e8ff6e9b7a86e9c 4821675f2ae790d37f8b9529b69bd5310990885f Require tracked possession for Boss Stats preview shooter attribution
+4821675f2ae790d37f8b9529b69bd5310990885f 211fd379ad06e35b69a7588b117e16c1097127bd Record the Round 4 Boss Stats synthetic post-game run
+$ git diff --exit-code bbd620f4 -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
+exit 0
+$ git diff --exit-code 4821675 HEAD -- engage/video-stats/r4-e2e/records
+exit 0
+$ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r5-{verification,shots,review,gaps} refs/heads/codex/engage-ai-stats-r4-e2e
+4821675f2ae790d37f8b9529b69bd5310990885f	refs/heads/codex/engage-ai-stats-r4-e2e
+15b9a5742c83e945369e424247817c81d4aa2991	refs/heads/codex/engage-ai-stats-r5-gaps
+c764e33dd056523c1eb633e7ba84fa076317c93f	refs/heads/codex/engage-ai-stats-r5-review
+21c34cdce782745b3515f75137879721bb7eb95b	refs/heads/codex/engage-ai-stats-r5-shots
+3f11350d495cec637446f183f0ca97c674b537ed	refs/heads/codex/engage-ai-stats-r5-verification
+$ git merge-base --is-ancestor af959829e9a8545d154152170e5926a27cd62126 21c34cdce782745b3515f75137879721bb7eb95b
+exit 0
+$ git merge-base --is-ancestor 7341525b21e6895bf8b9fe4b85b234d044208370 c764e33dd056523c1eb633e7ba84fa076317c93f
+exit 0
+$ git merge-base --is-ancestor 5827748915c06401619be7931fef80d23a491dfb 15b9a5742c83e945369e424247817c81d4aa2991
+exit 0
+$ git -C /workspace/work/r5-e2e rev-parse HEAD
+256c0b8002fb0d33c83162bb8b3dc50580ba8a34
