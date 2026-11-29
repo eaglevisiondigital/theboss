@@ -1,3 +1,4 @@
+import { requireSeparateWatchSource } from './stats-source.mjs'
 import { envelope, requireCondition, validateAnchor, validateEvent, validateGame } from './contracts.mjs'
 
 const finite = Number.isFinite
@@ -121,6 +122,7 @@ function inspectArc(track, hoop) {
  */
 export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
   const source = validateGame(game)
+  requireSeparateWatchSource(game, source)
   const scope = envelope(game)
   const calibrations = Array.isArray(court) ? court : [court]
   requireCondition(typeof runId === 'string' && runId.length > 0 && calibrations.length > 0 &&

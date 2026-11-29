@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { promisify } from 'node:util'
 import { validateEvent, validateGame } from './contracts.mjs'
 import { game, scope } from './fixture.mjs'
 import { detectDraftShots } from './shot-draft.mjs'
@@ -141,4 +143,53 @@ test('does not interpolate a game clock increase across a short shot anchor brac
   const [event] = detectDraftShots({ game, runId, anchors, ...syntheticShotInput(game) })
   assert.equal(event.clockRemainingMs, null)
   assert.deepEqual(event.anchorRefs, [])
+})
+
+
+test('reads a unique visible jersey from decoded footage and abstains without a matching read', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'engage-player-pixels-test-'))
+  try {
+    const source = join(folder, 'court.mp4')
+    const path = join(folder, 'calibrated-jersey.mp4')
+    await renderSyntheticShotVideo(game, source)
+    const jerseyRows = ['110110', '110110', '110110', '110110', '110110']
+    const filters = ['drawbox=x=504:y=288:w=32:h=40:color=0x2444dd:t=fill:enable=between(t\\,4\\,6)']
+    for (const [row, mask] of jerseyRows.entries()) {
+      for (const [column, bit] of [...mask].entries()) {
+        if (bit === '0') continue
+        filters.push('drawbox=x=' + (508 + column * 4) + ':y=' + (293 + row * 5) +
+          ':w=4:h=5:color=white:t=fill:enable=between(t\\,4\\,6)')
+      }
+    }
+    await promisify(execFile)('ffmpeg', ['-v', 'error', '-i', source, '-vf', filters.join(','),
+      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', path])
+    const { width, height, fps, court } = syntheticShotVideoOptions()
+    const playerCalibration = {
+      courtTop: 245, colors: { home: [40, 220, 80], away: [36, 68, 221] }, colorTolerance: 40,
+      minWidth: 26, maxWidth: 36, minHeight: 33, maxHeight: 44,
+      jerseyMasks: { [jerseyRows.join('')]: '00' },
+    }
+    const input = { game, runId, width, height, fps, court, playerCalibration }
+    const identifiable = await detectDraftShotsFromVideo({ ...input, path })
+    assert.deepEqual(identifiable.map(event => [event.mediaMs, event.playerId, event.confidence.player]), [
+      [3000, null, 0], [5000, 'a1', 0.65], [7000, null, 0], [9000, null, 0],
+    ])
+    const noJerseysVisible = await detectDraftShotsFromVideo({ ...input, path: source })
+    assert.ok(noJerseysVisible.every(event => event.playerId === null && event.confidence.player === 0))
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
+})
+
+
+test('rejects a watch source backed by the stats media before either shot entry point runs', async () => {
+  const source = validateGame(game)
+  const overlapping = { ...game, sources: game.sources.map(item => item.purpose === 'watch'
+    ? { ...item, provider: source.provider, locatorRef: source.locatorRef }
+    : item) }
+  assert.throws(() => detectDraftShots({ game: overlapping, runId, ...syntheticShotInput(game) }),
+    { code: 'WATCH_STATS_SOURCE_COLLISION' })
+  await assert.rejects(detectDraftShotsFromVideo({
+    game: overlapping, runId, path: '/unopened.mp4', ...syntheticShotVideoOptions(),
+  }), { code: 'WATCH_STATS_SOURCE_COLLISION' })
 })
