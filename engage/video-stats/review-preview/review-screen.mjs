@@ -212,10 +212,17 @@ function renderScore() {
   const { boxScore, officialPointer } = draft()
   const snapshot = run.official()
   const isCurrent = officialPointer?.runId === run.runId && officialPointer?.revision === boxScore.revision
-  const score = isCurrent && snapshot ? snapshot.boxScore : boxScore
-  byId('box-status').textContent = isCurrent ? 'Official · revision ' + score.revision :
-    (score.reviewNeeded ? 'Draft · review pending' : 'Draft · ready for certification') +
-    (snapshot ? ' · last official revision ' + snapshot.boxScore.revision : '')
+  const canDisplayOfficial = isCurrent && snapshot
+  const score = canDisplayOfficial ? snapshot.boxScore : boxScore
+  let scoreStatus = score.reviewNeeded ? 'Draft · review pending' : 'Draft · ready for certification'
+  if (canDisplayOfficial) {
+    scoreStatus = 'Official · revision ' + score.revision
+  } else if (isCurrent) {
+    scoreStatus = 'Draft · certification recorded'
+  } else if (snapshot) {
+    scoreStatus += ' · last official revision ' + snapshot.boxScore.revision
+  }
+  byId('box-status').textContent = scoreStatus
   const table = document.createElement('table')
   const header = table.createTHead().insertRow()
   for (const value of ['Team / player', ...tableValues]) {
