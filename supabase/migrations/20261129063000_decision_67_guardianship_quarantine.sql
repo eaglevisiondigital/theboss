@@ -240,6 +240,19 @@ alter policy guardians_read on public.guardian_relationships to authenticated us
   or (select boss_private.has_permission('household.view'))
 );
 
+-- Registration's original guardian capability helper is shared with payment
+-- execution. Apply quarantine only at its registration and document callers.
+create function boss_private.registration_family_guardian(p_participant uuid, p_flag text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select boss_private.registration_guardian(p_participant, p_flag)
+    and not exists (
+      select 1 from public.participants p where p.id = p_participant
+        and boss_private.guardianship_restricted(boss_private.current_person_id(), p.person_id)
+    )
+$$;
+revoke all on function boss_private.registration_family_guardian(uuid,text)
+  from public, anon, authenticated, service_role;
+
 -- Apply the overlay at family authority lookups in the pinned candidate.
 -- Governance writes, role grants, billing and merchant functions retain their source tables.
 -- Replacing only the source relation preserves each function's active-window,
@@ -256,7 +269,6 @@ begin
     ('guardian', 'can_manage_dependent_profile'),
     ('guardian', 'admin_people'),
     ('guardian', 'calendar_person_related'),
-    ('guardian', 'registration_guardian'),
     ('guardian', 'comm_guardian'),
     ('guardian', 'comm_participant_allowed'),
     ('guardian', 'comm_context_related'),
@@ -278,17 +290,33 @@ begin
     ('guardian', 'achievement_mutate'),
     ('household', 'has_active_household_membership'),
     ('household', 'registration_read'),
-    ('household', 'comm_read')
+    ('household', 'comm_read'),
+    ('registration', 'registration_can_document'),
+    ('registration', 'registration_can_view'),
+    ('registration', 'registration_validate_form_answers'),
+    ('registration', 'registration_command'),
+    ('registration', 'registration_can_know_offering'),
+    ('registration', 'registration_safe_offering'),
+    ('registration', 'registration_detail'),
+    ('registration', 'registration_read'),
+    ('registration', 'registration_storage_insert'),
+    ('registration', 'registration_storage_upload_select')
   ) as targets(kind, function_name) loop
     select p.oid into strict matching from pg_catalog.pg_proc p
     where p.pronamespace = 'boss_private'::regnamespace and p.proname = target.function_name;
-    source := case target.kind when 'guardian' then 'guardian_relationships' else 'household_memberships' end;
-    replacement := 'boss_private.effective_' || source;
+    source := case target.kind
+      when 'guardian' then 'public.guardian_relationships'
+      when 'household' then 'public.household_memberships'
+      else 'boss_private.registration_guardian(' end;
+    replacement := case target.kind
+      when 'guardian' then 'boss_private.effective_guardian_relationships'
+      when 'household' then 'boss_private.effective_household_memberships'
+      else 'boss_private.registration_family_guardian(' end;
     definition := pg_catalog.pg_get_functiondef(matching);
-    if strpos(definition, 'public.' || source) = 0 then
+    if strpos(definition, source) = 0 then
       raise exception 'Expected family authority lookup in %', target.function_name;
     end if;
-    execute replace(definition, 'public.' || source, replacement);
+    execute replace(definition, source, replacement);
   end loop;
 end
 $migration$;
