@@ -51,7 +51,7 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
   }
 
   return {
-    startRun(actor, input, runId, expectedFinalScore, anchors = []) {
+    startRun(actor, input, runId, expectedFinalScore, anchors = [], draftEvents = undefined) {
       const game = copy(input)
       const source = validateGame(game)
       const owner = Object.freeze({ ...envelope(game), teamId: source.ownerTeamId })
@@ -69,11 +69,19 @@ export function createReviewService({ canScorekeep, canReadCertified, now = () =
         requireCondition(gameKey(anchor) === gameKey(game) && !anchorIds.has(anchor.anchorId))
         anchorIds.add(anchor.anchorId)
       }
-      const events = syntheticShots(game, source, runId)
-      events.forEach(event => validateEvent(event, game, source))
+      const events = draftEvents === undefined ? syntheticShots(game, source, runId) : copy(draftEvents)
+      requireCondition(Array.isArray(events))
+      const eventMap = new Map()
+      for (const event of events) {
+        validateEvent(event, game, source)
+        requireCondition(gameKey(event) === gameKey(game) && event.runId === runId &&
+          event.status === 'pending' && event.origin === 'model' &&
+          event.anchorRefs.every(id => anchorIds.has(id)) && !eventMap.has(event.eventId))
+        eventMap.set(event.eventId, event)
+      }
       state.runs.set(runId, { game, source, runId, revision: 1,
         expectedFinalScore: copy(expectedFinalScore), lastCertifiedRevision: null,
-        anchors: anchorList, anchorIds, audit: [], events: new Map(events.map(e => [e.eventId, e])) })
+        anchors: anchorList, anchorIds, audit: [], events: eventMap })
       games.set(gameKey(game), state)
       return { ...envelope(game), runId, revision: 1 }
     },
