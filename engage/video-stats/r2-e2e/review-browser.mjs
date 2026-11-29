@@ -51,9 +51,9 @@ try {
   const field = name => page.locator(`[name="${name}"]`)
   const select = id => page.locator(`button[data-event-id="${id}"]`).click()
   const confirm = async id => {
-    const quick = page.locator(`[data-confirm-event-id="${id}"]`)
-    if (await quick.count() && await quick.isEnabled()) await quick.click()
-    else await field('confirm').click()
+    await field('confirm').click()
+    const confirmedId = await page.evaluate(() => globalThis.reviewEvidence.commands.at(-1).command.eventId)
+    assert.equal(confirmedId, id)
     assert.match(await page.locator('#message').innerText(), /confirm/i)
   }
   const fill = async event => {
@@ -74,8 +74,8 @@ try {
     seeking.push({ eventId: event.eventId, requestedMs: event.mediaMs,
       actualMs: Math.round(await page.locator('#video').evaluate(video => video.currentTime * 1000)) })
     const source = truth.humanEvents.find(item => Math.abs(item.mediaMs - event.mediaMs) <= 600)
-    if (!source || matched.has(source.eventId) || source.eventId === 'truth-2') {
-      await field('reason').fill('Excluded during synthetic film review. Replace the Q1 missed attempt with its verified timing.')
+    if (!source || matched.has(source.eventId) || source.eventId === 'truth-2' || (source.eventId === 'truth-11' && event.side === null)) {
+      await field('reason').fill('Excluded during synthetic film review. Re-enter the attempt from the film if needed.')
       await page.locator('#exclude').click()
       assert.match(await page.locator('#message').innerText(), /deleted|excluded/i)
       continue
