@@ -29,3 +29,20 @@ The review driver plays the entire segment and uses the preview's
 controls for edits. It captures successful command calls and results by
 wrapping the review service in the browser for that session. Its elapsed
 time includes the film playback and browser interactions.
+
+## Measurements that require Calvary film and stat book
+
+- Measure agreement with the human stat book for shot attempts and makes.
+- Measure scoreboard period, clock and score synchronization against
+  human-reviewed video references.
+- Measure shot-attempt precision and recall separately against the 95%
+  pilot targets.
+- Measure shooter attribution on identifiable matched attempts against
+  the 95% pilot target. Log ambiguous attempts separately.
+- Compare the reviewed box score to the human stat book for exact
+  post-review agreement.
+- Measure active human scorekeeper review times and compare their median
+  with the five-minute pilot target.
+
+The fixture references are generated. The browser run is agent-driven and
+cannot establish these real-film or human-review pilot measurements.
