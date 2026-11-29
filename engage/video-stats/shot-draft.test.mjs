@@ -164,6 +164,11 @@ test('reads a visible jersey with possession evidence and abstains on proximity 
     assert.deepEqual(identifiable.map(event => [event.mediaMs, event.playerId, event.confidence.player]), [
       [3000, null, 0], [5000, 'a1', 0.65], [7000, null, 0], [9000, null, 0],
     ])
+    const footageOnly = await detectDraftShotsFromVideo({ game, runId, width, height, fps, court, path })
+    assert.deepEqual(footageOnly.map(event => [event.mediaMs, event.playerId, event.confidence.player]), [
+      [3000, null, 0], [5000, null, 0], [7000, null, 0], [9000, null, 0],
+    ])
+    assert.ok(footageOnly.find(event => event.mediaMs === 5000).flags.includes('unresolved_shooter'))
     const noJerseysVisible = await detectDraftShotsFromVideo({ ...input, path: source })
     assert.ok(noJerseysVisible.every(event => event.playerId === null && event.confidence.player === 0))
     const noPossession = await detectDraftShotsFromVideo({ ...input, path: proximityOnly })
