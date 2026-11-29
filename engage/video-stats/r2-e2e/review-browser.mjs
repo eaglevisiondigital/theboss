@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+const [base, checkout, output] = process.argv.slice(2)
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
+const read = async name => JSON.parse(await readFile(join(output, name + '.json'), 'utf8'))
+const write = (name, value) => writeFile(join(output, name + '.json'), JSON.stringify(value, null, 2) + '\n')
+const run = await read('run')
+const truth = await read('truth')
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(() => { globalThis.reviewEvidence = { commands: [] } })
+  // Wrap the real preview-to-service calls for an audit trail. The wrapper returns the original results.
+  await page.route('**/engage/video-stats/review.mjs', async route => {
+    const response = await route.fetch()
+    const source = (await response.text()).replace('export function createReviewService(', 'function createInnerService(')
+    await route.fulfill({ response, body: source + `
+      export function createReviewService(options) {
+        const service = createInnerService(options)
+        return {
+          ...service,
+          command(actor, command) {
+            const result = service.command(actor, command)
+            globalThis.reviewEvidence.commands.push({ command, result })
+            return result
+          },
+          readOfficial(actor, scope) {
+            const official = service.readOfficial(actor, scope)
+            if (official) globalThis.reviewEvidence.official = official
+            return official
+          }
+        }
+      }
+    ` })
+  })
+  const path = '/engage/video-stats/review-preview/'
+  const query = new URLSearchParams({ run: '/.r2-e2e/run.json', media: '/.r2-e2e/synthetic-game.mp4' })
+  await page.goto(base + path + '?' + query)
+  await page.waitForFunction(count => document.querySelectorAll('[data-event-id]').length >= count, run.draftEvents.length)
+  await page.waitForFunction(() => document.querySelector('#video').readyState >= 2)
+
+  const start = performance.now()
+  await page.locator('#video').evaluate(video => video.play())
+  await page.waitForFunction(() => document.querySelector('#video').ended, null, { timeout: 60000 })
+  const fullPlaybackMs = await page.locator('#video').evaluate(video => video.currentTime * 1000)
+  const field = name => page.locator(`[name="${name}"]`)
+  const select = id => page.locator(`button[data-event-id="${id}"]`).click()
+  const confirm = async id => {
+    const quick = page.locator(`[data-confirm-event-id="${id}"]`)
+    if (await quick.count() && await quick.isEnabled()) await quick.click()
+    else await field('confirm').click()
+    assert.match(await page.locator('#message').innerText(), /confirm/i)
+  }
+  const fill = async event => {
+    await field('mediaMs').fill(String(event.mediaMs))
+    await field('period').fill(event.period === null ? '' : String(event.period))
+    await field('clockRemainingMs').fill(event.clockRemainingMs === null ? '' : String(event.clockRemainingMs))
+    await field('side').selectOption(event.side)
+    await field('value').selectOption(String(event.value))
+    await field('outcome').selectOption(event.outcome)
+    if (event.playerId) await field('playerId').selectOption(event.playerId)
+    else await field('teamOnly').check()
+  }
+  const matched = new Set()
+  const seeking = []
+  for (const event of run.draftEvents) {
+    await select(event.eventId)
+    await page.waitForFunction(time => Math.abs(document.querySelector('#video').currentTime * 1000 - time) <= 100, event.mediaMs)
+    seeking.push({ eventId: event.eventId, requestedMs: event.mediaMs,
+      actualMs: Math.round(await page.locator('#video').evaluate(video => video.currentTime * 1000)) })
+    const source = truth.humanEvents.find(item => Math.abs(item.mediaMs - event.mediaMs) <= 600)
+    if (!source || matched.has(source.eventId) || source.eventId === 'truth-2') {
+      await field('reason').fill('Excluded during synthetic film review. Replace the Q1 missed attempt with its verified timing.')
+      await page.locator('#exclude').click()
+      assert.match(await page.locator('#message').innerText(), /deleted|excluded/i)
+      continue
+    }
+    matched.add(source.eventId)
+    const patch = { ...source, mediaMs: event.mediaMs }
+    if (event.playerId !== patch.playerId || event.side !== patch.side || event.value !== patch.value ||
+        event.outcome !== patch.outcome || patch.playerId === null) {
+      await fill(patch)
+      await field('reason').fill(patch.playerId === null
+        ? 'Duplicate home jersey 07. Film verifies the team only.'
+        : 'Verified against the rendered synthetic possession.')
+      await page.locator('#save').click()
+      assert.match(await page.locator('#message').innerText(), /correction/i)
+    }
+    await confirm(event.eventId)
+  }
+
+  for (const event of truth.humanEvents.filter(item => !matched.has(item.eventId))) {
+    await page.locator('#add').click()
+    await fill(event)
+    await field('reason').fill('Added after verifying this attempt in the synthetic film segment.')
+    await page.locator('#save').click()
+    assert.match(await page.locator('#message').innerText(), /added/i)
+    const id = await page.evaluate(() => globalThis.reviewEvidence.commands.at(-1).command.eventId)
+    await confirm(id)
+  }
+
+  await page.locator('#coverage').check()
+  await page.locator('#certify').click()
+  assert.match(await page.locator('#certification-status').innerText(), /certified/i)
+  const activeReviewMs = Math.round(performance.now() - start)
+  const evidence = await page.evaluate(() => globalThis.reviewEvidence)
+  assert.deepEqual(errors, [])
+  for (const action of ['confirm', 'correct', 'exclude', 'add', 'certify']) {
+    assert(evidence.commands.some(entry => entry.command.action === action), 'Missing ' + action)
+  }
+  const official = evidence.official
+  assert.deepEqual(Object.fromEntries(official.boxScore.rows
+    .filter(row => row.kind === 'team').map(row => [row.side, row.points])), run.expectedFinalScore)
+  await write('reviewer-action-log', { activeReviewMs, fullPlaybackMs, seeking, commands: evidence.commands })
+  await write('confirmed-box-score', official)
+  const { compareAccuracy } = await import(new URL('file://' + checkout + '/engage/video-stats/accuracy.mjs'))
+  const { measurePostGameReview } = await import(new URL('file://' + checkout + '/engage/video-stats/accuracy.mjs'))
+  const comparison = { game: run.game, draftEvents: run.draftEvents, draftAnchors: run.anchors, ...truth }
+  await write('accuracy', { syntheticFixtureComparison: compareAccuracy(comparison),
+    pipelineReview: measurePostGameReview({ run, official,
+      scoringPlays: truth.humanEvents.filter(event => event.outcome === 'made'), activeReviewMs }) })
+  console.log(JSON.stringify({ actions: evidence.commands.map(item => item.command.action),
+    fullPlaybackMs, activeReviewMs, officialScore: run.expectedFinalScore }))
+} finally {
+  await browser.close()
+}
