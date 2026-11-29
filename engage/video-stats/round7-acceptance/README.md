@@ -2,7 +2,7 @@
 
 Boss Stats is a basketball post-game development preview inside Boss Engage.
 
-The branch starts at the GitHub-verified Round 6 tested line `1ea13c1482c19869ff7dbcd9105487b1dfadb55d`. The landed R7-1 classification at `db21fb2b169a54389b792ba879fd239de7116f4e` assigns one external dependency to this handoff. [Round 6 pipeline receipt](https://github.com/eaglevisiondigital/theboss/blob/2ff9636f3e42cd8ef627868a9cf31c16c83ca21b/engage/video-stats/r6-e2e/pipeline-head.txt) · [Autopsy classification table](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#classification-table)
+The branch starts at the GitHub-verified Round 6 tested line `1ea13c1482c19869ff7dbcd9105487b1dfadb55d`. The landed R7-1 classification at `db21fb2b169a54389b792ba879fd239de7116f4e` assigns one external dependency to this handoff. The verified autopsy addendum at `72c1c9f922f490334517d9c53e1a1f9834ac1dc4` adds a Shots acceptance defect. [Round 6 pipeline receipt](https://github.com/eaglevisiondigital/theboss/blob/2ff9636f3e42cd8ef627868a9cf31c16c83ca21b/engage/video-stats/r6-e2e/pipeline-head.txt) · [Autopsy classification table](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#classification-table)
 
 ## V1 · DEPENDENCY NAMED
 
@@ -20,10 +20,17 @@ Review host recreated from same inputs: revision=1 auditEntries=0; the previous 
 
 The SYNTHETIC browser run produced a game-keyed certified score of 16–4 at revision 29 with 12 linked clips. A scorekeeper without the separate official grant received HTTP 403 and retained the Draft display. The restart result establishes why the loopback proof leaves real host acceptance open. [Executed commands and full output](local-proof.txt) · [Autopsy host evidence](https://github.com/eaglevisiondigital/theboss/blob/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy/README.md#v1-actual-connected-engage-review-authorization-and-durable-records)
 
+## S1a · CORRECTED AND RE-PROVEN
+
+The original check expected `playerId:"a1"` with player calibration removed. The rendered mark consists of five identical `110110` rows. The initial test interpreted the two bars as `00` using the private fixture dictionary, although the footage supplies no independently readable `00`. The frozen event contract permits null when identity is unresolved and requires a populated ID to match the roster for the event side. Architecture ruling 5 requires reading visible jersey numbers and matching them to the roster. The corrected check keeps the calibrated positive control and requires null identity and zero player confidence on every emitted attempt in the same footage without trusted mapping. The calibrated test explicitly supplies the mapping and expects the `a1` event at 5,000 ms with positive confidence. The uncalibrated test must inspect at least one emitted attempt. [Autopsy addendum](https://github.com/eaglevisiondigital/theboss/blob/72c1c9f922f490334517d9c53e1a1f9834ac1dc4/engage/video-stats/round7-autopsy/s1-addendum.md#s1a-optical-identity-demand) · [Frozen event validator](https://github.com/eaglevisiondigital/theboss/blob/bbd620f4d197cc66040d37e0eb880a02408990d7/engage/video-stats/contracts.mjs#L59-L75)
+
+On the R6 build line, the corrected SYNTHETIC run exited zero. The calibrated control returned `a1` with player confidence 0.65 at 5,000 ms. Footage alone emitted attempts at 3,000, 7,000 and 9,000 ms, all with null player ID and player confidence 0. The omitted uncalibrated attempt at 5,000 ms is the distinct S1b code defect, with its own acceptance check in R7-2. This identity-only proof leaves S1b open for that handoff. [Corrected check](opaque-jersey.mjs) · [Executed command and full output](opaque-jersey.txt)
+
 ## Closing list
 
 | Item | State | Evidence |
 | --- | --- | --- |
+| Shots S1a | **CORRECTED AND RE-PROVEN** | The commit introducing the corrected check and its passing output. |
 | Review V1 | **DEPENDENCY NAMED** | Owner, delivery, expected connected-host acceptance and observed stand-in results above. |
 
-The classification authorized zero acceptance corrections and zero criterion findings for David at this autopsy head. The historical screenshot archive items remain UNCLASSIFIED in R7-1. The R6 YouTube-link remainder is a separate path from this uploaded-media acceptance item. [Classification and archive evidence](https://github.com/eaglevisiondigital/theboss/tree/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy)
+The revised classification identifies zero criterion findings for David. The historical screenshot archive items and general optical tracking remain UNCLASSIFIED in R7-1. The R6 YouTube-link remainder is a separate path from this uploaded-media acceptance item. [Classification and archive evidence](https://github.com/eaglevisiondigital/theboss/tree/db21fb2b169a54389b792ba879fd239de7116f4e/engage/video-stats/round7-autopsy)
