@@ -157,8 +157,19 @@ export function detectDraftShots({ game, runId, frames, court, anchors = [] }) {
   function finishTrack() {
     // Optical tracking can see the possession before the ball starts its flight.
     // Keep the established timing for an arc that starts rising immediately.
-    const start = startsRising(track, 0) ? 0 : track.findIndex((frame, index) =>
+    let start = startsRising(track, 0) ? 0 : track.findIndex((frame, index) =>
       frame.release?.possession === true && startsRising(track, index, minReleaseSpeed))
+    if (start < 0) {
+      // Detect a flight after a nearly stationary ball even without a player observation.
+      // Keep attribution tied to the release evidence, and let the arc checks verify the shot.
+      start = track.findIndex((frame, index) => {
+        const previous = track[index - 1]
+        if (!previous) return false
+        const approach = Math.hypot(frame.ball.x - previous.ball.x, frame.ball.y - previous.ball.y)
+        return approach <= minReleaseSpeed * (frame.mediaMs - previous.mediaMs) &&
+          startsRising(track, index, minReleaseSpeed)
+      })
+    }
     const flight = start > 0 ? track.slice(start) : track
     const match = calibrations.map(calibration => ({
       calibration, arc: inspectArc(flight, calibration.hoop),
