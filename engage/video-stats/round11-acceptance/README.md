@@ -124,3 +124,7 @@ Exit 0
 The two historical closings require the artifacts specified above. R11-1 identified no proven criterion contradiction. The Round 11 scorekeeper and autonomy checks cover David-supplied build scope with separate evidence. The presentation source mismatch concerns available evidence for the visual comparison. The issued finding statement carries verbatim. [R11-1 issued David list](../round11-autopsy/README.md#round-10-david-list-as-issued) · [R10-4 findings](../round10-acceptance/README.md#findings-for-david)
 
 > Zero criterion findings this handoff and zero historical findings to carry forward.
+
+## Contract change flagged after acceptance
+
+David-supplied product direction relayed by DT on November 29, 2026, at 9:32 p.m. CST charters manual stat entry for games with no video. The dated charter records the frozen clauses, proposed manual provenance and authorization boundaries, and the contract decision requested. This documentation-only addendum carries the measured acceptance evidence and classification objective forward. [Manual no-video contract charter](manual-no-video-charter.md)
