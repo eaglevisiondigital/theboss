@@ -19469,7 +19469,6 @@ export type Database = {
     Functions: {
       boss_engage_checks: { Args: { p_command: Json }; Returns: Json }
       boss_engage_widget_admin: { Args: { p_command: Json }; Returns: Json }
-      boss_engage_widget_public: { Args: { p_widget: string }; Returns: Json }
       boss_achievement_mutate: { Args: { p_command: Json }; Returns: Json }
       boss_achievement_read: { Args: { p_query?: Json }; Returns: Json }
       boss_admin_mutate: {
