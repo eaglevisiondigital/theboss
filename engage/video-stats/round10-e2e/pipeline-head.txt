@@ -1,0 +1,11 @@
+https://github.com/eaglevisiondigital/theboss.git
+Pipeline: 261743d774c2db12d681f0c7c467a7ee95a6846c
+Harness: aee5b772bdb780616edf9667f46665ae9377a134
+Renderer: 801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+
+GitHub refs verified before the closing run
+ffe90c4883f09200b67b20bb373fdb28eaaaa039	refs/heads/codex/engage-ai-stats-r10-acceptance
+261743d774c2db12d681f0c7c467a7ee95a6846c	refs/heads/codex/engage-ai-stats-r10-accuracy
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19	refs/heads/codex/engage-ai-stats-r10-autopsy
+17263bafa0c983d9fdaadf9df953d435529d83b9	refs/heads/codex/engage-ai-stats-r10-netlify
+ec17fb944beedd20ed399d8718e03ee01ba6561f	refs/heads/codex/engage-ai-stats-r10-s2
