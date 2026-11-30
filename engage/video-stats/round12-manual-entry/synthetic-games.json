@@ -1,0 +1,73 @@
+{
+  "evidence": "SYNTHETIC",
+  "productDirection": "David-supplied product direction (f)",
+  "gameTemplate": {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameRevision": 1,
+    "sport": "basketball",
+    "homeTeamId": "demo-home",
+    "awayTeamId": "demo-away",
+    "ownerTeamId": "demo-home",
+    "teamNames": { "home": "Demo Home", "away": "Demo Guest" },
+    "rosters": {
+      "home": { "revision": 2, "players": [
+        { "playerId": "h1", "name": "Demo Home One", "jerseyNumber": "11" },
+        { "playerId": "h2", "name": "Demo Home Two", "jerseyNumber": "27" }
+      ] },
+      "away": { "revision": 1, "players": [
+        { "playerId": "a1", "name": "Demo Away One", "jerseyNumber": "11" }
+      ] }
+    },
+    "video": { "status": "NO_VIDEO", "basis": "NO_RECORDING" },
+    "statsSourceId": null,
+    "sources": []
+  },
+  "games": [
+    { "gameId": "synthetic-no-video-coach" },
+    { "gameId": "synthetic-no-video-admin" },
+    { "gameId": "synthetic-no-video-parent", "homeTeamId": "parent-team", "ownerTeamId": "parent-team",
+      "teamNames": { "home": "Parent Club", "away": "Demo Guest" } },
+    { "gameId": "synthetic-inaccessible-video", "video": { "status": "VIDEO_EXISTS", "basis": "UNAVAILABLE" } },
+    { "gameId": "synthetic-unqualified-video", "video": { "status": "VIDEO_EXISTS", "basis": "UNQUALIFIED" },
+      "statsSourceId": "unqualified-stats", "sources": [{ "sourceId": "unqualified-stats", "qualifiedFixedView": false }] }
+  ],
+  "roleAssignments": {
+    "coach": [{ "organizationId": "demo-org", "teamId": "demo-home", "role": "coach" }],
+    "admin": [{ "organizationId": "demo-org", "teamId": "demo-home", "role": "administrator" }],
+    "parentAdmin": [{ "organizationId": "demo-org", "teamId": "parent-team", "role": "administrator" }],
+    "parent": [{ "organizationId": "demo-org", "teamId": "demo-home", "role": "parent" }],
+    "player": [{ "organizationId": "demo-org", "teamId": "demo-home", "role": "player" }],
+    "scorekeeper": [{ "organizationId": "demo-org", "teamId": "demo-home", "role": "scorekeeper" }],
+    "opponentCoach": [{ "organizationId": "demo-org", "teamId": "demo-away", "role": "coach" }],
+    "otherOrgAdmin": [{ "organizationId": "other-org", "teamId": "demo-home", "role": "administrator" }]
+  },
+  "submission": {
+    "type": "submit",
+    "commandId": "initial-synthetic-entry",
+    "expectedGameRevision": 1,
+    "expectedRevision": 0,
+    "lines": [
+      { "side": "home", "jerseyNumber": "11", "counts": { "FGM": 3, "FGA": 5, "3PM": 1, "3PA": 2, "FTM": 2, "FTA": 2, "fouls": 1 } },
+      { "side": "home", "jerseyNumber": "27", "counts": { "FGM": 0, "FGA": 1, "3PM": 0, "3PA": 0, "FTM": 0, "FTA": 0 } },
+      { "side": "away", "jerseyNumber": "11", "counts": { "FGM": 2, "FGA": 3, "3PM": 0, "3PA": 0, "FTM": 0, "FTA": 1 } }
+    ]
+  },
+  "correction": {
+    "type": "correct",
+    "commandId": "synthetic-free-throw-correction",
+    "expectedGameRevision": 1,
+    "expectedRevision": 1,
+    "targetEntryId": "manual-1",
+    "reason": "One free throw was entered as made in error.",
+    "lines": [
+      { "side": "home", "jerseyNumber": "11", "counts": { "FGM": 3, "FGA": 5, "3PM": 1, "3PA": 2, "FTM": 1, "FTA": 2, "fouls": 1 } }
+    ]
+  },
+  "recordedAt": [
+    "2026-11-29T21:00:00.000Z",
+    "2026-11-29T21:01:00.000Z",
+    "2026-11-29T21:02:00.000Z",
+    "2026-11-29T21:03:00.000Z"
+  ]
+}

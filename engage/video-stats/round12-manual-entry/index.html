@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual Entry · Boss Engage Game Center</title>
+  <link rel="stylesheet" href="/manual-entry.css">
+  <script type="module" src="/screen.mjs"></script>
+</head>
+<body>
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">B</span>
+    <strong>BOSS <span>ENGAGE</span></strong>
+    <span class="area">Game Center</span>
+  </header>
+  <main>
+    <p class="preview-label">Boss Stats · SYNTHETIC development preview</p>
+    <h1>Game Center and Stats</h1>
+    <p class="muted">Keep Stats Like a Boss</p>
+    <hr>
+    <section class="panel" aria-labelledby="manual-title">
+      <div class="section-heading">
+        <h2 id="manual-title">Manual stat entry</h2>
+        <span class="badge">MANUAL ENTRY</span>
+      </div>
+      <p class="muted">No video for this game. Authorized entry becomes the official game result.</p>
+      <div class="scoreboard" id="scoreboard" aria-label="Game score"></div>
+      <p id="status" role="status"></p>
+      <form id="entry" hidden>
+        <div id="line-fields"></div>
+        <button class="primary" type="submit">Record official stats</button>
+      </form>
+      <form id="correction" hidden>
+        <h3>Submit a correction</h3>
+        <label>Player line <select id="target" required></select></label>
+        <div id="correction-fields"></div>
+        <label>Reason <input id="reason" required maxlength="180"></label>
+        <button class="primary" type="submit">Record correction</button>
+      </form>
+    </section>
+    <section class="panel" id="history-panel" aria-labelledby="history-title" hidden>
+      <h2 id="history-title">Entry history</h2>
+      <ol id="history"></ol>
+    </section>
+    <section class="panel" id="season-panel" aria-labelledby="season-title" hidden>
+      <h2 id="season-title">Season team totals</h2>
+      <div id="season"></div>
+    </section>
+  </main>
+</body>
+</html>
