@@ -1,0 +1,101 @@
+R13-4 structural package dry self-check. No real game, accuracy grading or human review ran.
+
+$ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
+
+$ git ls-remote --exit-code --heads origin <readiness and input handoff refs>
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+af4f82c6a160ab22b8c652e69eece8d3a370ac02	refs/heads/codex/engage-ai-stats-r11-accuracy
+0abf3ef62f64b06db093157f03bf31b8fd472b80	refs/heads/codex/engage-ai-stats-r12-accuracy
+35b7849a83f381bfb3419f46cc5ff688c3573549	refs/heads/codex/engage-ai-stats-r13-autopsy
+74fafcf828382abc8b048b46cb4ccf844561f684	refs/heads/codex/engage-ai-stats-r13-consolidation
+27af7141c5b516696818cafa5fb319b0c48ad8b5	refs/heads/codex/engage-ai-stats-r13-build-verify
+
+$ git diff --stat aec8d64a:engage/video-stats/r6-readiness 03f6194:engage/video-stats/round11-accuracy/readiness-pack
+ intake-for-david.md | 2 ++
+ 1 file changed, 2 insertions(+)
+
+$ git merge-base --is-ancestor 03f6194 af4f82c6 && git diff --exit-code 03f6194 af4f82c6 -- <readiness-pack>
+Exit 0.
+
+$ git rev-parse <R11 reissue>:<part file>
+intake-for-david.md b7c47ffef24fff687223720d427687d3ec25e1b7
+grading-runbook.md 170826bade18f082df2a305b6f387debf4c331d4
+dry-run.md ed61293ab9d16442e392ca3bdf63e382f42282e5
+README.md 95002ab0a27e320635c19b21158ddb541fad18f7
+
+$ diff <framing quote from pinned amendment> <framing quote from pinned intake> <README readback>
+the stats feed is a FIXED, elevated, wide view holding all ten players in frame for the full game, AND the framing includes the scorer's table reporting area so the referee's signals to the table (counted, waved off, foul number) are readable on the feed.
+All three readbacks match.
+
+$ git diff --exit-code a03b63b1 74fafcf8 -- engage/video-stats :(exclude)engage/video-stats/round13-*
+Exit 0. Ingest/OCR/shots/contracts/review/accuracy and inherited readiness paths are byte-identical.
+
+$ git diff --exit-code 74fafcf8 27af7141 -- engage/video-stats :(exclude)engage/video-stats/round13-*
+Exit 0. R13-3 proof additions leave the pinned executable and inherited readiness tree byte-identical.
+
+$ node --version; node --input-type=module -e "import { DatabaseSync } from node:sqlite"; ffmpeg -version; ffprobe -version; tesseract --list-langs; jq --version; curl --version; chromium --version
+v24.22.3
+node:sqlite DatabaseSync resolved
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+eng
+jq-1.7
+curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+/usr/bin/bash
+/usr/local/bin/git
+/usr/bin/realpath
+/usr/bin/head
+/usr/bin/cut
+/usr/bin/grep
+
+$ python3 /workspace/work/r13-4-trace.py <single-entry README>
+$ python3 r13-4-trace.py engage/video-stats/round13-calvary/README.md
+11 embedded commands/templates passed Bash or Node syntax checks.
+11 embedded jq filters compiled without evaluating grading expressions.
+Operator template imports from game, actor, and film calibration only; no book file exists in its case.
+13 local document/source links and 4 pinned GitHub file targets resolve.
+14 referenced runtime modules passed Node syntax checks.
+9 referenced surfaces and prior fixture/evidence paths resolve.
+
+$ node engage/video-stats/accuracy.mjs --help
+Usage: node engage/video-stats/accuracy.mjs --synthetic | <comparison.json>
+       node engage/video-stats/accuracy.mjs --post-game <graded-review-input.json>
+JSON fields: game, draftEvents, draftAnchors, humanEvents, humanAnchors
+Agreement is event-level F1. Score sync requires matching period and both scores.
+
+$ node engage/video-stats/round11-accuracy/readiness-pack/prepare-draft.mjs (argument contract only)
+Error: Usage: node prepare-draft.mjs <pipeline-checkout> <operator-config.mjs> <run.json>
+
+$ node engage/video-stats/round11-accuracy/readiness-pack/build-grade-input.mjs (argument contract only)
+Error: Usage: node build-grade-input.mjs real <artifacts> <output.json> <independent-book.json>
+       node build-grade-input.mjs synthetic <artifacts> <output.json>
+       node build-grade-input.mjs synthetic-scheduled <artifacts> <output.json> <authored-fixture-truth.json>
+
+$ rg -n "export async function readScoreboardAnchors|validateFinalScore|detectDraftShotsFromVideo" post-game.mjs scoreboard-ocr.mjs review.mjs
+engage/video-stats/review.mjs:62:      validateFinalScore(expectedFinalScore)
+engage/video-stats/scoreboard-ocr.mjs:56:export async function readScoreboardAnchors(game, { videoPath, regions, sampleMs = 1000, minConfidence = 0.2 }) {
+engage/video-stats/post-game.mjs:103:  validateFinalScore(expectedFinalScore)
+engage/video-stats/post-game.mjs:120:  const shotsFound = await detectDraftShotsFromVideo({ ...shots, game, runId, path, anchors })
+
+$ jq -r "keys | join(\", \")" round12-e2e/{run,reviewer-action-log,confirmed-box-score,truth}.json
+anchors, draftEvents, expectedFinalScore, game, runId
+activeReviewMs, commands, fullPlaybackMs, seeking, timingBasis
+boxScore, highlights
+humanAnchors, humanEvents
+
+$ jq -r ".reference | keys | join(\", \")" round12-e2e/accuracy.json
+attempts, basis, exactAfterReview, gameId, makes, organizationId, schemaVersion, scoreSync, shooterAttribution, sourceId, tolerancesMs
+
+$ node /workspace/work/r13-4-route.mjs (loopback fixture and authorized route, empty ledger; no browser session or grade)
+{"scope":"SYNTHETIC route shape only","root":302,"entry":"/engage/video-stats/review-preview/","screen":200,"state":200,"regionControls":["video","coverage","certify","certification-status"],"exportedStateKeys":["game","runId","expectedFinalScore","draft","events","official","media"],"draftEvents":0,"official":null}
+
+$ rg -n "Game Center and Stats|<th>Player|Team Totals" BOSS_Basketball_Simulation.html (presentation readback)
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17
+502:      <h2>Game Center and Stats</h2>
+978:    html += '<table class="rtable"><tr><th>Player</th><th>Pos</th><th>Grade / Age</th><th>Sports Physical<
+1073:    html += '<table class="rtable"><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th
+1078:    html += '<tr><td><b>Team Totals</b></td><td></td><td><b>' + t.pts + '</b></td><td><b>' + t.reb + '</b
+
+PASS. The package steps and interfaces resolve. The REAL report is blank.
