@@ -1,0 +1,9 @@
+SYNTHETIC local Review development browser evidence
+$ node --version
+v24.22.3
+$ chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+$ PLAYWRIGHT_MODULE=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs node engage/video-stats/round14-consolidation/review-autonomy-browser.mjs /workspace/work/r14-2-scratch/replay/synthetic-game.mp4
+{"evidence":"SYNTHETIC","runId":"round14-review-autonomy-synthetic","fixtureDigest":"c1dc776e041fa66b5196c0bcfd07dd85fa04bd8f241ef033a27f1d4b7c3297ce","mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd","eventId":"draft-shot-7600","rendered":"3 pt · Made basket · waved off · Home · Unattributed · 0 draft points","initialStatus":"pending","draftPoints":0,"draftScore":{"home":2,"away":4},"readerDraft":403,"exclusion":{"actorId":"demo-scorekeeper","action":"exclude","reason":"SYNTHETIC review confirmed that the official waved off the made basket.","fromEventRevision":1,"toEventRevision":2,"status":"excluded"},"officialScore":{"home":2,"away":4},"officialRevision":9,"officialContribution":0,"excludedEventHasClip":false,"readerOfficial":200,"pageErrors":[]}
+{"evidence":"SYNTHETIC","standaloneMobile":true,"style":{"font":"\"Segoe UI\", system-ui, sans-serif","radius":"9px","card":"rgb(26, 26, 31)","status":"rgb(255, 138, 42)","horizontalOverflow":false},"corrected":"3 pt · Missed · Home · Team only","status":"Confirmed"}
+Exit 0

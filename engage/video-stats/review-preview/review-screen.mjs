@@ -1,3 +1,4 @@
+import { readAutonomyReviewPage } from '../autonomy-review.mjs'
 import { completeShot } from '../box-score.mjs'
 import { envelope, requireCondition, validateGame } from '../contracts.mjs'
 import { game as fixtureGame, setup } from '../fixture.mjs'
@@ -37,7 +38,7 @@ let mediaGeneration = 0
 let pendingSeek = null
 let mediaReady = false
 
-function makeRun(game, runId, expectedFinalScore, anchors, draftEvents) {
+function makeRun(game, runId, expectedFinalScore, anchors, draftEvents, autonomy) {
   const source = validateGame(game)
   const scope = envelope(game)
   const service = createReviewService({
@@ -47,7 +48,7 @@ function makeRun(game, runId, expectedFinalScore, anchors, draftEvents) {
   service.startRun(previewActor, game, runId, expectedFinalScore, anchors, draftEvents)
   return { game, scope, runId, source, expectedFinalScore,
     draft: () => service.readDraft(previewActor, scope, runId),
-    events: () => readEvents(service, scope, runId),
+    events: () => readEvents(service, scope, runId, autonomy),
     official: () => service.readOfficial(previewActor, scope),
     command: command => service.command(previewActor, command),
   }
@@ -73,11 +74,12 @@ function draft() {
   return run.draft()
 }
 
-function readEvents(service, scope, runId) {
+function readEvents(service, scope, runId, autonomy) {
   const result = []
   let after = null
   do {
-    const page = service.readEventPage(previewActor, scope, runId, { limit: 100, after })
+    const page = readAutonomyReviewPage({ review: service, actor: previewActor, scope, runId, draft: autonomy,
+      page: { limit: 100, after } })
     result.push(...page.events)
     after = page.next
   } while (after)
@@ -125,13 +127,15 @@ function renderEvents() {
     const label = document.createElement('span')
     label.className = 'event-label'
     const value = event.value === 'unknown' ? 'Unknown value' : event.value + ' pt'
-    const outcome = { made: 'Made', missed: 'Missed' }[event.outcome] ?? 'Unknown outcome'
+    const draftJudgment = event.status === 'pending' && event.origin === 'model' ? event.autonomyReviewLabel : null
+    const outcome = draftJudgment ?? ({ made: 'Made', missed: 'Missed' }[event.outcome] ?? 'Unknown outcome')
     label.textContent = value + ' · ' + outcome
 
     const attribution = document.createElement('span')
     attribution.className = 'event-meta'
     const shooter = event.flags.includes('team_only') ? 'Team only' : playerName(event.side, event.playerId)
-    attribution.textContent = displaySide(event.side) + ' · ' + shooter
+    const zeroDraftPoints = draftJudgment && event.outcome === 'unknown' ? ' · 0 draft points' : ''
+    attribution.textContent = displaySide(event.side) + ' · ' + shooter + zeroDraftPoints
     label.append(attribution)
 
     const status = document.createElement('span')
@@ -513,10 +517,12 @@ window.setInterval(() => {
 }, 250)
 
 async function openRun(input, media = null) {
-  const { game, draftEvents, anchors, expectedFinalScore } = input
-  requireCondition(Array.isArray(draftEvents) && Array.isArray(anchors))
+  const { game, anchors, expectedFinalScore, autonomy } = input
+  const draftEvents = autonomy ? autonomy.reviewEvents : input.draftEvents
+  requireCondition(Array.isArray(draftEvents) && Array.isArray(anchors) &&
+    (!autonomy || Array.isArray(autonomy.events)))
   const runId = input.runId ?? draftEvents[0]?.runId
-  run = makeRun(game, runId, expectedFinalScore, anchors, draftEvents)
+  run = makeRun(game, runId, expectedFinalScore, anchors, draftEvents, autonomy)
   selectedId = null
   adding = false
   pendingSeek = null

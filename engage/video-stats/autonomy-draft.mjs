@@ -4,6 +4,8 @@ import { validateImportedEvent } from './imported-events.mjs'
 import { processPostGame } from './post-game.mjs'
 import { requireSeparateWatchSource } from './stats-source.mjs'
 
+export { readAutonomyReviewPage } from './autonomy-review.mjs'
+
 const fieldValue = new Map([
   ['shot_zone_at_rim', 2], ['shot_zone_midrange', 2],
   ['shot_zone_corner_three', 3], ['shot_zone_above_arc_three', 3],
@@ -173,17 +175,4 @@ export function buildAutonomyDraft({ game, runId, draftEvents, releaseObservatio
 export async function processAutonomyPostGame({ observations, ...request }) {
   const phase1 = await processPostGame(request)
   return { ...phase1, autonomy: buildAutonomyDraft({ ...observations, ...phase1 }) }
-}
-
-// Preserve the existing owner/team authorization and page ordering when displaying the sidecar judgments.
-export function readAutonomyReviewPage({ review, actor, scope, runId, draft, page }) {
-  const result = review.readEventPage(actor, scope, runId, page)
-  const judgments = new Map(draft.events.filter(event => event.organizationId === result.organizationId &&
-    event.gameId === result.gameId && event.runId === result.runId).map(event => [event.eventId, event]))
-  const labels = { COUNTED: 'Made basket · counted', 'WAVED OFF': 'Made basket · waved off',
-    UNRESOLVED: 'Made basket · official ruling unresolved' }
-  return { ...result, events: result.events.map(event => {
-    const autonomy = judgments.get(event.eventId) ?? null
-    return { ...event, autonomy, autonomyReviewLabel: autonomy?.physicalOutcome === 'made' ? labels[autonomy.outcome] : null }
-  }) }
 }
