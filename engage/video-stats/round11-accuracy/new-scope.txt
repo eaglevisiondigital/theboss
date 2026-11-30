@@ -1,0 +1,20 @@
++ git rev-parse HEAD
+3ae53b80f832578444f87eb452357e9c00895e12
+++ git status --porcelain
++ test -z ''
++ scorekeeper=engage/video-stats/round11-scorekeeper
++ autonomy=engage/video-stats/round11-autonomy
++ printf '%s  %s\n' 7ee3a8253751caaa9448da8930c6eb76660de32755f5245563d77609904a59f4 engage/video-stats/round11-scorekeeper/synthetic-game.json
++ sha256sum --check
+engage/video-stats/round11-scorekeeper/synthetic-game.json: OK
++ printf '%s  %s\n' c1dc776e041fa66b5196c0bcfd07dd85fa04bd8f241ef033a27f1d4b7c3297ce engage/video-stats/round11-autonomy/synthetic-sequence.json
++ sha256sum --check
+engage/video-stats/round11-autonomy/synthetic-sequence.json: OK
++ node engage/video-stats/round11-scorekeeper/proof.mjs
++ node engage/video-stats/round11-autonomy/prove.mjs
++ cmp engage/video-stats/round11-scorekeeper/proof.json /workspace/work/r11-5-prep/final-results/scorekeeper-synthetic-proof.json
++ cmp engage/video-stats/round11-autonomy/proof.json /workspace/work/r11-5-prep/final-results/autonomy-synthetic-proof.json
++ jq -c '{evidence:.classification, scorekeeperAccuracy}' /workspace/work/r11-5-prep/final-results/scorekeeper-synthetic-proof.json
+{"evidence":"SYNTHETIC","scorekeeperAccuracy":{"basis":"scorekeeper-confirmed","labelCount":9,"confirmedScores":3,"pairedConfirmedScores":3,"unpairedConfirmedScores":0,"shotValue":{"correct":2,"compared":3},"shooterAttribution":{"correct":2,"compared":3}}}
++ jq -c '{evidence:"SYNTHETIC", provenance, grade}' /workspace/work/r11-5-prep/final-results/autonomy-synthetic-proof.json
+{"evidence":"SYNTHETIC","provenance":"SYNTHETIC fixed-view frame observations and separately authored scoring reference","grade":{"shotValue":{"agree":6,"compared":6,"knownValueCases":5,"expectedAbstentions":1},"basketOutcome":{"agree":6,"compared":6},"draftPointConsequences":{"agree":6,"compared":6}}}

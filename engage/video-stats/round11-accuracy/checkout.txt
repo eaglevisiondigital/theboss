@@ -1,0 +1,58 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git rev-parse HEAD
+3ae53b80f832578444f87eb452357e9c00895e12
++ git status --porcelain
++ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r11-autopsy refs/heads/codex/engage-ai-stats-r11-scorekeeper refs/heads/codex/engage-ai-stats-r11-autonomy refs/heads/codex/engage-ai-stats-r11-acceptance
+3ae53b80f832578444f87eb452357e9c00895e12	refs/heads/codex/engage-ai-stats-r11-acceptance
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
+b0247776128fab11c6d8715d38afd64f4f799a2b	refs/heads/codex/engage-ai-stats-r11-autopsy
+bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper
++ git diff --name-status 925b2d86de0a8654cf33facedb1fb083f28514d3 HEAD
+M	engage/video-stats/round11-acceptance/README.md
+A	engage/video-stats/round11-acceptance/manual-no-video-charter.md
++ git diff --name-status 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD
+A	engage/video-stats/autonomy-draft.mjs
+A	engage/video-stats/round11-acceptance/README.md
+A	engage/video-stats/round11-acceptance/autonomy.txt
+A	engage/video-stats/round11-acceptance/canonical.txt
+A	engage/video-stats/round11-acceptance/check-interop.mjs
+A	engage/video-stats/round11-acceptance/checkout.txt
+A	engage/video-stats/round11-acceptance/closing.txt
+A	engage/video-stats/round11-acceptance/host-local.txt
+A	engage/video-stats/round11-acceptance/input-hash.txt
+A	engage/video-stats/round11-acceptance/integration.txt
+A	engage/video-stats/round11-acceptance/interop.txt
+A	engage/video-stats/round11-acceptance/jersey.txt
+A	engage/video-stats/round11-acceptance/manual-no-video-charter.md
+A	engage/video-stats/round11-acceptance/material.txt
+A	engage/video-stats/round11-acceptance/new-scope-hash.txt
+A	engage/video-stats/round11-acceptance/review-browser.txt
+A	engage/video-stats/round11-acceptance/review.txt
+A	engage/video-stats/round11-acceptance/s1b.txt
+A	engage/video-stats/round11-acceptance/s1c.txt
+A	engage/video-stats/round11-acceptance/scorekeeper-browser.txt
+A	engage/video-stats/round11-acceptance/scorekeeper.txt
+A	engage/video-stats/round11-acceptance/shots-browser.txt
+A	engage/video-stats/round11-acceptance/shots.txt
+A	engage/video-stats/round11-autonomy/README.md
+A	engage/video-stats/round11-autonomy/framing-amendment.md
+A	engage/video-stats/round11-autonomy/proof.json
+A	engage/video-stats/round11-autonomy/prove.mjs
+A	engage/video-stats/round11-autonomy/synthetic-sequence.json
+A	engage/video-stats/round11-autopsy/README.md
+A	engage/video-stats/round11-autopsy/checkout.txt
+A	engage/video-stats/round11-scorekeeper/README.md
+A	engage/video-stats/round11-scorekeeper/browser-proof.mjs
+A	engage/video-stats/round11-scorekeeper/browser.txt
+A	engage/video-stats/round11-scorekeeper/host.mjs
+A	engage/video-stats/round11-scorekeeper/index.html
+A	engage/video-stats/round11-scorekeeper/proof.json
+A	engage/video-stats/round11-scorekeeper/proof.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-accuracy.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-screen.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper.css
+A	engage/video-stats/round11-scorekeeper/scorekeeper.mjs
+A	engage/video-stats/round11-scorekeeper/synthetic-game.json
+A	engage/video-stats/round11-scorekeeper/synthetic-session.mjs
++ git diff --exit-code 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD -- engage/video-stats/accuracy.mjs engage/video-stats/contracts.mjs

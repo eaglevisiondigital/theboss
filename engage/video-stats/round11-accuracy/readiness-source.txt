@@ -1,0 +1,38 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r6-readiness refs/heads/codex/engage-ai-stats-r8-accuracy refs/heads/codex/engage-ai-stats-r9-accuracy refs/heads/codex/engage-ai-stats-r10-accuracy refs/heads/codex/engage-ai-stats-r11-autonomy
+261743d774c2db12d681f0c7c467a7ee95a6846c	refs/heads/codex/engage-ai-stats-r10-accuracy
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3	refs/heads/codex/engage-ai-stats-r9-accuracy
++ git ls-tree -r 03f6194797e71a4f968718efd91425a83bfa053a -- engage/video-stats/round11-accuracy/readiness-pack
+100644 blob 95002ab0a27e320635c19b21158ddb541fad18f7	engage/video-stats/round11-accuracy/readiness-pack/README.md
+100644 blob 60d68ac3f7dd7814a2f5218e6d56715ecff72c19	engage/video-stats/round11-accuracy/readiness-pack/build-grade-input.mjs
+100644 blob ed61293ab9d16442e392ca3bdf63e382f42282e5	engage/video-stats/round11-accuracy/readiness-pack/dry-run.md
+100644 blob d9b57c5ec9e792e33817ca066902f35eac6e72bf	engage/video-stats/round11-accuracy/readiness-pack/dry-run.sh
+100644 blob 170826bade18f082df2a305b6f387debf4c331d4	engage/video-stats/round11-accuracy/readiness-pack/grading-runbook.md
+100644 blob b7c47ffef24fff687223720d427687d3ec25e1b7	engage/video-stats/round11-accuracy/readiness-pack/intake-for-david.md
+100644 blob 6a99b9b056c53bedcd7daf99907eebd84e4f8247	engage/video-stats/round11-accuracy/readiness-pack/prepare-draft.mjs
+100644 blob d64c2ed292135917470ed4c76a1d886365df181e	engage/video-stats/round11-accuracy/readiness-pack/records/certified-event-time-book.json
+100644 blob 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd	engage/video-stats/round11-accuracy/readiness-pack/records/console.txt
+100644 blob 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a	engage/video-stats/round11-accuracy/readiness-pack/records/event-time-grade.json
+100644 blob 8b02065824823ed983e994377b52f9ec243633d3	engage/video-stats/round11-accuracy/readiness-pack/records/schedule-matched-grade.json
++ python3 engage/video-stats/round11-accuracy/verify-readiness.py engage/video-stats/round11-accuracy/readiness-pack
+Source tree aec8d64a1e8d0775b54094e0b4d671a3f03aae1a:engage/video-stats/r6-readiness
+Framing authority fc8c12b9876b2e750bf62cef0e0003922cbcf6cf:engage/video-stats/round11-autonomy/framing-amendment.md
+Source blob                              Reissued blob                            Path
+95002ab0a27e320635c19b21158ddb541fad18f7 95002ab0a27e320635c19b21158ddb541fad18f7 README.md
+60d68ac3f7dd7814a2f5218e6d56715ecff72c19 60d68ac3f7dd7814a2f5218e6d56715ecff72c19 build-grade-input.mjs
+ed61293ab9d16442e392ca3bdf63e382f42282e5 ed61293ab9d16442e392ca3bdf63e382f42282e5 dry-run.md
+d9b57c5ec9e792e33817ca066902f35eac6e72bf d9b57c5ec9e792e33817ca066902f35eac6e72bf dry-run.sh
+170826bade18f082df2a305b6f387debf4c331d4 170826bade18f082df2a305b6f387debf4c331d4 grading-runbook.md
+cb42af5c2d826532476189bdf923bccc2f3a2635 b7c47ffef24fff687223720d427687d3ec25e1b7 intake-for-david.md
+6a99b9b056c53bedcd7daf99907eebd84e4f8247 6a99b9b056c53bedcd7daf99907eebd84e4f8247 prepare-draft.mjs
+d64c2ed292135917470ed4c76a1d886365df181e d64c2ed292135917470ed4c76a1d886365df181e records/certified-event-time-book.json
+114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd records/console.txt
+3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a records/event-time-grade.json
+8b02065824823ed983e994377b52f9ec243633d3 8b02065824823ed983e994377b52f9ec243633d3 records/schedule-matched-grade.json
+Verified sole difference in intake-for-david.md:
+- **Framing amendment (David-supplied product direction).**
+  > the stats feed is a FIXED, elevated, wide view holding all ten players in frame for the full game, AND the framing includes the scorer's table reporting area so the referee's signals to the table (counted, waved off, foul number) are readable on the feed.

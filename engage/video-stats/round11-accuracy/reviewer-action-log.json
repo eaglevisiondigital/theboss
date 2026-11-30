@@ -1,0 +1,1591 @@
+{
+  "activeReviewMs": 51328,
+  "fullPlaybackMs": 48000,
+  "seeking": [
+    {
+      "eventId": "draft-shot-3000",
+      "requestedMs": 3000,
+      "actualMs": 3000
+    },
+    {
+      "eventId": "draft-shot-5000",
+      "requestedMs": 5000,
+      "actualMs": 5000
+    },
+    {
+      "eventId": "draft-shot-7000",
+      "requestedMs": 7000,
+      "actualMs": 7000
+    },
+    {
+      "eventId": "draft-shot-9000",
+      "requestedMs": 9000,
+      "actualMs": 9000
+    },
+    {
+      "eventId": "draft-shot-15000",
+      "requestedMs": 15000,
+      "actualMs": 15000
+    },
+    {
+      "eventId": "draft-shot-17000",
+      "requestedMs": 17000,
+      "actualMs": 17000
+    },
+    {
+      "eventId": "draft-shot-19000",
+      "requestedMs": 19000,
+      "actualMs": 19000
+    },
+    {
+      "eventId": "draft-shot-21000",
+      "requestedMs": 21000,
+      "actualMs": 21000
+    },
+    {
+      "eventId": "draft-shot-27000",
+      "requestedMs": 27000,
+      "actualMs": 27000
+    },
+    {
+      "eventId": "draft-shot-29000",
+      "requestedMs": 29000,
+      "actualMs": 29000
+    },
+    {
+      "eventId": "draft-shot-31000",
+      "requestedMs": 31000,
+      "actualMs": 31000
+    },
+    {
+      "eventId": "draft-shot-33000",
+      "requestedMs": 33000,
+      "actualMs": 33000
+    },
+    {
+      "eventId": "draft-shot-39000",
+      "requestedMs": 39000,
+      "actualMs": 39000
+    },
+    {
+      "eventId": "draft-shot-41000",
+      "requestedMs": 41000,
+      "actualMs": 41000
+    },
+    {
+      "eventId": "draft-shot-43000",
+      "requestedMs": 43000,
+      "actualMs": 43000
+    },
+    {
+      "eventId": "draft-shot-45000",
+      "requestedMs": 45000,
+      "actualMs": 45000
+    }
+  ],
+  "commands": [
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "b022de79-03f9-4f33-83b2-d3d8b314348d",
+        "expectedRunRevision": 1,
+        "eventId": "draft-shot-3000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 3000,
+          "period": 1,
+          "clockRemainingMs": 342000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "Duplicate home jersey 07. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 2,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-3000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 3000,
+          "period": 1,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-3000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "908bcfcb-32d5-4e03-baca-ddc2cb3e33fc",
+        "expectedRunRevision": 2,
+        "eventId": "draft-shot-3000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 3,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-3000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 3000,
+          "period": 1,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-3000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "exclude",
+        "commandId": "1d3d0e67-5a6e-4610-95e0-e33da9a105b7",
+        "expectedRunRevision": 3,
+        "eventId": "draft-shot-5000",
+        "expectedEventRevision": 1,
+        "reason": "Excluded during synthetic film review. Re-enter the attempt from the film if needed."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 4,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-5000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 5000,
+          "period": 1,
+          "clockRemainingMs": 246000,
+          "anchorRefs": [
+            "ocr-5000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "excluded",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7806249999999999,
+            "player": 0.9,
+            "value": 0.7806249999999999,
+            "outcome": 0.7806249999999999
+          },
+          "flags": [
+            "shot_zone_above_arc_three"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "87099b20-e245-448e-b3f4-3a09169bbc01",
+        "expectedRunRevision": 4,
+        "eventId": "draft-shot-7000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 5,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-7000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 7000,
+          "period": 1,
+          "clockRemainingMs": 153000,
+          "anchorRefs": [
+            "ocr-7000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 1,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7695340909090909,
+            "player": 0.9,
+            "value": 0.7695340909090909,
+            "outcome": 0.7695340909090909
+          },
+          "flags": [
+            "shot_zone_free_throw"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "2e2ef043-e272-4687-b0f3-2f27a6c7e5d6",
+        "expectedRunRevision": 5,
+        "eventId": "draft-shot-9000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 9000,
+          "period": 1,
+          "clockRemainingMs": 64000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "No usable jersey hint. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 6,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-9000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 9000,
+          "period": 1,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-9000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.77875,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.77875
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "e867e265-88bb-4082-95a6-8dbdf1ab21f9",
+        "expectedRunRevision": 6,
+        "eventId": "draft-shot-9000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 7,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-9000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 9000,
+          "period": 1,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-9000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.77875,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.77875
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "29771c04-8ec5-490c-b86e-c87364e1c8b9",
+        "expectedRunRevision": 7,
+        "eventId": "draft-shot-15000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 15000,
+          "period": 2,
+          "clockRemainingMs": 342000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "Duplicate home jersey 07. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 8,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-15000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 15000,
+          "period": 2,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-15000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "8b2bbd41-b020-49c3-81b0-3a6b83dc2253",
+        "expectedRunRevision": 8,
+        "eventId": "draft-shot-15000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 9,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-15000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 15000,
+          "period": 2,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-15000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "f82afa37-1c05-4ce3-a9de-5a5c59fb5f74",
+        "expectedRunRevision": 9,
+        "eventId": "draft-shot-17000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 10,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-17000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 17000,
+          "period": 2,
+          "clockRemainingMs": 246000,
+          "anchorRefs": [
+            "ocr-17000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7806249999999999,
+            "player": 0.9,
+            "value": 0.7806249999999999,
+            "outcome": 0.7806249999999999
+          },
+          "flags": [
+            "shot_zone_above_arc_three"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "e64a60c8-b4d1-4db1-9f0e-8eec61e0d494",
+        "expectedRunRevision": 10,
+        "eventId": "draft-shot-19000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 11,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-19000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 19000,
+          "period": 2,
+          "clockRemainingMs": 153000,
+          "anchorRefs": [
+            "ocr-19000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 1,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7695340909090909,
+            "player": 0.9,
+            "value": 0.7695340909090909,
+            "outcome": 0.7695340909090909
+          },
+          "flags": [
+            "shot_zone_free_throw"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "15f77772-013c-40e8-bc58-fbea8d774e8f",
+        "expectedRunRevision": 11,
+        "eventId": "draft-shot-21000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 21000,
+          "period": 2,
+          "clockRemainingMs": 64000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "No usable jersey hint. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 12,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-21000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 21000,
+          "period": 2,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-21000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.77875,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.77875
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "a378fe95-e9d7-4cc3-badb-09a602a59c5e",
+        "expectedRunRevision": 12,
+        "eventId": "draft-shot-21000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 13,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-21000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 21000,
+          "period": 2,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-21000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.77875,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.77875
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "f83227d7-9637-4a2e-bc2f-62c3505686ca",
+        "expectedRunRevision": 13,
+        "eventId": "draft-shot-27000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 27000,
+          "period": 3,
+          "clockRemainingMs": 342000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "Duplicate home jersey 07. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 14,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-27000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 27000,
+          "period": 3,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-27000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "bbc4f802-e636-49b7-82af-96df2556dcd8",
+        "expectedRunRevision": 14,
+        "eventId": "draft-shot-27000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 15,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-27000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 27000,
+          "period": 3,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-27000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "36e969f6-68e3-43e5-8365-378d7f2764f4",
+        "expectedRunRevision": 15,
+        "eventId": "draft-shot-29000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 16,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-29000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 29000,
+          "period": 3,
+          "clockRemainingMs": 246000,
+          "anchorRefs": [
+            "ocr-29000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7809999999999999,
+            "player": 0.9,
+            "value": 0.7809999999999999,
+            "outcome": 0.7809999999999999
+          },
+          "flags": [
+            "shot_zone_above_arc_three"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "931199c5-b49b-469c-b7a8-ee7baff251e5",
+        "expectedRunRevision": 16,
+        "eventId": "draft-shot-31000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 17,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-31000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 31000,
+          "period": 3,
+          "clockRemainingMs": 153000,
+          "anchorRefs": [
+            "ocr-31000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 1,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.5178719008264462,
+            "player": 0.9,
+            "value": 0.5178719008264462,
+            "outcome": 0.5178719008264462
+          },
+          "flags": [
+            "shot_zone_free_throw"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "cf0b6c72-3351-45c6-9b9b-31cf62cb8b8c",
+        "expectedRunRevision": 17,
+        "eventId": "draft-shot-33000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 33000,
+          "period": 3,
+          "clockRemainingMs": 64000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "No usable jersey hint. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 18,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-33000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 33000,
+          "period": 3,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-33000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.778375,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.778375
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "d842f577-3dcb-4c40-b2e2-6f88be54bab8",
+        "expectedRunRevision": 18,
+        "eventId": "draft-shot-33000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 19,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-33000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 33000,
+          "period": 3,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-33000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.778375,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.778375
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "61fadf4a-4977-4595-a651-67256d18ff31",
+        "expectedRunRevision": 19,
+        "eventId": "draft-shot-39000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 39000,
+          "period": 4,
+          "clockRemainingMs": 342000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "Duplicate home jersey 07. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 20,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-39000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 39000,
+          "period": 4,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-39000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "babdb63f-fea9-4bdf-8941-7404beb65d93",
+        "expectedRunRevision": 20,
+        "eventId": "draft-shot-39000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 21,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-39000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 39000,
+          "period": 4,
+          "clockRemainingMs": 342000,
+          "anchorRefs": [
+            "ocr-39000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.7802500000000001,
+            "player": 0,
+            "value": 0.7802500000000001,
+            "outcome": 0.7802500000000001
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "ambiguous_jersey",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "75cdb722-6f72-4a36-865b-70cd91d3e6aa",
+        "expectedRunRevision": 21,
+        "eventId": "draft-shot-41000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 22,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-41000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 41000,
+          "period": 4,
+          "clockRemainingMs": 246000,
+          "anchorRefs": [
+            "ocr-41000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7809999999999999,
+            "player": 0.9,
+            "value": 0.7809999999999999,
+            "outcome": 0.7809999999999999
+          },
+          "flags": [
+            "shot_zone_above_arc_three"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "a78db208-aed8-447e-b588-922a424367b9",
+        "expectedRunRevision": 22,
+        "eventId": "draft-shot-43000",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 23,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-43000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 43000,
+          "period": 4,
+          "clockRemainingMs": 153000,
+          "anchorRefs": [
+            "ocr-43000"
+          ],
+          "side": "away",
+          "playerId": "a1",
+          "value": 1,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "model",
+          "confidence": {
+            "detection": 0.7695340909090909,
+            "player": 0.9,
+            "value": 0.7695340909090909,
+            "outcome": 0.7695340909090909
+          },
+          "flags": [
+            "shot_zone_free_throw"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "correct",
+        "commandId": "f5271de4-58f2-49d7-af07-d705a3c22af5",
+        "expectedRunRevision": 23,
+        "eventId": "draft-shot-45000",
+        "expectedEventRevision": 1,
+        "patch": {
+          "mediaMs": 45000,
+          "period": 4,
+          "clockRemainingMs": 64000,
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "teamOnly": true
+        },
+        "reason": "No usable jersey hint. Film verifies the team only."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 24,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-45000",
+          "eventRevision": 2,
+          "sourceId": "stats-1",
+          "mediaMs": 45000,
+          "period": 4,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-45000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "pending",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.778375,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.778375
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "f0949340-7ac5-48ec-955c-32e95fdd8ba0",
+        "expectedRunRevision": 24,
+        "eventId": "draft-shot-45000",
+        "expectedEventRevision": 2
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 25,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "runId": "r11-accuracy-synthetic",
+          "eventId": "draft-shot-45000",
+          "eventRevision": 3,
+          "sourceId": "stats-1",
+          "mediaMs": 45000,
+          "period": 4,
+          "clockRemainingMs": 64000,
+          "anchorRefs": [
+            "ocr-45000"
+          ],
+          "side": "home",
+          "playerId": null,
+          "value": 2,
+          "outcome": "made",
+          "status": "confirmed",
+          "origin": "reviewer",
+          "confidence": {
+            "detection": 0.778375,
+            "player": 0,
+            "value": 0,
+            "outcome": 0.778375
+          },
+          "flags": [
+            "shot_zone_midrange",
+            "unresolved_shooter",
+            "team_only"
+          ]
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "add",
+        "commandId": "161fafd0-5fb5-4beb-bb6a-bedefb459c3b",
+        "expectedRunRevision": 25,
+        "eventId": "f136e71f-38bb-41e7-84c8-3dcbdb077fc2",
+        "patch": {
+          "mediaMs": 5000,
+          "period": 1,
+          "clockRemainingMs": 246000,
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "teamOnly": false
+        },
+        "reason": "Added after verifying this attempt in the synthetic film segment."
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 26,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "eventId": "f136e71f-38bb-41e7-84c8-3dcbdb077fc2",
+          "runId": "r11-accuracy-synthetic",
+          "sourceId": "stats-1",
+          "period": 1,
+          "clockRemainingMs": 246000,
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "flags": [],
+          "anchorRefs": [],
+          "confidence": {
+            "detection": 0,
+            "player": 0,
+            "value": 0,
+            "outcome": 0
+          },
+          "mediaMs": 5000,
+          "eventRevision": 1,
+          "status": "pending",
+          "origin": "reviewer"
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "confirm",
+        "commandId": "d0486653-2bdb-444d-9b6c-d7e78bf52d09",
+        "expectedRunRevision": 26,
+        "eventId": "f136e71f-38bb-41e7-84c8-3dcbdb077fc2",
+        "expectedEventRevision": 1
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 27,
+        "event": {
+          "schemaVersion": 1,
+          "organizationId": "demo-org",
+          "gameId": "r2-full-synthetic-game",
+          "eventId": "f136e71f-38bb-41e7-84c8-3dcbdb077fc2",
+          "runId": "r11-accuracy-synthetic",
+          "sourceId": "stats-1",
+          "period": 1,
+          "clockRemainingMs": 246000,
+          "side": "away",
+          "playerId": "a1",
+          "value": 3,
+          "outcome": "missed",
+          "flags": [],
+          "anchorRefs": [],
+          "confidence": {
+            "detection": 0,
+            "player": 0,
+            "value": 0,
+            "outcome": 0
+          },
+          "mediaMs": 5000,
+          "eventRevision": 2,
+          "status": "confirmed",
+          "origin": "reviewer"
+        },
+        "officialPointer": null
+      },
+      "status": 200
+    },
+    {
+      "command": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "action": "certify",
+        "commandId": "050db6c8-bd42-46c3-82fb-2b4b2712d003",
+        "expectedRunRevision": 27,
+        "patch": {
+          "coverageReviewed": true
+        }
+      },
+      "result": {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "r2-full-synthetic-game",
+        "runId": "r11-accuracy-synthetic",
+        "revision": 28,
+        "event": null,
+        "officialPointer": {
+          "runId": "r11-accuracy-synthetic",
+          "revision": 28
+        }
+      },
+      "status": 200
+    }
+  ],
+  "timingBasis": "synthetic_agent_operated_browser"
+}
