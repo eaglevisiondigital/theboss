@@ -1,0 +1,96 @@
+SYNTHETIC per-component gate counts
++ git rev-parse HEAD
+a03b63b1cbabb74516781eb38248aa42750be70f
++ node --test --test-reporter=spec engage/video-stats/attach-game-video.test.mjs engage/video-stats/ingest.test.mjs engage/video-stats/post-game.test.mjs
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (432.270456ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (20.30303ms)
+✔ upload stores bytes and attaches the validated source to the game (17.270589ms)
+✔ only accepts ready recordings under the connected YouTube channel (1.400719ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.280542ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.356106ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.269856ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.454854ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (93.453974ms)
+✔ pipeline refuses a mismatched resolver before analysis (8.240183ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 553.610954
++ printf 'Ingest exit 0\n'
+Ingest exit 0
++ node --test --test-reporter=spec engage/video-stats/scoreboard-ocr.test.mjs
+✔ reads period, clock and score from synthetic video at the contract media timestamps (6445.517196ms)
+✔ interpolates running clocks and skips discontinuities (0.698121ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6555.786998
++ printf 'OCR exit 0\n'
+OCR exit 0
++ node --test --test-reporter=spec engage/video-stats/shot-draft.test.mjs
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (227.620069ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (73.831942ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (61.638522ms)
+✔ separates two shots when the tracked ball stays visible between attempts (62.968874ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (541.072626ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (0.977701ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (73.113131ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (3487.404957ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (61.489543ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4648.039982
++ printf 'Shots exit 0\n'
+Shots exit 0
++ node --test --test-reporter=spec engage/video-stats/review.test.mjs engage/video-stats/review-preview/draft-input.test.mjs
+✔ starts a review from developer-supplied draft events and OCR anchors (2.792631ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (0.836759ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (0.54485ms)
+✔ requires a separate watch source and qualified stats source (2.631999ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.694304ms)
+✔ rejects stale revisions and replays commands without a second mutation (0.974556ms)
+✔ gates certification on attribution, coverage and exact reconciliation (1.452705ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.317442ms)
+✔ checked-in UI fixture matches the server outputs (4.166389ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.45604
++ printf 'Review exit 0\n'
+Review exit 0
++ node --test --test-reporter=spec engage/video-stats/accuracy.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (1.83452ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.469426ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.309446ms)
+✔ bad scope and empty observations have explicit outcomes (0.870009ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.26609ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (0.50478ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.230226ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (1.088097ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.336944
++ printf 'Accuracy exit 0\n'
+Accuracy exit 0

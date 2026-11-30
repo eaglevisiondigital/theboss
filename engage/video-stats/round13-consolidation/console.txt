@@ -1,0 +1,70 @@
++ pipeline=/workspace/work/r13-2
++ scratch=/workspace/work/r13-2-scratch
++ harness=/workspace/work/r13-2-scratch/harness
++ renderer=/workspace/work/r13-2-scratch/renderer
++ output=/workspace/work/r13-2-scratch/replay
++ export PLAYWRIGHT_MODULE=/opt/codex/cua_node/lib/node_modules/playwright/index.mjs
++ PLAYWRIGHT_MODULE=/opt/codex/cua_node/lib/node_modules/playwright/index.mjs
++ export CHROMIUM_PATH=/usr/bin/chromium
++ CHROMIUM_PATH=/usr/bin/chromium
++ export BOSS_RUN_ID=r13-consolidation-synthetic
++ BOSS_RUN_ID=r13-consolidation-synthetic
++ printf 'SYNTHETIC canonical closing game and authenticated browser review\n'
+SYNTHETIC canonical closing game and authenticated browser review
++ git -C /workspace/work/r13-2 remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git -C /workspace/work/r13-2 rev-parse HEAD
+a03b63b1cbabb74516781eb38248aa42750be70f
+++ git -C /workspace/work/r13-2 status --porcelain
++ test -z ''
++ git -C /workspace/work/r13-2-scratch/harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
+++ git -C /workspace/work/r13-2-scratch/harness status --porcelain
++ test -z ''
++ git -C /workspace/work/r13-2-scratch/renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+++ git -C /workspace/work/r13-2-scratch/renderer status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ ffmpeg -version
++ sed -n 1p
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ ffprobe -version
++ sed -n 1p
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ /usr/bin/chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ test -f /opt/codex/cua_node/lib/node_modules/playwright/index.mjs
++ mkdir /workspace/work/r13-2-scratch/replay
++ node /workspace/work/r13-2-scratch/harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/r13-2 /workspace/work/r13-2-scratch/replay /workspace/work/r13-2-scratch/renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
++ printf '%s  %s\n' deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd /workspace/work/r13-2-scratch/replay/synthetic-game.mp4
++ sha256sum --check
+/workspace/work/r13-2-scratch/replay/synthetic-game.mp4: OK
++ stat -c '%s bytes %n' /workspace/work/r13-2-scratch/replay/synthetic-game.mp4
+79057 bytes /workspace/work/r13-2-scratch/replay/synthetic-game.mp4
++ node /workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/connected-pass.mjs /workspace/work/r13-2 /workspace/work/r13-2-scratch/replay
+{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":50919,"officialScore":{"home":16,"away":4}}
++ node /workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/summarize.mjs /workspace/work/r13-2-scratch/replay
++ jq -c '{evidence,scores,coverage,ocr,activeReviewMs,draftOnly,certifiedOnly,equivalentReplacements}' /workspace/work/r13-2-scratch/replay/summary.json
+{"evidence":"SYNTHETIC","scores":{"expected":{"home":16,"away":4},"draft":{"home":16,"away":4},"confirmed":{"home":16,"away":4},"draftMinusExpected":{"home":0,"away":0},"confirmedMinusExpected":{"home":0,"away":0},"confirmedMinusDraft":{"home":0,"away":0}},"coverage":{"matched":12,"total":12,"recall":1,"missedEventIds":[]},"ocr":{"confidence":{"count":48,"min":0.88162994,"median":0.9618940699999999,"max":0.9655699900000001},"generatedAnchorMatches":48,"generatedAnchorCount":48},"activeReviewMs":50919,"draftOnly":[],"certifiedOnly":[],"equivalentReplacements":[{"draftEventId":"draft-shot-5000","certifiedEventId":"cbff42fe-de0e-4479-8e74-235f2ca399ea","mediaMs":5000,"period":1,"clockRemainingMs":246000,"side":"away","playerId":"a1","value":3,"outcome":"missed"}]}
++ jq -c '{evidence:"SYNTHETIC",timingBasis,fullPlaybackMs,activeReviewMs,actions:(.commands|group_by(.command.action)|map({key:.[0].command.action,value:length})|from_entries)}' /workspace/work/r13-2-scratch/replay/reviewer-action-log.json
+{"evidence":"SYNTHETIC","timingBasis":"synthetic_agent_operated_browser","fullPlaybackMs":48000,"activeReviewMs":50919,"actions":{"add":1,"certify":1,"confirm":16,"correct":8,"exclude":1}}
++ jq -c '{evidence:"SYNTHETIC",gameId:.game.gameId,runId,statsSource:.game.statsSourceId,sources:[.game.sources[]|{sourceId,purpose,kind,qualifiedFixedView}]}' /workspace/work/r13-2-scratch/replay/run.json
+{"evidence":"SYNTHETIC","gameId":"r2-full-synthetic-game","runId":"r13-consolidation-synthetic","statsSource":"stats-1","sources":[{"sourceId":"watch-1","purpose":"watch","kind":"external_playback","qualifiedFixedView":false},{"sourceId":"stats-1","purpose":"stats","kind":"uploaded_file","qualifiedFixedView":true}]}
++ book=/workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/records/truth.json
++ printf '%s  %s\n' afc56bac701c61c109025072b34ff7e2cd76866835b00ae64691e80898f258f6 /workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/records/truth.json
++ sha256sum --check
+/workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/records/truth.json: OK
++ jq --slurpfile book /workspace/work/r13-2-scratch/harness/engage/video-stats/r5-e2e/records/truth.json --slurpfile official /workspace/work/r13-2-scratch/replay/confirmed-box-score.json --slurpfile reviewed /workspace/work/r13-2-scratch/replay/reviewed-events.json --slurpfile timing /workspace/work/r13-2-scratch/replay/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+    reference:($book[0] + {basis:"synthetic_fixture"})}' /workspace/work/r13-2-scratch/replay/run.json
++ node /workspace/work/r13-2/engage/video-stats/accuracy.mjs --post-game /workspace/work/r13-2-scratch/replay/authored-input.json
++ jq -c '{evidence:"SYNTHETIC",book:"Round 5 fixture author",attempts:.reference.attempts,makes:.reference.makes,ocr:.reference.scoreSync,attribution:.reference.shooterAttribution,exactAfterReview:.reference.exactAfterReview}' /workspace/work/r13-2-scratch/replay/authored-grade.json
+{"evidence":"SYNTHETIC","book":"Round 5 fixture author","attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"ocr":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"attribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}
++ printf 'Exit 0\n'
+Exit 0

@@ -1,0 +1,53 @@
+SYNTHETIC integrated suite
++ git rev-parse HEAD
+a03b63b1cbabb74516781eb38248aa42750be70f
++ shopt -s globstar nullglob
++ node --test --test-reporter=spec engage/video-stats/accuracy.test.mjs engage/video-stats/attach-game-video.test.mjs engage/video-stats/ingest.test.mjs engage/video-stats/post-game.test.mjs engage/video-stats/review-preview/draft-input.test.mjs engage/video-stats/review.test.mjs engage/video-stats/scoreboard-ocr.test.mjs engage/video-stats/shot-draft.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (2.096746ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.408445ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.31218ms)
+✔ bad scope and empty observations have explicit outcomes (1.11602ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.408435ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (0.544069ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.244257ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (1.480418ms)
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (520.052533ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (82.645565ms)
+✔ upload stores bytes and attaches the validated source to the game (23.647823ms)
+✔ only accepts ready recordings under the connected YouTube channel (5.299326ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.329446ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.43893ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.485091ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.520443ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (169.640496ms)
+✔ pipeline refuses a mismatched resolver before analysis (9.746089ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (7.206226ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (1.014307ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (0.812864ms)
+✔ requires a separate watch source and qualified stats source (1.935713ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.546323ms)
+✔ rejects stale revisions and replays commands without a second mutation (1.048478ms)
+✔ gates certification on attribution, coverage and exact reconciliation (4.584811ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.364544ms)
+✔ checked-in UI fixture matches the server outputs (0.870971ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (6541.637621ms)
+✔ interpolates running clocks and skips discontinuities (0.606823ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (200.202377ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (94.44839ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (72.923681ms)
+✔ separates two shots when the tracked ball stays visible between attempts (60.443188ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (897.926425ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (1.032825ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (147.606401ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (6446.55766ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (62.285606ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8401.468139
++ printf 'Exit 0\n'
+Exit 0

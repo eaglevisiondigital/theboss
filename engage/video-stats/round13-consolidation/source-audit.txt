@@ -1,0 +1,18 @@
+SYNTHETIC run source audit
++ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ git rev-parse HEAD 'HEAD^'
+a03b63b1cbabb74516781eb38248aa42750be70f
+a19bfb040b20befa2bf99bb81b445e92918630bf
++ git status --porcelain=v1
++ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r12-e2e refs/heads/codex/engage-ai-stats-r13-autopsy refs/heads/codex/engage-ai-stats-r13-build-verify
+a19bfb040b20befa2bf99bb81b445e92918630bf	refs/heads/codex/engage-ai-stats-r12-e2e
+35b7849a83f381bfb3419f46cc5ff688c3573549	refs/heads/codex/engage-ai-stats-r13-autopsy
++ git diff --name-status a19bfb040b20befa2bf99bb81b445e92918630bf HEAD
+A	engage/video-stats/round13-autopsy/README.md
++ git diff --exit-code 35b7849a83f381bfb3419f46cc5ff688c3573549 HEAD
++ git rev-list --count --merges a19bfb040b20befa2bf99bb81b445e92918630bf..HEAD
+0
++ printf 'Exit 0\n'
+Exit 0
