@@ -1,0 +1,4 @@
+SYNTHETIC verification
+$ sha256sum /workspace/work/r11-4-prep/run/canonical/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r11-4-prep/run/canonical/synthetic-game.mp4
+Exit 0

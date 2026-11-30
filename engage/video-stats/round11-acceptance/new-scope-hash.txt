@@ -1,0 +1,8 @@
++ sed '1d;$d' /workspace/work/r11-4-prep/run/evidence/scorekeeper.txt
++ cmp - engage/video-stats/round11-scorekeeper/proof.json
++ sed '1d;$d' /workspace/work/r11-4-prep/run/evidence/autonomy.txt
++ cmp - engage/video-stats/round11-autonomy/proof.json
++ sha256sum engage/video-stats/round11-scorekeeper/synthetic-game.json engage/video-stats/round11-autonomy/synthetic-sequence.json
+7ee3a8253751caaa9448da8930c6eb76660de32755f5245563d77609904a59f4  engage/video-stats/round11-scorekeeper/synthetic-game.json
+c1dc776e041fa66b5196c0bcfd07dd85fa04bd8f241ef033a27f1d4b7c3297ce  engage/video-stats/round11-autonomy/synthetic-sequence.json
+Exit 0

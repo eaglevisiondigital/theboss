@@ -1,0 +1,3 @@
++ node engage/video-stats/round11-acceptance/check-interop.mjs .
+{"evidence":"SYNTHETIC","importedAutonomyEvents":6,"counted":{"event":"draft-shot-2800","value":3,"reconciliation":"MATCHED"},"wavedOff":{"state":"AI ONLY","physicalOutcome":"made","points":0},"indeterminate":"AI ONLY","labelSource":"scorekeeper-confirmed"}
+Exit 0

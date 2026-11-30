@@ -1,0 +1,6 @@
++ env PLAYWRIGHT_MODULE=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs node engage/video-stats/round11-scorekeeper/browser-proof.mjs
+SYNTHETIC authorization: HTTP 401 without authentication, HTTP 403 for guest scorekeeper
+SYNTHETIC desktop 1365 × 900: side-by-side branded columns; dynamic roster and colors; +1/+2/+3, add, take away, shooter confirm, unconfirmed score; 8 events/8 labels; five reconciliation states; 4–4 provisional; no page errors
+SYNTHETIC review bridge: a made-but-waved-off autonomy sidecar remains visible with 0 draft points
+SYNTHETIC mobile 375 × 812: stacked teams, no horizontal overflow, 44 px or taller scoring control
+Exit 0

@@ -1,0 +1,242 @@
++ node engage/video-stats/round11-autonomy/prove.mjs
+{
+  "productDirection": "David-supplied product direction",
+  "provenance": "SYNTHETIC fixed-view frame observations and separately authored scoring reference",
+  "grade": {
+    "shotValue": {
+      "agree": 6,
+      "compared": 6,
+      "knownValueCases": 5,
+      "expectedAbstentions": 1
+    },
+    "basketOutcome": {
+      "agree": 6,
+      "compared": 6
+    },
+    "draftPointConsequences": {
+      "agree": 6,
+      "compared": 6
+    }
+  },
+  "events": [
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-1200",
+      "mediaMs": 1200,
+      "side": "home",
+      "playerId": null,
+      "physicalOutcome": "made",
+      "value": 2,
+      "valueBasis": "SHOT_ZONE_MIDRANGE",
+      "valueConfidence": 0.85,
+      "valueEvidence": [
+        "release-1200"
+      ],
+      "outcome": "COUNTED",
+      "outcomeBasis": "BASKET_COUNTED",
+      "outcomeEvidence": [
+        "referee-1"
+      ],
+      "draftPoints": 2
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-2800",
+      "mediaMs": 2800,
+      "side": "away",
+      "playerId": "a1",
+      "physicalOutcome": "made",
+      "value": 3,
+      "valueBasis": "SHOT_ZONE_ABOVE_ARC_THREE",
+      "valueConfidence": 0.85,
+      "valueEvidence": [
+        "release-2800"
+      ],
+      "outcome": "COUNTED",
+      "outcomeBasis": "BASKET_COUNTED",
+      "outcomeEvidence": [
+        "referee-2"
+      ],
+      "draftPoints": 3
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-4400",
+      "mediaMs": 4400,
+      "side": "away",
+      "playerId": "a1",
+      "physicalOutcome": "made",
+      "value": 1,
+      "valueBasis": "ADMINISTERED_FREE_THROW_BEHIND_LINE",
+      "valueConfidence": 0.85,
+      "valueEvidence": [
+        "release-4400"
+      ],
+      "outcome": "COUNTED",
+      "outcomeBasis": "OPPONENT_END_LINE_RESTART_AND_OCR_INCREMENT",
+      "outcomeEvidence": [
+        "before-3",
+        "restart-3",
+        "after-3"
+      ],
+      "draftPoints": 1
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-6000",
+      "mediaMs": 6000,
+      "side": "home",
+      "playerId": null,
+      "physicalOutcome": "made",
+      "value": "INDETERMINATE",
+      "valueBasis": "THREE_POINT_BOUNDARY_UNREADABLE",
+      "valueConfidence": 0,
+      "valueEvidence": [
+        "release-6000"
+      ],
+      "outcome": "UNRESOLVED",
+      "outcomeBasis": "NO_DECISIVE_OFFICIATING_EVIDENCE",
+      "outcomeEvidence": [],
+      "draftPoints": 0
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-7600",
+      "mediaMs": 7600,
+      "side": "home",
+      "playerId": null,
+      "physicalOutcome": "made",
+      "value": 3,
+      "valueBasis": "SHOT_ZONE_ABOVE_ARC_THREE",
+      "valueConfidence": 0.85,
+      "valueEvidence": [
+        "release-7600"
+      ],
+      "outcome": "WAVED OFF",
+      "outcomeBasis": "BASKET_WAVED_OFF",
+      "outcomeEvidence": [
+        "referee-5"
+      ],
+      "draftPoints": 0
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "family": "boss-stats.autonomy-draft",
+      "runId": "round11-autonomy-synthetic",
+      "sourceId": "stats-1",
+      "eventId": "draft-shot-9200",
+      "mediaMs": 9200,
+      "side": "home",
+      "playerId": null,
+      "physicalOutcome": "made",
+      "value": 2,
+      "valueBasis": "SHOT_ZONE_MIDRANGE",
+      "valueConfidence": 0.85,
+      "valueEvidence": [
+        "release-9200"
+      ],
+      "outcome": "UNRESOLVED",
+      "outcomeBasis": "NO_DECISIVE_OFFICIATING_EVIDENCE",
+      "outcomeEvidence": [],
+      "draftPoints": 0
+    }
+  ],
+  "emittedRefereeSignals": [
+    {
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "sourceId": "stats-1",
+      "observationId": "referee-1",
+      "mediaMs": 1860,
+      "confidence": 0.95,
+      "gesture": "ONE_ARM_WRIST_FLICK_TWO_FINGERS",
+      "type": "BASKET COUNTED",
+      "fingers": 2
+    },
+    {
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "sourceId": "stats-1",
+      "observationId": "referee-2",
+      "mediaMs": 3460,
+      "confidence": 0.95,
+      "gesture": "BOTH_ARMS_UP_THREE_FINGERS",
+      "type": "BASKET COUNTED",
+      "fingers": 3
+    },
+    {
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "sourceId": "stats-1",
+      "observationId": "referee-5",
+      "mediaMs": 8260,
+      "confidence": 0.95,
+      "gesture": "FOREARMS_SCISSOR_ACROSS_CHEST",
+      "type": "BASKET WAVED OFF"
+    },
+    {
+      "organizationId": "demo-org",
+      "gameId": "demo-game",
+      "sourceId": "stats-1",
+      "observationId": "referee-optional-foul",
+      "mediaMs": 8550,
+      "confidence": 0.95,
+      "gesture": "JERSEY_DIGITS_TO_TABLE",
+      "type": "FOUL REPORT",
+      "jerseyNumber": "00"
+    }
+  ],
+  "draftTotals": [
+    {
+      "side": "home",
+      "points": 2
+    },
+    {
+      "side": "away",
+      "points": 4
+    }
+  ],
+  "review": {
+    "eventId": "draft-shot-7600",
+    "displayedJudgment": "Made basket · waved off",
+    "initialStatus": "pending",
+    "wavedOffDraftPoints": 0,
+    "humanAction": "exclude",
+    "reviewedStatus": "excluded",
+    "deniedCrossRole": true
+  },
+  "checks": {
+    "conflictingEvidenceUnresolved": true,
+    "deadBallContinuationWavedOff": true,
+    "crossGameEvidenceDenied": true,
+    "foulOmissionPreservesShotResults": true
+  }
+}
+Exit 0

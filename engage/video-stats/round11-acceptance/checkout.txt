@@ -1,0 +1,122 @@
++ git -C /workspace/theboss remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ for handoff in autopsy scorekeeper autonomy
++ remote_ref=refs/heads/codex/engage-ai-stats-r11-autopsy
+++ git -C /workspace/theboss ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r11-autopsy
++ advertised='b0247776128fab11c6d8715d38afd64f4f799a2b	refs/heads/codex/engage-ai-stats-r11-autopsy'
++ printf '%s\n' 'b0247776128fab11c6d8715d38afd64f4f799a2b	refs/heads/codex/engage-ai-stats-r11-autopsy'
+b0247776128fab11c6d8715d38afd64f4f799a2b	refs/heads/codex/engage-ai-stats-r11-autopsy
++ test b0247776128fab11c6d8715d38afd64f4f799a2b = b0247776128fab11c6d8715d38afd64f4f799a2b
++ git -C /workspace/theboss cat-file -e 'b0247776128fab11c6d8715d38afd64f4f799a2b^{commit}'
++ git -C /workspace/theboss merge-base --is-ancestor 261743d774c2db12d681f0c7c467a7ee95a6846c b0247776128fab11c6d8715d38afd64f4f799a2b
++ for handoff in autopsy scorekeeper autonomy
++ remote_ref=refs/heads/codex/engage-ai-stats-r11-scorekeeper
+++ git -C /workspace/theboss ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r11-scorekeeper
++ advertised='bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper'
++ printf '%s\n' 'bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper'
+bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper
++ test bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1 = bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1
++ git -C /workspace/theboss cat-file -e 'bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1^{commit}'
++ git -C /workspace/theboss merge-base --is-ancestor 261743d774c2db12d681f0c7c467a7ee95a6846c bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1
++ for handoff in autopsy scorekeeper autonomy
++ remote_ref=refs/heads/codex/engage-ai-stats-r11-autonomy
+++ git -C /workspace/theboss ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r11-autonomy
++ advertised='f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy'
++ printf '%s\n' 'f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy'
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
++ test f2b2c1abb69c1a3eb2fb1bc5db66058782892aed = f2b2c1abb69c1a3eb2fb1bc5db66058782892aed
++ git -C /workspace/theboss cat-file -e 'f2b2c1abb69c1a3eb2fb1bc5db66058782892aed^{commit}'
++ git -C /workspace/theboss merge-base --is-ancestor 261743d774c2db12d681f0c7c467a7ee95a6846c f2b2c1abb69c1a3eb2fb1bc5db66058782892aed
++ git -C /workspace/theboss worktree add -b codex/engage-ai-stats-r11-acceptance /workspace/work/r11-4 b0247776128fab11c6d8715d38afd64f4f799a2b
+Preparing worktree (new branch 'codex/engage-ai-stats-r11-acceptance')
+HEAD is now at b024777 Establish Boss Stats Round 10 evidence for Round 11 [skip netlify]
++ cd /workspace/work/r11-4
++ for proof in "$scorekeeper" "$autonomy"
++ mapfile -t commits
+++ git rev-list --reverse 261743d774c2db12d681f0c7c467a7ee95a6846c..bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1
++ git cherry-pick -x bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1
+[codex/engage-ai-stats-r11-acceptance e80151b] Add Boss Stats scorekeeper and team setup preview [skip netlify]
+ Date: Sun Nov 29 21:30:13 2026 -0600
+ 13 files changed, 1443 insertions(+)
+ create mode 100644 engage/video-stats/round11-scorekeeper/README.md
+ create mode 100644 engage/video-stats/round11-scorekeeper/browser-proof.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/browser.txt
+ create mode 100644 engage/video-stats/round11-scorekeeper/host.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/index.html
+ create mode 100644 engage/video-stats/round11-scorekeeper/proof.json
+ create mode 100644 engage/video-stats/round11-scorekeeper/proof.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/scorekeeper-accuracy.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/scorekeeper-screen.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/scorekeeper.css
+ create mode 100644 engage/video-stats/round11-scorekeeper/scorekeeper.mjs
+ create mode 100644 engage/video-stats/round11-scorekeeper/synthetic-game.json
+ create mode 100644 engage/video-stats/round11-scorekeeper/synthetic-session.mjs
++ for proof in "$scorekeeper" "$autonomy"
++ mapfile -t commits
+++ git rev-list --reverse 261743d774c2db12d681f0c7c467a7ee95a6846c..f2b2c1abb69c1a3eb2fb1bc5db66058782892aed
++ git cherry-pick -x fc8c12b9876b2e750bf62cef0e0003922cbcf6cf f2b2c1abb69c1a3eb2fb1bc5db66058782892aed
+[codex/engage-ai-stats-r11-acceptance 2326f6f] Record the Boss Stats framing amendment [skip netlify]
+ Date: Sun Nov 29 21:22:11 2026 -0600
+ 1 file changed, 9 insertions(+)
+ create mode 100644 engage/video-stats/round11-autonomy/framing-amendment.md
+[codex/engage-ai-stats-r11-acceptance 60224bc] Implement and prove Boss Stats autonomy judgments [skip netlify]
+ Date: Sun Nov 29 21:28:59 2026 -0600
+ 5 files changed, 644 insertions(+)
+ create mode 100644 engage/video-stats/autonomy-draft.mjs
+ create mode 100644 engage/video-stats/round11-autonomy/README.md
+ create mode 100644 engage/video-stats/round11-autonomy/proof.json
+ create mode 100644 engage/video-stats/round11-autonomy/prove.mjs
+ create mode 100644 engage/video-stats/round11-autonomy/synthetic-sequence.json
++ git rev-parse HEAD
+60224bc5258f1373ef2cd65d63bb417f7dffdc2b
++ git log '--format=%H %s' 261743d774c2db12d681f0c7c467a7ee95a6846c..HEAD
+60224bc5258f1373ef2cd65d63bb417f7dffdc2b Implement and prove Boss Stats autonomy judgments [skip netlify]
+2326f6fcb35328546d5331b4b89de58fce9c2dc6 Record the Boss Stats framing amendment [skip netlify]
+e80151b2d56c3c8253985c85357f5696bf120988 Add Boss Stats scorekeeper and team setup preview [skip netlify]
+b0247776128fab11c6d8715d38afd64f4f799a2b Establish Boss Stats Round 10 evidence for Round 11 [skip netlify]
++ git diff --name-status 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD
+A	engage/video-stats/autonomy-draft.mjs
+A	engage/video-stats/round11-autonomy/README.md
+A	engage/video-stats/round11-autonomy/framing-amendment.md
+A	engage/video-stats/round11-autonomy/proof.json
+A	engage/video-stats/round11-autonomy/prove.mjs
+A	engage/video-stats/round11-autonomy/synthetic-sequence.json
+A	engage/video-stats/round11-autopsy/README.md
+A	engage/video-stats/round11-autopsy/checkout.txt
+A	engage/video-stats/round11-scorekeeper/README.md
+A	engage/video-stats/round11-scorekeeper/browser-proof.mjs
+A	engage/video-stats/round11-scorekeeper/browser.txt
+A	engage/video-stats/round11-scorekeeper/host.mjs
+A	engage/video-stats/round11-scorekeeper/index.html
+A	engage/video-stats/round11-scorekeeper/proof.json
+A	engage/video-stats/round11-scorekeeper/proof.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-accuracy.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-screen.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper.css
+A	engage/video-stats/round11-scorekeeper/scorekeeper.mjs
+A	engage/video-stats/round11-scorekeeper/synthetic-game.json
+A	engage/video-stats/round11-scorekeeper/synthetic-session.mjs
++ for proof in "$autopsy" "$scorekeeper" "$autonomy"
++ mapfile -d '' files
+++ git diff --name-only -z 261743d774c2db12d681f0c7c467a7ee95a6846c b0247776128fab11c6d8715d38afd64f4f799a2b
++ git diff --exit-code b0247776128fab11c6d8715d38afd64f4f799a2b HEAD -- engage/video-stats/round11-autopsy/README.md engage/video-stats/round11-autopsy/checkout.txt
++ printf 'Exact integrated snapshot matches %s for all %s changed paths\n' b0247776128fab11c6d8715d38afd64f4f799a2b 2
+Exact integrated snapshot matches b0247776128fab11c6d8715d38afd64f4f799a2b for all 2 changed paths
++ for proof in "$autopsy" "$scorekeeper" "$autonomy"
++ mapfile -d '' files
+++ git diff --name-only -z 261743d774c2db12d681f0c7c467a7ee95a6846c bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1
++ git diff --exit-code bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1 HEAD -- engage/video-stats/round11-scorekeeper/README.md engage/video-stats/round11-scorekeeper/browser-proof.mjs engage/video-stats/round11-scorekeeper/browser.txt engage/video-stats/round11-scorekeeper/host.mjs engage/video-stats/round11-scorekeeper/index.html engage/video-stats/round11-scorekeeper/proof.json engage/video-stats/round11-scorekeeper/proof.mjs engage/video-stats/round11-scorekeeper/scorekeeper-accuracy.mjs engage/video-stats/round11-scorekeeper/scorekeeper-screen.mjs engage/video-stats/round11-scorekeeper/scorekeeper.css engage/video-stats/round11-scorekeeper/scorekeeper.mjs engage/video-stats/round11-scorekeeper/synthetic-game.json engage/video-stats/round11-scorekeeper/synthetic-session.mjs
++ printf 'Exact integrated snapshot matches %s for all %s changed paths\n' bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1 13
+Exact integrated snapshot matches bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1 for all 13 changed paths
++ for proof in "$autopsy" "$scorekeeper" "$autonomy"
++ mapfile -d '' files
+++ git diff --name-only -z 261743d774c2db12d681f0c7c467a7ee95a6846c f2b2c1abb69c1a3eb2fb1bc5db66058782892aed
++ git diff --exit-code f2b2c1abb69c1a3eb2fb1bc5db66058782892aed HEAD -- engage/video-stats/autonomy-draft.mjs engage/video-stats/round11-autonomy/README.md engage/video-stats/round11-autonomy/framing-amendment.md engage/video-stats/round11-autonomy/proof.json engage/video-stats/round11-autonomy/prove.mjs engage/video-stats/round11-autonomy/synthetic-sequence.json
++ printf 'Exact integrated snapshot matches %s for all %s changed paths\n' f2b2c1abb69c1a3eb2fb1bc5db66058782892aed 6
+Exact integrated snapshot matches f2b2c1abb69c1a3eb2fb1bc5db66058782892aed for all 6 changed paths
++ git diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs
++ git diff --exit-code 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD -- engage/video-stats/box-score.mjs engage/video-stats/review.mjs
++ git diff --check 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD
++ git status --short --branch
+## codex/engage-ai-stats-r11-acceptance
