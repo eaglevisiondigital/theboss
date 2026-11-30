@@ -295,7 +295,7 @@ Bind the same platform selector, Supabase URL, project ref and publishable
 key listed in the platform package. Provide
 `BOSS_PREVIEW_ORG_A_PASSWORD`, `BOSS_PREVIEW_GUARDIAN_PASSWORD` and
 `BOSS_PREVIEW_MERCHANT_PASSWORD` for the confirmed synthetic personas.
-The pack uses the approved fixture SQL's persona values and reads
+The pack uses the committed fixture SQL's persona values and reads
 only the designated backend with the Supabase SDK. [Platform designation](ROUND_11_PLATFORM_PREVIEW_DESIGNATION.md)
 
 ```sh
