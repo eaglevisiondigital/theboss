@@ -1,0 +1,56 @@
+$ git rev-parse --show-toplevel
+/workspace/work/r11-1
+Exit 0
+
+$ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
+Exit 0
+
+$ git rev-parse HEAD
+261743d774c2db12d681f0c7c467a7ee95a6846c
+Exit 0
+
+$ git ls-remote --exit-code origin 'refs/heads/codex/engage-ai-stats-r10-*' refs/heads/codex/engage-ai-stats-phase1-contracts refs/pull/4/head
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/heads/codex/engage-ai-stats-phase1-contracts
+ffe90c4883f09200b67b20bb373fdb28eaaaa039	refs/heads/codex/engage-ai-stats-r10-acceptance
+261743d774c2db12d681f0c7c467a7ee95a6846c	refs/heads/codex/engage-ai-stats-r10-accuracy
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19	refs/heads/codex/engage-ai-stats-r10-autopsy
+e3756978c504e1219cdad4a10779313882b098f9	refs/heads/codex/engage-ai-stats-r10-e2e
+17263bafa0c983d9fdaadf9df953d435529d83b9	refs/heads/codex/engage-ai-stats-r10-netlify
+ec17fb944beedd20ed399d8718e03ee01ba6561f	refs/heads/codex/engage-ai-stats-r10-s2
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/pull/4/head
+Exit 0
+
+$ git show e3756978:engage/video-stats/round10-e2e/pipeline-head.txt
+https://github.com/eaglevisiondigital/theboss.git
+Pipeline: 261743d774c2db12d681f0c7c467a7ee95a6846c
+Harness: aee5b772bdb780616edf9667f46665ae9377a134
+Renderer: 801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+
+GitHub refs verified before the closing run
+ffe90c4883f09200b67b20bb373fdb28eaaaa039	refs/heads/codex/engage-ai-stats-r10-acceptance
+261743d774c2db12d681f0c7c467a7ee95a6846c	refs/heads/codex/engage-ai-stats-r10-accuracy
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19	refs/heads/codex/engage-ai-stats-r10-autopsy
+17263bafa0c983d9fdaadf9df953d435529d83b9	refs/heads/codex/engage-ai-stats-r10-netlify
+ec17fb944beedd20ed399d8718e03ee01ba6561f	refs/heads/codex/engage-ai-stats-r10-s2
+Exit 0
+
+$ wc -c /workspace/attachments/5f954f3c-53c0-466b-b5ce-4cb101ae1b4d/BOSS_Basketball_Simulation.html
+4204 /workspace/attachments/5f954f3c-53c0-466b-b5ce-4cb101ae1b4d/BOSS_Basketball_Simulation.html
+Exit 0
+
+$ sha256sum /workspace/attachments/5f954f3c-53c0-466b-b5ce-4cb101ae1b4d/BOSS_Basketball_Simulation.html
+0ab28c090353d90f8c666d84c233feef1c2f8074207a3e982e656c0243848576  /workspace/attachments/5f954f3c-53c0-466b-b5ce-4cb101ae1b4d/BOSS_Basketball_Simulation.html
+Exit 0
+
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0cdc77
+HTTP 403
+Exit 0
+
+$ git grep -n 6b0cdc77 e3756978 --
+Exit 1
+
+GitHub pull-request connector response, selected metadata
+https://github.com/eaglevisiondigital/theboss/pull/4 state=open draft=true merged=false
+head=codex/engage-ai-stats-phase1-contracts bbd620f4d197cc66040d37e0eb880a02408990d7
