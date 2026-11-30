@@ -1,0 +1,32 @@
+$ git status --short --branch
+## codex/engage-ai-stats-r10-acceptance
+
+$ git log -4 --format=%H\ %s
+ea1b7815bbf7d6c55062ea4237791fe207bea620 Record Round 10 Boss Stats historical Review evidence [skip netlify]
+f8d1d5ea63f912022a3379152212b7443b9aa18d Record Round 10 S2 artifact request [skip netlify]
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19 Establish Round 10 Boss Stats historical evidence and classifications [skip netlify]
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3 Record Round 9 Boss Stats synthetic accuracy and Calvary readiness [skip netlify]
+
+$ git diff --name-status 7e3cf9b HEAD
+A	engage/video-stats/round10-autopsy/README.md
+A	engage/video-stats/round10-autopsy/archive.txt
+A	engage/video-stats/round10-autopsy/rederive.txt
+A	engage/video-stats/round10-autopsy/task-access.txt
+A	engage/video-stats/round10-netlify/README.md
+A	engage/video-stats/round10-netlify/archive.txt
+A	engage/video-stats/round10-netlify/browser.txt
+A	engage/video-stats/round10-netlify/loopback.txt
+A	engage/video-stats/round10-netlify/review-tests.txt
+A	engage/video-stats/round10-netlify/task-access.txt
+A	engage/video-stats/round10-s2/README.md
+
+$ git ls-remote origin refs/heads/codex/engage-ai-stats-r10-autopsy refs/heads/codex/engage-ai-stats-r10-s2 refs/heads/codex/engage-ai-stats-r10-netlify
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19	refs/heads/codex/engage-ai-stats-r10-autopsy
+17263bafa0c983d9fdaadf9df953d435529d83b9	refs/heads/codex/engage-ai-stats-r10-netlify
+ec17fb944beedd20ed399d8718e03ee01ba6561f	refs/heads/codex/engage-ai-stats-r10-s2
+
+$ git diff --exit-code 83fc762 HEAD -- engage/video-stats/round7-acceptance/opaque-jersey.mjs
+Exit 0
+
+$ git diff --exit-code 7e3cf9b HEAD -- engage/video-stats/round6-review/acceptance.mjs engage/video-stats/review.mjs engage/video-stats/review-host.mjs engage/video-stats/review-preview
+Exit 0

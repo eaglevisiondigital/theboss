@@ -1,0 +1,10 @@
+SYNTHETIC verification
+$ node engage/video-stats/round7-autopsy/baseline-probe.mjs /workspace/work/r10-1-prep/media/synthetic-game.mp4
+OCR ambiguity: {"playerId":null,"playerConfidence":0,"flags":["ambiguous_jersey"],"anchors":["truth-8"]}
+OCR extra event keys: INVALID_CONTRACT; extra confidence keys: INVALID_CONTRACT
+OCR upward clock: 450000 -> null -> 450050; anchorRefs=[]
+SYNTHETIC Shots without supplied identity: {"arcs":16,"namedShooters":0,"motionShot":[31000,null,null,0,"made",["shot_zone_at_rim","projected_release","unresolved_shooter"]]}
+Review local HTTP permissions: unsigned=401 reader-draft=403 other-team=403 reader-official=200; bound media digest matches
+Review local HTTP commands: confirmed revision=2 replay revision=2 stale=409/STALE_RUN; missing coverage=COVERAGE_REVIEW_REQUIRED; pending shots=REVIEW_REQUIRED
+Review host recreated from same inputs: revision=1 auditEntries=0; the previous revision=2 was process-local
+Exit 0

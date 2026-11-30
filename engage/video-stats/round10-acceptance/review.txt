@@ -1,0 +1,20 @@
+SYNTHETIC verification
+$ node --test --test-reporter=spec engage/video-stats/review.test.mjs engage/video-stats/review-preview/draft-input.test.mjs
+✔ starts a review from developer-supplied draft events and OCR anchors (8.768128ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (22.971602ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.381244ms)
+✔ requires a separate watch source and qualified stats source (7.072921ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (1.343637ms)
+✔ rejects stale revisions and replays commands without a second mutation (3.706302ms)
+✔ gates certification on attribution, coverage and exact reconciliation (4.009308ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (10.169463ms)
+✔ checked-in UI fixture matches the server outputs (4.238725ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.354785
+Exit 0
