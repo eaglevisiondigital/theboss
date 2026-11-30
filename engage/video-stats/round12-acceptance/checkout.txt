@@ -1,0 +1,47 @@
++ git remote -v
+origin	https://github.com/eaglevisiondigital/theboss.git (fetch)
+origin	https://github.com/eaglevisiondigital/theboss.git (push)
++ git status --short --branch
+## codex/engage-ai-stats-r12-acceptance
+++ git status --porcelain
++ test -z ''
+++ git rev-parse HEAD
++ test d54179e755c4061c9a0688a500df18c2c4cec43d = d54179e755c4061c9a0688a500df18c2c4cec43d
++ git log '--format=%H %s' 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc..HEAD
+d54179e755c4061c9a0688a500df18c2c4cec43d Carry forward Boss Stats Round 11 synthetic build evidence [skip ci] [skip netlify]
+a50294873f8e2222fdff4a3e0599098477423a84 Pin archival transcript citations in the Round 12 establishment [skip ci] [skip netlify]
+724955e97bbe5ba9d2708b7550d71710d188c1a9 Establish Boss Stats Round 11 evidence for Round 12 [skip ci] [skip netlify]
+e60dfc4404fc11a94fa2082beed7264344bb5b4e Build Boss Stats manual entry preview [skip ci] [skip netlify]
++ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r12-autopsy refs/heads/codex/engage-ai-stats-r12-manual-entry refs/heads/codex/engage-ai-stats-r12-build refs/heads/codex/engage-ai-stats-r11-e2e refs/heads/codex/engage-ai-stats-r5-e2e refs/heads/codex/engage-ai-stats-r2-integration
+3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc	refs/heads/codex/engage-ai-stats-r11-e2e
+38a13572777c8ae7ea9d3d41c785c26001c6dcdc	refs/heads/codex/engage-ai-stats-r12-autopsy
+1365e4a3370acd60ebe60c2f07f861ff8ad0809d	refs/heads/codex/engage-ai-stats-r12-build
+e60dfc4404fc11a94fa2082beed7264344bb5b4e	refs/heads/codex/engage-ai-stats-r12-manual-entry
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58	refs/heads/codex/engage-ai-stats-r2-integration
+aee5b772bdb780616edf9667f46665ae9377a134	refs/heads/codex/engage-ai-stats-r5-e2e
++ git diff --exit-code 38a13572777c8ae7ea9d3d41c785c26001c6dcdc HEAD -- engage/video-stats/round12-autopsy
++ git diff --exit-code e60dfc4404fc11a94fa2082beed7264344bb5b4e HEAD -- engage/video-stats/round12-manual-entry
++ git diff --exit-code 1365e4a3370acd60ebe60c2f07f861ff8ad0809d HEAD -- engage/video-stats/round12-build
++ git diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs
++ git diff --exit-code 3c010bee HEAD -- engage/video-stats/review.mjs engage/video-stats/box-score.mjs
++ git diff --check 3c010bee HEAD
++ git -C /workspace/work/r12-accuracy-harness rev-parse HEAD
+aee5b772bdb780616edf9667f46665ae9377a134
++ git -C /workspace/work/r12-accuracy-renderer rev-parse HEAD
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+++ git -C /workspace/work/r12-accuracy-harness status --porcelain
++ test -z ''
+++ git -C /workspace/work/r12-accuracy-renderer status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ chromium --version
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
++ ffmpeg -version
++ sed -n 1p
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
++ tesseract --version
++ sed -n 1p
+tesseract 5.5.0
++ printf '%s\n' 'Checkout and comparisons verified'
+Checkout and comparisons verified

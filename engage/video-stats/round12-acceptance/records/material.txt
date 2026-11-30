@@ -1,0 +1,5 @@
+SYNTHETIC verification
+$ env BOSS_RUN_ID=r12-acceptance-synthetic node /workspace/work/r12-accuracy-harness/engage/video-stats/r4-e2e/prepare.mjs /workspace/work/r12-acceptance /workspace/work/r12-acceptance-prep/run/canonical /workspace/work/r12-accuracy-renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+{"game":"r2-full-synthetic-game","attempts":16,"anchors":48}
+Exit 0

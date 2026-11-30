@@ -1,0 +1,4 @@
+SYNTHETIC verification
+$ sha256sum --check /workspace/work/r12-acceptance-prep/run/media-digest.txt
+/workspace/work/r12-acceptance-prep/run/canonical/synthetic-game.mp4: OK
+Exit 0
