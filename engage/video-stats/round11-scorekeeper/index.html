@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scorekeeper · Boss Engage Game Center</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="scorekeeper.css">
+  <script type="module" src="scorekeeper-screen.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="brand"><span class="brand-mark" aria-hidden="true">B</span><strong>BOSS <span>ENGAGE</span></strong></p>
+    <p>Game Center</p>
+  </header>
+  <main class="scorekeeper">
+    <div class="heading">
+      <div>
+        <p class="preview-label">Synthetic development preview</p>
+        <h1>Boss Stats</h1>
+        <p class="tagline">Keep Stats Like a Boss</p>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <p id="status" role="status"></p>
+    <section class="panel" aria-labelledby="setup-title">
+      <h2 id="setup-title">Team setup</h2>
+      <form id="setup">
+        <div class="fields">
+          <label>Home team <select name="homeTeam" required></select></label>
+          <label>Home jersey <input name="homeColor" type="color" value="#196bbc"></label>
+          <label>Guest team <select name="guestTeam" required></select></label>
+          <label>Guest jersey <input name="guestColor" type="color" value="#e8442e"></label>
+        </div>
+        <button type="submit" class="primary">Save team setup</button>
+      </form>
+      <p id="setup-summary"></p>
+    </section>
+    <section aria-labelledby="scorekeeper-title" id="scoring" hidden>
+      <div class="section-heading">
+        <h2 id="scorekeeper-title">Scorekeeper</h2>
+        <label>Video time (ms) <input id="media-time" type="number" min="0" step="1" value="0" required></label>
+      </div>
+      <div class="score-columns" id="teams"></div>
+    </section>
+    <section class="panel" aria-labelledby="review-title" id="reconciliation" hidden>
+      <h2 id="review-title">Review scoring differences</h2>
+      <p>Review remains required to certify the official box score.</p>
+      <ul id="differences"></ul>
+    </section>
+  </main>
+  <template id="team-template">
+    <section class="panel team">
+      <div class="section-heading">
+        <div>
+          <p class="preview-label" data-field="designation"></p>
+          <h3 data-field="team-name"></h3>
+          <p class="jersey"><span data-field="swatch" aria-hidden="true"></span><span data-field="color"></span></p>
+        </div>
+        <output class="game-score" aria-label="Provisional score" data-field="points"></output>
+      </div>
+      <label>Shooter jersey <select name="shooter"></select></label>
+      <div class="points" aria-label="Score points">
+        <button type="button" class="primary" data-score="1">+1</button>
+        <button type="button" class="primary" data-score="2">+2</button>
+        <button type="button" class="primary" data-score="3">+3</button>
+      </div>
+      <form class="amend">
+        <label>Score entry <select name="target"></select></label>
+        <div class="fields">
+          <label>Correction points
+            <select name="value"><option>1</option><option>2</option><option>3</option></select>
+          </label>
+          <div class="actions correction-actions">
+            <button type="button" data-correction="add">Add</button>
+            <button type="button" data-correction="take-away">Take away</button>
+          </div>
+        </div>
+        <button type="button" data-confirm>Confirm shooter on entry</button>
+      </form>
+    </section>
+  </template>
+</body>
+</html>
