@@ -37,6 +37,13 @@ function get(path: string, credential?: string, includeVisitorSession = true) {
 
 async function verify() {
   if (surface) {
+    if (!loopback) {
+      const noVisitorSession = await get("/boss-bucks-account", undefined, false);
+      assert.ok([302, 303, 307, 401, 403].includes(noVisitorSession.status));
+      assert.doesNotMatch(noVisitorSession.headers.get("www-authenticate") ?? "", /BOSS /);
+      console.log(`PASS ${surface} unauthenticated request stopped at hosting perimeter HTTP ${noVisitorSession.status}`);
+    }
+
     const excluded = await get("/preview-build");
     assert.equal(excluded.status, 401);
     assert.match(excluded.headers.get("www-authenticate") ?? "", /Basic realm=/);
@@ -45,13 +52,6 @@ async function verify() {
     const badCredential = await get("/preview-build", "Basic YmFk");
     assert.equal(badCredential.status, 401);
     console.log(`PASS ${surface} invalid app owner credential HTTP ${badCredential.status}`);
-
-    if (!loopback) {
-      const noVisitorSession = await get("/boss-bucks-account", undefined, false);
-      assert.ok([302, 303, 307, 401, 403].includes(noVisitorSession.status));
-      assert.doesNotMatch(noVisitorSession.headers.get("www-authenticate") ?? "", /BOSS /);
-      console.log(`PASS ${surface} unauthenticated request stopped at hosting perimeter HTTP ${noVisitorSession.status}`);
-    }
 
     const published = await get("/preview-build", authorization);
     assert.equal(published.status, 200);
