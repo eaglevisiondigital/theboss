@@ -1,0 +1,61 @@
+{
+  "evidence": "SYNTHETIC",
+  "productDirection": "David-supplied product direction (f)",
+  "surface": "Boss Engage Game Center",
+  "desktop": {
+    "viewport": 1280,
+    "score": [
+      9,
+      4
+    ],
+    "palette": {
+      "panel": "rgb(20, 20, 23)",
+      "radius": "16px",
+      "orange": "#ff6a00"
+    }
+  },
+  "mobile": {
+    "viewport": 390,
+    "correctedScore": [
+      8,
+      4
+    ],
+    "wholePageFits": true,
+    "provenance": [
+      "AI-confirmed",
+      "MANUAL ENTRY"
+    ]
+  },
+  "denied": [
+    {
+      "id": "player",
+      "status": 403,
+      "reason": "FORBIDDEN_ROLE"
+    },
+    {
+      "id": "parent",
+      "status": 403,
+      "reason": "FORBIDDEN_ROLE"
+    },
+    {
+      "id": "opponentCoach",
+      "status": 403,
+      "reason": "FORBIDDEN_TEAM_SCOPE"
+    },
+    {
+      "id": "anonymous",
+      "status": 401
+    }
+  ],
+  "restoredHistory": [
+    {
+      "entryId": "manual-1",
+      "actorRole": "coach"
+    },
+    {
+      "entryId": "manual-2",
+      "actorRole": "administrator",
+      "correctsEntryId": "manual-1"
+    }
+  ]
+}

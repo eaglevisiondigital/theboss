@@ -1,0 +1,582 @@
+{
+  "evidence": "SYNTHETIC",
+  "productDirection": "David-supplied product direction (a), (b), (d)",
+  "gameId": "synthetic-scorekeeper-game",
+  "durationMs": 24000,
+  "setup": {
+    "gameRevision": 1,
+    "home": {
+      "teamId": "cedars",
+      "name": "Cedar Owls",
+      "side": "home",
+      "color": "#196bbc",
+      "rosterRevision": 1
+    },
+    "guest": {
+      "teamId": "creek",
+      "name": "Creek Foxes",
+      "side": "away",
+      "color": "#e8442e",
+      "rosterRevision": 1
+    }
+  },
+  "attribution": [
+    {
+      "teamId": "cedars",
+      "side": "home",
+      "playerId": "cedars-11",
+      "jerseyNumber": "11"
+    },
+    {
+      "teamId": "creek",
+      "side": "away",
+      "playerId": "creek-11",
+      "jerseyNumber": "11"
+    }
+  ],
+  "abstentions": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "buttons": {
+    "home": [
+      1,
+      2,
+      3
+    ],
+    "away": [
+      1,
+      2,
+      3
+    ]
+  },
+  "emitted": [
+    {
+      "eventId": "sk-1",
+      "action": "setup",
+      "atMs": null,
+      "labelId": "sk-1",
+      "source": "scorekeeper-entered",
+      "points": null
+    },
+    {
+      "eventId": "sk-2",
+      "action": "score",
+      "atMs": 2000,
+      "side": "home",
+      "labelId": "sk-2",
+      "scoreEventId": "sk-2",
+      "source": "scorekeeper-entered",
+      "playerId": null,
+      "jersey": null,
+      "points": 1,
+      "shotAtMs": 2000
+    },
+    {
+      "eventId": "sk-3",
+      "action": "correction",
+      "target": "sk-2",
+      "atMs": 2250,
+      "side": "home",
+      "labelId": "sk-3",
+      "scoreEventId": "sk-2",
+      "source": "scorekeeper-entered",
+      "playerId": null,
+      "jersey": null,
+      "points": 3,
+      "shotAtMs": 2000,
+      "direction": "add"
+    },
+    {
+      "eventId": "sk-4",
+      "action": "correction",
+      "target": "sk-2",
+      "atMs": 2400,
+      "side": "home",
+      "labelId": "sk-4",
+      "scoreEventId": "sk-2",
+      "source": "scorekeeper-entered",
+      "playerId": null,
+      "jersey": null,
+      "points": 2,
+      "shotAtMs": 2000,
+      "direction": "take-away"
+    },
+    {
+      "eventId": "sk-5",
+      "action": "confirm-shooter",
+      "target": "sk-2",
+      "atMs": 2600,
+      "side": "home",
+      "labelId": "sk-5",
+      "scoreEventId": "sk-2",
+      "source": "scorekeeper-confirmed",
+      "playerId": "cedars-11",
+      "jersey": "11",
+      "points": 2,
+      "shotAtMs": 2000
+    },
+    {
+      "eventId": "sk-6",
+      "action": "score",
+      "atMs": 5500,
+      "side": "away",
+      "labelId": "sk-6",
+      "scoreEventId": "sk-6",
+      "source": "scorekeeper-confirmed",
+      "playerId": "creek-11",
+      "jersey": "11",
+      "points": 3,
+      "shotAtMs": 5500
+    },
+    {
+      "eventId": "sk-7",
+      "action": "score",
+      "atMs": 8500,
+      "side": "home",
+      "labelId": "sk-7",
+      "scoreEventId": "sk-7",
+      "source": "scorekeeper-confirmed",
+      "playerId": "cedars-24",
+      "jersey": "24",
+      "points": 2,
+      "shotAtMs": 8500
+    },
+    {
+      "eventId": "sk-8",
+      "action": "score",
+      "atMs": 11000,
+      "side": "away",
+      "labelId": "sk-8",
+      "scoreEventId": "sk-8",
+      "source": "scorekeeper-entered",
+      "playerId": null,
+      "jersey": null,
+      "points": 1,
+      "shotAtMs": 11000
+    },
+    {
+      "eventId": "sk-9",
+      "action": "score",
+      "atMs": 14500,
+      "side": "home",
+      "labelId": "sk-9",
+      "scoreEventId": "sk-9",
+      "source": "scorekeeper-entered",
+      "playerId": null,
+      "jersey": null,
+      "points": 1,
+      "shotAtMs": 14500
+    },
+    {
+      "eventId": "sk-10",
+      "action": "confirm-shooter",
+      "target": "sk-9",
+      "atMs": 14800,
+      "side": "home",
+      "labelId": "sk-10",
+      "scoreEventId": "sk-9",
+      "source": "scorekeeper-confirmed",
+      "playerId": "cedars-11",
+      "jersey": "11",
+      "points": 1,
+      "shotAtMs": 14500
+    },
+    {
+      "eventId": "sk-11",
+      "action": "score",
+      "atMs": 21500,
+      "side": "home",
+      "labelId": "sk-11",
+      "scoreEventId": "sk-11",
+      "source": "scorekeeper-confirmed",
+      "playerId": "cedars-24",
+      "jersey": "24",
+      "points": 3,
+      "shotAtMs": 21500
+    },
+    {
+      "eventId": "sk-12",
+      "action": "score",
+      "atMs": 24000,
+      "side": "away",
+      "labelId": "sk-12",
+      "scoreEventId": "sk-12",
+      "source": "scorekeeper-confirmed",
+      "playerId": "creek-08",
+      "jersey": "08",
+      "points": 2,
+      "shotAtMs": 24000
+    }
+  ],
+  "finalProvisionalScore": {
+    "home": 8,
+    "away": 6
+  },
+  "directions": {
+    "aiAgreesWithTap": [
+      "AI ONLY",
+      "MATCHED"
+    ],
+    "aiDisputesTapValue": "VALUE CONFLICT",
+    "aiDisputesTapShooter": "SHOOTER CONFLICT",
+    "aiFirstConfirmedByTapAndJersey": [
+      "AI ONLY",
+      "AI ONLY",
+      "MATCHED"
+    ],
+    "originalFiveStates": [
+      "MATCHED",
+      "VALUE CONFLICT",
+      "SHOOTER CONFLICT",
+      "SCOREKEEPER ONLY",
+      "AI ONLY"
+    ]
+  },
+  "grade": {
+    "basis": "scorekeeper-confirmed",
+    "labelCount": 12,
+    "confirmedScores": 6,
+    "pairedConfirmedScores": 4,
+    "unpairedConfirmedScores": 2,
+    "shotValue": {
+      "correct": 3,
+      "compared": 4
+    },
+    "shooterAttribution": {
+      "correct": 3,
+      "compared": 4
+    }
+  },
+  "review": {
+    "initialScore": {
+      "home": 5,
+      "away": 2
+    },
+    "certifiedScore": {
+      "home": 8,
+      "away": 6
+    },
+    "actor": "synthetic-owner-scorekeeper",
+    "commands": [
+      {
+        "action": "confirm",
+        "eventId": "ai-match",
+        "revision": 2,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 2,
+        "playerId": "cedars-11",
+        "status": "confirmed"
+      },
+      {
+        "action": "correct",
+        "eventId": "ai-value",
+        "revision": 3,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 3,
+        "playerId": "creek-11",
+        "status": "pending",
+        "reason": "Scorekeeper Game Center label sk-6 resolves VALUE CONFLICT"
+      },
+      {
+        "action": "confirm",
+        "eventId": "ai-value",
+        "revision": 4,
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "value": 3,
+        "playerId": "creek-11",
+        "status": "confirmed"
+      },
+      {
+        "action": "correct",
+        "eventId": "ai-shooter",
+        "revision": 5,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 2,
+        "playerId": "cedars-24",
+        "status": "pending",
+        "reason": "Scorekeeper Game Center label sk-7 resolves SHOOTER CONFLICT"
+      },
+      {
+        "action": "confirm",
+        "eventId": "ai-shooter",
+        "revision": 6,
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "value": 2,
+        "playerId": "cedars-24",
+        "status": "confirmed"
+      },
+      {
+        "action": "confirm",
+        "eventId": "ai-missing-score",
+        "revision": 7,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 1,
+        "playerId": "cedars-11",
+        "status": "confirmed"
+      },
+      {
+        "action": "add",
+        "eventId": "review-sk-8",
+        "revision": 8,
+        "toEventRevision": 1,
+        "value": 1,
+        "playerId": null,
+        "status": "pending",
+        "reason": "Scorekeeper journal verified this otherwise missing score"
+      },
+      {
+        "action": "confirm",
+        "eventId": "review-sk-8",
+        "revision": 9,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 1,
+        "playerId": null,
+        "status": "confirmed"
+      },
+      {
+        "action": "add",
+        "eventId": "review-sk-11",
+        "revision": 10,
+        "toEventRevision": 1,
+        "value": 3,
+        "playerId": "cedars-24",
+        "status": "pending",
+        "reason": "Scorekeeper journal verified this otherwise missing score"
+      },
+      {
+        "action": "confirm",
+        "eventId": "review-sk-11",
+        "revision": 11,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 3,
+        "playerId": "cedars-24",
+        "status": "confirmed"
+      },
+      {
+        "action": "add",
+        "eventId": "review-sk-12",
+        "revision": 12,
+        "toEventRevision": 1,
+        "value": 2,
+        "playerId": "creek-08",
+        "status": "pending",
+        "reason": "Scorekeeper journal verified this otherwise missing score"
+      },
+      {
+        "action": "confirm",
+        "eventId": "review-sk-12",
+        "revision": 13,
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "value": 2,
+        "playerId": "creek-08",
+        "status": "confirmed"
+      },
+      {
+        "action": "certify",
+        "revision": 14
+      }
+    ],
+    "audit": [
+      {
+        "commandId": "r13-1",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 1,
+        "toRunRevision": 2,
+        "eventId": "ai-match",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-2",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": "Scorekeeper Game Center label sk-6 resolves VALUE CONFLICT",
+        "action": "correct",
+        "fromRunRevision": 2,
+        "toRunRevision": 3,
+        "eventId": "ai-value",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-3",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 3,
+        "toRunRevision": 4,
+        "eventId": "ai-value",
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-4",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": "Scorekeeper Game Center label sk-7 resolves SHOOTER CONFLICT",
+        "action": "correct",
+        "fromRunRevision": 4,
+        "toRunRevision": 5,
+        "eventId": "ai-shooter",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-5",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 5,
+        "toRunRevision": 6,
+        "eventId": "ai-shooter",
+        "fromEventRevision": 2,
+        "toEventRevision": 3,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-6",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 6,
+        "toRunRevision": 7,
+        "eventId": "ai-missing-score",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-7",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": "Scorekeeper journal verified this otherwise missing score",
+        "action": "add",
+        "fromRunRevision": 7,
+        "toRunRevision": 8,
+        "eventId": "review-sk-8",
+        "fromEventRevision": null,
+        "toEventRevision": 1,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-8",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 8,
+        "toRunRevision": 9,
+        "eventId": "review-sk-8",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-9",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": "Scorekeeper journal verified this otherwise missing score",
+        "action": "add",
+        "fromRunRevision": 9,
+        "toRunRevision": 10,
+        "eventId": "review-sk-11",
+        "fromEventRevision": null,
+        "toEventRevision": 1,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-10",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 10,
+        "toRunRevision": 11,
+        "eventId": "review-sk-11",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-11",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": "Scorekeeper journal verified this otherwise missing score",
+        "action": "add",
+        "fromRunRevision": 11,
+        "toRunRevision": 12,
+        "eventId": "review-sk-12",
+        "fromEventRevision": null,
+        "toEventRevision": 1,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-12",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "confirm",
+        "fromRunRevision": 12,
+        "toRunRevision": 13,
+        "eventId": "review-sk-12",
+        "fromEventRevision": 1,
+        "toEventRevision": 2,
+        "coverageReviewed": false
+      },
+      {
+        "commandId": "r13-13",
+        "runId": "r13-synthetic-scorekeeper-review",
+        "actorId": "synthetic-owner-scorekeeper",
+        "at": "2026-11-30T06:00:00.000Z",
+        "reason": null,
+        "action": "certify",
+        "fromRunRevision": 13,
+        "toRunRevision": 14,
+        "eventId": null,
+        "fromEventRevision": null,
+        "toEventRevision": null,
+        "coverageReviewed": true
+      }
+    ]
+  },
+  "visual": {
+    "background": "rgb(20, 20, 23)",
+    "border": "rgb(52, 52, 59)",
+    "font": "\"Segoe UI\", system-ui, sans-serif",
+    "accent": "#ff6a00"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "evidence": "SYNTHETIC",
+  "roleAssignments": {
+    "opponentAdmin": [{ "organizationId": "demo-org", "teamId": "demo-away", "role": "administrator" }]
+  },
+  "certifiedScorekeeperGameId": "demo-game"
+}

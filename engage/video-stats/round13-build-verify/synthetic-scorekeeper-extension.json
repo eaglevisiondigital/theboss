@@ -1,0 +1,13 @@
+{
+  "evidence": "SYNTHETIC",
+  "gameId": "synthetic-scorekeeper-game",
+  "sourceFixtureSha256": "7ee3a8253751caaa9448da8930c6eb76660de32755f5245563d77609904a59f4",
+  "durationMs": 24000,
+  "actions": [
+    { "type": "score", "mediaMs": 14500, "teamId": "cedars", "value": 1 },
+    { "type": "confirm-shooter", "mediaMs": 14800, "targetEventId": "sk-9", "jerseyNumber": "11" },
+    { "type": "score", "mediaMs": 21500, "teamId": "cedars", "value": 3, "jerseyNumber": "24" },
+    { "type": "score", "mediaMs": 24000, "teamId": "creek", "value": 2, "jerseyNumber": "08" }
+  ],
+  "expectedFinalScore": { "home": 8, "away": 6 }
+}
