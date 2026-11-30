@@ -8,46 +8,38 @@ This document supersedes PR #14's package and every prior round's David list as 
 | --- | --- | --- |
 | N5-1 prior-round establishment and work table | `build/next5-1` `1ebd4f1da9c3309b2ac3304479240a92c4e54d77` | [docs/NEXT5_1_ESTABLISHMENT.md][establishment] · [docs/NEXT5_1_WORK_TABLE.md][work-table] |
 | N5-2 owner verification and disposition of approval evidence | `build/next5-2` `39b50dce484fd4cd417848c12717530a90e9c3a2` | [docs/NEXT5_2_CLOSING_RECORD.md][n5-2] |
-| N5-3 current PR #8 verification | `build/next-3` `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9` | [docs/NEXT5_3_PR8_RECORD.md][n5-3] |
+| N5-3 PR #8 pre-merge verification | `build/next-3` `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9` | [docs/NEXT5_3_PR8_RECORD.md][n5-3] |
+| N5-1 sourced approved Decisions #68–#72 | `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d` | [`docs/NEXT5_1_ESTABLISHMENT.md`][supplied-decisions] |
+| GitHub PR #8 merge | `build/next-1` `ffe67fecaf60156867a2a64abd4e5cdff76d8d45` | [Merge commit][pr8-merge] · [Merged PR #8][pr8] |
 | N4-4 issued standing package | `build/next4-4` `e35af53b704a64071f2ea9541e25349c6c282798` | [docs/NEXT4_4_DAVID_PACKAGE.md][prior] |
 
 ## Decisions #68–#72
 
-All five entries remain **PROVEN ABSENT** in the named source chain and **CARRIED SIX TIMES**, owner **DAVID**. Each item retains its issued exact-text form. [N5-1 establishment][establishment] · [N4-1 decision establishment and source returns][decisions] · [PR #14 decisions][prior-decisions]
+The direct follow-up supplied approved text for all five entries in `boss-decisions-66-82-approved-text.md`. Each decision is **ESTABLISHED. CLOSED.** N5-1 records the supplied text verbatim with its attachment provenance. [N5-1 supplied decision record][supplied-decisions] · [Historical PR #14 disposition][prior-decisions]
 
 ### V12 / U12 / T12 / M12
 
-**DAVID-SUPPLY ITEM. #68. Subject unavailable in the searched records.**
-
-exact decision text needed from David
+**Decision #68. Roster Imports, Corrections & Team Assignments. ESTABLISHED. CLOSED.** `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, [`docs/NEXT5_1_ESTABLISHMENT.md`, Decision #68][decision-68].
 
 ### V13 / U13 / T13 / M13
 
-**DAVID-SUPPLY ITEM. #69. Subject unavailable in the searched records.**
-
-exact decision text needed from David
+**Decision #69. Guardian Contact & Enrollment Channels. ESTABLISHED. CLOSED.** `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, [`docs/NEXT5_1_ESTABLISHMENT.md`, Decision #69][decision-69].
 
 ### V14 / U14 / T14 / M14
 
-**DAVID-SUPPLY ITEM. #70. Subject unavailable in the searched records.**
-
-exact decision text needed from David
+**Decision #70. Participant Email, Age Verification & Minor Protection. ESTABLISHED. CLOSED.** `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, [`docs/NEXT5_1_ESTABLISHMENT.md`, Decision #70][decision-70].
 
 ### V15 / U15 / T15 / M15
 
-**DAVID-SUPPLY ITEM. #71. Subject unavailable in the searched records.**
-
-exact decision text needed from David
+**Decision #71. Privacy, Photos, Media Consent & Data Retention. ESTABLISHED. CLOSED.** `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, [`docs/NEXT5_1_ESTABLISHMENT.md`, Decision #71][decision-71].
 
 ### V16 / U16 / T16 / M16
 
-**DAVID-SUPPLY ITEM. #72. Subject unavailable in the searched records.**
-
-exact decision text needed from David
+**Decision #72. Invitations, Private Contacts & Communication Protection. ESTABLISHED. CLOSED.** `build/next5-1` `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, [`docs/NEXT5_1_ESTABLISHMENT.md`, Decision #72][decision-72].
 
 ### V17 / U17 / T17 / M17
 
-**Decisions #68–#72, historical four-number attribution. CARRIED. NAMED RECORD GAP. CARRIED SIX TIMES. DAVID.** The committed reconciliation establishes two distinct counts. The completed named-source search established five present-day absences. The earlier count of four remains unattributed. [N4-1 reconciliation and per-source returns][decisions] · [PR #14 U17 / T17 / M17][prior-u17]
+**Decisions #68–#72, historical four-number attribution. CARRIED. NAMED RECORD GAP. CARRIED SIX TIMES. DAVID.** The committed reconciliation establishes two distinct counts. The prior named-source search recorded five absences in the sources available then. The historical count of four remains unattributed. [N4-1 reconciliation and per-source returns][decisions] · [PR #14 U17 / T17 / M17][prior-u17]
 
 The required artifact is the **original Round 10 four-number attribution record**, in its original form identifying the four decision numbers, each entry-specific cause, and the original disposition of the fifth entry. The six identified sources returned a combined supply request, earlier range and supply-gap mentions, or no decision-ID hit. N4-1's source table gives each return. N5-1 and N5-2 verified the inherited disposition and owner from the committed records. David can supply the original so its provenance and historical disposition can be recorded. [N4-1 search record][decision-search] · [N5-1 establishment][establishment] · [N5-2 owner verification][n5-2] · [Round 10 input record][round10]
 
@@ -57,13 +49,11 @@ Decision #75, held by David, untouched.
 
 ## PR #8 merge word
 
-**V21 / U21 / T21 / M21. PR #8, the Money Board PR, draft.** GitHub head `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9` on `build/next-3`, **MERGE-READY**. [N5-3 verification][n5-3] · [PR #8][pr8]
+**V21 / U21 / T21 / M21. PR #8, the Money Board PR. DECIDED. MERGED.** David authorized merging the verified source `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9` from `build/next-3`. GitHub records the merge into `build/next-1` at `ffe67fecaf60156867a2a64abd4e5cdff76d8d45` on November 30, 2026 at 3:52:52 p.m. CST. [N5-3 verification][n5-3] · [Merge commit][pr8-merge] · [PR #8][pr8]
 
 The Money Board build record applying David's 2026-11-30 rulings places the Money Board in Boss Engage fundraising only, records the proceeds path to the family's digital Boss Bucks account in Family Hub, and keeps funds processing disabled.
 
-merge word needed from David (merge, or hold)
-
-BOSS is not live and is not processing funds. Merging this PR deploys nothing and activates no funds processing.
+BOSS is not live and is not processing funds.
 
 ## Approvals recorded as decided
 
@@ -78,7 +68,7 @@ David issued these approvals on November 29, 2026 at 8:44 p.m. CST. The governin
 
 ## Money Board mechanics
 
-The current build record for the four mechanics is [PR #8][pr8] on `build/next-3` at `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9`, **MERGE-READY**. The Phase 2 build record describes each mechanic as awaiting David's ruling in the app decision walk. [N5-3 verification][n5-3] · [Money Board build record][money-board-build]
+The four mechanics are documented in the reviewed PR #8 source `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9`. The Phase 2 build record describes each mechanic as awaiting David's ruling in the app decision walk. [N5-3 verification][n5-3] · [Money Board build record][money-board-build]
 
 | Mechanic | Current build-record state |
 | --- | --- |
@@ -152,11 +142,16 @@ The David-owned record gap is recorded with the [decision reconciliation](#v17--
 
 ## Reconciliation with PR #14
 
-Of the 29 indexed PR #14 items, 25 retain their disposition and 4 are restated in their current form. The standing hold appears verbatim above. The archived PR #14 asks remain traceable to the issued record. [Issued N4-4 package][prior]
+Of the 29 indexed PR #14 items, 20 retain their disposition and 9 are restated in their current form. The standing hold appears verbatim above. The archived PR #14 asks remain traceable to the issued record. [Issued N4-4 package][prior]
 
 | Reconciliation result | PR #14 item and its current location |
 | --- | --- |
-| Restated | U21 / T21 / M21. PR #8, the Money Board PR, draft. Current evidence and head are cited in [V21 / U21 / T21 / M21](#pr-8-merge-word). |
+| Restated | U12 / T12 / M12. Decision #68. Supplied text establishes and closes it as recorded in [V12 / U12 / T12 / M12](#v12--u12--t12--m12). |
+| Restated | U13 / T13 / M13. Decision #69. Supplied text establishes and closes it as recorded in [V13 / U13 / T13 / M13](#v13--u13--t13--m13). |
+| Restated | U14 / T14 / M14. Decision #70. Supplied text establishes and closes it as recorded in [V14 / U14 / T14 / M14](#v14--u14--t14--m14). |
+| Restated | U15 / T15 / M15. Decision #71. Supplied text establishes and closes it as recorded in [V15 / U15 / T15 / M15](#v15--u15--t15--m15). |
+| Restated | U16 / T16 / M16. Decision #72. Supplied text establishes and closes it as recorded in [V16 / U16 / T16 / M16](#v16--u16--t16--m16). |
+| Restated | U21 / T21 / M21. PR #8 merge word. Direct authorization and the confirmed merge are recorded in [V21 / U21 / T21 / M21](#pr-8-merge-word). |
 | Restated | Money Board allocation rules. It stands as a recorded awaiting-ruling item in [Money Board mechanics](#money-board-mechanics). |
 | Restated | Money Board posting triggers. It stands as a recorded awaiting-ruling item in [Money Board mechanics](#money-board-mechanics). |
 | Restated | Reversal authority. It stands as a recorded awaiting-ruling item in [Money Board mechanics](#money-board-mechanics). |
@@ -175,11 +170,6 @@ The disposition and exact input of each item below carry forward. Row numbers, c
 | U9 / T9 / M9. Current hosted routes / Current hosted route set (platform) | [V9 / U9 / T9 / M9](#v9--u9--t9--m9) |
 | U10 / T10 / M10. Current hosted routes / Current hosted route set (bossplus) | [V10 / U10 / T10 / M10](#v10--u10--t10--m10) |
 | U11 / T11 / M11. Current signed platform checks / Current signed platform pack | [V11 / U11 / T11 / M11](#v11--u11--t11--m11) |
-| U12 / T12 / M12. Decision #68 | [V12 / U12 / T12 / M12](#v12--u12--t12--m12) |
-| U13 / T13 / M13. Decision #69 | [V13 / U13 / T13 / M13](#v13--u13--t13--m13) |
-| U14 / T14 / M14. Decision #70 | [V14 / U14 / T14 / M14](#v14--u14--t14--m14) |
-| U15 / T15 / M15. Decision #71 | [V15 / U15 / T15 / M15](#v15--u15--t15--m15) |
-| U16 / T16 / M16. Decision #72 | [V16 / U16 / T16 / M16](#v16--u16--t16--m16) |
 | U17 / T17 / M17. Decisions #68–#72, historical four-number attribution | [V17 / U17 / T17 / M17](#v17--u17--t17--m17) |
 | Projector preparations on the approval-lands path | [C8, recorded decision](#approvals-recorded-as-decided) |
 | Calendar and Engage widget signatures and RPC wrappers on the approval-lands path | [C9, recorded decision](#approvals-recorded-as-decided) |
@@ -196,6 +186,13 @@ The disposition and exact input of each item below carry forward. Row numbers, c
 | U19 / T19 / M19. App delta, Second | [V19 / U19 / T19 / M19 reference](#named-record-gaps) |
 | U20 / T20 / M20. App delta, Third | [V20 / U20 / T20 / M20 reference](#named-record-gaps) |
 
+[supplied-decisions]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md
+[decision-68]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-68
+[decision-69]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-69
+[decision-70]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-70
+[decision-71]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-71
+[decision-72]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-72
+[pr8-merge]: https://github.com/eaglevisiondigital/theboss/commit/ffe67fecaf60156867a2a64abd4e5cdff76d8d45
 [pr14]: https://github.com/eaglevisiondigital/theboss/pull/14
 [pr8]: https://github.com/eaglevisiondigital/theboss/pull/8
 [prior]: https://github.com/eaglevisiondigital/theboss/blob/e35af53b704a64071f2ea9541e25349c6c282798/docs/NEXT4_4_DAVID_PACKAGE.md
