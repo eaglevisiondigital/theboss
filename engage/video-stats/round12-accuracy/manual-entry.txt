@@ -1,0 +1,15 @@
++ sha256sum engage/video-stats/round12-manual-entry/synthetic-games.json /workspace/work/r12-accuracy-prep/current-run/confirmed-box-score.json
+da5d35a0c9dd63f9b9942c9388fae89dfb96de5d536757ab8550d8a99a294a58  engage/video-stats/round12-manual-entry/synthetic-games.json
+fe1ff5dfc19b6ef2d94376f508d8f4f3e037fa52cc5dac3b07c063d928c72e29  /workspace/work/r12-accuracy-prep/current-run/confirmed-box-score.json
++ printf '%s  %s\n' da5d35a0c9dd63f9b9942c9388fae89dfb96de5d536757ab8550d8a99a294a58 engage/video-stats/round12-manual-entry/synthetic-games.json
++ sha256sum --check
+engage/video-stats/round12-manual-entry/synthetic-games.json: OK
++ node engage/video-stats/round12-manual-entry/prove.mjs /workspace/work/r12-accuracy-prep/current-run
++ jq -c '{
+    evidence,
+    gameComposition: [.season.byGame[] | {gameId, provenance, revision}],
+    teamPoints: [.season.teams[] | {teamId, points: .totals.points}],
+    playerA1: (.season.players[] | select(.playerId == "a1") | {playerId, points: .totals.points}),
+    duplicateRejected: (.denied[] | select(.test == "same official game input repeated") | .denied)
+  }' /workspace/work/r12-accuracy-prep/results/manual-entry-proof.json
+{"evidence":"SYNTHETIC","gameComposition":[{"gameId":"r2-full-synthetic-game","provenance":"AI-confirmed","revision":28},{"gameId":"synthetic-no-video-coach","provenance":"MANUAL ENTRY","revision":2}],"teamPoints":[{"teamId":"demo-home","points":24},{"teamId":"demo-away","points":8}],"playerA1":{"playerId":"a1","points":8},"duplicateRejected":"MULTIPLE_OFFICIAL_RESULTS_FOR_GAME"}

@@ -1,0 +1,50 @@
+SYNTHETIC integrated suite and accuracy inventory
++ cd /workspace/work/r12-accuracy
++ node --test engage/video-stats/accuracy.test.mjs engage/video-stats/attach-game-video.test.mjs engage/video-stats/ingest.test.mjs engage/video-stats/post-game.test.mjs engage/video-stats/review.test.mjs engage/video-stats/scoreboard-ocr.test.mjs engage/video-stats/shot-draft.test.mjs engage/video-stats/review-preview/draft-input.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (2.744635ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.608515ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.550547ms)
+✔ bad scope and empty observations have explicit outcomes (1.589088ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.290281ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (0.616017ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.272985ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (1.245394ms)
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (276.01734ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (10.043349ms)
+✔ upload stores bytes and attaches the validated source to the game (12.211067ms)
+✔ only accepts ready recordings under the connected YouTube channel (1.372117ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.424726ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.474973ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.271583ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.531879ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (62.974023ms)
+✔ pipeline refuses a mismatched resolver before analysis (12.671357ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (3.868745ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (1.540414ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (1.022165ms)
+✔ requires a separate watch source and qualified stats source (2.705586ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.826587ms)
+✔ rejects stale revisions and replays commands without a second mutation (1.568807ms)
+✔ gates certification on attribution, coverage and exact reconciliation (2.313008ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.546973ms)
+✔ checked-in UI fixture matches the server outputs (1.181538ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (3408.906814ms)
+✔ interpolates running clocks and skips discontinuities (0.568135ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (283.946077ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (120.382207ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (64.296444ms)
+✔ separates two shots when the tracked ball stays visible between attempts (65.389237ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (622.809506ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (0.801789ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (52.86242ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (4085.599608ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (48.681262ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5634.495906
+Integrated test command exit status 0

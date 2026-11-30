@@ -1,0 +1,57 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git ls-remote --exit-code --heads origin refs/heads/codex/engage-ai-stats-r6-readiness refs/heads/codex/engage-ai-stats-r8-accuracy refs/heads/codex/engage-ai-stats-r9-accuracy refs/heads/codex/engage-ai-stats-r10-accuracy refs/heads/codex/engage-ai-stats-r11-autonomy refs/heads/codex/engage-ai-stats-r11-accuracy
+261743d774c2db12d681f0c7c467a7ee95a6846c	refs/heads/codex/engage-ai-stats-r10-accuracy
+af4f82c6a160ab22b8c652e69eece8d3a370ac02	refs/heads/codex/engage-ai-stats-r11-accuracy
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3	refs/heads/codex/engage-ai-stats-r9-accuracy
++ git merge-base --is-ancestor 03f6194797e71a4f968718efd91425a83bfa053a af4f82c6a160ab22b8c652e69eece8d3a370ac02
++ git diff --exit-code --stat 03f6194797e71a4f968718efd91425a83bfa053a af4f82c6a160ab22b8c652e69eece8d3a370ac02 -- engage/video-stats/round11-accuracy/readiness-pack
++ python3 /workspace/work/r12-accuracy-prep/verify-readiness.py /workspace/work/r12-accuracy-prep/engage/video-stats/round11-accuracy/readiness-pack
+Source tree aec8d64a1e8d0775b54094e0b4d671a3f03aae1a:engage/video-stats/r6-readiness
+Framing authority fc8c12b9876b2e750bf62cef0e0003922cbcf6cf:engage/video-stats/round11-autonomy/framing-amendment.md
+Source blob                              Reissued blob                            Path
+95002ab0a27e320635c19b21158ddb541fad18f7 95002ab0a27e320635c19b21158ddb541fad18f7 README.md
+60d68ac3f7dd7814a2f5218e6d56715ecff72c19 60d68ac3f7dd7814a2f5218e6d56715ecff72c19 build-grade-input.mjs
+ed61293ab9d16442e392ca3bdf63e382f42282e5 ed61293ab9d16442e392ca3bdf63e382f42282e5 dry-run.md
+d9b57c5ec9e792e33817ca066902f35eac6e72bf d9b57c5ec9e792e33817ca066902f35eac6e72bf dry-run.sh
+170826bade18f082df2a305b6f387debf4c331d4 170826bade18f082df2a305b6f387debf4c331d4 grading-runbook.md
+cb42af5c2d826532476189bdf923bccc2f3a2635 b7c47ffef24fff687223720d427687d3ec25e1b7 intake-for-david.md
+6a99b9b056c53bedcd7daf99907eebd84e4f8247 6a99b9b056c53bedcd7daf99907eebd84e4f8247 prepare-draft.mjs
+d64c2ed292135917470ed4c76a1d886365df181e d64c2ed292135917470ed4c76a1d886365df181e records/certified-event-time-book.json
+114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd records/console.txt
+3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a records/event-time-grade.json
+8b02065824823ed983e994377b52f9ec243633d3 8b02065824823ed983e994377b52f9ec243633d3 records/schedule-matched-grade.json
+Verified sole difference in intake-for-david.md:
+- **Framing amendment (David-supplied product direction).**
+  > the stats feed is a FIXED, elevated, wide view holding all ten players in frame for the full game, AND the framing includes the scorer's table reporting area so the referee's signals to the table (counted, waved off, foul number) are readable on the feed.
++ git show 03f6194797e71a4f968718efd91425a83bfa053a:engage/video-stats/round11-accuracy/readiness-pack/README.md
+# Boss Stats Round 6 Calvary readiness pack
+
+Boss Stats is a basketball post-game development preview inside Boss Engage.
+
+| Part | Round 5 state at `aee5b772` | Round 6 record |
+| --- | --- | --- |
+| Intake | Committed as `readiness/intake-for-david.md`. Covered capture and the independent book. The runbook held the timing instructions. | [Intake spec for David](intake-for-david.md) |
+| Grading runbook | Committed as `readiness/README.md` with operator input, original-draft, certification, timing, and grading steps. | [Grading runbook](grading-runbook.md) |
+| Grading dry run | Committed as `readiness/dry-run.md` with certified-derived and fixture-scheduled reference anchors, alongside the closing run records. | [Completed SYNTHETIC-VS-SYNTHETIC dry run](dry-run.md). |
+
+The Round 5 closing record specified pipeline head
+`55727aba184a2da2c428c218579ed5e8f6051aa3`. It held all three parts in
+committed form. The Round 5 index cited the Round 4 readiness archive, then
+linked the Round 5 runbook, intake and dry run directly from the Round 5 tree.
+The outstanding evidence for real proof was the Calvary input and independent
+stat book. The finish record also named a timed human review, now included
+in the intake spec and the real evidence gate.
+
+[Round 5 evidence index](https://github.com/eaglevisiondigital/theboss/tree/aee5b772bdb780616edf9667f46665ae9377a134/engage/video-stats/r5-e2e)
+
+## Closing state
+
+The pack is complete and ready for David to carry. Real accuracy proof
+waits on David's Calvary film, independent human stat book, and timed
+human review. The dry run verifies the grading path with synthetic
+material. The remaining Round 6 handoffs can proceed independently of the
+Calvary inputs.

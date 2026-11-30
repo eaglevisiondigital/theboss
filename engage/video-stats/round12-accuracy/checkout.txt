@@ -1,0 +1,53 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git rev-parse HEAD
+c597741e9607d5402ec84b9fc51b10e249308cb7
+++ git rev-parse HEAD
++ test c597741e9607d5402ec84b9fc51b10e249308cb7 = c597741e9607d5402ec84b9fc51b10e249308cb7
+++ git status --porcelain
++ test -z ''
++ git ls-remote --exit-code --heads origin + refs/heads/codex/engage-ai-stats-r12-autopsy + refs/heads/codex/engage-ai-stats-r12-manual-entry + refs/heads/codex/engage-ai-stats-r12-build + refs/heads/codex/engage-ai-stats-r12-acceptance + refs/heads/codex/engage-ai-stats-r5-e2e + refs/heads/codex/engage-ai-stats-r2-integration
+c597741e9607d5402ec84b9fc51b10e249308cb7	refs/heads/codex/engage-ai-stats-r12-acceptance
+38a13572777c8ae7ea9d3d41c785c26001c6dcdc	refs/heads/codex/engage-ai-stats-r12-autopsy
+1365e4a3370acd60ebe60c2f07f861ff8ad0809d	refs/heads/codex/engage-ai-stats-r12-build
+e60dfc4404fc11a94fa2082beed7264344bb5b4e	refs/heads/codex/engage-ai-stats-r12-manual-entry
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58	refs/heads/codex/engage-ai-stats-r2-integration
+aee5b772bdb780616edf9667f46665ae9377a134	refs/heads/codex/engage-ai-stats-r5-e2e
+++ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r12-acceptance
+++ cut -f1
++ test c597741e9607d5402ec84b9fc51b10e249308cb7 = c597741e9607d5402ec84b9fc51b10e249308cb7
++ git diff --name-status 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc c597741e9607d5402ec84b9fc51b10e249308cb7
+A	engage/video-stats/round12-acceptance/README.md
+A	engage/video-stats/round12-acceptance/checkout.txt
+A	engage/video-stats/round12-acceptance/records/canonical.txt
+A	engage/video-stats/round12-acceptance/records/closing.txt
+A	engage/video-stats/round12-acceptance/records/host-local.txt
+A	engage/video-stats/round12-acceptance/records/input-hash.txt
+A	engage/video-stats/round12-acceptance/records/integration.txt
+A	engage/video-stats/round12-acceptance/records/jersey.txt
+A	engage/video-stats/round12-acceptance/records/material.txt
+A	engage/video-stats/round12-acceptance/records/review-browser.txt
+A	engage/video-stats/round12-acceptance/records/review.txt
+A	engage/video-stats/round12-acceptance/records/s1b.txt
+A	engage/video-stats/round12-acceptance/records/s1c.txt
+A	engage/video-stats/round12-acceptance/records/shots-browser.txt
+A	engage/video-stats/round12-acceptance/records/shots.txt
+A	engage/video-stats/round12-autopsy/README.md
+A	engage/video-stats/round12-build/README.md
+A	engage/video-stats/round12-build/presentation.txt
+A	engage/video-stats/round12-build/source-verification.txt
+A	engage/video-stats/round12-manual-entry/README.md
+A	engage/video-stats/round12-manual-entry/browser-proof.json
+A	engage/video-stats/round12-manual-entry/browser-proof.mjs
+A	engage/video-stats/round12-manual-entry/file-journal.mjs
+A	engage/video-stats/round12-manual-entry/host.mjs
+A	engage/video-stats/round12-manual-entry/index.html
+A	engage/video-stats/round12-manual-entry/manual-entry.css
+A	engage/video-stats/round12-manual-entry/manual-entry.mjs
+A	engage/video-stats/round12-manual-entry/proof.json
+A	engage/video-stats/round12-manual-entry/prove.mjs
+A	engage/video-stats/round12-manual-entry/screen.mjs
+A	engage/video-stats/round12-manual-entry/season.mjs
+A	engage/video-stats/round12-manual-entry/synthetic-games.json
+A	engage/video-stats/round12-manual-entry/synthetic-session.mjs
++ git diff --exit-code 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc c597741e9607d5402ec84b9fc51b10e249308cb7 -- + engage/video-stats/accuracy.mjs engage/video-stats/contracts.mjs + engage/video-stats/box-score.mjs engage/video-stats/review.mjs + engage/video-stats/round11-accuracy/readiness-pack
