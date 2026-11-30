@@ -8,7 +8,7 @@ N4-5's closing statement and full U1–U21 closing table are committed on `build
 
 The closed table has U1–U21. Comparison with N4-1's intake and N3-5's T/M table found these same item names and order. The T and M numbers match each row's U number. U1–U20 kept the same owners and extended the original closure, boss-next, boss-next2 and boss-next3 carry chain by one round. U17's owner remained David and its N4 closing form explicitly identified the original record needed. U21 closed on the separate PR #8 branch. The table counts match the sweep summary: one CLOSED and 20 CARRIED a fifth round, 11 DAVID, nine NAMED OTHER and zero ENGINEER. [N3-5 predecessor table][n3-5] · [N4-2 outcome][n4-2]
 
-N4-2 records `20 CONFIRMED, 0 RECLASSIFIED. 11 DAVID, 9 NAMED OTHER, 0 ENGINEER carries`. Its per-row table is reproduced below. All 11 David-owned U7–U17 rows are inside PR #14's package. The exact missing input and current route for each appear against its V/U/T/M identity. The nine named-other original artifacts and their custodian roles stand individually in the verbatim closing table and the new work table. [N4-2 per-row ownership][n4-2] · [Issued David dispositions][n4-4] · [N5-1 work table](NEXT5_1_WORK_TABLE.md)
+N4-2 records `20 CONFIRMED, 0 RECLASSIFIED. 11 DAVID, 9 NAMED OTHER, 0 ENGINEER carries`. Its per-row table is reproduced below. PR #14's package recorded all 11 David-owned U7–U17 rows. The work table records the exact prerequisite or closing evidence against each V/U/T/M identity. The nine named-other original artifacts and their custodian roles stand individually in the verbatim closing table and the new work table. [N4-2 per-row ownership][n4-2] · [Issued David dispositions][n4-4] · [N5-1 work table](NEXT5_1_WORK_TABLE.md)
 
 ## PR #8 and N4-3 verification
 
@@ -121,17 +121,118 @@ The unexecuted approval-denied-or-absent alternative `build/r11-3-approval-denie
 
 ## Decisions #68–#72 and historical four-number attribution
 
-Each N4 decision is **PROVEN ABSENT** in the named sources, including its attributable subject. N4-2 recorded no remaining engineer search and N4-4 issued each as DAVID supply. No entry changed state between the three committed N4 records. The inherited verbatim per-source table is reproduced in the annex. [N4-1 per-entry searches][n4-decisions] · [N4-2 owner verification][n4-2] · [N4-4 issued decisions][n4-4]
+At the close of boss-next4, each decision was **PROVEN ABSENT** in the named sources, including its attributable subject. N4-2 recorded no remaining engineer search and N4-4 issued each as DAVID supply. The historical per-source table appears verbatim in the annex. [N4-1 per-entry searches][n4-decisions] · [N4-2 owner verification][n4-2] · [N4-4 issued decisions][n4-4]
 
-| Decision | Work-table row | N5 disposition |
-| --- | --- | --- |
-| #68 | V12 / U12 / T12 / M12 | DAVID. Exact decision text needed. |
-| #69 | V13 / U13 / T13 / M13 | DAVID. Exact decision text needed. |
-| #70 | V14 / U14 / T14 / M14 | DAVID. Exact decision text needed. |
-| #71 | V15 / U15 / T15 / M15 | DAVID. Exact decision text needed. |
-| #72 | V16 / U16 / T16 / M16 | DAVID. Exact decision text needed. |
+The owner supplied `boss-decisions-66-82-approved-text.md` during boss-next5. Its SHA-256 is `f627e3bc7b712db87067d15f21a100226b3291042bfe453ad705e1bec6c98ab7`. The five entries below reproduce the supplied decision text and owner approvals verbatim. V12–V16 are **CLOSED** on that evidence.
 
-N4-1 records two distinct counts: five present-day absences proven by the source chain and a historical four-number attribution whose four IDs, per-entry causes and fifth disposition remain unestablished. N4-4's original-artifact form governs that latter gap. It is V17 / U17 / T17 / M17, with David as the original record supplier. [N4-1 four-vs-five reconciliation][n4-decisions] · [PR #14 U17][u17]
+| Decision | Work-table row | N5 disposition | Exact source |
+| --- | --- | --- | --- |
+| #68 | V12 / U12 / T12 / M12 | **ESTABLISHED. CLOSED.** | [Attachment lines 32–42, approval on line 42](#approved-decision-68) |
+| #69 | V13 / U13 / T13 / M13 | **ESTABLISHED. CLOSED.** | [Attachment lines 44–54, approval on line 54](#approved-decision-69) |
+| #70 | V14 / U14 / T14 / M14 | **ESTABLISHED. CLOSED.** | [Attachment lines 56–69, approval on line 69](#approved-decision-70) |
+| #71 | V15 / U15 / T15 / M15 | **ESTABLISHED. CLOSED.** | [Attachment lines 71–85, approval on line 85](#approved-decision-71) |
+| #72 | V16 / U16 / T16 / M16 | **ESTABLISHED. CLOSED.** | [Attachment lines 87–99, approval on line 99](#approved-decision-72) |
+
+N4-1 recorded five absences in its original source search. The earlier Round 10 count of four still lacks its original four IDs, per-entry causes and disposition of the fifth entry. V17 / U17 / T17 / M17 keeps David as the supplier of that original attribution record. [N4-1 four-vs-five reconciliation][n4-decisions] · [PR #14 U17][u17]
+
+### Approved Decision #68
+
+`boss-decisions-66-82-approved-text.md`, lines 32–42. Owner approval at line 42.
+
+~~~~~markdown
+## Decision #68 — Roster Imports, Corrections & Team Assignments
+
+- **Add or Correct:** Roster reimports add new participants or propose corrections rather than automatically replacing existing records.
+- **Duplicate Protection:** Detect potential duplicates across all import batches within the authorized organization scope.
+- **Explicit Team Assignments:** Each participant must be assigned to the correct organization, program, and team before team-specific fundraising or management becomes operational.
+- **Controlled Transfers:** Moving a participant between teams requires appropriate organization authority and an audit record.
+- **No Automatic Removal:** Missing participants from a new import are never automatically deleted, deactivated, or removed.
+- **Guardian Protection:** Imported contact data does not automatically establish guardian authority or consent.
+- **Review Before Activation:** Imported records remain staged until validated and approved by authorized staff.
+
+**Owner approval:** “I approve BOSS Decision #68 as recommended.”
+~~~~~
+
+### Approved Decision #69
+
+`boss-decisions-66-82-approved-text.md`, lines 44–54. Owner approval at line 54.
+
+~~~~~markdown
+## Decision #69 — Guardian Contact & Enrollment Channels
+
+1. **Email Enrollment:** Verified guardian email is the primary self-service enrollment and account-recovery channel.
+2. **Phone-Assisted Enrollment:** Families without email may use a separately approved, staff-assisted verification process.
+3. **Optional Phone Numbers:** Guardian phone numbers can be provided voluntarily; possession of a phone number alone never establishes guardian authority.
+4. **Consent Separation:** Enrollment, fundraising communication, marketing, and SMS permissions remain separately controlled.
+5. **No Automatic Messaging:** Imported email addresses and telephone numbers cannot automatically trigger invitations or campaigns.
+6. **Equal Participation:** Families using approved assisted enrollment retain appropriate access to participation and fundraising opportunities.
+7. **Auditable Verification:** Record enrollment method, verification evidence, consent provenance, and authorized staff actions.
+
+**Owner approval:** “yes” in direct response to the question approving Decision #69 as recommended.
+~~~~~
+
+### Approved Decision #70
+
+`boss-decisions-66-82-approved-text.md`, lines 56–69. Owner approval at line 69.
+
+~~~~~markdown
+## Decision #70 — Participant Email, Age Verification & Minor Protection
+
+1. **Age-Aware Enrollment:** Collect a participant's appropriate age information only when necessary to apply applicable privacy and consent protections.
+2. **Guardian-Controlled Accounts:** Minor participants use guardian-authorized access appropriate to their age rather than automatically receiving unrestricted independent accounts.
+3. **Minor Email Protection:** Do not import or activate minor participants' personal email addresses until the applicable age, parental consent, and privacy requirements are satisfied.
+4. **Unknown Age:** Treat unknown-age participants under protective restrictions until age eligibility is established.
+5. **No Automatic Contact:** Roster imports never authorize direct marketing, invitations, or promotional messages to minors.
+6. **Verified Permissions:** Participant access to messaging, team management, photos, fundraising, and personal pages must follow age-appropriate permissions and guardian authorization.
+7. **Privacy by Default:** Minors' personal information remains private unless an explicitly approved disclosure or publication workflow permits otherwise.
+8. **Consistent Enforcement:** Apply the same safeguards across CSV/XLSX imports, manual enrollment, application forms, and connected modules.
+
+**Original qualification:** “These rules should be implemented with applicable child privacy requirements and reviewed legal policies, rather than assuming a single age threshold applies to every feature or jurisdiction.”
+
+**Owner approval:** “I approve BOSS Decision #70 as recommended.”
+~~~~~
+
+### Approved Decision #71
+
+`boss-decisions-66-82-approved-text.md`, lines 71–85. Owner approval at line 85.
+
+~~~~~markdown
+## Decision #71 — Privacy, Photos, Media Consent & Data Retention
+
+1. **Separate Consent Categories:** Distinguish account participation, photos/videos, public profiles, promotional media, and communication permissions.
+2. **Optional Photos:** A participant can participate without uploading a photograph.
+3. **Private by Default:** Headshots, contact information, household records, and participant information remain private unless explicitly authorized for a specific purpose.
+4. **Guardian Media Authorization:** Publication of a minor's identifiable image requires appropriate verified guardian authorization and applicable legal compliance.
+5. **Consent Withdrawal:** Authorized guardians can withdraw optional media permissions, triggering prompt removal from BOSS-controlled public displays, subject to legally required retention and practical third-party limitations.
+6. **Restricted Viewing:** Staff access to private participant records is limited by organization, role, assignment, and legitimate purpose.
+7. **Retention and Deletion:** Establish documented retention schedules by data category, including legal holds, financial records, inactive accounts, and deletion requests. Exact periods require separate approval.
+8. **Upload Security:** Apply file-type validation, malware scanning, access controls, and appropriate image-processing protections before using uploaded media.
+9. **Auditability:** Record who authorized, accessed, published, withdrew, or removed sensitive participant media and information, consistent with an approved logging and retention policy.
+
+**Original qualification:** “These requirements should work alongside the TeamReach privacy-policy research without copying TeamReach's legal language.”
+
+**Owner approval:** “yes” in direct response to the question approving Decision #71 as recommended.
+~~~~~
+
+### Approved Decision #72
+
+`boss-decisions-66-82-approved-text.md`, lines 87–99. Owner approval at line 99.
+
+~~~~~markdown
+## Decision #72 — Invitations, Private Contacts & Communication Protection
+
+1. **Secure Invitations:** Invitation links are recipient-bound, single-use, time-limited, and revocable.
+2. **Expiration Controls:** Super Admin configures approved invitation expiration periods by invitation type. The existing 15-minute prototype setting is not automatically a production standard.
+3. **Controlled Reissuance:** Expired or revoked invitations can be reissued only through authorized workflows, with earlier invitations invalidated.
+4. **Imported Contacts:** CSV/XLSX imports preserve contact-source information and mark communication consent as *unknown* until verified.
+5. **Communication Permissions:** Fundraising invitations, team communications, transactional notices, SMS, and marketing follow their respective consent and legal requirements.
+6. **Suppression and Opt-Out:** Applicable unsubscribes, consent withdrawals, invalid addresses, and communication restrictions must be honored across relevant BOSS modules and authorized providers.
+7. **Contact Privacy:** Private guardian and participant contact information is never exposed through public fundraising pages, QR codes, merchant directories, or unrestricted staff views.
+8. **Retention and Audit:** Invitation issuance, delivery, use, expiration, revocation, and contact-consent changes are auditable, with retention periods governed by separately approved policies.
+9. **No Automatic Sending:** Importing a roster or approving an organization does not independently authorize outbound messaging.
+
+**Owner approval:** “yes” in direct response to the question approving Decision #72 as recommended.
+~~~~~
 
 ## Pull request inventory at establishment
 
