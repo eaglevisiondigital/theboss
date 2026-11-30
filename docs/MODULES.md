@@ -341,7 +341,7 @@ See [Boss Bucks payments and split tender](BOSS_BUCKS_PAYMENTS_SPLIT_TENDER_ARCH
 
 ## Phase 7D payments module
 
-The payments module catalog supports online payments, card/ACH, saved methods, provider configuration, refunds, reconciliation and settlement features. No organization is enabled merely by migration or a role mapping. Account draft creation is distinct from private merchant verification/activation. Missing operational infrastructure keeps card/ACH checkout and webhook execution unavailable. Existing cash/check and canonical Boss Bucks flows remain independent. No physical/digital Boss Bucks membership or Phase 7E product is activated.
+The payments module catalog supports online payments, card/ACH, saved methods, provider configuration, refunds, reconciliation and settlement features. No organization is enabled merely by migration or a role mapping. Account draft creation is distinct from private merchant verification/activation. Missing operational infrastructure keeps card/ACH checkout and webhook execution unavailable. Existing cash/check and canonical Boss Bucks flows remain independent. No physical/digital Boss Bucks membership (working discounts name subject to David's pre-launch naming review) or Phase 7E product is activated.
 
 ## Phase 7E membership/product integration
 
