@@ -1,0 +1,26 @@
+Origin: https://github.com/eaglevisiondigital/theboss.git
+Closing pipeline: 0abf3ef62f64b06db093157f03bf31b8fd472b80
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r12-autopsy refs/heads/codex/engage-ai-stats-r12-manual-entry refs/heads/codex/engage-ai-stats-r12-build refs/heads/codex/engage-ai-stats-r12-acceptance refs/heads/codex/engage-ai-stats-r12-accuracy refs/heads/codex/engage-ai-stats-r5-e2e refs/heads/codex/engage-ai-stats-r2-integration refs/pull/4/head
+c597741e9607d5402ec84b9fc51b10e249308cb7	refs/heads/codex/engage-ai-stats-r12-acceptance
+0abf3ef62f64b06db093157f03bf31b8fd472b80	refs/heads/codex/engage-ai-stats-r12-accuracy
+38a13572777c8ae7ea9d3d41c785c26001c6dcdc	refs/heads/codex/engage-ai-stats-r12-autopsy
+1365e4a3370acd60ebe60c2f07f861ff8ad0809d	refs/heads/codex/engage-ai-stats-r12-build
+e60dfc4404fc11a94fa2082beed7264344bb5b4e	refs/heads/codex/engage-ai-stats-r12-manual-entry
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58	refs/heads/codex/engage-ai-stats-r2-integration
+aee5b772bdb780616edf9667f46665ae9377a134	refs/heads/codex/engage-ai-stats-r5-e2e
+bbd620f4d197cc66040d37e0eb880a02408990d7	refs/pull/4/head
+Every observed SHA matches.
+
+$ git diff --name-only 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc 38a13572777c8ae7ea9d3d41c785c26001c6dcdc
+Checking 1 changed paths for autopsy against the closing tree.
+$ git diff --name-only 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc e60dfc4404fc11a94fa2082beed7264344bb5b4e
+Checking 14 changed paths for manual-entry against the closing tree.
+$ git diff --name-only 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc 1365e4a3370acd60ebe60c2f07f861ff8ad0809d
+Checking 3 changed paths for build against the closing tree.
+$ git diff --name-only 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc c597741e9607d5402ec84b9fc51b10e249308cb7
+Checking 33 changed paths for acceptance against the closing tree.
+$ git diff --name-only 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc 0abf3ef62f64b06db093157f03bf31b8fd472b80
+Checking 50 changed paths for accuracy against the closing tree.
+All five contributions match the closing tree on their changed paths.
+$ git rev-list --merges 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc..0abf3ef62f64b06db093157f03bf31b8fd472b80
+Exit 0

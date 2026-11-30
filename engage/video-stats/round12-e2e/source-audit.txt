@@ -1,0 +1,57 @@
++ git log --full-history '--format=%H %s' ffe90c4883f09200b67b20bb373fdb28eaaaa039 261743d774c2db12d681f0c7c467a7ee95a6846c 6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19 e3756978c504e1219cdad4a10779313882b098f9 17263bafa0c983d9fdaadf9df953d435529d83b9 ec17fb944beedd20ed399d8718e03ee01ba6561f 3ae53b80f832578444f87eb452357e9c00895e12 af4f82c6a160ab22b8c652e69eece8d3a370ac02 f2b2c1abb69c1a3eb2fb1bc5db66058782892aed b0247776128fab11c6d8715d38afd64f4f799a2b 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1 83fc7621d5b85937ee00e331e4ec8da80a9eeeb6 17883573dbd3cebb58fd619fadcd9dcaf021327a 72c1c9f922f490334517d9c53e1a1f9834ac1dc4 bdb298577da1af873762e5dc72be83cc0c98244b f303ae37c010031304d201a5323ac6c126e5976e 72a82aa731b2a6692f6050ccf3d26741a3833036 de8aefc4d83a69ad87cd66edfa9272037170650c 4c6b993bd4192ccd524693b130beae219de3e0d8 c20a8eed46565f7b27edbd6f3562533ece14e99e 81d99d6797fe47834aae920da39f123d25e7b951 9318c1e780207d438b20a00ac4ec99341a2a40cf 9101f384d82c205b106f662260a455fa07ccf86c 63150dbc7948f9d7f72c106bb42ab5722ccc290f 7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3 c310013d77dce954b88fa01756d943842b7b0103 62025f22e525fb5a5c54ed9f45bf5beef36dc509 2671d5d3876fff2a470de2ed3934f8d601f1bd76 5f21a5db2abaeb3545d8603a9e93ab51356ef402 38a13572777c8ae7ea9d3d41c785c26001c6dcdc e60dfc4404fc11a94fa2082beed7264344bb5b4e 1365e4a3370acd60ebe60c2f07f861ff8ad0809d c597741e9607d5402ec84b9fc51b10e249308cb7 0abf3ef62f64b06db093157f03bf31b8fd472b80 '^1ea13c1482c19869ff7dbcd9105487b1dfadb55d' -- ':(glob)engage/video-stats/ingest*.mjs' ':(glob)engage/video-stats/attach-game-video*.mjs' ':(glob)engage/video-stats/scoreboard-ocr*.mjs' engage/video-stats/stats-source.mjs engage/video-stats/test-media-scoreboard.mjs ':(glob)engage/video-stats/post-game*.mjs' engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git diff --name-status 1ea13c1482c19869ff7dbcd9105487b1dfadb55d 0abf3ef62f64b06db093157f03bf31b8fd472b80 -- ':(glob)engage/video-stats/ingest*.mjs' ':(glob)engage/video-stats/attach-game-video*.mjs' ':(glob)engage/video-stats/scoreboard-ocr*.mjs' engage/video-stats/stats-source.mjs engage/video-stats/test-media-scoreboard.mjs ':(glob)engage/video-stats/post-game*.mjs' engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git diff --name-status 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc 0abf3ef62f64b06db093157f03bf31b8fd472b80 -- engage/video-stats
+A	engage/video-stats/round12-acceptance/README.md
+A	engage/video-stats/round12-acceptance/checkout.txt
+A	engage/video-stats/round12-acceptance/records/canonical.txt
+A	engage/video-stats/round12-acceptance/records/closing.txt
+A	engage/video-stats/round12-acceptance/records/host-local.txt
+A	engage/video-stats/round12-acceptance/records/input-hash.txt
+A	engage/video-stats/round12-acceptance/records/integration.txt
+A	engage/video-stats/round12-acceptance/records/jersey.txt
+A	engage/video-stats/round12-acceptance/records/material.txt
+A	engage/video-stats/round12-acceptance/records/review-browser.txt
+A	engage/video-stats/round12-acceptance/records/review.txt
+A	engage/video-stats/round12-acceptance/records/s1b.txt
+A	engage/video-stats/round12-acceptance/records/s1c.txt
+A	engage/video-stats/round12-acceptance/records/shots-browser.txt
+A	engage/video-stats/round12-acceptance/records/shots.txt
+A	engage/video-stats/round12-accuracy/README.md
+A	engage/video-stats/round12-accuracy/checkout.txt
+A	engage/video-stats/round12-accuracy/confirmed-box-score.json
+A	engage/video-stats/round12-accuracy/grading.txt
+A	engage/video-stats/round12-accuracy/manual-entry-proof.json
+A	engage/video-stats/round12-accuracy/manual-entry.txt
+A	engage/video-stats/round12-accuracy/periods.txt
+A	engage/video-stats/round12-accuracy/readiness-verification.txt
+A	engage/video-stats/round12-accuracy/readiness.md
+A	engage/video-stats/round12-accuracy/replay.txt
+A	engage/video-stats/round12-accuracy/reviewer-action-log.json
+A	engage/video-stats/round12-accuracy/run.sh
+A	engage/video-stats/round12-accuracy/summary.json
+A	engage/video-stats/round12-accuracy/synthetic-authored-grade.json
+A	engage/video-stats/round12-accuracy/synthetic-grade.json
+A	engage/video-stats/round12-accuracy/synthetic-scheduled-grade.json
+A	engage/video-stats/round12-accuracy/tests.txt
+A	engage/video-stats/round12-autopsy/README.md
+A	engage/video-stats/round12-build/README.md
+A	engage/video-stats/round12-build/presentation.txt
+A	engage/video-stats/round12-build/source-verification.txt
+A	engage/video-stats/round12-manual-entry/README.md
+A	engage/video-stats/round12-manual-entry/browser-proof.json
+A	engage/video-stats/round12-manual-entry/browser-proof.mjs
+A	engage/video-stats/round12-manual-entry/file-journal.mjs
+A	engage/video-stats/round12-manual-entry/host.mjs
+A	engage/video-stats/round12-manual-entry/index.html
+A	engage/video-stats/round12-manual-entry/manual-entry.css
+A	engage/video-stats/round12-manual-entry/manual-entry.mjs
+A	engage/video-stats/round12-manual-entry/proof.json
+A	engage/video-stats/round12-manual-entry/prove.mjs
+A	engage/video-stats/round12-manual-entry/screen.mjs
+A	engage/video-stats/round12-manual-entry/season.mjs
+A	engage/video-stats/round12-manual-entry/synthetic-games.json
+A	engage/video-stats/round12-manual-entry/synthetic-session.mjs
++ git diff --exit-code bbd620f4d197cc66040d37e0eb880a02408990d7 0abf3ef62f64b06db093157f03bf31b8fd472b80 -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git diff --exit-code 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc 0abf3ef62f64b06db093157f03bf31b8fd472b80 -- engage/video-stats/review.mjs
++ printf 'Exit 0\n'
+Exit 0

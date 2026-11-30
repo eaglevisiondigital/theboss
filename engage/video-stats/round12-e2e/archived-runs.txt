@@ -1,0 +1,17 @@
+SYNTHETIC R2 11e69769489e9ae8f9b44aecdb4f4be6a27a61ab
+draft-box-score {"home":16,"away":3}
+confirmed-box-score {"home":16,"away":4}
+41:matched 48/48 generated references, with minimum confidence 0.882, median
+{"activeReviewMs":50969}
+SYNTHETIC R3 3fad35d251cb4c5d4a085bf489f7480612fee026
+draft-box-score {"home":16,"away":3}
+confirmed-box-score {"home":16,"away":4}
+39:| OCR anchors matched to the synthetic reference | 48/48 | 48/48 |
+{"activeReviewMs":50824}
+SYNTHETIC R5 aee5b772bdb780616edf9667f46665ae9377a134 {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51357}
+SYNTHETIC R6 2ff9636f3e42cd8ef627868a9cf31c16c83ca21b {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51279}
+SYNTHETIC R7 bdb298577da1af873762e5dc72be83cc0c98244b {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51402}
+SYNTHETIC R8 81d99d6797fe47834aae920da39f123d25e7b951 {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51218}
+SYNTHETIC R9 62025f22e525fb5a5c54ed9f45bf5beef36dc509 {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51325}
+SYNTHETIC R10 e3756978c504e1219cdad4a10779313882b098f9 {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51264}
+SYNTHETIC R11 3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc {"draft":{"home":16,"away":4},"certified":{"home":16,"away":4},"ocr":[48,48],"activeReviewMs":51250}

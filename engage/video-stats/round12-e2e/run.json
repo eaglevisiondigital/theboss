@@ -1,0 +1,1239 @@
+{
+  "game": {
+    "schemaVersion": 1,
+    "organizationId": "demo-org",
+    "gameId": "r2-full-synthetic-game",
+    "gameRevision": 2,
+    "sport": "basketball",
+    "divisionId": "demo-division",
+    "rulesetVersion": "demo-basketball-v1",
+    "homeTeamId": "demo-home",
+    "awayTeamId": "demo-away",
+    "rosters": {
+      "home": {
+        "revision": 1,
+        "players": [
+          {
+            "playerId": "h1",
+            "name": "Demo Home One",
+            "jerseyNumber": "07"
+          },
+          {
+            "playerId": "h2",
+            "name": "Demo Home Two",
+            "jerseyNumber": "07"
+          }
+        ]
+      },
+      "away": {
+        "revision": 1,
+        "players": [
+          {
+            "playerId": "a1",
+            "name": "Demo Away One",
+            "jerseyNumber": "00"
+          }
+        ]
+      }
+    },
+    "statsSourceId": "stats-1",
+    "sources": [
+      {
+        "sourceId": "watch-1",
+        "ownerTeamId": "demo-home",
+        "purpose": "watch",
+        "provider": "synthetic",
+        "kind": "external_playback",
+        "locatorRef": "demo_watch",
+        "qualifiedFixedView": false,
+        "segment": {
+          "startMs": 1000,
+          "endMs": 11000
+        }
+      },
+      {
+        "sourceId": "stats-1",
+        "ownerTeamId": "demo-home",
+        "segment": {
+          "startMs": 0,
+          "endMs": 47900
+        },
+        "qualifiedFixedView": true,
+        "purpose": "stats",
+        "kind": "uploaded_file",
+        "provider": "upload",
+        "locatorRef": "f1b2b19f3315b229016a1baff256233b791e1a4bd8767df264a31307a33742b0_deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd_mp4",
+        "digest": "deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"
+      }
+    ]
+  },
+  "runId": "r12-full-synthetic",
+  "expectedFinalScore": {
+    "home": 16,
+    "away": 4
+  },
+  "anchors": [
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-0",
+      "sourceId": "stats-1",
+      "mediaMs": 0,
+      "period": 1,
+      "clockRemainingMs": 480000,
+      "homeScore": 0,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.88162994
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-1000",
+      "sourceId": "stats-1",
+      "mediaMs": 1000,
+      "period": 1,
+      "clockRemainingMs": 432000,
+      "homeScore": 0,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-2000",
+      "sourceId": "stats-1",
+      "mediaMs": 2000,
+      "period": 1,
+      "clockRemainingMs": 388000,
+      "homeScore": 0,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-3000",
+      "sourceId": "stats-1",
+      "mediaMs": 3000,
+      "period": 1,
+      "clockRemainingMs": 342000,
+      "homeScore": 0,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.89043442
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-4000",
+      "sourceId": "stats-1",
+      "mediaMs": 4000,
+      "period": 1,
+      "clockRemainingMs": 296000,
+      "homeScore": 2,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-5000",
+      "sourceId": "stats-1",
+      "mediaMs": 5000,
+      "period": 1,
+      "clockRemainingMs": 246000,
+      "homeScore": 2,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-6000",
+      "sourceId": "stats-1",
+      "mediaMs": 6000,
+      "period": 1,
+      "clockRemainingMs": 201000,
+      "homeScore": 2,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-7000",
+      "sourceId": "stats-1",
+      "mediaMs": 7000,
+      "period": 1,
+      "clockRemainingMs": 153000,
+      "homeScore": 2,
+      "awayScore": 0,
+      "provenance": "ocr",
+      "confidence": 0.8912043799999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-8000",
+      "sourceId": "stats-1",
+      "mediaMs": 8000,
+      "period": 1,
+      "clockRemainingMs": 108000,
+      "homeScore": 2,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96405647
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-9000",
+      "sourceId": "stats-1",
+      "mediaMs": 9000,
+      "period": 1,
+      "clockRemainingMs": 64000,
+      "homeScore": 2,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96380142
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-10000",
+      "sourceId": "stats-1",
+      "mediaMs": 10000,
+      "period": 1,
+      "clockRemainingMs": 21000,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.9500827
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-11000",
+      "sourceId": "stats-1",
+      "mediaMs": 11000,
+      "period": 1,
+      "clockRemainingMs": 0,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96247215
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-12000",
+      "sourceId": "stats-1",
+      "mediaMs": 12000,
+      "period": 2,
+      "clockRemainingMs": 480000,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.9592555199999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-13000",
+      "sourceId": "stats-1",
+      "mediaMs": 13000,
+      "period": 2,
+      "clockRemainingMs": 432000,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.9587303199999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-14000",
+      "sourceId": "stats-1",
+      "mediaMs": 14000,
+      "period": 2,
+      "clockRemainingMs": 388000,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.95818466
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-15000",
+      "sourceId": "stats-1",
+      "mediaMs": 15000,
+      "period": 2,
+      "clockRemainingMs": 342000,
+      "homeScore": 4,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96444244
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-16000",
+      "sourceId": "stats-1",
+      "mediaMs": 16000,
+      "period": 2,
+      "clockRemainingMs": 296000,
+      "homeScore": 6,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96405647
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-17000",
+      "sourceId": "stats-1",
+      "mediaMs": 17000,
+      "period": 2,
+      "clockRemainingMs": 246000,
+      "homeScore": 6,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96380142
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-18000",
+      "sourceId": "stats-1",
+      "mediaMs": 18000,
+      "period": 2,
+      "clockRemainingMs": 201000,
+      "homeScore": 6,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96325218
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-19000",
+      "sourceId": "stats-1",
+      "mediaMs": 19000,
+      "period": 2,
+      "clockRemainingMs": 153000,
+      "homeScore": 6,
+      "awayScore": 1,
+      "provenance": "ocr",
+      "confidence": 0.96380142
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-20000",
+      "sourceId": "stats-1",
+      "mediaMs": 20000,
+      "period": 2,
+      "clockRemainingMs": 108000,
+      "homeScore": 6,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96444244
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-21000",
+      "sourceId": "stats-1",
+      "mediaMs": 21000,
+      "period": 2,
+      "clockRemainingMs": 64000,
+      "homeScore": 6,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96444244
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-22000",
+      "sourceId": "stats-1",
+      "mediaMs": 22000,
+      "period": 2,
+      "clockRemainingMs": 21000,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.95780807
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-23000",
+      "sourceId": "stats-1",
+      "mediaMs": 23000,
+      "period": 2,
+      "clockRemainingMs": 0,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.9602694700000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-24000",
+      "sourceId": "stats-1",
+      "mediaMs": 24000,
+      "period": 3,
+      "clockRemainingMs": 480000,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.9602694700000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-25000",
+      "sourceId": "stats-1",
+      "mediaMs": 25000,
+      "period": 3,
+      "clockRemainingMs": 432000,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.95608665
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-26000",
+      "sourceId": "stats-1",
+      "mediaMs": 26000,
+      "period": 3,
+      "clockRemainingMs": 388000,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.95672974
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-27000",
+      "sourceId": "stats-1",
+      "mediaMs": 27000,
+      "period": 3,
+      "clockRemainingMs": 342000,
+      "homeScore": 8,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.9613159899999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-28000",
+      "sourceId": "stats-1",
+      "mediaMs": 28000,
+      "period": 3,
+      "clockRemainingMs": 296000,
+      "homeScore": 10,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96281563
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-29000",
+      "sourceId": "stats-1",
+      "mediaMs": 29000,
+      "period": 3,
+      "clockRemainingMs": 246000,
+      "homeScore": 10,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96281563
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-30000",
+      "sourceId": "stats-1",
+      "mediaMs": 30000,
+      "period": 3,
+      "clockRemainingMs": 201000,
+      "homeScore": 10,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96281563
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-31000",
+      "sourceId": "stats-1",
+      "mediaMs": 31000,
+      "period": 3,
+      "clockRemainingMs": 153000,
+      "homeScore": 10,
+      "awayScore": 2,
+      "provenance": "ocr",
+      "confidence": 0.96281563
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-32000",
+      "sourceId": "stats-1",
+      "mediaMs": 32000,
+      "period": 3,
+      "clockRemainingMs": 108000,
+      "homeScore": 10,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.96431534
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-33000",
+      "sourceId": "stats-1",
+      "mediaMs": 33000,
+      "period": 3,
+      "clockRemainingMs": 64000,
+      "homeScore": 10,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.96431534
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-34000",
+      "sourceId": "stats-1",
+      "mediaMs": 34000,
+      "period": 3,
+      "clockRemainingMs": 21000,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.95769661
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-35000",
+      "sourceId": "stats-1",
+      "mediaMs": 35000,
+      "period": 3,
+      "clockRemainingMs": 0,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.96049622
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-36000",
+      "sourceId": "stats-1",
+      "mediaMs": 36000,
+      "period": 4,
+      "clockRemainingMs": 480000,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.95717323
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-37000",
+      "sourceId": "stats-1",
+      "mediaMs": 37000,
+      "period": 4,
+      "clockRemainingMs": 432000,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.95725189
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-38000",
+      "sourceId": "stats-1",
+      "mediaMs": 38000,
+      "period": 4,
+      "clockRemainingMs": 388000,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.95706406
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-39000",
+      "sourceId": "stats-1",
+      "mediaMs": 39000,
+      "period": 4,
+      "clockRemainingMs": 342000,
+      "homeScore": 12,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.9655699900000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-40000",
+      "sourceId": "stats-1",
+      "mediaMs": 40000,
+      "period": 4,
+      "clockRemainingMs": 296000,
+      "homeScore": 14,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.9655699900000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-41000",
+      "sourceId": "stats-1",
+      "mediaMs": 41000,
+      "period": 4,
+      "clockRemainingMs": 246000,
+      "homeScore": 14,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.9655699900000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-42000",
+      "sourceId": "stats-1",
+      "mediaMs": 42000,
+      "period": 4,
+      "clockRemainingMs": 201000,
+      "homeScore": 14,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.96553719
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-43000",
+      "sourceId": "stats-1",
+      "mediaMs": 43000,
+      "period": 4,
+      "clockRemainingMs": 153000,
+      "homeScore": 14,
+      "awayScore": 3,
+      "provenance": "ocr",
+      "confidence": 0.9655699900000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-44000",
+      "sourceId": "stats-1",
+      "mediaMs": 44000,
+      "period": 4,
+      "clockRemainingMs": 108000,
+      "homeScore": 14,
+      "awayScore": 4,
+      "provenance": "ocr",
+      "confidence": 0.9642125699999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-45000",
+      "sourceId": "stats-1",
+      "mediaMs": 45000,
+      "period": 4,
+      "clockRemainingMs": 64000,
+      "homeScore": 14,
+      "awayScore": 4,
+      "provenance": "ocr",
+      "confidence": 0.9655699900000001
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-46000",
+      "sourceId": "stats-1",
+      "mediaMs": 46000,
+      "period": 4,
+      "clockRemainingMs": 21000,
+      "homeScore": 16,
+      "awayScore": 4,
+      "provenance": "ocr",
+      "confidence": 0.9589262399999999
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "anchorId": "ocr-47000",
+      "sourceId": "stats-1",
+      "mediaMs": 47000,
+      "period": 4,
+      "clockRemainingMs": 0,
+      "homeScore": 16,
+      "awayScore": 4,
+      "provenance": "ocr",
+      "confidence": 0.96335854
+    }
+  ],
+  "draftEvents": [
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-3000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 3000,
+      "period": 1,
+      "clockRemainingMs": 342000,
+      "anchorRefs": [
+        "ocr-3000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7802500000000001,
+        "player": 0,
+        "value": 0.7802500000000001,
+        "outcome": 0.7802500000000001
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-5000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 5000,
+      "period": 1,
+      "clockRemainingMs": 246000,
+      "anchorRefs": [
+        "ocr-5000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7806249999999999,
+        "player": 0.9,
+        "value": 0.7806249999999999,
+        "outcome": 0.7806249999999999
+      },
+      "flags": [
+        "shot_zone_above_arc_three"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-7000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 7000,
+      "period": 1,
+      "clockRemainingMs": 153000,
+      "anchorRefs": [
+        "ocr-7000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 1,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7695340909090909,
+        "player": 0.9,
+        "value": 0.7695340909090909,
+        "outcome": 0.7695340909090909
+      },
+      "flags": [
+        "shot_zone_free_throw"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-9000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 9000,
+      "period": 1,
+      "clockRemainingMs": 64000,
+      "anchorRefs": [
+        "ocr-9000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.77875,
+        "player": 0,
+        "value": 0,
+        "outcome": 0.77875
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-15000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 15000,
+      "period": 2,
+      "clockRemainingMs": 342000,
+      "anchorRefs": [
+        "ocr-15000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7802500000000001,
+        "player": 0,
+        "value": 0.7802500000000001,
+        "outcome": 0.7802500000000001
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-17000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 17000,
+      "period": 2,
+      "clockRemainingMs": 246000,
+      "anchorRefs": [
+        "ocr-17000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7806249999999999,
+        "player": 0.9,
+        "value": 0.7806249999999999,
+        "outcome": 0.7806249999999999
+      },
+      "flags": [
+        "shot_zone_above_arc_three"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-19000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 19000,
+      "period": 2,
+      "clockRemainingMs": 153000,
+      "anchorRefs": [
+        "ocr-19000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 1,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7695340909090909,
+        "player": 0.9,
+        "value": 0.7695340909090909,
+        "outcome": 0.7695340909090909
+      },
+      "flags": [
+        "shot_zone_free_throw"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-21000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 21000,
+      "period": 2,
+      "clockRemainingMs": 64000,
+      "anchorRefs": [
+        "ocr-21000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.77875,
+        "player": 0,
+        "value": 0,
+        "outcome": 0.77875
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-27000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 27000,
+      "period": 3,
+      "clockRemainingMs": 342000,
+      "anchorRefs": [
+        "ocr-27000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7802500000000001,
+        "player": 0,
+        "value": 0.7802500000000001,
+        "outcome": 0.7802500000000001
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-29000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 29000,
+      "period": 3,
+      "clockRemainingMs": 246000,
+      "anchorRefs": [
+        "ocr-29000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7809999999999999,
+        "player": 0.9,
+        "value": 0.7809999999999999,
+        "outcome": 0.7809999999999999
+      },
+      "flags": [
+        "shot_zone_above_arc_three"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-31000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 31000,
+      "period": 3,
+      "clockRemainingMs": 153000,
+      "anchorRefs": [
+        "ocr-31000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 1,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.5178719008264462,
+        "player": 0.9,
+        "value": 0.5178719008264462,
+        "outcome": 0.5178719008264462
+      },
+      "flags": [
+        "shot_zone_free_throw"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-33000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 33000,
+      "period": 3,
+      "clockRemainingMs": 64000,
+      "anchorRefs": [
+        "ocr-33000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.778375,
+        "player": 0,
+        "value": 0,
+        "outcome": 0.778375
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-39000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 39000,
+      "period": 4,
+      "clockRemainingMs": 342000,
+      "anchorRefs": [
+        "ocr-39000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7802500000000001,
+        "player": 0,
+        "value": 0.7802500000000001,
+        "outcome": 0.7802500000000001
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "ambiguous_jersey"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-41000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 41000,
+      "period": 4,
+      "clockRemainingMs": 246000,
+      "anchorRefs": [
+        "ocr-41000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 3,
+      "outcome": "missed",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7809999999999999,
+        "player": 0.9,
+        "value": 0.7809999999999999,
+        "outcome": 0.7809999999999999
+      },
+      "flags": [
+        "shot_zone_above_arc_three"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-43000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 43000,
+      "period": 4,
+      "clockRemainingMs": 153000,
+      "anchorRefs": [
+        "ocr-43000"
+      ],
+      "side": "away",
+      "playerId": "a1",
+      "value": 1,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.7695340909090909,
+        "player": 0.9,
+        "value": 0.7695340909090909,
+        "outcome": 0.7695340909090909
+      },
+      "flags": [
+        "shot_zone_free_throw"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "organizationId": "demo-org",
+      "gameId": "r2-full-synthetic-game",
+      "runId": "r12-full-synthetic",
+      "eventId": "draft-shot-45000",
+      "eventRevision": 1,
+      "sourceId": "stats-1",
+      "mediaMs": 45000,
+      "period": 4,
+      "clockRemainingMs": 64000,
+      "anchorRefs": [
+        "ocr-45000"
+      ],
+      "side": "home",
+      "playerId": null,
+      "value": 2,
+      "outcome": "made",
+      "status": "pending",
+      "origin": "model",
+      "confidence": {
+        "detection": 0.778375,
+        "player": 0,
+        "value": 0,
+        "outcome": 0.778375
+      },
+      "flags": [
+        "shot_zone_midrange",
+        "unresolved_shooter"
+      ]
+    }
+  ]
+}
