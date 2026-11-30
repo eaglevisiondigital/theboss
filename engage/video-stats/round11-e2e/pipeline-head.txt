@@ -1,0 +1,16 @@
+https://github.com/eaglevisiondigital/theboss.git
+Pipeline: af4f82c6a160ab22b8c652e69eece8d3a370ac02
+Harness: aee5b772bdb780616edf9667f46665ae9377a134
+Renderer: 801ba28d769585baf8fa7e861cad9b3d9b1cbc58
+
+GitHub refs verified before the independent SYNTHETIC closing run
+$ git ls-remote --exit-code --heads origin refs/heads/codex/engage-ai-stats-r11-* refs/heads/codex/engage-ai-stats-r5-e2e refs/heads/codex/engage-ai-stats-r2-integration
+3ae53b80f832578444f87eb452357e9c00895e12	refs/heads/codex/engage-ai-stats-r11-acceptance
+af4f82c6a160ab22b8c652e69eece8d3a370ac02	refs/heads/codex/engage-ai-stats-r11-accuracy
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
+b0247776128fab11c6d8715d38afd64f4f799a2b	refs/heads/codex/engage-ai-stats-r11-autopsy
+bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58	refs/heads/codex/engage-ai-stats-r2-integration
+aee5b772bdb780616edf9667f46665ae9377a134	refs/heads/codex/engage-ai-stats-r5-e2e
+
+Every expected SHA matched.

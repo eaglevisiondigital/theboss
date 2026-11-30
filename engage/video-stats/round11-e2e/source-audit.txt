@@ -1,0 +1,89 @@
+af4f82c6a160ab22b8c652e69eece8d3a370ac02
+Ingest and OCR paths from the Round 10 source audit
+:(glob)engage/video-stats/ingest*.mjs
+:(glob)engage/video-stats/attach-game-video*.mjs
+:(glob)engage/video-stats/scoreboard-ocr*.mjs
+engage/video-stats/stats-source.mjs
+engage/video-stats/test-media-scoreboard.mjs
+:(glob)engage/video-stats/post-game*.mjs
+engage/video-stats/contracts.mjs
+engage/video-stats/box-score.mjs
++ git diff --name-status 1ea13c1482c19869ff7dbcd9105487b1dfadb55d HEAD -- ':(glob)engage/video-stats/ingest*.mjs' ':(glob)engage/video-stats/attach-game-video*.mjs' ':(glob)engage/video-stats/scoreboard-ocr*.mjs' engage/video-stats/stats-source.mjs engage/video-stats/test-media-scoreboard.mjs ':(glob)engage/video-stats/post-game*.mjs' engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git log --full-history '--format=%H %s' 1ea13c1482c19869ff7dbcd9105487b1dfadb55d..HEAD -- ':(glob)engage/video-stats/ingest*.mjs' ':(glob)engage/video-stats/attach-game-video*.mjs' ':(glob)engage/video-stats/scoreboard-ocr*.mjs' engage/video-stats/stats-source.mjs engage/video-stats/test-media-scoreboard.mjs ':(glob)engage/video-stats/post-game*.mjs' engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ git diff --name-status 261743d774c2db12d681f0c7c467a7ee95a6846c HEAD -- engage/video-stats
+A	engage/video-stats/autonomy-draft.mjs
+A	engage/video-stats/round11-acceptance/README.md
+A	engage/video-stats/round11-acceptance/autonomy.txt
+A	engage/video-stats/round11-acceptance/canonical.txt
+A	engage/video-stats/round11-acceptance/check-interop.mjs
+A	engage/video-stats/round11-acceptance/checkout.txt
+A	engage/video-stats/round11-acceptance/closing.txt
+A	engage/video-stats/round11-acceptance/host-local.txt
+A	engage/video-stats/round11-acceptance/input-hash.txt
+A	engage/video-stats/round11-acceptance/integration.txt
+A	engage/video-stats/round11-acceptance/interop.txt
+A	engage/video-stats/round11-acceptance/jersey.txt
+A	engage/video-stats/round11-acceptance/manual-no-video-charter.md
+A	engage/video-stats/round11-acceptance/material.txt
+A	engage/video-stats/round11-acceptance/new-scope-hash.txt
+A	engage/video-stats/round11-acceptance/review-browser.txt
+A	engage/video-stats/round11-acceptance/review.txt
+A	engage/video-stats/round11-acceptance/s1b.txt
+A	engage/video-stats/round11-acceptance/s1c.txt
+A	engage/video-stats/round11-acceptance/scorekeeper-browser.txt
+A	engage/video-stats/round11-acceptance/scorekeeper.txt
+A	engage/video-stats/round11-acceptance/shots-browser.txt
+A	engage/video-stats/round11-acceptance/shots.txt
+A	engage/video-stats/round11-accuracy/README.md
+A	engage/video-stats/round11-accuracy/autonomy-synthetic-proof.json
+A	engage/video-stats/round11-accuracy/checkout.txt
+A	engage/video-stats/round11-accuracy/grading.txt
+A	engage/video-stats/round11-accuracy/new-scope.txt
+A	engage/video-stats/round11-accuracy/periods.txt
+A	engage/video-stats/round11-accuracy/readiness-pack/README.md
+A	engage/video-stats/round11-accuracy/readiness-pack/build-grade-input.mjs
+A	engage/video-stats/round11-accuracy/readiness-pack/dry-run.md
+A	engage/video-stats/round11-accuracy/readiness-pack/dry-run.sh
+A	engage/video-stats/round11-accuracy/readiness-pack/grading-runbook.md
+A	engage/video-stats/round11-accuracy/readiness-pack/intake-for-david.md
+A	engage/video-stats/round11-accuracy/readiness-pack/prepare-draft.mjs
+A	engage/video-stats/round11-accuracy/readiness-pack/records/certified-event-time-book.json
+A	engage/video-stats/round11-accuracy/readiness-pack/records/console.txt
+A	engage/video-stats/round11-accuracy/readiness-pack/records/event-time-grade.json
+A	engage/video-stats/round11-accuracy/readiness-pack/records/schedule-matched-grade.json
+A	engage/video-stats/round11-accuracy/readiness-source.txt
+A	engage/video-stats/round11-accuracy/readiness.md
+A	engage/video-stats/round11-accuracy/replay.txt
+A	engage/video-stats/round11-accuracy/reviewer-action-log.json
+A	engage/video-stats/round11-accuracy/run-extensions.sh
+A	engage/video-stats/round11-accuracy/run.sh
+A	engage/video-stats/round11-accuracy/scorekeeper-synthetic-proof.json
+A	engage/video-stats/round11-accuracy/summary.json
+A	engage/video-stats/round11-accuracy/synthetic-authored-grade.json
+A	engage/video-stats/round11-accuracy/synthetic-grade.json
+A	engage/video-stats/round11-accuracy/synthetic-scheduled-grade.json
+A	engage/video-stats/round11-accuracy/tests.txt
+A	engage/video-stats/round11-accuracy/verify-readiness.py
+A	engage/video-stats/round11-autonomy/README.md
+A	engage/video-stats/round11-autonomy/framing-amendment.md
+A	engage/video-stats/round11-autonomy/proof.json
+A	engage/video-stats/round11-autonomy/prove.mjs
+A	engage/video-stats/round11-autonomy/synthetic-sequence.json
+A	engage/video-stats/round11-autopsy/README.md
+A	engage/video-stats/round11-autopsy/checkout.txt
+A	engage/video-stats/round11-scorekeeper/README.md
+A	engage/video-stats/round11-scorekeeper/browser-proof.mjs
+A	engage/video-stats/round11-scorekeeper/browser.txt
+A	engage/video-stats/round11-scorekeeper/host.mjs
+A	engage/video-stats/round11-scorekeeper/index.html
+A	engage/video-stats/round11-scorekeeper/proof.json
+A	engage/video-stats/round11-scorekeeper/proof.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-accuracy.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper-screen.mjs
+A	engage/video-stats/round11-scorekeeper/scorekeeper.css
+A	engage/video-stats/round11-scorekeeper/scorekeeper.mjs
+A	engage/video-stats/round11-scorekeeper/synthetic-game.json
+A	engage/video-stats/round11-scorekeeper/synthetic-session.mjs
++ git diff --exit-code bbd620f4d197cc66040d37e0eb880a02408990d7 HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
++ set +x
+Exit 0
