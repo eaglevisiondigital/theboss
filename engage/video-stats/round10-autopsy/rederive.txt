@@ -1,0 +1,26 @@
+SYNTHETIC current-line controls. Host proof uses loopback only.
+$ git archive 801ba28d769585baf8fa7e861cad9b3d9b1cbc58 | tar -xf - -C /workspace/work/r10-1-prep/renderer
+$ BOSS_MATERIAL_ONLY=1 node engage/video-stats/r4-e2e/prepare.mjs "$PWD" /workspace/work/r10-1-prep/media /workspace/work/r10-1-prep/renderer
+{"durationMs":48000,"mediaBytes":79057,"mediaDigest":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd"}
+Exit 0
+
+$ sha256sum /workspace/work/r10-1-prep/media/synthetic-game.mp4
+deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd  /workspace/work/r10-1-prep/media/synthetic-game.mp4
+Exit 0
+
+$ node engage/video-stats/round7-autopsy/baseline-probe.mjs /workspace/work/r10-1-prep/media/synthetic-game.mp4
+OCR ambiguity: {"playerId":null,"playerConfidence":0,"flags":["ambiguous_jersey"],"anchors":["truth-8"]}
+OCR extra event keys: INVALID_CONTRACT; extra confidence keys: INVALID_CONTRACT
+OCR upward clock: 450000 -> null -> 450050; anchorRefs=[]
+SYNTHETIC Shots without supplied identity: {"arcs":16,"namedShooters":0,"motionShot":[31000,null,null,0,"made",["shot_zone_at_rim","projected_release","unresolved_shooter"]]}
+Review local HTTP permissions: unsigned=401 reader-draft=403 other-team=403 reader-official=200; bound media digest matches
+Review local HTTP commands: confirmed revision=2 replay revision=2 stale=409/STALE_RUN; missing coverage=COVERAGE_REVIEW_REQUIRED; pending shots=REVIEW_REQUIRED
+Review host recreated from same inputs: revision=1 auditEntries=0; the previous revision=2 was process-local
+Exit 0
+
+$ PLAYWRIGHT_MODULE=/opt/codex/cua_node/lib/node_modules/playwright/index.mjs node engage/video-stats/r6-shots/acceptance.mjs /workspace/work/r10-1-prep/shots-screens /workspace/work/r10-1-prep/media/synthetic-game.mp4
+{"check":"canonical footage-only rerun","fixture":"SYNTHETIC","sha256":"deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd","arcs":16,"namedShooters":0,"motionShot":{"mediaMs":31000,"side":null,"playerId":null,"playerConfidence":0,"flags":["shot_zone_at_rim","projected_release","unresolved_shooter"]}}
+{"check":"qualified-stats-source.png","fixture":"SYNTHETIC","verdict":"PASS","source":"stats-1","separateWatch":"watch-1","mediaSha256":"120e386b6fcf8c07032e27e08ad8b9d8ef3b81125ae0ada70d56ae9d1335f0fc","owningScorekeeperHttp":200,"wrongTeamHttp":403,"collision":"WATCH_STATS_SOURCE_COLLISION","unqualified":"STATS_SOURCE_REQUIRED","wrongBytes":"STATS_MEDIA_DIGEST_MISMATCH"}
+{"check":"unique-tracked-shooter.png","fixture":"SYNTHETIC","verdict":"PASS","mediaMs":5000,"playerId":"a1","playerConfidence":0.65,"briefOcclusionSeconds":[4.79,4.81],"sameJerseyNearBallWithoutPossession":null,"longOcclusion":null}
+{"check":"ambiguous-jersey-unattributed.png","fixture":"SYNTHETIC","verdict":"PASS","mediaMs":3000,"flags":["shot_zone_midrange","ambiguous_jersey"],"draftPlayerId":null,"certifiedPlayerId":null,"certifiedUnattributedPoints":2,"certifiedRevision":4}
+Exit 0

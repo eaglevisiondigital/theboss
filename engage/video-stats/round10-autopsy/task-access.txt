@@ -1,0 +1,15 @@
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex
+HTTP 403
+Exit 0
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0ca8d5
+HTTP 403
+Exit 0
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0c97a4
+HTTP 403
+Exit 0
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0c8ad3
+HTTP 403
+Exit 0
+$ curl --max-time 12 -sS -o /dev/null -w 'HTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0c6e0c
+HTTP 403
+Exit 0
