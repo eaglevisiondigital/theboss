@@ -2,6 +2,11 @@
 
 BOSS is not live and is not processing funds.
 
+The verification below preserves the pre-merge record. David's November 30, 2026
+Engage item 12 approval supersedes its dated mechanics disposition. PR #8's
+merge and the current mechanics correction are recorded in the
+[N6-3 landed verification](NEXT6_3_LANDED_VERIFICATION.md).
+
 ## M21 and the established PR
 
 The [N2-1 work table][table] assigns M21, PR #8 (the Money Board PR), to N2-3. The [GitHub PR][pr] initially showed **open, draft, unmerged, mergeable**, with base `build/next-1` at `e2419b4ba2032ef3705dd0a0d539cb1e09c83f1a` and head `build/next-3` at `2afbe4fc52ce2c8f15074c214bbd6b1df048db8c`. GitHub reported two commits. The initial combined status and pull-request workflow lists were both empty. The base, head, state and file inventory agree with [N2-1's GitHub establishment][established].

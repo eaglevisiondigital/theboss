@@ -2,6 +2,11 @@
 
 BOSS is not live and is not processing funds.
 
+The verification below preserves the pre-merge record. David's November 30, 2026
+Engage item 12 approval supersedes its dated mechanics disposition. PR #8's
+merge and the current mechanics correction are recorded in the
+[N6-3 landed verification](NEXT6_3_LANDED_VERIFICATION.md).
+
 ## T21 / M21 and the established PR
 
 GitHub showed [PR #8][pr8] open, draft, unmerged and mergeable, from
