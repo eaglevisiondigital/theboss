@@ -5,8 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { HouseholdCalendar } from "../src/components/family-hub/household-calendar";
 import { BucksConsole } from "../src/components/boss-bucks/console";
+import { FundraisingConsole } from "../src/components/fundraising/console";
 import { emptyBucks, type Wallet } from "../src/lib/boss-bucks/contracts";
 import { emptyFamilyHub, familyCalendarSelection, scopeFamilyWallet } from "../src/lib/family-hub/input";
+import { emptyFundraising, type Board, type Campaign } from "../src/lib/fundraising/contracts";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const household = id(1), other = id(2), wallet = id(3), otherWallet = id(4), event = id(5);
@@ -30,6 +32,47 @@ const family = {
 const router: AppRouterInstance = {
   back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {}, bfcacheId: "family-hub-test",
 };
+
+test("Family Hub keeps fundraising progress and sharing while the participant board stays in Fundraising", () => {
+  const path = "a".repeat(48);
+  const board: Board = {
+    id: id(6), public_path: path, title: "Synthetic participant board", status: "published", version: 1,
+    goal_minor: 1000, raised_minor: 0, start_minor: 100, increment_minor: 100, largest_minor: 200,
+    all_claimed_minor: 300, tile_count: 2, generated_count: 2, claimed_count: 0, reservation_seconds: 600, tiles: [],
+  };
+  const campaign: Campaign = {
+    id: id(7), organization_id: id(8), organization_name: "Synthetic organization", name: "Synthetic campaign",
+    description: "Synthetic campaign description", status: "active", version: 1, currency: "USD",
+    goal_minor: 1000, raised_minor: 0, starts_at: "2026-11-01", ends_at: "2026-12-01", public_path: null,
+    can_manage: false, can_publish: false, can_manage_boards: false, contribution_count: 0,
+    boards: [], targets: [], leaderboard: [],
+    report: { participant_count: 1, settled_supporter_count: 0, anonymous_count: 0, recurring_count: 0 },
+    fundraisers: [{
+      id: id(9), person_id: id(10), participant_id: id(11), name: "Synthetic participant", team_name: null,
+      status: "active", goal_minor: 1000, raised_minor: 0, can_share: true, can_accept: false,
+      leaderboard_opt_in: false, supporters: [], path, board,
+    }],
+  };
+  const render = (showParticipantBoards?: boolean) => renderToStaticMarkup(createElement(
+    AppRouterContext.Provider,
+    { value: router },
+    createElement(FundraisingConsole, {
+      data: { ...emptyFundraising, mode: "family", campaigns: [campaign], money_board_available: true },
+      family: true,
+      showParticipantBoards,
+    }),
+  ));
+
+  const familyHub = render(false);
+  assert.match(familyHub, /Synthetic campaign/);
+  assert.match(familyHub, /Confirmed fundraising progress/);
+  assert.match(familyHub, /Open participant share/);
+  assert.match(familyHub, /Download QR/);
+  assert.doesNotMatch(familyHub, /Synthetic participant board|Open public board|unique amounts/);
+  const engageFundraising = render();
+  assert.match(engageFundraising, /Synthetic participant board/);
+  assert.match(engageFundraising, /Open public board/);
+});
 
 test("Household calendar renders same-name options separately and follows the selected household", () => {
   const html = renderToStaticMarkup(createElement(HouseholdCalendar, { data: family, date }));

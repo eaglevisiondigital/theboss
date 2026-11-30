@@ -282,7 +282,8 @@ pricing, assignment, publishing or flag-resolution rules.
 ## FUTURE
 
 Later workflows remain unimplemented: campaigns/donations/referrals, Boss Bucks
-memberships/geographic discounts and value execution, Money Board, processor and
+memberships/geographic discounts (working discounts name subject to David's
+pre-launch naming review) and value execution, Money Board, processor and
 settlement ledgers, merchants/offers/redemption, messaging/notifications, volunteer
 scheduling, Game Center/scoring/statistics, livestreaming, products/orders/fulfillment
 and CRM. Registration/forms/private document review and offline allocations are
@@ -320,6 +321,10 @@ Messaging, Boss Bucks, Commerce, providers or other modules. Existing Phase 4A
 notifications are used only when already available. Future physical/digital card
 channel configurations are explicitly non-executable.
 
+Current product placement is exclusively Boss Engage Fundraising. The technical
+catalog key controls permission and campaign scope. Boss Engage Phase 2 Money
+Board screens remain build-required. [Current build record](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
 
 ## Phase 7B wallet boundary
 
@@ -336,7 +341,7 @@ See [Boss Bucks payments and split tender](BOSS_BUCKS_PAYMENTS_SPLIT_TENDER_ARCH
 
 ## Phase 7D payments module
 
-The payments module catalog supports online payments, card/ACH, saved methods, provider configuration, refunds, reconciliation and settlement features. No organization is enabled merely by migration or a role mapping. Account draft creation is distinct from private merchant verification/activation. Missing operational infrastructure keeps card/ACH checkout and webhook execution unavailable. Existing cash/check and canonical Boss Bucks flows remain independent. No physical/digital Boss Bucks membership or Phase 7E product is activated.
+The payments module catalog supports online payments, card/ACH, saved methods, provider configuration, refunds, reconciliation and settlement features. No organization is enabled merely by migration or a role mapping. Account draft creation is distinct from private merchant verification/activation. Missing operational infrastructure keeps card/ACH checkout and webhook execution unavailable. Existing cash/check and canonical Boss Bucks flows remain independent. No physical/digital Boss Bucks membership (working discounts name subject to David's pre-launch naming review) or Phase 7E product is activated.
 
 ## Phase 7E membership/product integration
 
@@ -351,8 +356,9 @@ See [membership](BOSS_BUCKS_MEMBERSHIP_ARCHITECTURE.md), [physical cards](BOSS_B
 
 Phase 8A local checkpoint reuses the existing commerce catalog with exact merchant
 module configuration. Initial listings, offers, redemption tools and sales CRM
-are free. Boss Bucks Discounts supplies membership/geographic eligibility;
-Wallet value cannot be spent at merchants. No merchant billing, promotion fees,
+are free. Boss Bucks Discounts (subject to David's pre-launch naming review)
+supplies membership/geographic eligibility. Wallet value cannot be spent at
+merchants. No merchant billing, promotion fees,
 retail payment processing, external partner feed/SSO, travel, SMS or push activation.
 No Phase 8B is started.
 

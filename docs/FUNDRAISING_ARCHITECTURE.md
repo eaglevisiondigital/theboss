@@ -1,5 +1,9 @@
 # Fundraising core — Phase 7A
 
+The Digital Money Board is a Boss Engage Fundraising surface. Existing
+campaign, share and management paths remain in fundraising. The Phase 2 app
+screens remain build-required. [Current build record](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
 Status: Phase 7A COMPLETE. Canonical migration, release, full validation and one
 controlled hosted non-payment acceptance window with explicit cleanup passed.
 See PHASE_7A_COMPLETION_REPORT.md and PHASE_7A_ACCEPTANCE_ADDENDUM.md for evidence
@@ -235,6 +239,7 @@ Implementation/release evidence is tracked in [Phase 7D](PHASE_7D_CHECKPOINT.md)
 
 Status: local implementation; canonical release and hosted acceptance pending.
 
-Boss Bucks products coexist with direct support and Money Board. Product sales preserve exact original campaign/fundraiser/team/unit/share attribution and credit the explicit frozen organization amount only after canonical verified product payment. Product-sale credit never mints Wallet value. Trusted 7A gift qualification and immutable trial/donor lineage remain authoritative; anonymous public display permits private claim fulfillment. Currency must match campaign sale configuration.
+Boss Bucks products (working discounts name subject to David's pre-launch naming
+review) coexist with direct support and Money Board. Product sales preserve exact original campaign/fundraiser/team/unit/share attribution and credit the explicit frozen organization amount only after canonical verified product payment. Product-sale credit never mints Wallet value. Trusted 7A gift qualification and immutable trial/donor lineage remain authoritative; anonymous public display permits private claim fulfillment. Currency must match campaign sale configuration.
 
 See [membership](BOSS_BUCKS_MEMBERSHIP_ARCHITECTURE.md), [physical cards](BOSS_BUCKS_PHYSICAL_CARD_ARCHITECTURE.md) and [fulfillment](BOSS_BUCKS_PRODUCT_FULFILLMENT_ARCHITECTURE.md).

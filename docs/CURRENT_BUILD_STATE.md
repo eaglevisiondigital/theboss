@@ -1,5 +1,20 @@
 # Current build state
 
+## Boss Engage Fundraising and Family Hub (November 30, 2026)
+
+The Digital Money Board belongs exclusively to Boss Engage Fundraising. The
+candidate has a fundraising campaign preview and management surfaces. The
+Phase 2 Boss Engage Money Board screens remain build-required and funds
+processing is disabled. The Family Hub shows family fundraising context and
+the existing noncash Wallet. The discounts app has no Money Board page or tab.
+
+Eligible Money Board proceeds can feed the Family Hub digital Boss Bucks
+account under the recorded Phase 2 contract. Campaign proceeds, family
+allocations and posted family credits are separate records. Pending proceeds
+stay out of available value. Boss Bucks Discounts remains the working name,
+subject to David's pre-launch naming review. BOSS is not live and is not
+processing funds. [Placement, account contract and verification](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
 ## October 11, 2026 UTC: grouped fundraising released; required diagnostic gate stopped acceptance
 
 **Grouped Checkout + Global Fundraising Allocation: INCOMPLETE — mandatory protected hosted server diagnostic retrieval UNVERIFIED.** Canonical **129 migrations** and exact application release `4a545fb8ea4809e2d21ee4cb7833e0c97b53e26b` are validated; push/PR CI PASS, including full pinned-image database validation. Existing Boss platform deployment `6acb788162318600085314a2` is READY. Original administrator reloads and remains effective.

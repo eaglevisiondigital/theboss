@@ -1,11 +1,16 @@
 # Boss Bucks Discounts membership architecture
 
+The discounts app working name is subject to David's pre-launch naming review.
+Its Home, Deals, Near Me, Favorites and Account surfaces have no Money Board
+screen or tab. [Placement](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#n25-discounts-app-carrying-no-money-board-surface) · [Name uses](NEXT_3_DISCOUNTS_NAMING_REVIEW.md)
+
 Phase 7E source checkpoint: `8760547f4e69e5c097640030090f1d92e87ac237`.
 Status: Phase 7E COMPLETE within the approved unavailable-provider boundary.
 
 Boss Bucks Wallet is earned, organization-restricted fundraising value. Boss Bucks
-Discounts is consumer product access. Neither grants the other, organization/team
-access, guardian authority, finance authority or future merchant administration.
+Discounts (subject to David's pre-launch naming review) grants consumer product
+access. Neither grants the other, organization/team access, guardian authority,
+finance authority or future merchant administration.
 The existing `boss_bucks` module owns finite `discount_membership`,
 `membership_trials`, `physical_cards`, `membership_sales` and `membership_upgrades`
 features. Existing wallet/payment features stay independent and fail closed.
