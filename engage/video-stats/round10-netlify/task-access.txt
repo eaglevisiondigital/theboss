@@ -1,0 +1,9 @@
+$ curl --max-time 12 --silent --show-error --write-out '\nHTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0c6e0c
+Domain forbidden
+HTTP 403
+Exit 0
+
+$ curl --max-time 12 --silent --show-error --write-out '\nHTTP %{http_code}\n' https://chatgpt.com/codex/tasks/6b0c8ad3
+Domain forbidden
+HTTP 403
+Exit 0
