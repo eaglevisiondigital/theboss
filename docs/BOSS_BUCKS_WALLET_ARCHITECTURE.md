@@ -1,5 +1,11 @@
 # Phase 7B: Boss Bucks family wallet
 
+For the Phase 2 Money Board proceeds path, the Family Hub digital Boss Bucks
+account is internal, organization-restricted value. A posted family credit is
+the compensation record. The campaign proceeds and family allocation records
+remain separate, and pending proceeds cannot increase available value. BOSS is
+not live and is not processing funds. [Current account contract](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#n24-money-board-proceeds-path-to-the-family-hub-digital-boss-bucks-account)
+
 Status: COMPLETE; canonical release, bounded hosted acceptance and explicit cleanup complete.
 See PHASE_7B_ACCEPTANCE_ADDENDUM.md for classified evidence and approved source limitation.
 The Phase 7B handoff approves this internal,

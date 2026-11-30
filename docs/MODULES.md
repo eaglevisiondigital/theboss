@@ -320,6 +320,10 @@ Messaging, Boss Bucks, Commerce, providers or other modules. Existing Phase 4A
 notifications are used only when already available. Future physical/digital card
 channel configurations are explicitly non-executable.
 
+Current product placement is exclusively Boss Engage Fundraising. The technical
+catalog key controls permission and campaign scope. Boss Engage Phase 2 Money
+Board screens remain build-required. [Current build record](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
 
 ## Phase 7B wallet boundary
 
@@ -351,8 +355,9 @@ See [membership](BOSS_BUCKS_MEMBERSHIP_ARCHITECTURE.md), [physical cards](BOSS_B
 
 Phase 8A local checkpoint reuses the existing commerce catalog with exact merchant
 module configuration. Initial listings, offers, redemption tools and sales CRM
-are free. Boss Bucks Discounts supplies membership/geographic eligibility;
-Wallet value cannot be spent at merchants. No merchant billing, promotion fees,
+are free. Boss Bucks Discounts (subject to David's pre-launch naming review)
+supplies membership/geographic eligibility. Wallet value cannot be spent at
+merchants. No merchant billing, promotion fees,
 retail payment processing, external partner feed/SSO, travel, SMS or push activation.
 No Phase 8B is started.
 

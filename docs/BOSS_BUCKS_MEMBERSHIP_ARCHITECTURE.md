@@ -1,5 +1,9 @@
 # Boss Bucks Discounts membership architecture
 
+The discounts app working name is subject to David's pre-launch naming review.
+Its Home, Deals, Near Me, Favorites and Account surfaces have no Money Board
+screen or tab. [Placement](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#n25-discounts-app-carrying-no-money-board-surface) · [Name uses](NEXT_3_DISCOUNTS_NAMING_REVIEW.md)
+
 Phase 7E source checkpoint: `8760547f4e69e5c097640030090f1d92e87ac237`.
 Status: Phase 7E COMPLETE within the approved unavailable-provider boundary.
 

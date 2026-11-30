@@ -1,5 +1,9 @@
 # Fundraising core — Phase 7A
 
+The Digital Money Board is a Boss Engage Fundraising surface. Existing
+campaign, share and management paths remain in fundraising. The Phase 2 app
+screens remain build-required. [Current build record](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
 Status: Phase 7A COMPLETE. Canonical migration, release, full validation and one
 controlled hosted non-payment acceptance window with explicit cleanup passed.
 See PHASE_7A_COMPLETION_REPORT.md and PHASE_7A_ACCEPTANCE_ADDENDUM.md for evidence
