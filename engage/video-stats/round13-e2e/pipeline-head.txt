@@ -1,0 +1,67 @@
+Verified inputs for the Round 13 SYNTHETIC closing run
+$ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
+$ git ls-remote --exit-code origin refs/heads/codex/engage-ai-stats-r13-autopsy refs/heads/codex/engage-ai-stats-r13-consolidation refs/heads/codex/engage-ai-stats-r13-build-verify refs/heads/codex/engage-ai-stats-r13-calvary
+35b7849a83f381bfb3419f46cc5ff688c3573549	refs/heads/codex/engage-ai-stats-r13-autopsy
+27af7141c5b516696818cafa5fb319b0c48ad8b5	refs/heads/codex/engage-ai-stats-r13-build-verify
+c9876bdbee3be68419c285f8c959fcdf45611c47	refs/heads/codex/engage-ai-stats-r13-calvary
+74fafcf828382abc8b048b46cb4ccf844561f684	refs/heads/codex/engage-ai-stats-r13-consolidation
+All four Round 13 input branch refs matched the expected GitHub SHAs.
+The Round 13 closing branch retains R13-2 as its first-parent ancestry.
+$ git cherry-pick -x 27af7141c5b516696818cafa5fb319b0c48ad8b5
+[codex/engage-ai-stats-r13-e2e b94f130] Verify David-supplied Boss Stats Round 13 build [skip ci] [skip netlify]
+ Date: Mon Nov 30 12:13:47 2026 -0600
+ 12 files changed, 2793 insertions(+)
+ create mode 100644 engage/video-stats/round13-build-verify/README.md
+ create mode 100644 engage/video-stats/round13-build-verify/autonomy-output.json
+ create mode 100644 engage/video-stats/round13-build-verify/manual-browser-output.json
+ create mode 100644 engage/video-stats/round13-build-verify/manual-output.json
+ create mode 100644 engage/video-stats/round13-build-verify/manual-season-output.json
+ create mode 100644 engage/video-stats/round13-build-verify/manual-season-proof.mjs
+ create mode 100644 engage/video-stats/round13-build-verify/scorekeeper-output.json
+ create mode 100644 engage/video-stats/round13-build-verify/scorekeeper-presentation-output.txt
+ create mode 100644 engage/video-stats/round13-build-verify/scorekeeper-proof.mjs
+ create mode 100644 engage/video-stats/round13-build-verify/source-checks.txt
+ create mode 100644 engage/video-stats/round13-build-verify/synthetic-manual-extension.json
+ create mode 100644 engage/video-stats/round13-build-verify/synthetic-scorekeeper-extension.json
+$ git cherry-pick -x c9876bdbee3be68419c285f8c959fcdf45611c47
+[codex/engage-ai-stats-r13-e2e 6a1e1ac] Package Boss Stats Calvary postgame acceptance [skip ci] [skip netlify]
+ Date: Mon Nov 30 12:15:15 2026 -0600
+ 2 files changed, 419 insertions(+)
+ create mode 100644 engage/video-stats/round13-calvary/README.md
+ create mode 100644 engage/video-stats/round13-calvary/dry-self-check.txt
+$ git rev-parse HEAD
+6a1e1acecfae6f6bf6a6f81a48f40da40b1dc201
+$ git rev-list --merges a19bfb040b20befa2bf99bb81b445e92918630bf..HEAD
+No merge commits in the Round 13 integrated line.
+$ git log --first-parent --format=%H:%s a19bfb040b20befa2bf99bb81b445e92918630bf..HEAD
+6a1e1acecfae6f6bf6a6f81a48f40da40b1dc201: Package Boss Stats Calvary postgame acceptance [skip ci] [skip netlify]
+b94f1306e158b45bf6abd648be272d257612a6a9: Verify David-supplied Boss Stats Round 13 build [skip ci] [skip netlify]
+74fafcf828382abc8b048b46cb4ccf844561f684: Consolidate Boss Stats Round 13 components [skip ci] [skip netlify]
+a03b63b1cbabb74516781eb38248aa42750be70f: Establish Boss Stats Round 12 evidence for Round 13 [skip ci] [skip netlify]
+Checking 1 changed path(s) for refs/heads/codex/engage-ai-stats-r13-autopsy at 35b7849a83f381bfb3419f46cc5ff688c3573549 against the final tree.
+Checking 11 changed path(s) for refs/heads/codex/engage-ai-stats-r13-consolidation at 74fafcf828382abc8b048b46cb4ccf844561f684 against the final tree.
+Checking 12 changed path(s) for refs/heads/codex/engage-ai-stats-r13-build-verify at 27af7141c5b516696818cafa5fb319b0c48ad8b5 against the final tree.
+Checking 2 changed path(s) for refs/heads/codex/engage-ai-stats-r13-calvary at c9876bdbee3be68419c285f8c959fcdf45611c47 against the final tree.
+All four contributions match the final tree on their changed paths.
+$ git diff --exit-code a19bfb040b20befa2bf99bb81b445e92918630bf HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs engage/video-stats/review.mjs
+$ git status --porcelain
+Exit 0
+$ git diff --name-status 74fafcf828382abc8b048b46cb4ccf844561f684 HEAD
+A	engage/video-stats/round13-build-verify/README.md
+A	engage/video-stats/round13-build-verify/autonomy-output.json
+A	engage/video-stats/round13-build-verify/manual-browser-output.json
+A	engage/video-stats/round13-build-verify/manual-output.json
+A	engage/video-stats/round13-build-verify/manual-season-output.json
+A	engage/video-stats/round13-build-verify/manual-season-proof.mjs
+A	engage/video-stats/round13-build-verify/scorekeeper-output.json
+A	engage/video-stats/round13-build-verify/scorekeeper-presentation-output.txt
+A	engage/video-stats/round13-build-verify/scorekeeper-proof.mjs
+A	engage/video-stats/round13-build-verify/source-checks.txt
+A	engage/video-stats/round13-build-verify/synthetic-manual-extension.json
+A	engage/video-stats/round13-build-verify/synthetic-scorekeeper-extension.json
+A	engage/video-stats/round13-calvary/README.md
+A	engage/video-stats/round13-calvary/dry-self-check.txt
+$ git diff --exit-code 74fafcf828382abc8b048b46cb4ccf844561f684 HEAD -- . :(exclude)engage/video-stats/round13-build-verify/** :(exclude)engage/video-stats/round13-calvary/**
+$ git diff --exit-code bbd620f4d197cc66040d37e0eb880a02408990d7 HEAD -- engage/video-stats/contracts.mjs engage/video-stats/box-score.mjs
+Exit 0. The package runtime pin and integrated run have identical ingest, OCR, shot, review, accuracy and readiness code. Only proof, fixture and package paths differ.

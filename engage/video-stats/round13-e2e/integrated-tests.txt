@@ -1,0 +1,52 @@
+SYNTHETIC Round 13 closing integrated suite
++ cd /workspace/work/r13-5
++ shopt -s globstar nullglob
++ node --test engage/video-stats/accuracy.test.mjs engage/video-stats/attach-game-video.test.mjs engage/video-stats/ingest.test.mjs engage/video-stats/post-game.test.mjs engage/video-stats/review-preview/draft-input.test.mjs engage/video-stats/review.test.mjs engage/video-stats/scoreboard-ocr.test.mjs engage/video-stats/shot-draft.test.mjs
+✔ frozen synthetic fixture agrees with the independently authored shot and score book (2.81052ms)
+✔ one-to-one agreement counts duplicates, missed makes, and wrong scoreboard readings (0.418085ms)
+✔ timestamp tolerance is inclusive and matching reassigns competing candidates (0.717941ms)
+✔ bad scope and empty observations have explicit outcomes (1.056174ms)
+✔ grades null draft shooters as incorrect on identifiable matched attempts (0.305845ms)
+✔ reports score deltas, OCR confidence, coverage, and review time (0.780004ms)
+✔ shooter grading follows the closest shot pairing independently of input order and shooter IDs (0.345374ms)
+✔ grades the certified run and keeps external agreement conditional on an independent reference (1.396511ms)
+✔ attaches an inspected local video and preserves the scoped revision across host restarts (275.330349ms)
+✔ a connected-channel completed YouTube link uses the same persistent compare-and-set (15.360832ms)
+✔ upload stores bytes and attaches the validated source to the game (6.989777ms)
+✔ only accepts ready recordings under the connected YouTube channel (1.188976ms)
+✔ checks the team grant and fixed-view requirement before external I/O (0.335349ms)
+✔ uses compare-and-set to prevent simultaneous attachments from overwriting each other (0.297832ms)
+✔ parses supported YouTube links and rejects host lookalikes and ambiguous IDs (0.27017ms)
+✔ YouTube lookup binds its metadata to the requested video and parses its duration (0.423093ms)
+✔ preview host rejects bad upload before publishing an attachment and checks ownership (61.855994ms)
+✔ pipeline refuses a mismatched resolver before analysis (7.266947ms)
+✔ starts a review from developer-supplied draft events and OCR anchors (3.185159ms)
+✔ rejects foreign, confirmed, duplicate and unanchored draft events before starting a run (0.869931ms)
+✔ rejects extra draft data and attribution that bypasses the reviewer (0.708296ms)
+✔ requires a separate watch source and qualified stats source (3.257117ms)
+✔ applies org, owning-team and explicit scorekeeper policy on the server (0.570176ms)
+✔ rejects stale revisions and replays commands without a second mutation (0.993359ms)
+✔ gates certification on attribution, coverage and exact reconciliation (0.8687ms)
+✔ certifies the exact box score and preserves certified clip and score revisions (1.212322ms)
+✔ checked-in UI fixture matches the server outputs (1.031176ms)
+✔ reads period, clock and score from synthetic video at the contract media timestamps (3477.397161ms)
+✔ interpolates running clocks and skips discontinuities (0.519749ms)
+✔ detects and projects attempts from rendered fixed-view RGB trajectories (225.805095ms)
+✔ keeps outcome and attribution uncertain when the descending ball is obscured (52.966331ms)
+✔ attributes a shooter only with positive release evidence for a unique jersey on that side (59.635892ms)
+✔ separates two shots when the tracked ball stays visible between attempts (65.706323ms)
+✔ decodes an encoded post-game clip and emits v1 attempts at media timestamps (574.033517ms)
+✔ carries a unique jersey by track through brief occlusion and reacquires after expiry (1.020557ms)
+✔ does not interpolate a game clock increase across a short shot anchor bracket (92.161965ms)
+✔ reads a visible jersey with possession evidence and abstains on proximity alone or a competing roster number (4287.526548ms)
+✔ rejects a watch source backed by the stats media before either shot entry point runs (53.978222ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5638.82779
++ printf '%s\n' 'Exit 0'
+Exit 0

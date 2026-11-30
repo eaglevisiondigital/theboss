@@ -1,0 +1,74 @@
+SYNTHETIC Round 13 closing grade against the independent fixture-authored stat book
++ printf '%s  %s\n' afc56bac701c61c109025072b34ff7e2cd76866835b00ae64691e80898f258f6 /workspace/work/r13-5-scratch/harness/engage/video-stats/r5-e2e/records/truth.json
++ sha256sum --check
+/workspace/work/r13-5-scratch/harness/engage/video-stats/r5-e2e/records/truth.json: OK
++ jq --slurpfile book /workspace/work/r13-5-scratch/harness/engage/video-stats/r5-e2e/records/truth.json --slurpfile official /workspace/work/r13-5-scratch/closing/confirmed-box-score.json --slurpfile reviewed /workspace/work/r13-5-scratch/closing/reviewed-events.json --slurpfile timing /workspace/work/r13-5-scratch/closing/reviewer-action-log.json '{run:., official:$official[0], reviewedEvents:$reviewed[0], activeReviewMs:$timing[0].activeReviewMs,
+      reference:($book[0] + {basis:"synthetic_fixture"})}' /workspace/work/r13-5-scratch/closing/run.json
++ node /workspace/work/r13-5/engage/video-stats/accuracy.mjs --post-game /workspace/work/r13-5-scratch/closing/authored-input.json
++ jq -c '{evidence,activeReviewMs,attempts:.reference.attempts,makes:.reference.makes,ocr:.reference.scoreSync,attribution:.reference.shooterAttribution,exactAfterReview:.reference.exactAfterReview}' /workspace/work/r13-5-scratch/closing/authored-grade.json
+{"evidence":null,"activeReviewMs":51060,"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"ocr":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"attribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}
++ jq -n --slurpfile book /workspace/work/r13-5-scratch/harness/engage/video-stats/r5-e2e/records/truth.json --slurpfile reviewed /workspace/work/r13-5-scratch/closing/reviewed-events.json '
+    def period_totals:
+      map(select(.status == "confirmed" and .outcome == "made")) | group_by(.period)
+      | map({period: .[0].period,
+             home: (map(select(.side == "home") | .value) | add // 0),
+             away: (map(select(.side == "away") | .value) | add // 0)});
+    {evidence: "SYNTHETIC", authoredBook: ($book[0].humanEvents | period_totals),
+     certified: ($reviewed[0] | period_totals)} | . + {exact: (.authoredBook == .certified)}'
+{
+  "evidence": "SYNTHETIC",
+  "authoredBook": [
+    {
+      "period": 1,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 2,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 3,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 4,
+      "home": 4,
+      "away": 1
+    }
+  ],
+  "certified": [
+    {
+      "period": 1,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 2,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 3,
+      "home": 4,
+      "away": 1
+    },
+    {
+      "period": 4,
+      "home": 4,
+      "away": 1
+    }
+  ],
+  "exact": true
+}
++ printf '%s\n' 'Exit 0'
+Exit 0
+SYNTHETIC evidence label receipt. The raw grade identifies its reference basis as synthetic_fixture.
++ node engage/video-stats/accuracy.mjs --post-game /workspace/work/r13-5-scratch/closing/authored-input.json
++ jq -e 'select(.reference.basis == "synthetic_fixture") + {evidence:"SYNTHETIC"}'
++ jq -c '{evidence,activeReviewMs,attempts:.reference.attempts,makes:.reference.makes,ocr:.reference.scoreSync,attribution:.reference.shooterAttribution,exactAfterReview:.reference.exactAfterReview}' /workspace/work/r13-5-scratch/closing/authored-grade-labeled.json
+{"evidence":"SYNTHETIC","activeReviewMs":51060,"attempts":{"matched":16,"draftCount":16,"humanCount":16,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"makes":{"matched":12,"draftCount":12,"humanCount":12,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"ocr":{"matched":48,"draftCount":48,"humanCount":48,"falsePositives":0,"falseNegatives":0,"precision":1,"recall":1,"agreement":1},"attribution":{"identifiableMatched":8,"correct":8,"accuracy":1},"exactAfterReview":{"exact":true,"differences":[]}}
++ printf '%s\n' 'Exit 0'
+Exit 0
