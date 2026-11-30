@@ -1,0 +1,258 @@
+# BOSS standing David package
+
+BOSS is not live and is not processing funds.
+
+This document supersedes PR #16's package and every prior round's David list as the standing David record for BOSS. [Draft PR #16][pr16] · [Issued N5-4 package][prior]
+
+| Source | Branch and commit | Committed record |
+| --- | --- | --- |
+| N6-1 establishment and work table | `build/next6-1` `1a26057e0708d6cbf2359ce0c966a105d6fa81a5` | [Establishment][n61] · [Work table][table] |
+| N6-2 row and approval closures | `build/next6-2` `1cba040bb526b93c5e44956cd4a753238e6289c8` | [Closing record][n62] |
+| N6-3 post-merge Money Board verification | `build/next6-3` `7e1727cc11b5a12a1cdc35ed3a98d672385cf3c0` | [Merged-record verification][n63] |
+| PR #16 package as issued | `build/next5-4` `3bd3ab87ca99b4f1990a250a09e0dbdbe6d41687` | [docs/NEXT5_4_DAVID_PACKAGE.md][prior] |
+
+## (i) Decisions #68–#72
+
+Each entry is **ESTABLISHED. CLOSED.** The approval text and owner approvals come from the supplied `boss-decisions-66-82-approved-text.md` (SHA-256 `f627e3bc7b712db87067d15f21a100226b3291042bfe453ad705e1bec6c98ab7`). The committed citations below are on `build/next5-1` at `4b12eced1e1aa76fde2e7225abd5a89224a1d20d`, in `docs/NEXT5_1_ESTABLISHMENT.md`. N6-1 verified the closed dispositions. [N6-1 establishment][n61]
+
+| Prior row | Approved decision | Supplied source and committed citation |
+| --- | --- | --- |
+| V12 / U12 / T12 / M12 | #68. Roster Imports, Corrections & Team Assignments | Lines 32–42, owner approval on line 42. [Approved Decision #68][decision-68] |
+| V13 / U13 / T13 / M13 | #69. Guardian Contact & Enrollment Channels | Lines 44–54, owner approval on line 54. [Approved Decision #69][decision-69] |
+| V14 / U14 / T14 / M14 | #70. Participant Email, Age Verification & Minor Protection | Lines 56–69, owner approval on line 69. [Approved Decision #70][decision-70] |
+| V15 / U15 / T15 / M15 | #71. Privacy, Photos, Media Consent & Data Retention | Lines 71–85, owner approval on line 85. [Approved Decision #71][decision-71] |
+| V16 / U16 / T16 / M16 | #72. Invitations, Private Contacts & Communication Protection | Lines 87–99, owner approval on line 99. [Approved Decision #72][decision-72] |
+
+The earlier named-source search documented five absences in the sources then available. The original attribution behind Round 10's historical count of four remains missing. The approved text closes the five numbered entries and the separate historical attribution retains its existing disposition under [the named record gap](#x-named-record-gaps). [N4-1 search and reconciliation][decision-search] · [N6-1 establishment][n61]
+
+## (ii) Standing hold
+
+Decision #75, held by David, untouched.
+
+## (iii) PR #8 merge word
+
+**W16 / V21 / U21 / T21 / M21. PR #8, the Money Board PR. DECIDED AND EXECUTED.** “I say merge. Yes, I approve the merge. Let's do it.” David, November 30, 2026 at 3:49 p.m. CST. The boss-next5 round executed the authorization on DT's follow-up, which the supplied engineer bundle records as verified present at 3:51:35 p.m. CST. The round merged into `build/next-1` at `ffe67fecaf60156867a2a64abd4e5cdff76d8d45` at 3:52:52 p.m. CST, from final head `5cf2469011e0d1e2c845f0a9dbf589fb08812ef9`. The wording and follow-up timestamp come from the engineer bundle. Direct inspection of the original task surface returned HTTP 403. N5-1's receipt and the committed merge records support the resulting actions. [N6-1 establishment][n61] · [PR #8][pr8] · [Merge commit][pr8-merge]
+
+**LANDED WITH NAMED DEFECTS.** W16 verification is closed. The landed record and its N5-3 evidence describe the approved allocation basis, posting trigger, reversal authority and fan visibility as awaiting a ruling. N6-3 prepared the documentation correction in commit `e61a8792642130f6599a9e2840717f6776835198`. The correction stands as a separate post-merge fix candidate awaiting David's word on `build/next6-3`. [Landed verification and correction][n63]
+
+BOSS is not live and is not processing funds. The merge deployed nothing and activated no funds processing. [N6-1 establishment][n61] · [N6-3 merged-record verification][n63]
+
+## (iv) Approvals and preview designations
+
+**DECIDED.** David issued these four approvals on November 29, 2026 at 8:44 p.m. CST. The committed decision packages and execution evidence are incorporated by reference. [N6-1 establishment][n61] · [N6-2 approval and designation execution record][n62-approvals]
+
+| Approval | Execution state | Governing decision package |
+| --- | --- | --- |
+| C8. Projector preparations on the approval-lands path | **EXECUTED in Round 13 and landed in the candidate.** `build/r13-3` run record `bf234b315f3ae4facd36609342b7b7ebae9711ec`, tested source `ca8fe6ba1ab70f8dc4162ef94a10573dae855fe3`, records 40 passing focused projection contract assertions, exit 0. The separate candidate replay records 74 Phase 3A assertions. [Focused run][round13-execution] · [Candidate replay][round13-replay] | `build/closure-3` `60994c11041af29b211d85aa52e402ebe41a1bb5`, [docs/CLOSURE_PROJECTOR_DECISION.md][projector]. |
+| C9. Calendar and Engage widget signatures and RPC wrappers on the approval-lands path | **EXECUTED in Round 13 and landed in the candidate.** The `build/r13-3` record at `bf234b315f3ae4facd36609342b7b7ebae9711ec` records 40 passing assertions, exit 0, for the focused signatures, wrappers and projection contract run on `ca8fe6ba1ab70f8dc4162ef94a10573dae855fe3`. [Focused run][round13-execution] | `build/closure-3` `60994c11041af29b211d85aa52e402ebe41a1bb5`, [docs/CLOSURE_WIDGET_SIGNATURES_DECISION.md][widgets]. |
+| C10. Platform preview designated owner-only | Designation given. Hosted verification **NOT EXECUTED**. **DAVID** holds the exact private deployment, owner-only perimeter, access and synthetic inputs named in W7 / V7 / U7 / T7 / M7, W9 / V9 / U9 / T9 / M9 and W11 / V11 / U11 / T11 / M11 in [section (xi)](#xi-other-david-owned-rows). | `build/closure-4` `23104418773d62b2cfab0b88c2ecf6bc576a56c5`, [docs/CLOSURE_4_PLATFORM_PREVIEW_DESIGNATION.md][platform]. |
+| C11. Separate bossplus preview designated owner-only | Designation given. Hosted verification **NOT EXECUTED**. **DAVID** holds the exact separate private nested deployment, independent perimeter, access and empty synthetic inputs named in W8 / V8 / U8 / T8 / M8 and W10 / V10 / U10 / T10 / M10 in [section (xi)](#xi-other-david-owned-rows). | `build/closure-4` `23104418773d62b2cfab0b88c2ecf6bc576a56c5`, [docs/CLOSURE_4_BOSSPLUS_PREVIEW_DESIGNATION.md][bossplus]. |
+
+## (v) Money Board mechanics
+
+**DECIDED.** David approved the Boss Engage blueprint's recommended package on November 30, 2026 in Engage item 12. The merged record stands on `build/next-1` at `ffe67fecaf60156867a2a64abd4e5cdff76d8d45`. The operative record on the landed head describes all four as “awaiting David's ruling in the app decision walk.” The engineer bundle supplies the approved allocation basis directly and incorporates the three other mechanics by reference. The detailed blueprint wording for those three was unavailable in the retrieved records. [Merged build record][money-board-build] · [N6-3 verification][n63]
+
+| Approved mechanic | Approved record |
+| --- | --- |
+| Allocation basis | The allocation rule is set per campaign with the eligible, verified and linked transaction trail inside that campaign. |
+| Posting trigger | The posting trigger stands as the Boss Engage blueprint recommended it in the package David approved. |
+| Reversal authority | The reversal authority stands as the Boss Engage blueprint recommended it in the package David approved. |
+| Fan visibility | Fan visibility stands as the Boss Engage blueprint recommended it in the package David approved. |
+
+Campaign proceeds, family allocations and posted credits are separate linked records. Pending proceeds stay out of available value. A posted credit is the only state that counts as family compensation. BOSS is not live and is not processing funds. [Merged build record][money-board-build] · [N6-3 verification][n63]
+
+## (vi) Discounts app record
+
+**DECIDED.** David's November 30, 2026 app decision walk. Source is the engineer bundle's discounts app rulings section.
+
+| Decision | Recorded ruling |
+| --- | --- |
+| D01 | The BOSS platform login is the authority for the discounts app, the one-login rule as everywhere else, with tag-based scope: a holder sees only the discount area they bought (a nationwide purchase opens nationwide, a city purchase opens that city), and the same tagging scopes teams, a family connected to multiple teams toggling between them. |
+| D02 | David sees every screen before approval: no screen counts as accepted that he has not seen; the approved mockup alone is not the acceptance reference for any screen. |
+| D03 | Redemption is PER MERCHANT, not one method: a merchant's offers redeem by that merchant's own mechanism (a short code in text, numeric, or mixed form where the merchant has one; a no-code honor offer where the merchant has none), configured per merchant. |
+| D04 | An expired holder's view is GRAYED OUT with a renew/reactivate path; renewal credit stays tied to the team or organization the holder bought from, which keeps receiving credit under David's ruled terms even without an active fundraiser, held in an account that organization withdraws from; renewal reminders run by push from about a month before expiration and daily through the final week. |
+| D05 | Renewal and the physical card stand as David ruled them in the walk, with the one small remainder the walk record carries: the physical-card tie-in on renewal and replacement, recorded exactly as the walk left it and never completed here by invention. |
+| D06 | The sales rep, regional manager, merchant, and admin workspaces stay ON THE WEB at launch, not in the app. |
+| D07 | ONE shared account-deletion process across the BOSS apps: a person deletes once and it covers both, the logins being held in the platform infrastructure, not in the apps. |
+| D08 | Near Me is LIST-FIRST with a manual location fallback, showing the top 25 to 30 nearest BRANDS (not locations) to the holder's home address in large cities. |
+| D09 | Closed earlier by the Money Board placement ruling. The Digital Money Board lives only in Boss Engage fundraising. |
+| D10 | The launch and reviewer catalog is one or two cities; the Emerald Coast alone is enough. |
+
+> discounts app name under David's pre-launch review (working name in use, flagged in the record; ruling is David's before go-live)
+
+## (vii) Boss Engage record
+
+**NEW. DECIDED OR DIRECTED.** David's November 30, 2026 app decision walk. Source is the engineer bundle's Boss Engage rulings section.
+
+| Item | Recorded direction |
+| --- | --- |
+| 1 | Calvary rollout approved: Tate's team first, after a feature walkthrough and a signed TeamReach parity checklist. |
+| 2 | The login is the platform login, outside the app; tags determine visibility; multi-team users get a dashboard/chooser; the MASTER CALENDAR combining all a family's teams lives in Family Hub. |
+| 3 | Minors: guardian-led access until the communications policy, age thresholds, guardian visibility, escalation, and retention are all verified; parents sign off before a player gets anything beyond guardian-supervised access; NO ONE UNDER 14 gets unsupervised access at all, and David may raise that age. |
+| 4 | Delegated permissions approved: named defaults per staff role, explicit grants. |
+| 5 | Family and grandparents: invite-based viewer grants, verified household relationship, revocable; supporters can FOLLOW the team; team gear is sold in the app; families can pay with Boss Bucks, grandparents cannot unless caretaker or guardian. |
+| 6 | The four-tab launch package is approved. |
+| 7 | Streaming direction: YouTube-first (schools connect their own YouTube channel, Engage brings in the feed as with Champion Life video, games archived from the school's channel), INCLUDED at no additional ongoing charge; a possible one-time $99 setup fee is David's leaning, stated as a maybe and NOT locked; direct native streaming is a paid option only, at a price that makes the build-out worth his time, no price set; per-organization rights handling gets another look in the design (Calvary is in a homeschool league; the FHSAA playoff-rights constraint stands for schools under it). |
+| 8 | Scoreboard publishing is staff-published where permitted; the live scorekeeper stays behind Boss Stats. |
+| 9 | Broader multi-sport from the start: basketball, volleyball, soccer, football, baseball, track and field, swimming, cheerleading (teams yes, no stats), and possibly BAND (management and communication, not a sport); stat depth rolls out per sport, basketball deepest first, while every listed sport gets teams, schedules, and communication from the start; ELIGIBILITY is in scope; RECRUITING and SCREENING are Phase 3 add-ons and must not hold anything up. |
+| 10 | Brand closed by [David's brand rulings](#viii-brand-record). |
+| 11 | Money status shows inside Engage in the Boss Bucks section; ALL money shows in the family's Boss Bucks family account, where discounts also show, and eventually TRAVEL lives there too. |
+| 12 | Money Board mechanics approved in [section (v)](#v-money-board-mechanics). |
+| 13 | The Boss Stats pilot: BOTH live and post-game upload/link testing; PROVEN means consistent accuracy over about 2 to 4 games against Calvary's stat book; league rules, filming consent, and authorized operators are set per organization by its admin or coach. The pilot terms are recorded as David's word. Boss Stats is a separate lane outside the build rounds' scope. |
+
+## (viii) Brand record
+
+**NEW. DECIDED.** At 3:52 p.m. CST on November 30, 2026, David approved the full lineup, including the B+ icon, the Boss Plus logo, the discounts mockup and the three Money Board mockups. Boss Plus is the master all-everything brand, used as-is. The Money Board mockups are approved exactly as they look and stand as fidelity references. The discounts mockup contributes individual elements inside the app. [N6-1 establishment][n61] · Engineer bundle, David's brand rulings.
+
+> discounts app mark: Boss Bucks logo most likely; its B is not the proper B; David's direction, probable and not final, is a B identical in shape to the Boss Plus B, in black, without the current shadow
+
+The mark direction is open for David to finalize and remains subject to his pre-launch naming review. DT's open observation on mockup 2 recorded the board itself clean on his section-by-section check and a small tab on the phone frame's right edge reading as off, likely the frame's side button. [N6-1 establishment][n61] · Engineer bundle, David's brand rulings.
+
+## (ix) DT's branch recommendation
+
+**NEW. RECOMMENDATION for David's ruling.** DT recommended on November 30, 2026 at about 3:52 p.m. CST, reconciled at 3:53 p.m. CST, to consolidate future rounds onto the one line everything merges toward and stop spawning parallel next lines. DT's stated basis is that every verified round of work already flows through the candidate line, the PR #8 merge David approved landed on `build/next-1`, and theboss `main` still holds only a README, so nothing on the other side needs protecting. [N6-1 establishment][n61] · Engineer bundle, DT's branch recommendation.
+
+The branches stand as parallel lines. `build/next-1` at `ffe67fecaf60156867a2a64abd4e5cdff76d8d45` and the candidate `build/next5-5` at `2ec23c7906f998dfaf59fca873b368f349f2e25f` have merge-base `2afbe4fc52ce2c8f15074c214bbd6b1df048db8c`. Both directional ancestry checks exited 1. [N6-1 topology][n61]
+
+This is DT's recommendation only, not David's ruling; the branch decision is David's and remains open.
+
+## (x) Named record gaps
+
+### W12 / V17 / U17 / T17 / M17
+
+**Decisions #68–#72, historical four-number attribution. CARRIED. NAMED RECORD GAP. CARRIED SEVEN TIMES. DAVID.**
+
+The original Round 10 four-number attribution record is required in its original form identifying the four decision numbers, each entry-specific cause and the original disposition of the fifth entry. The closing action is to supply that original artifact so its provenance and historical disposition can be recorded. [N4-1 sources and returns][decision-search] · [Round 10 input record][round10] · [Current work table][table]
+
+original source artifact needed from David
+
+The nine **NAMED OTHER** gap references below retain their artifact and supplier roles. [N6-1 work table][table] · [N6-2 closing record][n62]
+
+| Work-table item | Original artifact reference | Supplier role |
+| --- | --- | --- |
+| W1 / V1 / U1 / T1 / M1. Full application scope | [Round 3 756-pass named application inventory and execution selection][gap-m1] | Round 3 application execution record custodian |
+| W2 / V2 / U2 / T2 / M2. Historical database replay / Historical DB replay | [Round 3 754-assertion database replay selection and execution pack][gap-m2] | Round 3 database replay record custodian |
+| W3 / V3 / U3 / T3 / M3. Historical preview guards | [Round 3 four-case preview guard suite and preview runner configuration][gap-m3] | Round 3 preview guard suite record custodian |
+| W4 / V4 / U4 / T4 / M4. Preview route set / Current route set and historical route equivalence | [Historical preview route execution manifest and original home-redirect response trace][gap-m4] | historical preview route execution record custodian |
+| W5 / V5 / U5 / T5 / M5. Historical signed hosted assertions | [Round 3/R3-2 nine-assertion signed hosted integration runner and synthetic fixture pack][gap-m5] | Round 3 signed hosted integration record custodian |
+| W6 / V6 / U6 / T6 / M6. Other remainders | [Round 7 attributed 90-test partial-run selection and native runner output][gap-m6] | Round 7 opening-brief source-record owner |
+| W13 / V18 / U18 / T18 / M18. App delta, First | [V1 / U1 / T1 / M1 original as cited for M18][gap-m18] | Round 3 application execution record custodian |
+| W14 / V19 / U19 / T19 / M19. App delta, Second | [V1 / U1 / T1 / M1 original as cited for M19][gap-m19] | Round 3 application execution record custodian |
+| W15 / V20 / U20 / T20 / M20. App delta, Third | [V1 / U1 / T1 / M1 original as cited for M20][gap-m20] | Round 3 application execution record custodian |
+
+## (xi) Other David-owned rows
+
+### W7 / V7 / U7 / T7 / M7
+
+**Current hosted perimeter and exact served build (platform). CARRIED SEVEN TIMES. DAVID.** The designated owner-only platform preview still needs its exact private Netlify site ID for `boss-round10-platform-preview.netlify.app`, configured owner-only visitor protection, ready deploy ID and matching candidate GitHub SHA, isolated Platform Synthetic project ref and pinned issuer. The closing action is to identify those inputs and make authorized visitor access and separately scoped app access available through private runtime configuration. The owning engineer can then run the four perimeter and served-build checks once. [Platform decision package][platform] · [C-4 hosted execution evidence][hosted]
+
+### W8 / V8 / U8 / T8 / M8
+
+**Current hosted perimeter and exact served build (bossplus). CARRIED SEVEN TIMES. DAVID.** The independently designated preview needs its separate private Netlify site ID for `boss-round10-bossplus-preview.netlify.app`, independently configured owner-only visitor protection, ready nested-build deploy ID and exact candidate GitHub SHA, and separate empty Bossplus Synthetic project ref and pinned issuer. The closing action is to identify those inputs and make separate owner-authorized visitor and app access available through private runtime configuration. The owning engineer can then run the four perimeter and served-build checks once. [Bossplus decision package][bossplus] · [C-4 hosted execution evidence][hosted]
+
+### W9 / V9 / U9 / T9 / M9
+
+**Current hosted routes / Current hosted route set (platform). CARRIED SEVEN TIMES. DAVID.** The six current route checks need the verified platform deployment, perimeter, private access and pinned issuer in W7 / V7 / U7 / T7 / M7. The closing action is to supply the W7 / V7 / U7 / T7 / M7 inputs so the owning engineer can run the six current routes once with an anonymous app session beneath the verified private perimeter. [Platform decision package][platform] · [C-4 hosted execution evidence][hosted]
+
+### W10 / V10 / U10 / T10 / M10
+
+**Current hosted routes / Current hosted route set (bossplus). CARRIED SEVEN TIMES. DAVID.** The six current route checks need the independently verified bossplus deployment, perimeter, private access and empty synthetic backend in W8 / V8 / U8 / T8 / M8. The closing action is to supply the W8 / V8 / U8 / T8 / M8 inputs so the owning engineer can run the six current GETs once beneath that perimeter with zero app Auth users and business rows. [Bossplus decision package][bossplus] · [C-4 hosted execution evidence][hosted]
+
+### W11 / V11 / U11 / T11 / M11
+
+**Current signed platform checks / Current signed platform pack. CARRIED SEVEN TIMES. DAVID.** The two cases need the compatible isolated Platform Synthetic project and pinned issuer in W7 / V7 / U7 / T7 / M7. The closing action is to make authorized synthetic Org A, guardian, and merchant sessions available through private runtime configuration and confirm provisioned synthetic Org A/B and family fixture rows. The owning engineer can then run the two signed cases once after W7 / V7 / U7 / T7 / M7 and W9 / V9 / U9 / T9 / M9. [Platform decision package][platform] · [C-4 hosted execution evidence][hosted]
+
+## Reconciliation with PR #16
+
+The [issued PR #16 package][prior] contains 40 decision, gap and hosted items. The four mechanics moved to approved and the PR #8 execution record gained the post-merge verification cited here. The other 35 items carry their disposition and required input forward, alongside the standing hold and the historical PR #14 inventory finding.
+
+| Item in PR #16 | Disposition in this package |
+| --- | --- |
+| V21 / U21 / T21 / M21. PR #8 merge word | Restated to incorporate the merged record's landed position. The issued PR #16 package already recorded David's authorization and the executed merge. [Current execution record](#iii-pr-8-merge-word) · [Issued PR #16 item][prior-pr8] |
+| Money Board allocation basis | Replaces the awaiting-ruling entry with the approved allocation basis in [the mechanics record](#v-money-board-mechanics). |
+| Money Board posting trigger | Replaces the awaiting-ruling entry with the approved posting trigger in [the mechanics record](#v-money-board-mechanics). |
+| Money Board reversal authority | Replaces the awaiting-ruling entry with the approved reversal authority in [the mechanics record](#v-money-board-mechanics). |
+| Money Board fan visibility | Replaces the awaiting-ruling entry with the approved fan visibility in [the mechanics record](#v-money-board-mechanics). |
+| Removed on closing or decision evidence | None. |
+| **NEW** | Boss Engage walk items 1–11 and 13, with item 10 pointing to the brand rulings and item 12 indexed under the four mechanics. [Engage record](#vii-boss-engage-record) · Engineer bundle, David's Boss Engage rulings. |
+| **NEW** | David's brand rulings, the probable mark direction and DT's mockup 2 observation. [Brand record](#viii-brand-record) · Engineer bundle, David's brand rulings. |
+| **NEW** | DT's branch recommendation. [Recommendation](#ix-dts-branch-recommendation) · Engineer bundle, DT's branch recommendation. |
+
+### Carried-unchanged annex
+
+The original PR #16 findings and current citations preserve the boundary between settled decisions, designations and their separate execution states.
+
+| Item in PR #16 | Current reference |
+| --- | --- |
+| Decision #68. Roster Imports, Corrections & Team Assignments | [Record](#i-decisions-6872) |
+| Decision #69. Guardian Contact & Enrollment Channels | [Record](#i-decisions-6872) |
+| Decision #70. Participant Email, Age Verification & Minor Protection | [Record](#i-decisions-6872) |
+| Decision #71. Privacy, Photos, Media Consent & Data Retention | [Record](#i-decisions-6872) |
+| Decision #72. Invitations, Private Contacts & Communication Protection | [Record](#i-decisions-6872) |
+| W7 / V7 / U7 / T7 / M7. Current hosted perimeter and exact served build (platform) | [Record](#xi-other-david-owned-rows) |
+| W8 / V8 / U8 / T8 / M8. Current hosted perimeter and exact served build (bossplus) | [Record](#xi-other-david-owned-rows) |
+| W9 / V9 / U9 / T9 / M9. Current hosted routes / Current hosted route set (platform) | [Record](#xi-other-david-owned-rows) |
+| W10 / V10 / U10 / T10 / M10. Current hosted routes / Current hosted route set (bossplus) | [Record](#xi-other-david-owned-rows) |
+| W11 / V11 / U11 / T11 / M11. Current signed platform checks / Current signed platform pack | [Record](#xi-other-david-owned-rows) |
+| W12 / V17 / U17 / T17 / M17. Decisions #68–#72, historical four-number attribution | [Record](#x-named-record-gaps) |
+| C8. Projector preparations on the approval-lands path | [Record](#iv-approvals-and-preview-designations) |
+| C9. Calendar and Engage widget signatures and RPC wrappers on the approval-lands path | [Record](#iv-approvals-and-preview-designations) |
+| C10. Platform preview designated owner-only | [Record](#iv-approvals-and-preview-designations) |
+| C11. Separate bossplus preview designated owner-only | [Record](#iv-approvals-and-preview-designations) |
+| D01. One login and tag scope | [Record](#vi-discounts-app-record) |
+| D02. Screen review | [Record](#vi-discounts-app-record) |
+| D03. Per-merchant redemption | [Record](#vi-discounts-app-record) |
+| D04. Expired holders, renewal credit and reminders | [Record](#vi-discounts-app-record) |
+| D05. Renewal and physical card with its recorded tie-in remainder | [Record](#vi-discounts-app-record) |
+| D06. Web workspaces | [Record](#vi-discounts-app-record) |
+| D07. Shared account deletion | [Record](#vi-discounts-app-record) |
+| D08. List-first Near Me | [Record](#vi-discounts-app-record) |
+| D09. Money Board placement | [Record](#vi-discounts-app-record) |
+| D10. Launch and reviewer catalog | [Record](#vi-discounts-app-record) |
+| Discounts app pre-launch naming review | [Record](#vi-discounts-app-record) |
+| W1 / V1 / U1 / T1 / M1. Full application scope | [Record](#x-named-record-gaps) |
+| W2 / V2 / U2 / T2 / M2. Historical database replay / Historical DB replay | [Record](#x-named-record-gaps) |
+| W3 / V3 / U3 / T3 / M3. Historical preview guards | [Record](#x-named-record-gaps) |
+| W4 / V4 / U4 / T4 / M4. Preview route set / Current route set and historical route equivalence | [Record](#x-named-record-gaps) |
+| W5 / V5 / U5 / T5 / M5. Historical signed hosted assertions | [Record](#x-named-record-gaps) |
+| W6 / V6 / U6 / T6 / M6. Other remainders | [Record](#x-named-record-gaps) |
+| W13 / V18 / U18 / T18 / M18. App delta, First | [Record](#x-named-record-gaps) |
+| W14 / V19 / U19 / T19 / M19. App delta, Second | [Record](#x-named-record-gaps) |
+| W15 / V20 / U20 / T20 / M20. App delta, Third | [Record](#x-named-record-gaps) |
+| Standing hold | [Record](#ii-standing-hold) |
+| Branch decision. Historical finding about PR #14's inventory | [Record](https://github.com/eaglevisiondigital/theboss/blob/3bd3ab87ca99b4f1990a250a09e0dbdbe6d41687/docs/NEXT5_4_DAVID_PACKAGE.md#branch-decision) |
+
+[decision-68]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-68
+[decision-69]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-69
+[decision-70]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-70
+[decision-71]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-71
+[decision-72]: https://github.com/eaglevisiondigital/theboss/blob/4b12eced1e1aa76fde2e7225abd5a89224a1d20d/docs/NEXT5_1_ESTABLISHMENT.md#approved-decision-72
+[pr8-merge]: https://github.com/eaglevisiondigital/theboss/commit/ffe67fecaf60156867a2a64abd4e5cdff76d8d45
+[pr8]: https://github.com/eaglevisiondigital/theboss/pull/8
+[decision-search]: https://github.com/eaglevisiondigital/theboss/blob/3b37424d3037273f70cc1edd3d339f8d3691e358/docs/NEXT4_1_ESTABLISHMENT.md#L161-L176
+[round10]: https://github.com/eaglevisiondigital/theboss/blob/36dccb2c0a92862d8420c6bf577e8338ff8d1387/docs/ROUND_10_DAVID_INPUT.md#L38-L48
+[round13-execution]: https://github.com/eaglevisiondigital/theboss/blob/bf234b315f3ae4facd36609342b7b7ebae9711ec/docs/ROUND_13_SQL_REPLAY.md#approval-execution
+[round13-replay]: https://github.com/eaglevisiondigital/theboss/blob/bf234b315f3ae4facd36609342b7b7ebae9711ec/docs/ROUND_13_SQL_REPLAY.md#candidate-sql-replay
+[projector]: https://github.com/eaglevisiondigital/theboss/blob/60994c11041af29b211d85aa52e402ebe41a1bb5/docs/CLOSURE_PROJECTOR_DECISION.md
+[widgets]: https://github.com/eaglevisiondigital/theboss/blob/60994c11041af29b211d85aa52e402ebe41a1bb5/docs/CLOSURE_WIDGET_SIGNATURES_DECISION.md
+[platform]: https://github.com/eaglevisiondigital/theboss/blob/23104418773d62b2cfab0b88c2ecf6bc576a56c5/docs/CLOSURE_4_PLATFORM_PREVIEW_DESIGNATION.md
+[bossplus]: https://github.com/eaglevisiondigital/theboss/blob/23104418773d62b2cfab0b88c2ecf6bc576a56c5/docs/CLOSURE_4_BOSSPLUS_PREVIEW_DESIGNATION.md
+[hosted]: https://github.com/eaglevisiondigital/theboss/blob/23104418773d62b2cfab0b88c2ecf6bc576a56c5/docs/CLOSURE_4_HOSTED_EXECUTION.md#per-row-closing-record
+[gap-m1]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m1
+[gap-m2]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m2
+[gap-m3]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m3
+[gap-m4]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m4
+[gap-m5]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m5
+[gap-m6]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m6
+[gap-m18]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m18
+[gap-m19]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m19
+[gap-m20]: https://github.com/eaglevisiondigital/theboss/blob/8af2d78c03a62707718a565b72358d2ba99aa0a4/docs/NEXT2_2_CLOSING_RECORD.md#m20
+[pr16]: https://github.com/eaglevisiondigital/theboss/pull/16
+[prior]: https://github.com/eaglevisiondigital/theboss/blob/3bd3ab87ca99b4f1990a250a09e0dbdbe6d41687/docs/NEXT5_4_DAVID_PACKAGE.md
+[prior-pr8]: https://github.com/eaglevisiondigital/theboss/blob/3bd3ab87ca99b4f1990a250a09e0dbdbe6d41687/docs/NEXT5_4_DAVID_PACKAGE.md#pr-8-merge-word
+[money-board-build]: https://github.com/eaglevisiondigital/theboss/blob/ffe67fecaf60156867a2a64abd4e5cdff76d8d45/docs/NEXT_3_MONEY_BOARD_BUILD_RECORD.md#L68-L91
+[n61]: https://github.com/eaglevisiondigital/theboss/blob/1a26057e0708d6cbf2359ce0c966a105d6fa81a5/docs/NEXT6_1_ESTABLISHMENT.md
+[table]: https://github.com/eaglevisiondigital/theboss/blob/1a26057e0708d6cbf2359ce0c966a105d6fa81a5/docs/NEXT6_1_WORK_TABLE.md
+[n62]: https://github.com/eaglevisiondigital/theboss/blob/1cba040bb526b93c5e44956cd4a753238e6289c8/docs/NEXT6_2_CLOSING_RECORD.md
+[n62-approvals]: https://github.com/eaglevisiondigital/theboss/blob/1cba040bb526b93c5e44956cd4a753238e6289c8/docs/NEXT6_2_CLOSING_RECORD.md#approval-and-designation-execution-record
+[n63]: https://github.com/eaglevisiondigital/theboss/blob/7e1727cc11b5a12a1cdc35ed3a98d672385cf3c0/docs/NEXT6_3_LANDED_VERIFICATION.md
