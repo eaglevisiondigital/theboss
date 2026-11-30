@@ -1,5 +1,15 @@
 # Digital Money Board — Phase 7A
 
+## Current product placement
+
+The Money Board belongs exclusively to Boss Engage Fundraising. The campaign
+preview and authorized fundraising management provide existing technical
+evidence. The Phase 2 Boss Engage app screens remain build-required. The Family
+Hub holds the separate family account contract. BOSS is not live and is not
+processing funds. [Placement and proceeds record](NEXT_3_MONEY_BOARD_BUILD_RECORD.md)
+
+## Earlier Phase 7A and follow-on records
+
 Status: Phase 7A COMPLETE; canonical release and the fixed hosted non-payment
 acceptance window passed with explicit cleanup. Uses existing `money_board` plus
 live `fundraising` context. Paid claims remain SQL/runtime evidence only.
