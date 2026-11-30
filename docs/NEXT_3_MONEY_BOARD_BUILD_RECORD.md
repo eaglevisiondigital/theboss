@@ -83,9 +83,12 @@ retain their own status and provenance.
 Keep proceeds, commissions, platform revenue, refunds, recognition and Wallet
 value in separate balances. Verified settlement, reconciliation, contract and
 approval are each required for any organization payout. This build change
-records scope and lineage. No family allocation or posting logic, settlement,
-payment or payout is activated. The three David-owned decisions on allocation,
-posting and reversal route to N-4 by the [N-1 work table][table].
+records scope and lineage. Family allocation and posting logic, settlement,
+payment and payouts remain inactive.
+
+The Phase 2 allocation basis, posting trigger, reversal authority and fan
+visibility for campaign proceeds and family allocations are each **awaiting
+David's ruling in the app decision walk**. [Standing handoff package][n5-4]
 
 ## N25 Discounts app carrying no Money Board surface
 
@@ -115,6 +118,22 @@ the bundle's filenames in submission order.
 - `boss-bucks-discounts-mockup.jpg`
 - `boss-bucks-icon.jpg`
 - `boss-plus-icon.jpg`
+
+### Discounts app decisions at the fundraising boundary
+
+The discounts screens are design records awaiting David's individual screen
+review (D02). Each merchant configures its own redemption mechanism (D03),
+using its text, numeric or mixed short code, or an honor offer when it has no
+code. The existing Phase 8A one-time proof checks eligibility as a separate step.
+
+The expired-holder design (D04) shows a grayed-out view with a renew or
+reactivate path. Renewal credit stays with the original selling team or
+organization, including when it has no active fundraiser, under David's
+ruled terms. The credited organization may withdraw from its account under
+those terms. The design calls for push reminders starting about a month
+before expiration and daily in the final week. The current PR's scope is the
+record of these decisions. It keeps the existing inactive implementation and
+payment boundaries. [Standing app decision record][n5-4]
 
 ## N26 Discounts app working-name review flag
 
@@ -250,3 +269,4 @@ with an empty diff. [Application delta][app-delta]
 [discounts-console]: https://github.com/eaglevisiondigital/theboss/blob/e2419b4ba2032ef3705dd0a0d539cb1e09c83f1a/apps/platform/src/components/discounts/console.tsx#L51
 [closure-app]: https://github.com/eaglevisiondigital/theboss/blob/5dc1ad9e68b024e9eba6d022587351b57bf34ea5/docs/CLOSURE_C2_APP_RECORD.md#one-configured-application-scope-run
 [closure-baseline]: https://github.com/eaglevisiondigital/theboss/blob/e2419b4ba2032ef3705dd0a0d539cb1e09c83f1a/docs/CLOSURE_1_ESTABLISHMENT.md#L167-L168
+[n5-4]: https://github.com/eaglevisiondigital/theboss/blob/build/next5-4/docs/NEXT5_4_DAVID_PACKAGE.md
