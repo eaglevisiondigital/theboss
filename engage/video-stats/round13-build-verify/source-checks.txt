@@ -1,0 +1,43 @@
+$ sha256sum "$SIMULATION"
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  BOSS_Basketball_Simulation.html
+$ wc -c < "$SIMULATION"
+73849
+$ rg -n presentation selectors in "$SIMULATION"
+9:    --bg:#0b0b0d; --panel:#141417; --panel2:#1a1a1f; --line:#26262c;
+12:    --radius:16px;
+15:  body{background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;}
+297:  <aside class="sidebar">
+502:      <h2>Game Center and Stats</h2>
+505:      <h3 style="margin-top:22px; font-size:16px; font-weight:800;">Season Leaders · Varsity Boys</h3>
+1066:    let html = '<div class="gc-head">' +
+1069:      '<div class="gc-mid"><div class="q">Live · ' + g.quarter + '</div><div class="clk">' + g.clock + '</div></div>' +
+$ rg -n presentation selectors in preview source
+engage/video-stats/review-preview/review.css:3:  font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+engage/video-stats/review-preview/review.css:6:  --panel: #141417;
+engage/video-stats/review-preview/review.css:8:  --border: #34343b;
+engage/video-stats/review-preview/review.css:10:  --accent: #ff6a00;
+engage/video-stats/review-preview/review.css:13:  --radius: 16px;
+engage/video-stats/round12-manual-entry/manual-entry.css:3:  --bg: #0b0b0d;
+engage/video-stats/round12-manual-entry/manual-entry.css:4:  --panel: #141417;
+engage/video-stats/round12-manual-entry/manual-entry.css:6:  --line: #26262c;
+engage/video-stats/round12-manual-entry/manual-entry.css:9:  --orange: #ff6a00;
+engage/video-stats/round12-manual-entry/manual-entry.css:11:  --radius: 16px;
+engage/video-stats/round12-manual-entry/manual-entry.css:12:  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+engage/video-stats/round12-manual-entry/index.html:18:    <h1>Game Center and Stats</h1>
+engage/video-stats/round12-manual-entry/index.html:27:      <div class="scoreboard" id="scoreboard" aria-label="Game score"></div>
+engage/video-stats/round12-manual-entry/index.html:46:      <h2 id="season-title">Season team totals</h2>
+engage/video-stats/round11-scorekeeper/index.html:12:  <header class="site-header">
+engage/video-stats/round11-scorekeeper/index.html:44:      <div class="score-columns" id="teams"></div>
+$ sha256sum the committed SYNTHETIC fixtures and overlays
+7ee3a8253751caaa9448da8930c6eb76660de32755f5245563d77609904a59f4  engage/video-stats/round11-scorekeeper/synthetic-game.json
+c1dc776e041fa66b5196c0bcfd07dd85fa04bd8f241ef033a27f1d4b7c3297ce  engage/video-stats/round11-autonomy/synthetic-sequence.json
+da5d35a0c9dd63f9b9942c9388fae89dfb96de5d536757ab8550d8a99a294a58  engage/video-stats/round12-manual-entry/synthetic-games.json
+15051817a5e61a690d8c149a4cff1712d1e518f412083f0cb36e093cb0e6b658  engage/video-stats/round13-build-verify/synthetic-manual-extension.json
+e2050fa06f315f82b3fad111a6fa88318466624f87f2ae58ec9d1849385e0c51  engage/video-stats/round13-build-verify/synthetic-scorekeeper-extension.json
+$ git rev-parse 03f6194:engage/video-stats/round11-accuracy/readiness-pack/intake-for-david.md
+b7c47ffef24fff687223720d427687d3ec25e1b7
+$ rg -n -F exact framing text in the source and the reissued intake
+engage/video-stats/round11-accuracy/readiness-pack/intake-for-david.md:22:  > the stats feed is a FIXED, elevated, wide view holding all ten players in frame for the full game, AND the framing includes the scorer's table reporting area so the referee's signals to the table (counted, waved off, foul number) are readable on the feed.
+engage/video-stats/round11-autonomy/framing-amendment.md:5:> the stats feed is a FIXED, elevated, wide view holding all ten players in frame for the full game, AND the framing includes the scorer's table reporting area so the referee's signals to the table (counted, waved off, foul number) are readable on the feed.
+$ git diff --exit-code a19bfb0 -- engage/video-stats/contracts.mjs engage/video-stats/review.mjs engage/video-stats/box-score.mjs
+Exit 0

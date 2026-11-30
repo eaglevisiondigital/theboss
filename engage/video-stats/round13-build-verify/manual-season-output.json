@@ -1,0 +1,874 @@
+{
+  "evidence": "SYNTHETIC",
+  "productDirection": "David-supplied product direction (f)",
+  "denied": [
+    {
+      "id": "player",
+      "grant": {
+        "organizationId": "demo-org",
+        "teamId": "demo-home",
+        "role": "player"
+      },
+      "readDenied": "FORBIDDEN_ROLE",
+      "writeDenied": "FORBIDDEN_ROLE"
+    },
+    {
+      "id": "parent",
+      "grant": {
+        "organizationId": "demo-org",
+        "teamId": "demo-home",
+        "role": "parent"
+      },
+      "readDenied": "FORBIDDEN_ROLE",
+      "writeDenied": "FORBIDDEN_ROLE"
+    },
+    {
+      "id": "opponentCoach",
+      "grant": {
+        "organizationId": "demo-org",
+        "teamId": "demo-away",
+        "role": "coach"
+      },
+      "readDenied": "FORBIDDEN_TEAM_SCOPE",
+      "writeDenied": "FORBIDDEN_TEAM_SCOPE"
+    },
+    {
+      "id": "opponentAdmin",
+      "grant": {
+        "organizationId": "demo-org",
+        "teamId": "demo-away",
+        "role": "administrator"
+      },
+      "readDenied": "FORBIDDEN_TEAM_SCOPE",
+      "writeDenied": "FORBIDDEN_TEAM_SCOPE"
+    },
+    {
+      "id": "otherOrgAdmin",
+      "grant": {
+        "organizationId": "other-org",
+        "teamId": "demo-home",
+        "role": "administrator"
+      },
+      "readDenied": "FORBIDDEN_TEAM_SCOPE",
+      "writeDenied": "FORBIDDEN_TEAM_SCOPE"
+    }
+  ],
+  "deniedCorrectionsLeftRevision": 1,
+  "submitted": [
+    {
+      "gameId": "synthetic-no-video-coach",
+      "provenance": "MANUAL ENTRY",
+      "ownerTeamId": "demo-home",
+      "score": [
+        9,
+        4
+      ],
+      "actorId": "coach",
+      "actorRole": "coach",
+      "roster": [
+        [
+          "home",
+          "11",
+          "h1"
+        ],
+        [
+          "home",
+          "27",
+          "h2"
+        ],
+        [
+          "away",
+          "11",
+          "a1"
+        ]
+      ]
+    },
+    {
+      "gameId": "synthetic-no-video-admin",
+      "provenance": "MANUAL ENTRY",
+      "ownerTeamId": "demo-home",
+      "score": [
+        9,
+        4
+      ],
+      "actorId": "admin",
+      "actorRole": "administrator",
+      "roster": [
+        [
+          "home",
+          "11",
+          "h1"
+        ],
+        [
+          "home",
+          "27",
+          "h2"
+        ],
+        [
+          "away",
+          "11",
+          "a1"
+        ]
+      ]
+    },
+    {
+      "gameId": "synthetic-no-video-parent",
+      "provenance": "MANUAL ENTRY",
+      "ownerTeamId": "parent-team",
+      "score": [
+        9,
+        4
+      ],
+      "actorId": "parentAdmin",
+      "actorRole": "administrator",
+      "roster": [
+        [
+          "home",
+          "11",
+          "h1"
+        ],
+        [
+          "home",
+          "27",
+          "h2"
+        ],
+        [
+          "away",
+          "11",
+          "a1"
+        ]
+      ]
+    }
+  ],
+  "corrected": {
+    "score": [
+      8,
+      4
+    ],
+    "history": [
+      {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "synthetic-no-video-coach",
+        "provenance": "MANUAL ENTRY",
+        "noVideo": {
+          "status": "NO_VIDEO",
+          "basis": "NO_RECORDING"
+        },
+        "binding": {
+          "gameRevision": 1,
+          "ownerTeamId": "demo-home",
+          "teams": [
+            [
+              "demo-home",
+              2
+            ],
+            [
+              "demo-away",
+              1
+            ]
+          ]
+        },
+        "entryId": "manual-1",
+        "type": "submit",
+        "commandId": "initial-synthetic-entry",
+        "actorId": "coach",
+        "actorRole": "coach",
+        "ownerTeamId": "demo-home",
+        "recordedAt": "2026-11-29T21:00:00.000Z",
+        "lines": [
+          {
+            "kind": "player",
+            "side": "home",
+            "teamId": "demo-home",
+            "playerId": "h1",
+            "jerseyNumber": "11",
+            "rosterRevision": 2,
+            "FGM": 3,
+            "FGA": 5,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 2,
+            "FTA": 2,
+            "points": 9,
+            "fouls": 1
+          },
+          {
+            "kind": "player",
+            "side": "home",
+            "teamId": "demo-home",
+            "playerId": "h2",
+            "jerseyNumber": "27",
+            "rosterRevision": 2,
+            "FGM": 0,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 0
+          },
+          {
+            "kind": "player",
+            "side": "away",
+            "teamId": "demo-away",
+            "playerId": "a1",
+            "jerseyNumber": "11",
+            "rosterRevision": 1,
+            "FGM": 2,
+            "FGA": 3,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 1,
+            "points": 4
+          }
+        ]
+      },
+      {
+        "schemaVersion": 1,
+        "organizationId": "demo-org",
+        "gameId": "synthetic-no-video-coach",
+        "provenance": "MANUAL ENTRY",
+        "noVideo": {
+          "status": "NO_VIDEO",
+          "basis": "NO_RECORDING"
+        },
+        "binding": {
+          "gameRevision": 1,
+          "ownerTeamId": "demo-home",
+          "teams": [
+            [
+              "demo-home",
+              2
+            ],
+            [
+              "demo-away",
+              1
+            ]
+          ]
+        },
+        "entryId": "manual-2",
+        "type": "correct",
+        "commandId": "synthetic-free-throw-correction",
+        "actorId": "admin",
+        "actorRole": "administrator",
+        "ownerTeamId": "demo-home",
+        "recordedAt": "2026-11-29T21:03:00.000Z",
+        "lines": [
+          {
+            "kind": "player",
+            "side": "home",
+            "teamId": "demo-home",
+            "playerId": "h1",
+            "jerseyNumber": "11",
+            "rosterRevision": 2,
+            "FGM": 3,
+            "FGA": 5,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 1,
+            "FTA": 2,
+            "points": 8,
+            "fouls": 1
+          }
+        ],
+        "correctsEntryId": "manual-1",
+        "reason": "One free throw was entered as made in error."
+      }
+    ]
+  },
+  "canonical": {
+    "gameId": "r2-full-synthetic-game",
+    "mediaDigest": "deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd",
+    "boxScoreSha256": "48a320db7cf0acdb4a6fb03b9845114b3bda6cc148dff7efd65bfd33a4e3a367",
+    "certifiedBy": "synthetic-reviewer",
+    "score": [
+      16,
+      4
+    ]
+  },
+  "keeper": {
+    "gameId": "demo-game",
+    "certifiedBy": "demo-scorekeeper",
+    "auditActions": [
+      "confirm",
+      "confirm",
+      "confirm",
+      "correct",
+      "confirm",
+      "add",
+      "confirm",
+      "exclude",
+      "certify"
+    ],
+    "score": [
+      4,
+      1
+    ]
+  },
+  "twoGames": {
+    "organizationId": "demo-org",
+    "seasonId": "synthetic-2026",
+    "provenance": [
+      "AI-confirmed",
+      "MANUAL ENTRY"
+    ],
+    "byGame": [
+      {
+        "gameId": "r2-full-synthetic-game",
+        "provenance": "AI-confirmed",
+        "revision": 28,
+        "runId": "r12-full-synthetic"
+      },
+      {
+        "gameId": "synthetic-no-video-coach",
+        "provenance": "MANUAL ENTRY",
+        "revision": 2,
+        "entryIds": [
+          "manual-1",
+          "manual-2"
+        ]
+      }
+    ],
+    "teams": [
+      {
+        "teamId": "demo-home",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 8,
+            "FGA": 8,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 16
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 3,
+            "FGA": 6,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 1,
+            "FTA": 2,
+            "points": 8,
+            "fouls": 1,
+            "foulLinesReported": 1,
+            "foulLinesTotal": 2
+          }
+        ],
+        "totals": {
+          "FGM": 11,
+          "FGA": 14,
+          "3PM": 1,
+          "3PA": 2,
+          "FTM": 1,
+          "FTA": 2,
+          "points": 24,
+          "fouls": 1
+        },
+        "provenance": [
+          "AI-confirmed",
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-away",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 0,
+            "FGA": 4,
+            "3PM": 0,
+            "3PA": 4,
+            "FTM": 4,
+            "FTA": 4,
+            "points": 4
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 2,
+            "FGA": 3,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 1,
+            "points": 4,
+            "foulLinesReported": 0,
+            "foulLinesTotal": 1
+          }
+        ],
+        "totals": {
+          "FGM": 2,
+          "FGA": 7,
+          "3PM": 0,
+          "3PA": 4,
+          "FTM": 4,
+          "FTA": 5,
+          "points": 8
+        },
+        "provenance": [
+          "AI-confirmed",
+          "MANUAL ENTRY"
+        ]
+      }
+    ],
+    "players": [
+      {
+        "teamId": "demo-away",
+        "playerId": "a1",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 0,
+            "FGA": 4,
+            "3PM": 0,
+            "3PA": 4,
+            "FTM": 4,
+            "FTA": 4,
+            "points": 4
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 2,
+            "FGA": 3,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 1,
+            "points": 4,
+            "entryId": "manual-1"
+          }
+        ],
+        "totals": {
+          "FGM": 2,
+          "FGA": 7,
+          "3PM": 0,
+          "3PA": 4,
+          "FTM": 4,
+          "FTA": 5,
+          "points": 8
+        },
+        "provenance": [
+          "AI-confirmed",
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-home",
+        "playerId": "h1",
+        "byGame": [
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 3,
+            "FGA": 5,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 1,
+            "FTA": 2,
+            "points": 8,
+            "fouls": 1,
+            "entryId": "manual-2"
+          }
+        ],
+        "totals": {
+          "FGM": 3,
+          "FGA": 5,
+          "3PM": 1,
+          "3PA": 2,
+          "FTM": 1,
+          "FTA": 2,
+          "points": 8,
+          "fouls": 1
+        },
+        "provenance": [
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-home",
+        "playerId": "h2",
+        "byGame": [
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 0,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 0,
+            "entryId": "manual-1"
+          }
+        ],
+        "totals": {
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 0
+        },
+        "provenance": [
+          "MANUAL ENTRY"
+        ]
+      }
+    ]
+  },
+  "threeGames": {
+    "organizationId": "demo-org",
+    "seasonId": "synthetic-2026",
+    "provenance": [
+      "AI-confirmed",
+      "scorekeeper-confirmed",
+      "MANUAL ENTRY"
+    ],
+    "byGame": [
+      {
+        "gameId": "r2-full-synthetic-game",
+        "provenance": "AI-confirmed",
+        "revision": 28,
+        "runId": "r12-full-synthetic"
+      },
+      {
+        "gameId": "demo-game",
+        "provenance": "scorekeeper-confirmed",
+        "revision": 10,
+        "runId": "demo-run"
+      },
+      {
+        "gameId": "synthetic-no-video-coach",
+        "provenance": "MANUAL ENTRY",
+        "revision": 2,
+        "entryIds": [
+          "manual-1",
+          "manual-2"
+        ]
+      }
+    ],
+    "teams": [
+      {
+        "teamId": "demo-home",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 8,
+            "FGA": 8,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 16
+          },
+          {
+            "gameId": "demo-game",
+            "provenance": "scorekeeper-confirmed",
+            "revision": 10,
+            "runId": "demo-run",
+            "FGM": 2,
+            "FGA": 2,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 4
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 3,
+            "FGA": 6,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 1,
+            "FTA": 2,
+            "points": 8,
+            "fouls": 1,
+            "foulLinesReported": 1,
+            "foulLinesTotal": 2
+          }
+        ],
+        "totals": {
+          "FGM": 13,
+          "FGA": 16,
+          "3PM": 1,
+          "3PA": 2,
+          "FTM": 1,
+          "FTA": 2,
+          "points": 28,
+          "fouls": 1
+        },
+        "provenance": [
+          "AI-confirmed",
+          "scorekeeper-confirmed",
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-away",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 0,
+            "FGA": 4,
+            "3PM": 0,
+            "3PA": 4,
+            "FTM": 4,
+            "FTA": 4,
+            "points": 4
+          },
+          {
+            "gameId": "demo-game",
+            "provenance": "scorekeeper-confirmed",
+            "revision": 10,
+            "runId": "demo-run",
+            "FGM": 0,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 1,
+            "FTM": 1,
+            "FTA": 1,
+            "points": 1
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 2,
+            "FGA": 3,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 1,
+            "points": 4,
+            "foulLinesReported": 0,
+            "foulLinesTotal": 1
+          }
+        ],
+        "totals": {
+          "FGM": 2,
+          "FGA": 8,
+          "3PM": 0,
+          "3PA": 5,
+          "FTM": 5,
+          "FTA": 6,
+          "points": 9
+        },
+        "provenance": [
+          "AI-confirmed",
+          "scorekeeper-confirmed",
+          "MANUAL ENTRY"
+        ]
+      }
+    ],
+    "players": [
+      {
+        "teamId": "demo-away",
+        "playerId": "a1",
+        "byGame": [
+          {
+            "gameId": "r2-full-synthetic-game",
+            "provenance": "AI-confirmed",
+            "revision": 28,
+            "runId": "r12-full-synthetic",
+            "FGM": 0,
+            "FGA": 4,
+            "3PM": 0,
+            "3PA": 4,
+            "FTM": 4,
+            "FTA": 4,
+            "points": 4
+          },
+          {
+            "gameId": "demo-game",
+            "provenance": "scorekeeper-confirmed",
+            "revision": 10,
+            "runId": "demo-run",
+            "FGM": 0,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 1,
+            "FTM": 1,
+            "FTA": 1,
+            "points": 1
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 2,
+            "FGA": 3,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 1,
+            "points": 4,
+            "entryId": "manual-1"
+          }
+        ],
+        "totals": {
+          "FGM": 2,
+          "FGA": 8,
+          "3PM": 0,
+          "3PA": 5,
+          "FTM": 5,
+          "FTA": 6,
+          "points": 9
+        },
+        "provenance": [
+          "AI-confirmed",
+          "scorekeeper-confirmed",
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-home",
+        "playerId": "h1",
+        "byGame": [
+          {
+            "gameId": "demo-game",
+            "provenance": "scorekeeper-confirmed",
+            "revision": 10,
+            "runId": "demo-run",
+            "FGM": 1,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 2
+          },
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 3,
+            "FGA": 5,
+            "3PM": 1,
+            "3PA": 2,
+            "FTM": 1,
+            "FTA": 2,
+            "points": 8,
+            "fouls": 1,
+            "entryId": "manual-2"
+          }
+        ],
+        "totals": {
+          "FGM": 4,
+          "FGA": 6,
+          "3PM": 1,
+          "3PA": 2,
+          "FTM": 1,
+          "FTA": 2,
+          "points": 10,
+          "fouls": 1
+        },
+        "provenance": [
+          "scorekeeper-confirmed",
+          "MANUAL ENTRY"
+        ]
+      },
+      {
+        "teamId": "demo-home",
+        "playerId": "h2",
+        "byGame": [
+          {
+            "gameId": "synthetic-no-video-coach",
+            "provenance": "MANUAL ENTRY",
+            "revision": 2,
+            "entryIds": [
+              "manual-1",
+              "manual-2"
+            ],
+            "FGM": 0,
+            "FGA": 1,
+            "3PM": 0,
+            "3PA": 0,
+            "FTM": 0,
+            "FTA": 0,
+            "points": 0,
+            "entryId": "manual-1"
+          }
+        ],
+        "totals": {
+          "FGM": 0,
+          "FGA": 1,
+          "3PM": 0,
+          "3PA": 0,
+          "FTM": 0,
+          "FTA": 0,
+          "points": 0
+        },
+        "provenance": [
+          "MANUAL ENTRY"
+        ]
+      }
+    ]
+  },
+  "duplicateOfficialGame": "MULTIPLE_OFFICIAL_RESULTS_FOR_GAME"
+}
