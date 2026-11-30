@@ -1,0 +1,20 @@
+.scorekeeper { display: grid; gap: 1rem; }
+.scorekeeper .rule { margin: 0; }
+.scorekeeper .panel { display: grid; gap: .75rem; }
+.scorekeeper #status:empty, .scorekeeper #setup-summary:empty { display: none; }
+.scorekeeper #status { color: var(--accent-text); }
+.score-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .75rem; }
+.team h3 { margin: 0; font-size: 1.35rem; }
+.team .game-score { font-size: 1.65rem; }
+.jersey { display: flex; align-items: center; gap: .4rem; font-size: .8rem; }
+.jersey [data-field="swatch"] { width: 1rem; height: 1rem; border: 1px solid var(--muted); border-radius: 50%; }
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.amend { border-top: 1px solid var(--border); padding-top: .75rem; }
+.amend .fields { margin: .5rem 0; }
+.correction-actions { margin: 0; align-self: end; }
+#differences { display: grid; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+#differences li { background: var(--panel-raised); border: 1px solid var(--border); padding: .65rem; border-radius: 9px; }
+#differences .event-status { display: inline-block; margin-inline-end: .5rem; }
+@media (max-width: 42rem) {
+  .score-columns { grid-template-columns: minmax(0, 1fr); }
+}

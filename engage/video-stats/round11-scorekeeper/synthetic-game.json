@@ -1,0 +1,56 @@
+{
+  "classification": "SYNTHETIC",
+  "teamNames": {
+    "cedars": "Cedar Owls",
+    "creek": "Creek Foxes"
+  },
+  "game": {
+    "schemaVersion": 1,
+    "organizationId": "synthetic-scorekeeper-org",
+    "gameId": "synthetic-scorekeeper-game",
+    "gameRevision": 1,
+    "sport": "basketball",
+    "divisionId": "synthetic-varsity",
+    "rulesetVersion": "synthetic-basketball-v1",
+    "homeTeamId": "cedars",
+    "awayTeamId": "creek",
+    "rosters": {
+      "home": { "revision": 1, "players": [
+        { "playerId": "cedars-11", "name": "Casey", "jerseyNumber": "11" },
+        { "playerId": "cedars-24", "name": "Avery", "jerseyNumber": "24" },
+        { "playerId": "cedars-22a", "name": "Drew", "jerseyNumber": "22" },
+        { "playerId": "cedars-22b", "name": "Dani", "jerseyNumber": "22" }
+      ] },
+      "away": { "revision": 1, "players": [
+        { "playerId": "creek-11", "name": "Riley", "jerseyNumber": "11" },
+        { "playerId": "creek-08", "name": "Sam", "jerseyNumber": "08" }
+      ] }
+    },
+    "statsSourceId": "synthetic-stats",
+    "sources": [
+      { "sourceId": "synthetic-stats", "ownerTeamId": "cedars", "purpose": "stats",
+        "kind": "uploaded_file", "provider": "synthetic", "locatorRef": "synthetic_stats",
+        "qualifiedFixedView": true, "segment": { "startMs": 0, "endMs": 24000 } },
+      { "sourceId": "synthetic-watch", "ownerTeamId": "cedars", "purpose": "watch",
+        "kind": "external_playback", "provider": "synthetic", "locatorRef": "synthetic_watch" }
+    ]
+  },
+  "actions": [
+    { "type": "setup", "home": { "teamId": "cedars", "color": "#196BBC" },
+      "guest": { "teamId": "creek", "color": "#E8442E" } },
+    { "type": "score", "mediaMs": 2000, "teamId": "cedars", "value": 1 },
+    { "type": "correction", "mediaMs": 2250, "targetEventId": "sk-2", "direction": "add", "value": 2 },
+    { "type": "correction", "mediaMs": 2400, "targetEventId": "sk-2", "direction": "take-away", "value": 1 },
+    { "type": "confirm-shooter", "mediaMs": 2600, "targetEventId": "sk-2", "jerseyNumber": "11" },
+    { "type": "score", "mediaMs": 5500, "teamId": "creek", "value": 3, "jerseyNumber": "11" },
+    { "type": "score", "mediaMs": 8500, "teamId": "cedars", "value": 2, "jerseyNumber": "24" },
+    { "type": "score", "mediaMs": 11000, "teamId": "creek", "value": 1 },
+    { "type": "foul", "mediaMs": 20000, "teamId": "creek", "jerseyNumber": "08" }
+  ],
+  "draftEvents": [
+    { "eventId": "ai-match", "mediaMs": 2150, "side": "home", "playerId": "cedars-11", "value": 2, "outcome": "COUNTED" },
+    { "eventId": "ai-value", "mediaMs": 5400, "side": "away", "playerId": "creek-11", "value": 2, "outcome": "COUNTED" },
+    { "eventId": "ai-shooter", "mediaMs": 8500, "side": "home", "playerId": "cedars-11", "value": 2, "outcome": "COUNTED" },
+    { "eventId": "ai-missing-score", "mediaMs": 14500, "side": "home", "playerId": "cedars-11", "value": 1, "outcome": "COUNTED" }
+  ]
+}
