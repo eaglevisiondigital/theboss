@@ -1,0 +1,60 @@
+$ git ls-remote origin refs/heads/codex/engage-ai-stats-r4-*
+4821675f2ae790d37f8b9529b69bd5310990885f	refs/heads/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c	refs/heads/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d	refs/heads/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff	refs/heads/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c	refs/heads/codex/engage-ai-stats-r4-verification
+
+$ git for-each-ref --format="%(objectname) %(refname:short)" refs/remotes/origin/codex/engage-ai-stats-r4-*
+4821675f2ae790d37f8b9529b69bd5310990885f origin/codex/engage-ai-stats-r4-e2e
+4e03c62381a08a5de99597dd9222af8b452a9e0c origin/codex/engage-ai-stats-r4-gaps
+dff91ef1ff37ade7d459e435a9a7470f2e57cb0d origin/codex/engage-ai-stats-r4-readiness
+50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff origin/codex/engage-ai-stats-r4-remediation
+da777a81fc9e7f222707cc35e597dbc14e2cbc3c origin/codex/engage-ai-stats-r4-verification
+
+$ git ls-tree -r --name-only 4821675f2ae790d37f8b9529b69bd5310990885f -- engage/video-stats | rg -i '(screenshots?|captures?|\.(png|jpe?g|webp|gif|bmp|tiff?|svg|zip|tar|tgz|gz|7z|pdf|html?)$)'
+engage/video-stats/review-preview/index.html
+listed candidates for origin/codex/engage-ai-stats-r4-e2e
+
+$ git ls-tree -r --name-only 4e03c62381a08a5de99597dd9222af8b452a9e0c -- engage/video-stats | rg -i '(screenshots?|captures?|\.(png|jpe?g|webp|gif|bmp|tiff?|svg|zip|tar|tgz|gz|7z|pdf|html?)$)'
+engage/video-stats/review-preview/index.html
+listed candidates for origin/codex/engage-ai-stats-r4-gaps
+
+$ git ls-tree -r --name-only dff91ef1ff37ade7d459e435a9a7470f2e57cb0d -- engage/video-stats | rg -i '(screenshots?|captures?|\.(png|jpe?g|webp|gif|bmp|tiff?|svg|zip|tar|tgz|gz|7z|pdf|html?)$)'
+engage/video-stats/review-preview/index.html
+listed candidates for origin/codex/engage-ai-stats-r4-readiness
+
+$ git ls-tree -r --name-only 50c19f9bdf68b6eb4c40483f9ad6a2c72692bbff -- engage/video-stats | rg -i '(screenshots?|captures?|\.(png|jpe?g|webp|gif|bmp|tiff?|svg|zip|tar|tgz|gz|7z|pdf|html?)$)'
+engage/video-stats/review-preview/index.html
+listed candidates for origin/codex/engage-ai-stats-r4-remediation
+
+$ git ls-tree -r --name-only da777a81fc9e7f222707cc35e597dbc14e2cbc3c -- engage/video-stats | rg -i '(screenshots?|captures?|\.(png|jpe?g|webp|gif|bmp|tiff?|svg|zip|tar|tgz|gz|7z|pdf|html?)$)'
+engage/video-stats/review-preview/index.html
+listed candidates for origin/codex/engage-ai-stats-r4-verification
+
+$ git log --all --full-history --format="%h %s" -- engage/video-stats/:(glob)**/*.png and equivalent image/archive extensions
+e50f5b8 Replace the unavailable Review screenshot acceptance baseline
+8b232a3 Record Round 9 Shots acceptance and regression evidence
+5f21a5d Record Round 9 Shots acceptance and regression evidence
+28fed35 Replace the unavailable Review screenshot acceptance baseline
+c310013 Classify Boss Stats overlap continuity and Review acceptance evidence
+3cb0cd5 Re-prove Round 8 Boss Stats Shots zero-assignment path
+9101f38 Re-prove Round 8 Boss Stats Shots zero-assignment path
+115d169 Record Boss Stats Round 6 Review conformance evidence
+7973aab Record Round 6 Boss Stats Shots acceptance and remaining boundaries
+6d06416 Record Round 6 Boss Stats Shots acceptance and remaining boundaries
+ac40467 Record Boss Stats Round 6 Review conformance evidence
+21c34cd Record Round 5 Boss Stats Shots acceptance and remaining boundaries
+c764e33 Record Boss Stats connected review acceptance evidence
+
+$ git grep -niE "screenshot|browser|inspect|capture" 50c19f9 4821675 -- original Round 4 Review and run records
+50c19f9:engage/video-stats/round4-remediation/README.md:5:Round 3's authoritative remediation record at `bc67b26882513d08fefffc3ad7c265b738f02c4d` reports one open Shots work item and one open Review work item. Its 7/7 and 9/9 counts are passing test counts. Its table records the other dispositions as closed or, for the media readiness guard, implemented with browser verification outstanding at that point. The Round 3 browser run exercised the local review flow. R4-1's baseline cross-check against `d47586b0443406fd74eeb4b8e86c7b54636c1996` identified the same remaining component deviations and distinguished the trusted caller media-path boundary from the integrated upload provenance check. The R2-1 counts of 10 and 8 are the verification inventory. The tests on this branch measure its changed behavior and retain the original coverage.
+50c19f9:engage/video-stats/round4-remediation/README.md:11:| Shots — continuous fixed-view player tracks, jersey reads and release-to-track observations. The architecture's roster identity ruling and `contracts.mjs` `validateEvent` keep player identity nullable and restrict any populated ID to the event side's roster. | `8fc4867f3af34189e25822c2e2e2cda7a870f9d3` passed the supplied-observation track and reacquisition proof. No automatic player detector, jersey reader or release association supplied those observations from decoded footage. | **Partial** at `2171d655df475a3b9bfaf8edfad13b507e0b5d35`. The opt-in calibrated path uses uniform-color connected components, two agreeing exact visible jersey masks, one-to-one spatial track links, and unique proximity at the start of a validated ball arc. A short occlusion can carry verified identity on an unambiguous track. Conflicts reset identity. The existing roster check keeps duplicate jerseys, missing reads and unsupported IDs unresolved. The encoded test recovered `a1` at 5,000 ms with confidence 0.65 and returned null at the other three shot times. The same clip without added jerseys returned four null identities at zero confidence. Optical proof used a separate synthetic clip with a rendered jersey. The archived comparison material contains no jersey pixels. The footage observer requires supplied camera and uniform calibration, has no general player detector or perspective-robust jersey reader, and proximity has no validated release accuracy on real footage. Real-capture robustness remains open to Lane 9. |
+4821675:engage/video-stats/r4-e2e/README.md:26:node "$R4_E2E_CONFIG/review-browser.mjs" http://127.0.0.1:8768 "$PWD" .r4-e2e
+4821675:engage/video-stats/r4-e2e/records/run-record.md:68:and browser output. The final integrated suite at that SHA passed
+4821675:engage/video-stats/r4-e2e/records/run-record.md:72:metadata, browser playback and decoder access. [YouTube remainder](youtube.md)
+4821675:engage/video-stats/round4-remediation/README.md:5:Round 3's authoritative remediation record at `bc67b26882513d08fefffc3ad7c265b738f02c4d` reports one open Shots work item and one open Review work item. Its 7/7 and 9/9 counts are passing test counts. Its table records the other dispositions as closed or, for the media readiness guard, implemented with browser verification outstanding at that point. The Round 3 browser run exercised the local review flow. R4-1's baseline cross-check against `d47586b0443406fd74eeb4b8e86c7b54636c1996` identified the same remaining component deviations and distinguished the trusted caller media-path boundary from the integrated upload provenance check. The R2-1 counts of 10 and 8 are the verification inventory. The tests on this branch measure its changed behavior and retain the original coverage.
+4821675:engage/video-stats/round4-remediation/README.md:11:| Shots — continuous fixed-view player tracks, jersey reads and release-to-track observations. The architecture's roster identity ruling and `contracts.mjs` `validateEvent` keep player identity nullable and restrict any populated ID to the event side's roster. | `8fc4867f3af34189e25822c2e2e2cda7a870f9d3` passed the supplied-observation track and reacquisition proof. No automatic player detector, jersey reader or release association supplied those observations from decoded footage. | **Partial** at `2171d655df475a3b9bfaf8edfad13b507e0b5d35`. The opt-in calibrated path uses uniform-color connected components, two agreeing exact visible jersey masks, one-to-one spatial track links, and unique proximity at the start of a validated ball arc. A short occlusion can carry verified identity on an unambiguous track. Conflicts reset identity. The existing roster check keeps duplicate jerseys, missing reads and unsupported IDs unresolved. The encoded test recovered `a1` at 5,000 ms with confidence 0.65 and returned null at the other three shot times. The same clip without added jerseys returned four null identities at zero confidence. Optical proof used a separate synthetic clip with a rendered jersey. The archived comparison material contains no jersey pixels. The footage observer requires supplied camera and uniform calibration, has no general player detector or perspective-robust jersey reader, and proximity has no validated release accuracy on real footage. Real-capture robustness remains open to Lane 9. |
+
+$ git log -1 --format="%h %s" --all -- {R13-2,R13-5,R14-1} Review records
+3c09225 Establish Boss Stats Round 13 evidence for Round 14 [skip ci] [skip netlify]

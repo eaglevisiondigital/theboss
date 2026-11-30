@@ -12,6 +12,13 @@ event. For a served run and video, use the same-origin query parameters
 `?run=/path/run.json&media=/path/game.webm`. An attached YouTube stats source
 uses its video ID and requires embeddable video.
 
+An autonomy post-game run may also include the `autonomy` sidecar from
+`processAutonomyPostGame`. Review uses the sidecar's `reviewEvents` as the
+draft and displays the AI judgment alongside the pending model event. A
+made basket that the AI marks as waved off stays pending at zero draft
+points for a human decision. For the local authenticated host, pair that
+run with `autonomy.draftBoxScore`.
+
 Select an event to seek to its timestamp. Save corrections before confirming.
 Deleting an event excludes it from scoring and retains its audit record.
 Certification requires a full-segment review, complete confirmed attribution,

@@ -5,6 +5,7 @@ import { createServer } from 'node:http'
 import { dirname, extname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { readAutonomyReviewPage } from './autonomy-review.mjs'
 import { envelope, requireCondition, validateGame } from './contracts.mjs'
 import { createReviewService } from './review.mjs'
 
@@ -12,7 +13,7 @@ const assets = new Map([
   ['/engage/video-stats/review-preview/', ['review-preview/index.html', 'text/html']],
   ['/engage/video-stats/review-preview/review.css', ['review-preview/review.css', 'text/css']],
   ...['review-preview/review-screen', 'review-preview/connected-review', 'box-score', 'contracts',
-    'fixture', 'review', 'stats-source', 'synthetic', 'imported-events']
+    'fixture', 'review', 'stats-source', 'synthetic', 'imported-events', 'autonomy-review']
     .map(name => ['/engage/video-stats/' + name + '.mjs', [name + '.mjs', 'text/javascript']]),
 ])
 const entry = '/engage/video-stats/review-preview/'
@@ -53,8 +54,10 @@ async function readCommand(request) {
 }
 
 export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, principals }) {
-  const { game, runId, expectedFinalScore, anchors, draftEvents } = run
-  requireCondition(Array.isArray(anchors) && Array.isArray(draftEvents))
+  const { game, runId, expectedFinalScore, anchors, autonomy } = run
+  const draftEvents = autonomy ? autonomy.reviewEvents : run.draftEvents
+  requireCondition(Array.isArray(anchors) && Array.isArray(draftEvents) &&
+    (!autonomy || Array.isArray(autonomy.events)))
   const source = validateGame(game)
   const scope = envelope(game)
   const owner = { ...scope, teamId: source.ownerTeamId }
@@ -94,7 +97,8 @@ export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, pri
     const events = []
     let after = null
     do {
-      const page = service.readEventPage(actor, scope, runId, { after, limit: 100 })
+      const page = readAutonomyReviewPage({ review: service, actor, scope, runId, draft: autonomy,
+        page: { after, limit: 100 } })
       events.push(...page.events)
       after = page.next
     } while (after)
