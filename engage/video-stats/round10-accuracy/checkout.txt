@@ -1,0 +1,61 @@
++ git -C /workspace/work/r10-5 status --short --branch
+## codex/engage-ai-stats-r10-accuracy
++ git -C /workspace/work/r10-5 rev-parse HEAD
+ffe90c4883f09200b67b20bb373fdb28eaaaa039
++ git -C /workspace/work/r10-5 remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git -C /workspace/work/r10-5 ls-remote --heads origin refs/heads/codex/engage-ai-stats-r2-integration refs/heads/codex/engage-ai-stats-r5-e2e refs/heads/codex/engage-ai-stats-r9-accuracy refs/heads/codex/engage-ai-stats-r10-autopsy refs/heads/codex/engage-ai-stats-r10-s2 refs/heads/codex/engage-ai-stats-r10-netlify refs/heads/codex/engage-ai-stats-r10-acceptance
+ffe90c4883f09200b67b20bb373fdb28eaaaa039	refs/heads/codex/engage-ai-stats-r10-acceptance
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19	refs/heads/codex/engage-ai-stats-r10-autopsy
+17263bafa0c983d9fdaadf9df953d435529d83b9	refs/heads/codex/engage-ai-stats-r10-netlify
+ec17fb944beedd20ed399d8718e03ee01ba6561f	refs/heads/codex/engage-ai-stats-r10-s2
+801ba28d769585baf8fa7e861cad9b3d9b1cbc58	refs/heads/codex/engage-ai-stats-r2-integration
+aee5b772bdb780616edf9667f46665ae9377a134	refs/heads/codex/engage-ai-stats-r5-e2e
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3	refs/heads/codex/engage-ai-stats-r9-accuracy
++ git -C /workspace/work/r10-5 log '--format=%H %s' 7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3..HEAD
+ffe90c4883f09200b67b20bb373fdb28eaaaa039 Record Round 10 Boss Stats acceptance verification [skip netlify]
+ea1b7815bbf7d6c55062ea4237791fe207bea620 Record Round 10 Boss Stats historical Review evidence [skip netlify]
+f8d1d5ea63f912022a3379152212b7443b9aa18d Record Round 10 S2 artifact request [skip netlify]
+6509cadbedc2f553cf26eb5b0cb6ce34c45a6d19 Establish Round 10 Boss Stats historical evidence and classifications [skip netlify]
++ git -C /workspace/work/r10-5 diff --name-status 7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3 HEAD
+A	engage/video-stats/round10-acceptance/README.md
+A	engage/video-stats/round10-acceptance/canonical.txt
+A	engage/video-stats/round10-acceptance/checkout.txt
+A	engage/video-stats/round10-acceptance/closing.txt
+A	engage/video-stats/round10-acceptance/host-local.txt
+A	engage/video-stats/round10-acceptance/input-hash.txt
+A	engage/video-stats/round10-acceptance/integration.txt
+A	engage/video-stats/round10-acceptance/jersey.txt
+A	engage/video-stats/round10-acceptance/review-browser.txt
+A	engage/video-stats/round10-acceptance/review.txt
+A	engage/video-stats/round10-acceptance/s1b.txt
+A	engage/video-stats/round10-acceptance/s1c.txt
+A	engage/video-stats/round10-acceptance/shots-browser.txt
+A	engage/video-stats/round10-acceptance/shots.txt
+A	engage/video-stats/round10-autopsy/README.md
+A	engage/video-stats/round10-autopsy/archive.txt
+A	engage/video-stats/round10-autopsy/rederive.txt
+A	engage/video-stats/round10-autopsy/task-access.txt
+A	engage/video-stats/round10-netlify/README.md
+A	engage/video-stats/round10-netlify/archive.txt
+A	engage/video-stats/round10-netlify/browser.txt
+A	engage/video-stats/round10-netlify/loopback.txt
+A	engage/video-stats/round10-netlify/review-tests.txt
+A	engage/video-stats/round10-netlify/task-access.txt
+A	engage/video-stats/round10-s2/README.md
++ git -C /workspace/work/r10-5 show 62025f22e525fb5a5c54ed9f45bf5beef36dc509:engage/video-stats/round9-e2e/pipeline-head.txt
++ head -2
+https://github.com/eaglevisiondigital/theboss.git
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3
++ git -C /workspace/work/r10-5 diff --name-status b55bb59bf41596ba9d1fcd74e4f71128ca42a16a 7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3
+A	engage/video-stats/round9-accuracy/README.md
+A	engage/video-stats/round9-accuracy/checkout.txt
+A	engage/video-stats/round9-accuracy/grading.txt
+A	engage/video-stats/round9-accuracy/periods.txt
+A	engage/video-stats/round9-accuracy/readiness.md
+A	engage/video-stats/round9-accuracy/replay.txt
+A	engage/video-stats/round9-accuracy/run.sh
+A	engage/video-stats/round9-accuracy/synthetic-authored-grade.json
+A	engage/video-stats/round9-accuracy/synthetic-grade.json
+A	engage/video-stats/round9-accuracy/synthetic-scheduled-grade.json
+A	engage/video-stats/round9-accuracy/tests.txt

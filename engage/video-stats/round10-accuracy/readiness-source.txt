@@ -1,0 +1,107 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git ls-remote --heads origin refs/heads/codex/engage-ai-stats-r6-readiness refs/heads/codex/engage-ai-stats-r8-accuracy refs/heads/codex/engage-ai-stats-r9-accuracy
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a	refs/heads/codex/engage-ai-stats-r6-readiness
+4c6b993bd4192ccd524693b130beae219de3e0d8	refs/heads/codex/engage-ai-stats-r8-accuracy
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3	refs/heads/codex/engage-ai-stats-r9-accuracy
++ git rev-parse aec8d64a 4c6b993b 7e3cf9b
+aec8d64a1e8d0775b54094e0b4d671a3f03aae1a
+4c6b993bd4192ccd524693b130beae219de3e0d8
+7e3cf9b186a2c9bb94892d0d3bf2bf7a613799d3
++ git ls-tree -r aec8d64a -- engage/video-stats/r6-readiness
+100644 blob 95002ab0a27e320635c19b21158ddb541fad18f7	engage/video-stats/r6-readiness/README.md
+100644 blob 60d68ac3f7dd7814a2f5218e6d56715ecff72c19	engage/video-stats/r6-readiness/build-grade-input.mjs
+100644 blob ed61293ab9d16442e392ca3bdf63e382f42282e5	engage/video-stats/r6-readiness/dry-run.md
+100644 blob d9b57c5ec9e792e33817ca066902f35eac6e72bf	engage/video-stats/r6-readiness/dry-run.sh
+100644 blob 170826bade18f082df2a305b6f387debf4c331d4	engage/video-stats/r6-readiness/grading-runbook.md
+100644 blob cb42af5c2d826532476189bdf923bccc2f3a2635	engage/video-stats/r6-readiness/intake-for-david.md
+100644 blob 6a99b9b056c53bedcd7daf99907eebd84e4f8247	engage/video-stats/r6-readiness/prepare-draft.mjs
+100644 blob d64c2ed292135917470ed4c76a1d886365df181e	engage/video-stats/r6-readiness/records/certified-event-time-book.json
+100644 blob 114f4d9bdf0006cfbd8bbdc6eba299f95b4183fd	engage/video-stats/r6-readiness/records/console.txt
+100644 blob 3f1c22fb3949e9e7fe3959f5edac76bd2cb1fd6a	engage/video-stats/r6-readiness/records/event-time-grade.json
+100644 blob 8b02065824823ed983e994377b52f9ec243633d3	engage/video-stats/r6-readiness/records/schedule-matched-grade.json
++ git show 7e3cf9b:engage/video-stats/round9-accuracy/readiness.md
+# Round 9 Calvary readiness confirmation
+
+Boss Stats is a basketball post-game development preview inside Boss Engage.
+
+Round 8 established the pack at `4c6b993bd4192ccd524693b130beae219de3e0d8`. The Round 9 review read the files below directly from the verified `codex/engage-ai-stats-r6-readiness` head `aec8d64a1e8d0775b54094e0b4d671a3f03aae1a`. The committed blobs match the Round 8 source receipt. [Round 8 establishment](https://github.com/eaglevisiondigital/theboss/blob/4c6b993bd4192ccd524693b130beae219de3e0d8/engage/video-stats/round8-accuracy/readiness.md)
+
+| Pack part | State | Verified content |
+| --- | --- | --- |
+| Intake spec | **PRESENT AND COMMITTED** | `cb42af5c2d826532476189bdf923bccc2f3a2635`. Fixed elevated wide full-game footage with visible scoreboard, source offsets and gaps. Accepts MP4, WebM, MOV or a completed connected-channel YouTube recording with authorized media access. Calls for an independent timestamped attempt ledger, score anchors, team/player/team-only subtotals, and a timed review by an owning-team scorekeeper. [Intake](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/intake-for-david.md) |
+| Grading runbook | **PRESENT AND COMMITTED** | `170826bade18f082df2a305b6f387debf4c331d4`. Pins the pipeline, preserves the draft and reference, exports certified review and timing, runs the real grading commands, and measures attempts, makes, score sync, attribution, exact row and period reconciliation, and median active review. All four pilot thresholds are specified. [Runbook](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/grading-runbook.md) |
+| Dry run | **PRESENT AND COMMITTED** | `ed61293ab9d16442e392ca3bdf63e382f42282e5`. Pins its pipeline, renderer, fixture hash and browser replay, links the commands and raw outputs, and labels both timing-cadence comparisons SYNTHETIC-VS-SYNTHETIC. [Dry run](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/dry-run.md) |
+| Pack index | **PRESENT AND COMMITTED** | `95002ab0a27e320635c19b21158ddb541fad18f7`. Links intake, grading runbook, dry run and preceding evidence index, states pack closure, and identifies the real-evidence gate. [Index](https://github.com/eaglevisiondigital/theboss/blob/aec8d64a1e8d0775b54094e0b4d671a3f03aae1a/engage/video-stats/r6-readiness/README.md) |
+
+The pack is final and ready for David to carry personally to Calvary alongside the tester offer. Real accuracy proof remains at 0/7 real checks and awaits David's Calvary film, an independent stat book, and a timed human review. All three remain outstanding.
+
+The integrated Round 9 application diff is confined to optical track reassociation in `calibrated-players.mjs`. The intake formats, operator inputs, grading commands, graded categories and review timing procedure remain the same. All four parts retain their final status, and the dry run continues to document the pinned Round 6 comparison. [Round 9 checkout and source diff](checkout.txt)
++ git show aec8d64a:engage/video-stats/r6-readiness/README.md
+# Boss Stats Round 6 Calvary readiness pack
+
+Boss Stats is a basketball post-game development preview inside Boss Engage.
+
+| Part | Round 5 state at `aee5b772` | Round 6 record |
+| --- | --- | --- |
+| Intake | Committed as `readiness/intake-for-david.md`. Covered capture and the independent book. The runbook held the timing instructions. | [Intake spec for David](intake-for-david.md) |
+| Grading runbook | Committed as `readiness/README.md` with operator input, original-draft, certification, timing, and grading steps. | [Grading runbook](grading-runbook.md) |
+| Grading dry run | Committed as `readiness/dry-run.md` with certified-derived and fixture-scheduled reference anchors, alongside the closing run records. | [Completed SYNTHETIC-VS-SYNTHETIC dry run](dry-run.md). |
+
+The Round 5 closing record specified pipeline head
+`55727aba184a2da2c428c218579ed5e8f6051aa3`. It held all three parts in
+committed form. The Round 5 index cited the Round 4 readiness archive, then
+linked the Round 5 runbook, intake and dry run directly from the Round 5 tree.
+The outstanding evidence for real proof was the Calvary input and independent
+stat book. The finish record also named a timed human review, now included
+in the intake spec and the real evidence gate.
+
+[Round 5 evidence index](https://github.com/eaglevisiondigital/theboss/tree/aee5b772bdb780616edf9667f46665ae9377a134/engage/video-stats/r5-e2e)
+
+## Closing state
+
+The pack is complete and ready for David to carry. Real accuracy proof
+waits on David's Calvary film, independent human stat book, and timed
+human review. The dry run verifies the grading path with synthetic
+material. The remaining Round 6 handoffs can proceed independently of the
+Calvary inputs.
++ git grep -n -E '95%|exact after review|300,000|5 minutes' aec8d64a -- engage/video-stats/r6-readiness/README.md
++ rg_status=1
++ printf 'Pack index search exit status %s\n' 1
+Pack index search exit status 1
++ git grep -ni -E '95%|exact agreement after review|300,000|5 minutes' aec8d64a -- engage/video-stats/r6-readiness/grading-runbook.md
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:212:| Draft shot-attempt precision and recall | `.reference.attempts` matched count, false positives/negatives, precision and recall | Both precision and recall at least 95% |
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:213:| Draft shooter attribution | `.reference.shooterAttribution` identifiable matched count, correct count, accuracy | At least 95% correct on identifiable matched attempts. A missed identity on an identifiable matched attempt counts as incorrect. |
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:214:| Exact agreement after review | `.reference.exactAfterReview` and its row differences | Pass if every certified v1 box-score row agrees exactly with the independent book. Report period totals and any discrepancies alongside the row verdict. |
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:215:| Median active human review | Per-game `activeReviewMs` and the median over the real pilot cohort | At or below 300,000 ms (5 minutes). State the cohort size. |
++ git grep -ni -E 'fixed, elevated, wide|auto-tracking|family watch|authorized access|timecodes|every.*shot attempt|before the reviewer opens|active interval|confirming|official box score' aec8d64a -- engage/video-stats/r6-readiness/intake-for-david.md
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:14:- Supply one continuous **fixed, elevated, wide** stats-feed recording for the
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:16:  play. Keep the camera stationary without pan, tilt, zoom, or auto-tracking.
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:25:  channel, along with authorized access to the same video bytes for analysis
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:26:  and a playable link for review. The separate family watch stream has its
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:33:  timecodes. Record absolute video time from the start of the file, period,
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:36:  for **every** shot attempt, including free throws and misses. Identify the
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:55:  independent stat book before the reviewer opens the draft. Keep the book
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:59:  Record the start and stop of each active interval and the total in
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:60:  milliseconds. Include film watching, confirming, correcting, adding,
+aec8d64a:engage/video-stats/r6-readiness/intake-for-david.md:62:- Keep the reviewer action audit, the official box score, and the review
++ git grep -ni -E 'freeze its content|finish the entire media|exclude false rows|include.*watch|interval log|active_human_review|median' aec8d64a -- engage/video-stats/r6-readiness/grading-runbook.md
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:75:sampling times. Freeze its content before opening the model draft or review
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:117:Finish the entire media segment, correct values and attribution where the
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:118:film supports them, exclude false rows, add misses or makes the draft omitted, and confirm
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:144:below. Record the interval log used to obtain that total with the case.
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:149:  '{activeReviewMs: $ms, timingBasis: "active_human_review", commands: $commands[0]}' \
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:159:`active_human_review` after measuring the operator's active intervals.
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:215:| Median active human review | Per-game `activeReviewMs` and the median over the real pilot cohort | At or below 300,000 ms (5 minutes). State the cohort size. |
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:219:cohort median, pass the paths to all measured real-game `accuracy.json`
+aec8d64a:engage/video-stats/r6-readiness/grading-runbook.md:227:         | {games: $n, medianActiveReviewMs: $ms, pass: ($ms <= 300000)}
++ git grep -n -E 'SYNTHETIC-VS-SYNTHETIC|sha256|deaa89c0|activeReviewMs' aec8d64a -- engage/video-stats/r6-readiness/dry-run.md
+aec8d64a:engage/video-stats/r6-readiness/dry-run.md:14:check passed at `deaa89c0a14e425e2294e6ee00ab53344f05bc3cad2bb2804399adc253f00cdd`.
+aec8d64a:engage/video-stats/r6-readiness/dry-run.md:20:{"evidence":"SYNTHETIC","actions":{"correct":8,"confirm":16,"exclude":1,"add":1,"certify":1},"fullPlaybackMs":48000,"activeReviewMs":51396,"officialScore":{"home":16,"away":4}}
+aec8d64a:engage/video-stats/r6-readiness/dry-run.md:29:[Certified-derived SYNTHETIC-VS-SYNTHETIC event-time book](records/certified-event-time-book.json)
+aec8d64a:engage/video-stats/r6-readiness/dry-run.md:46:| Measure | SYNTHETIC-VS-SYNTHETIC certified event-time anchors | SYNTHETIC-VS-SYNTHETIC schedule-matched anchors |
+aec8d64a:engage/video-stats/r6-readiness/dry-run.md:61:[SYNTHETIC-VS-SYNTHETIC event-time grade](records/event-time-grade.json) · [SYNTHETIC-VS-SYNTHETIC schedule-matched grade](records/schedule-matched-grade.json)
++ git grep -ni -E '95%|exact( agreement)? after review|300,000|5 minutes' aec8d64a -- engage/video-stats/r6-readiness/README.md
++ index_search_status=1
++ printf 'Pack index pass-line search exit status %s\n' 1
+Pack index pass-line search exit status 1
