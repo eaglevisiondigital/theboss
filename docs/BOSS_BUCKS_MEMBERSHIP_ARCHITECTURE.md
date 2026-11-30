@@ -8,8 +8,9 @@ Phase 7E source checkpoint: `8760547f4e69e5c097640030090f1d92e87ac237`.
 Status: Phase 7E COMPLETE within the approved unavailable-provider boundary.
 
 Boss Bucks Wallet is earned, organization-restricted fundraising value. Boss Bucks
-Discounts is consumer product access. Neither grants the other, organization/team
-access, guardian authority, finance authority or future merchant administration.
+Discounts (subject to David's pre-launch naming review) grants consumer product
+access. Neither grants the other, organization/team access, guardian authority,
+finance authority or future merchant administration.
 The existing `boss_bucks` module owns finite `discount_membership`,
 `membership_trials`, `physical_cards`, `membership_sales` and `membership_upgrades`
 features. Existing wallet/payment features stay independent and fail closed.

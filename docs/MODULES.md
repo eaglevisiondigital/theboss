@@ -282,7 +282,8 @@ pricing, assignment, publishing or flag-resolution rules.
 ## FUTURE
 
 Later workflows remain unimplemented: campaigns/donations/referrals, Boss Bucks
-memberships/geographic discounts and value execution, Money Board, processor and
+memberships/geographic discounts (working discounts name subject to David's
+pre-launch naming review) and value execution, Money Board, processor and
 settlement ledgers, merchants/offers/redemption, messaging/notifications, volunteer
 scheduling, Game Center/scoring/statistics, livestreaming, products/orders/fulfillment
 and CRM. Registration/forms/private document review and offline allocations are
