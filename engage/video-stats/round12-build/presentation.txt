@@ -1,0 +1,19 @@
++ stat -c '%s bytes' /workspace/attachments/d8f0230d-7520-4019-be08-07bf0818294c/BOSS_Basketball_Simulation.html
+73849 bytes
++ sha256sum /workspace/attachments/d8f0230d-7520-4019-be08-07bf0818294c/BOSS_Basketball_Simulation.html
+016affdbd170aca2cb2273254a7a02116aa7a3226904a0a566388e38251e2a17  /workspace/attachments/d8f0230d-7520-4019-be08-07bf0818294c/BOSS_Basketball_Simulation.html
++ python - /workspace/attachments/d8f0230d-7520-4019-be08-07bf0818294c/BOSS_Basketball_Simulation.html engage/video-stats/review-preview/review.css engage/video-stats/round11-scorekeeper/index.html engage/video-stats/round11-scorekeeper/scorekeeper.css
+MATCH base panel: #141417
+MATCH raised panel: #1a1a1f
+MATCH muted text: #a1a1aa
+MATCH primary orange: #ff6a00
+MATCH secondary orange: #ff8a2a
+MATCH panel radius: 16px
+MATCH canvas and body text: #0b0b0d / #f5f5f4
+MATCH Segoe UI with system fallback, 38 px orange brand badge, and 3 px orange gradient divider
+MATCH Game Center naming, strong team scores, muted context, rounded dark card hierarchy
+DIFFERENT neutral border: simulation #26262c; preview #34343b
+DIFFERENT score presentation: simulation groups both scores and quarter strip in one header; scorekeeper uses responsive team cards with warm score insets beside controls
+DIFFERENT shell: simulation includes the Engage sidebar and season content; scorekeeper fixture is a standalone Game Center preview
++ set +x
+Exit 0. Source comparison only, with no execution of the document scripts.
