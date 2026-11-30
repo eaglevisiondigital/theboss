@@ -43,42 +43,42 @@ Record each result in §6 before starting. Refer to film and any images only by 
 1. Establish that the bookkeeper kept Calvary’s own basketball book for the same game independently of Boss Stats and the video run. Record the bookkeeper’s format in words and, for files, filename and count. If the origin, independence or game match cannot be established, intake is **FAIL**. Mandatory book coverage must be established before anyone grading it sees the draft. Keep the book away from draft configuration and the human reviewer through certification.
 2. Inventory the columns and rows in the received book using §6. Required shooting coverage is the complete set of official attempts and outcomes for both teams, with value (free throw, two, three), team and identifiable player or explicit team-only designation. Check Home, Guest, player and team-only rows for FGM/FGA, 3PM/3PA, FTM/FTA and points, and record team period and final totals. Separate threes from overall field goals by subtraction for any reported two-point subtotals. Record valid zero rows as zeros. A source-supported arithmetic derivation is allowed and its source columns and formula must be listed. Blank and unknown fields require their own inventory entry.
 3. Prepare a timestamped ledger from the independent attempt record and totals. Use film only to align each already-recorded attempt to an absolute release time and fill independently observed time/score anchors. Keep timecode alignment and anchor provenance separate from facts in the book. A scoring-only book or aggregates alone cannot establish event matching. Never reconstruct missing attempts or grading truth from the draft or its corrections. Intake is **FAIL** if a required shooting category, book shot facts, time alignment, reported period/final totals or independent ledger cannot be established. List the unavailable measurement and which gate it would prevent. Record team-only attempts without a player. If every eligible match lacks identifiable reference players, attribution remains unmeasured as specified below.
-4. Record the optional categories excluded before running. Fouls are always outside every gate and may only be recorded as an optional observation. Exclude minutes, rebounds, assists, steals, blocks and other non-v1 categories from gate comparisons even if the book records them. Log score/clock anchor gaps and sample counts; sparse OCR reference coverage limits the reported OCR diagnostic only. The scorer’s final book score is a separate source from the film’s final scoreboard line. Each stays as received. Disagreements are preserved and adjudicated in §6.
-5. Transcribe and freeze `human-stat-book.json` and the source inventory before draft exposure. The JSON shape is `{ "basis": "human_stat_book", "humanEvents": [...], "humanAnchors": [...] }`. Reserve the planned `sourceId` during intake and reuse it in the §3.2 operator config. Include `schemaVersion: 1`, `organizationId`, and `gameId` on every event and anchor. Enter `mediaMs` in whole milliseconds relative to the start of the original file, within the approved segment, and unique `eventId` or `anchorId` values.
+4. Name every unavailable category in the pre-run inventory and the gate or optional diagnostic it affects. A missing required shooting category fails intake. Record the optional categories excluded before running. Fouls are always outside every gate and may only be recorded as an optional observation. Exclude minutes, rebounds, assists, steals, blocks and other non-v1 categories from gate comparisons even if the book records them. Log score/clock anchor gaps and sample counts; sparse OCR reference coverage limits the reported OCR diagnostic only. The scorer’s final book score is a separate source from the film’s final scoreboard line. Each stays as received. Disagreements are preserved and adjudicated in §6.
+5. Transcribe and freeze `human-stat-book.json` and the source inventory before draft exposure. The JSON shape is `{ "basis": "human_stat_book", "humanEvents": [...], "humanAnchors": [...] }`. Reserve the planned `sourceId` during intake and reuse it in the §3.2 operator config. Include `schemaVersion: 1`, `organizationId`, `gameId`, and the reserved `sourceId` on every event and anchor. Their organization, game and source must equal the attached draft run's scope. Enter `mediaMs` in whole milliseconds relative to the start of the original file, within the approved segment, and unique `eventId` or `anchorId` values.
 
 | Ledger row | Remaining fields |
 | --- | --- |
-| `humanEvents` | Book-specific `runId`, `eventRevision: 1`, `period`, `clockRemainingMs` (null if unavailable), `side` (`home` or `away`), roster `playerId`, `value` (1, 2, 3), `outcome` (`made` or `missed`), `status: "confirmed"`, `origin: "reviewer"`, `confidence: {"detection":1,"player":1,"value":1,"outcome":1}`, `anchorRefs: []`, `flags: []`. For a team-only attempt set `playerId: null`, `confidence.player: 0`, `flags: ["team_only"]`. Waved-off plays that the independent book treats as no official attempt remain outside the attempt ledger. |
-| `humanAnchors` | Positive `period`, `clockRemainingMs`, cumulative `homeScore` and `awayScore`, `provenance: "manual"`, `confidence: 1`. Enter independently read anchors at the configured sample times when readable, and mark coverage and period-end observations. Keep at least one valid independent scoreboard anchor for the grading-input command. |
+| `humanEvents` | Book-specific `runId`, `eventRevision: 1`, `period` (positive integer or null), `clockRemainingMs` (whole nonnegative milliseconds or null), `side` (`home` or `away`), roster `playerId`, `value` (1, 2, 3), `outcome` (`made` or `missed`), `status: "confirmed"`, `origin: "reviewer"`, `confidence: {"detection":1,"player":1,"value":1,"outcome":1}`, `anchorRefs: []`, `flags: []`. For a team-only attempt set `playerId: null`, `confidence.player: 0`, `flags: ["team_only"]`. Waved-off plays that the independent book treats as no official attempt remain outside the attempt ledger. |
+| `humanAnchors` | Positive integer `period`, whole nonnegative `clockRemainingMs`, cumulative nonnegative integer `homeScore` and `awayScore`, `provenance: "manual"`, `confidence: 1`. Enter independently read anchors at the configured sample times when readable, and mark coverage and period-end observations. At least one complete independent scoreboard anchor is required for the postgame grading-input command. If no anchor can be established, record a book-intake failure and name the missing fields. |
 
-Recompute the ledger’s Home, Guest, player and team-only shooting rows and period totals, then compare them to the frozen source book. Repair transcription errors against the original before grading and log each repair. Preserve any contradiction between the source book and the film as an explicit input discrepancy.
+Recompute the ledger’s Home, Guest, player and team-only shooting rows and period totals, then compare them to the frozen source book. Repair transcription errors against the original before grading and log each repair. Preserve any contradiction between the source book and the film as an explicit input discrepancy. Mark book intake PASS when the required checks, scoped ledger, and exclusion inventory are complete. For a failed check, record its named input owner and the evidence needed to clear it.
 
 ## 3. Execute the postgame run
 
 ### 3.1 Pin the development checkout and set up the case
 
-**Input** · Passed intake, approved local paths, and verified Round 13 component closing line. **Action** · Fetch the component consolidation branch and use a clean worktree pinned to its verified evidence head. Its runtime tree matches the independently exercised pipeline; see the integration receipt below. **Output** · Private per-game working directory and recorded pipeline head. Use Bash and Node.js ≥22.13 with `node:sqlite`, Git, FFmpeg, FFprobe, Tesseract `eng`, jq, curl and a local video-capable browser.
+**Input** · Passed intake, approved local paths, and the verified Round 14 runtime. **Action** · Fetch the component consolidation branch and use a clean worktree pinned to the commit below. It includes the independently exercised Round 13 postgame pipeline and the Round 14 inherited Review update. **Output** · Private per-game working directory and recorded pipeline head. Use Bash and Node.js ≥22.13 with `node:sqlite`, Git, FFmpeg, FFprobe, Tesseract `eng`, jq, curl and a local video-capable browser.
 
 From the authorized `eaglevisiondigital/theboss` checkout, fetch and verify the ref, then create a detached worktree outside the current checkout. Choose its absolute path for `BOSS_PIPELINE` below.
 
 ```bash
-GIT_REF=refs/heads/codex/engage-ai-stats-r13-consolidation
-PILOT_SHA=74fafcf828382abc8b048b46cb4ccf844561f684
+GIT_REF=refs/heads/codex/engage-ai-stats-r14-consolidation
+PILOT_SHA=9b879a370123075bacd40c2adcd46976015151a8
 git fetch --no-tags origin "$GIT_REF" &&
   test "$(git rev-parse FETCH_HEAD)" = "$PILOT_SHA" &&
-  git worktree add --detach /absolute/path/to/clean-round13-consolidation-checkout "$PILOT_SHA"
+  git worktree add --detach /absolute/path/to/clean-round14-consolidation-checkout "$PILOT_SHA"
 ```
 
 ```bash
 set -euo pipefail
 umask 077
-export BOSS_PIPELINE=/absolute/path/to/clean-round13-consolidation-checkout
+export BOSS_PIPELINE=/absolute/path/to/clean-round14-consolidation-checkout
 export BOSS_CASE=/absolute/path/to/private-calvary-game-directory
 export BOSS_FILM=/absolute/path/to/incoming-local-film
 export BOSS_STATS="$BOSS_PIPELINE/engage/video-stats"
 export BOSS_READINESS="$BOSS_STATS/round11-accuracy/readiness-pack"
-export BOSS_PILOT_REF=refs/heads/codex/engage-ai-stats-r13-consolidation
-export BOSS_PILOT_HEAD=74fafcf828382abc8b048b46cb4ccf844561f684
+export BOSS_PILOT_REF=refs/heads/codex/engage-ai-stats-r14-consolidation
+export BOSS_PILOT_HEAD=9b879a370123075bacd40c2adcd46976015151a8
 mkdir -p "$BOSS_CASE/uploads"
 case "$(realpath "$BOSS_CASE")/" in
   "$(realpath "$BOSS_PIPELINE")/"*) exit 1 ;;
@@ -161,7 +161,7 @@ node "$BOSS_STATS/review-host.mjs" "$BOSS_CASE/review-host.json"
 
 1. In a local browser open `http://127.0.0.1:8765/`, authenticate, and verify the Game Center review opens to the expected game, roster and exact qualified upload. In the browser network panel retain the `/commands` request bodies and corresponding results as a local JSON audit, with command IDs, actions, results or errors and timestamps. Omit authentication headers and credentials.
 2. Start the active clock when the reviewer first watches the approved game segment or starts queue work, whichever comes first. Use a monotonic stopwatch to log whole-ms start/stop offsets and wall-clock start/stop for all intervals. Include all active film playback and seeking, confirm, correct, exclude and add work, coverage verification, reconciliation and certification. Count concurrent playback and editing once. Pause during technical setup, breaks and unrelated interruptions. The synthetic timing likewise starts before playback and ends at certification. [Prior timing receipt](../round12-e2e/reviewer-action-log.json)
-3. Cover the full approved segment, recording playback speed and material coverage gaps. Confirm sound events, correct value/outcome and shooter only where film supports it, exclude false or waived-off entries, and add missing makes and misses. For a verified team without an identifiable shooter, mark team-only. Use the full-segment checkbox only after reviewing that coverage. Certify against the independently observed film final. Never tailor the box score to the book. If certification could not complete, retain the draft state, rejection and residual reasons. No invented certification or shortened time qualifies.
+3. Cover the full approved segment, recording playback speed and material coverage gaps. Confirm sound events, correct value/outcome and shooter only where film supports it, exclude false positives or waved-off plays, and add missing makes and misses. For a verified team without an identifiable shooter, mark team-only. Use the full-segment checkbox only after reviewing that coverage. Certify against the independently observed film final. Never tailor the box score to the book. If certification could not complete, retain the draft state, rejection and residual reasons. No invented certification or shortened time qualifies.
 4. Stop the active clock when certification returns, or at the explicit end of a failed session. Record reviewer ID, exact interval list and sum; if closed unsuccessfully, retain elapsed time as diagnostic only. Export before quitting the host. In a terminal with the same case variables, enter the reviewer username and let curl prompt for the password.
 
 ```bash
@@ -198,7 +198,7 @@ jq --slurpfile book "$BOSS_CASE/human-stat-book.json" '
   {game,draftEvents,draftAnchors:.anchors,humanEvents:$book[0].humanEvents,
     humanAnchors:$book[0].humanAnchors}' "$BOSS_CASE/run.json" > "$BOSS_CASE/draft-comparison.json"
 node "$BOSS_STATS/accuracy.mjs" "$BOSS_CASE/draft-comparison.json" > "$BOSS_CASE/draft-accuracy.json"
-jq '{gameId,attempts,makes,scoreSync,shooterAttribution}' "$BOSS_CASE/draft-accuracy.json"
+jq '{evidence:"REAL",gameId,attempts,makes,scoreSync,shooterAttribution}' "$BOSS_CASE/draft-accuracy.json"
 ```
 
 On a certified run, execute the following.
@@ -209,7 +209,8 @@ node "$BOSS_READINESS/build-grade-input.mjs" real "$BOSS_CASE" \
 node "$BOSS_STATS/accuracy.mjs" --post-game "$BOSS_CASE/graded-review-input.json" \
   > "$BOSS_CASE/accuracy.json"
 jq -e '.reference.basis == "human_stat_book"' "$BOSS_CASE/accuracy.json"
-jq '{attempts:.reference.attempts,makes:.reference.makes,scoreSync:.reference.scoreSync,
+jq '{evidence:"REAL",gameId:.reference.gameId,attempts:.reference.attempts,
+  makes:.reference.makes,scoreSync:.reference.scoreSync,
   attribution:.reference.shooterAttribution,exactAfterReview:.reference.exactAfterReview,
   activeReviewMs}' "$BOSS_CASE/accuracy.json"
 ```
@@ -223,7 +224,7 @@ jq -n --slurpfile reviewed "$BOSS_CASE/reviewed-events.json" \
   def points($p; $s): [.[] | select(.period == $p and .side == $s) | .value] | add // 0;
   ($reviewed[0] | makes) as $actual | ($reference[0].humanEvents | makes) as $book
   | [$reference[0].humanAnchors[].period, $actual[].period, $book[].period] | unique
-  | map(. as $period | {period:$period,
+  | map(. as $period | {evidence:"REAL",gameId:$reference[0].humanEvents[0].gameId,period:$period,
       confirmed:{home:($actual | points($period; "home")),away:($actual | points($period; "away"))},
       independentBook:{home:($book | points($period; "home")),away:($book | points($period; "away"))}}
     | . + {equal:(.confirmed == .independentBook)})' > "$BOSS_CASE/period-reconciliation.json"
@@ -233,12 +234,12 @@ jq -n --slurpfile reviewed "$BOSS_CASE/reviewed-events.json" \
 
 | Gate | Denominator and computation | Verdict when measured |
 | --- | --- | --- |
-| Draft shot-attempt precision and recall | Match the frozen draft and independent book one-to-one by team side and shot value, within **500 ms** absolute media time. The grader maximizes the number of matches within each side/value group, then minimizes total timestamp difference. Player identity and whether the ball was made do not affect pairing. Count all non-excluded draft attempts, including unknown-side or unknown-value rows, and all official non-excluded book attempts (free throws, twos and threes, made and missed). Matched pairs are TP. Every unmatched draft attempt is FP; every unmatched book attempt is FN. Precision = TP / (TP + FP); recall = TP / (TP + FN). An unidentifiable shooter still contributes to attempt matching. | **PASS** if both exact ratios are ≥0.95, **FAIL** if either measured ratio is below 0.95. A zero denominator makes the corresponding ratio unmeasurable. If the other measured ratio fails, the gate fails on that ratio; otherwise expose missing evidence and withhold the gate verdict until both ratios exist. |
-| Draft shooter attribution | On the attempt pairs above, denominator is matched attempts whose book `playerId` identifies an in-scope roster player. Numerator is those pairs where the draft `playerId` equals that roster ID. A null/ambiguous draft player or different ID is incorrect on an identifiable matched attempt. A team-only book attempt and an unmatched attempt do not enter this ratio. | **PASS** if exact ratio ≥0.95, **FAIL** otherwise. Zero identifiable matched attempts leaves the gate unmeasurable. |
-| Exact agreement after review | Compare the official certified v1 box score row by row with the independent book, keyed by `(kind, side, playerId)`. For each Home, Guest, player and team-only row, compare FGM, FGA, 3PM, 3PA, FTM, FTA and points. List every missing, extra or differing row or field. The grader reports `.reference.exactAfterReview.differences`; independently reconcile the transcribed rows to the source book, and list period-total and final-score discrepancies individually. | **PASS** if certified v1 rows agree exactly with the independent book, **FAIL** if any compared row or field differs. A missing certification leaves the comparison unmeasured. Keep film/book period discrepancies visible and carry them in the disagreement list; the v1 comparison is a box-score comparison. |
+| Draft shot-attempt precision and recall | Match the frozen draft and independent book one-to-one by team side and shot value, within **500 ms** absolute media time. The grader maximizes the number of matches within each side/value group, then minimizes total absolute timestamp error. Within a group it orders records by media time, then event ID, and uses its deterministic ordered match for any remaining ties. Player identity and whether the ball was made do not affect pairing. Count all non-excluded draft attempts, including unknown-side or unknown-value rows, which cannot match the book’s known side and value, and all official non-excluded book attempts (free throws, twos and threes, made and missed). Matched pairs are TP. Every unmatched draft attempt is FP; every unmatched book attempt is FN. Precision = TP / (TP + FP); recall = TP / (TP + FN). An unidentifiable shooter still contributes to attempt matching. | **PASS** if both exact ratios are ≥0.95, **FAIL** if either measured ratio is below 0.95. A zero denominator makes the corresponding ratio unmeasurable. If the other measured ratio fails, the gate fails on that ratio; otherwise expose missing evidence and withhold the gate verdict until both ratios exist. |
+| Draft shooter attribution | On the attempt pairs above, denominator is matched attempts whose book `playerId` identifies an in-scope roster player. Numerator is those pairs where the draft `playerId` equals that roster ID. A null/ambiguous draft player or different ID is incorrect on an identifiable matched attempt. A team-only book attempt and an unmatched attempt do not enter this ratio. | **PASS** if the exact measured ratio is ≥0.95, **FAIL** if it is below 0.95. Zero identifiable matched attempts leaves the gate unmeasurable. |
+| Exact agreement after review | Compare the official certified v1 box score row by row with the independent book, keyed by `(kind, side, playerId)`. For each Home, Guest, player and team-only row, compare FGM, FGA, 3PM, 3PA, FTM, FTA and points. Home and Guest rows include valid zeros, and the v1 ledger emits player and team-only rows for identities with counted attempts. Preserve source-only zero-attempt player rows and their verification in the book inventory. List every missing, extra or differing row or field. The grader reports `.reference.exactAfterReview.differences`; independently reconcile the transcribed rows to the source book, and list period-total and final-score discrepancies individually. | **PASS** if certified v1 rows agree exactly with the independent book, **FAIL** if any compared row or field differs. A missing certification leaves the comparison unmeasured. Keep film/book period discrepancies visible and carry them in the disagreement list; the v1 comparison is a box-score comparison. |
 | Median active human review | For each completed human review, sum disjoint active milliseconds under §3.3. For a single completed game, its own time is the median. With more than one admitted game, use the two middle sorted observations’ arithmetic mean for even n and the middle one for odd n. Record admitted and completed counts and every game’s time. For a multi-game run where a review did not finish, present the measured subset explicitly and withhold the full cohort verdict. | **PASS** if the complete cohort median is ≤300,000 ms and **FAIL** if greater. An absent duration is unmeasured. |
 
-Use the raw numerators and denominators for threshold decisions; round only figures displayed beside their fractions. Report the first three gates per admitted game. There is no pooled replacement for a failed game-level result. Report the time gate once for the cohort, beside all per-game times. A measured failure remains visible even if a different gate cannot be measured. Every incomplete gate states the missing input or output and its owner. Review time includes film watching; if full-coverage playback alone crosses the threshold, retain that actual time and apply the same gate.
+Use the integer counts for threshold decisions and round only the displayed percentages. For a threshold of 95%, apply `100 × numerator ≥ 95 × denominator` only to positive denominators. Report the first three gates per admitted game. There is no pooled replacement for a failed game-level result. Report the time gate once for the cohort, beside all per-game times. A measured failure remains visible even if a different gate cannot be measured. Every incomplete gate states the missing input or output and its owner. Review time includes film watching; if full-coverage playback alone crosses the threshold, retain that actual time and apply the same gate.
 
 For the cohort timing command, pass each completed admitted game's `accuracy.json` exactly once as an argument. Supply a separate array item for each absolute result path and confirm the count against admitted cases before issuing a cohort verdict.
 
@@ -246,12 +247,14 @@ For the cohort timing command, pass each completed admitted game's `accuracy.jso
 BOSS_GRADE_FILES=("$BOSS_CASE/accuracy.json")
 # For multiple completed games, add each other private accuracy.json to BOSS_GRADE_FILES.
 jq -s '
-  if any(.[]; .reference.basis != "human_stat_book") or
+  if any(.[]; .reference.basis != "human_stat_book" or
+      (.reference.gameId | type) != "string" or (.activeReviewMs | type) != "number") or
     ([.[].reference.gameId] | unique | length) != length then error("Expected distinct REAL game results")
-  else map(.activeReviewMs) | sort | length as $n
+  else map({gameId:.reference.gameId,activeReviewMs}) as $times
+    | ($times | map(.activeReviewMs) | sort) | length as $n
     | if $n == 0 then error("No completed human reviews")
       else ((.[(($n-1)/2|floor)] + .[($n/2|floor)])/2) as $median
-      | {games:$n,activeReviewMs:.,medianActiveReviewMs:$median,pass:($median <= 300000)} end end
+      | {evidence:"REAL",games:$n,gameTimes:$times,medianActiveReviewMs:$median,pass:($median <= 300000)} end end
   ' "${BOSS_GRADE_FILES[@]}"
 ```
 
@@ -268,7 +271,7 @@ Optional real diagnostics occupy their own table. Report makes and score/clock a
 | Field | REAL record |
 | --- | --- |
 | Game | Game ID · date · division · ruleset · Home · Away (Guest) · owning team |
-| States | Postgame development preview · Intake PASS/FAIL · Draft prepared/failed · Review certified/incomplete |
+| States | Postgame development preview · Intake PASS/FAIL · AI Draft prepared/failed · Review certified/incomplete |
 | Film and images | Filenames and counts only |
 | Timing context | Opening tip and final horn offsets · regulation periods and any overtime · recorded coverage gaps |
 | Score | Film final Home–Guest · independent book final Home–Guest · AI Draft Home–Guest · Confirmed Box Score Home–Guest |
@@ -307,12 +310,24 @@ Optional real diagnostics occupy their own table. Report makes and score/clock a
 
 **REAL closing statement.** For each game issue `attempts [PASS/FAIL]`, `shooter [PASS/FAIL]`, and `exact after review [PASS/FAIL]` only where measured. Issue `median active review [PASS/FAIL]` for the measured complete cohort. List every intake failure, unmeasured gate, denominator or residual with its cause and owner. Quote the private audited review time and the independent book/confirmed comparison evidence for each result.
 
-## R13 handoff integration and dry self-check
+## R13 handoff integration and historical dry self-check
 
 R13-2 ran on `a03b63b1cbabb74516781eb38248aa42750be70f` and landed its evidence on `codex/engage-ai-stats-r13-consolidation` at `74fafcf828382abc8b048b46cb4ccf844561f684`. The tested head and landed head have byte-identical pre-R13 runtime and readiness paths, including ingest, OCR, shots, v1 contracts, review surface and accuracy grader. The pinned landed head adds the run record. SYNTHETIC results were 38/38 integrated tests, a 16–4 draft and 16–4 official score, 48/48 OCR anchors, 16/16 authored-fixture-book attempt precision and recall, 8/8 identifiable matched shooters, exact agreement after review and 50.919 s active Chromium review. R13-2 closed Ingest and OCR as CONFORMS and Shots and Review as DEVIATES with owned historical and connected-preview remainders. This procedure uses the independently exercised local upload and loopback review path. [R13-2 closing record](https://github.com/eaglevisiondigital/theboss/blob/74fafcf828382abc8b048b46cb4ccf844561f684/engage/video-stats/round13-consolidation/README.md#consolidation-statement)
 
 R13-3 landed on `codex/engage-ai-stats-r13-build-verify` at `27af7141c5b516696818cafa5fb319b0c48ad8b5`. Its additive SYNTHETIC proof closed Scorekeeper Confirm, team setup and manual entry as **BUILT AND PROVEN SYNTHETICALLY**. AI autonomy is **BUILT AND PROVEN SYNTHETICALLY** at the structured-observation layer, with 6/6 each for value, judgment and points. Direct raw-pixel recognition remains **SPECIFIED** and the inherited Review screen retains its documented autonomy-judgment rendering remainder. The real draft configuration therefore uses the existing footage pipeline with no human or synthetic referee/release labels. R13-3 confirmed the quoted David-supplied framing amendment at its committed location, including its exact intake incorporation. Fouls remain optional. The R13-3 changes are confined to its verification and fixture paths. [R13-3 closing states](https://github.com/eaglevisiondigital/theboss/blob/27af7141c5b516696818cafa5fb319b0c48ad8b5/engage/video-stats/round13-build-verify/README.md#per-item-closing-states)
 
-**Package dry self-check · PASS.** The trace resolved the committed inputs, pinned runtime, browser surface, CLI interfaces, fixture and output shapes. Eleven embedded Bash/Node blocks and eleven jq filters passed syntax checks. The operator template loaded without a stat book, and the authenticated loopback route returned a development review page and the documented state shape. The check used structural fixtures only and performed no grading or real-game work. [Exact commands and output](dry-self-check.txt)
+**Historical R13 package dry self-check · PASS.** The trace resolved the committed inputs, pinned runtime, browser surface, CLI interfaces, fixture and output shapes. Eleven embedded Bash/Node blocks and eleven jq filters passed syntax checks. The operator template loaded without a stat book, and the authenticated loopback route returned a development review page and the documented state shape. The check used structural fixtures only and performed no grading or real-game work. [Exact commands and output](dry-self-check.txt)
 
-**Closing state · READY TO EXECUTE ON ARRIVAL.** The branch carries a single entry for a Calvary film passing §1 and the same game’s independent book passing §2, owned by David and Calvary. The timed human review is part of the acceptance run. The next accepted case needs no further preparation round.
+**R13 closing state · READY TO EXECUTE ON ARRIVAL.** The branch carries a single entry for a Calvary film passing §1 and the same game’s independent book passing §2, owned by David and Calvary. The timed human review is part of the acceptance run. The next accepted case needs no further preparation round.
+
+## R14 runtime and package dry self-check
+
+The inherited Review surface includes the R14-2 additive judgment display. The footage-only run in §3.2 can open that same surface using its v1 draft, without an autonomy sidecar or any book-derived observation. Structured evidence is displayed only when present through the additive interface. The same review action, timing, certification, and export procedure applies.
+
+From the package checkout, run the committed structural check. The optional argument supplies the original presentation-standard document for its receipt check.
+
+```text
+node engage/video-stats/round13-calvary/dry-self-check.mjs [path-to-BOSS_Basketball_Simulation.html]
+```
+
+[R14 package evidence and armed statement](../round14-calvary/README.md)
