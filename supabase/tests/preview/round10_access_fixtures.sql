@@ -9,7 +9,8 @@ begin
   end if;
   if (select count(*) from auth.users) <> 9
     or exists (select 1 from auth.users
-      where email is null or email not in (
+      where email is null or email_confirmed_at is null or is_anonymous
+        or deleted_at is not null or banned_until > now() or email not in (
         'org-a@r10-preview.example.invalid', 'org-b@r10-preview.example.invalid',
         'dual-org@r10-preview.example.invalid', 'merchant@r10-preview.example.invalid',
         'guardian@r10-preview.example.invalid', 'youth@r10-preview.example.invalid',
@@ -18,7 +19,7 @@ begin
       ))
     or exists (select 1 from public.people)
     or exists (select 1 from public.organizations) then
-    raise exception 'Expected the nine synthetic Auth personas and an otherwise pristine data set';
+    raise exception 'Expected nine confirmed, active synthetic Auth personas and a pristine data set';
   end if;
 end
 $$;
