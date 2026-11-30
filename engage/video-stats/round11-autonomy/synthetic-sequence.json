@@ -1,0 +1,55 @@
+{
+  "provenance": "SYNTHETIC fixed-view frame observations and separately authored scoring reference",
+  "court": {
+    "hoop": {"x": 320, "y": 190, "width": 28},
+    "floorProjection": [1, 0, -320, 0, 1, -270, 0, 0, 1],
+    "releaseOffsetY": 36,
+    "cornerDepth": 42,
+    "cornerThree": 170,
+    "arcThree": 177,
+    "atRim": 64,
+    "halfWidth": 280
+  },
+  "flightY": [278, 228, 184, 152, 169, 193, 214, 234],
+  "attempts": [
+    {"mediaMs": 1200, "side": "home", "x": [220, 260, 280, 290, 307, 321, 323, 324],
+      "context": {"livePossession": true, "clearOfThreePointLine": true}},
+    {"mediaMs": 2800, "side": "away", "x": [520, 460, 400, 352, 333, 321, 320, 319],
+      "context": {"livePossession": true, "clearOfThreePointLine": true}},
+    {"mediaMs": 4400, "side": "away", "floorY": 350, "x": [305, 309, 315, 317, 319, 320, 322, 322],
+      "context": {"officialAdministeredDeadBall": true, "behindFreeThrowLine": true}},
+    {"mediaMs": 6000, "side": "home", "x": [426, 400, 370, 350, 330, 321, 320, 319],
+      "context": {"livePossession": true, "clearOfThreePointLine": false}},
+    {"mediaMs": 7600, "side": "home", "x": [520, 460, 400, 352, 333, 321, 320, 319],
+      "context": {"livePossession": true, "clearOfThreePointLine": true}},
+    {"mediaMs": 9200, "side": "home", "x": [426, 400, 370, 350, 330, 321, 320, 319],
+      "context": {"livePossession": true, "clearOfThreePointLine": true}}
+  ],
+  "refereeObservations": [
+    {"observationId": "referee-1", "mediaMs": 1860, "refereeVisible": true,
+      "gesture": "ONE_ARM_WRIST_FLICK_TWO_FINGERS"},
+    {"observationId": "referee-2", "mediaMs": 3460, "refereeVisible": true,
+      "gesture": "BOTH_ARMS_UP_THREE_FINGERS"},
+    {"observationId": "referee-5", "mediaMs": 8260, "refereeVisible": true,
+      "gesture": "FOREARMS_SCISSOR_ACROSS_CHEST"},
+    {"observationId": "referee-optional-foul", "mediaMs": 8550, "refereeVisible": true,
+      "gesture": "JERSEY_DIGITS_TO_TABLE", "tableVisible": true, "directedToTable": true,
+      "jerseyDigits": "00"},
+    {"observationId": "referee-obscured", "mediaMs": 9900, "refereeVisible": false,
+      "gesture": "ONE_ARM_WRIST_FLICK_TWO_FINGERS"}
+  ],
+  "restarts": [{"observationId": "restart-3", "mediaMs": 5170, "side": "home",
+    "kind": "END_LINE_LIVE_THROW_IN"}],
+  "ocr": [
+    {"anchorId": "before-3", "mediaMs": 4210, "homeScore": 2, "awayScore": 3},
+    {"anchorId": "after-3", "mediaMs": 5250, "homeScore": 2, "awayScore": 4}
+  ],
+  "reference": [
+    {"mediaMs": 1200, "value": 2, "outcome": "COUNTED", "draftPoints": 2},
+    {"mediaMs": 2800, "value": 3, "outcome": "COUNTED", "draftPoints": 3},
+    {"mediaMs": 4400, "value": 1, "outcome": "COUNTED", "draftPoints": 1},
+    {"mediaMs": 6000, "value": "INDETERMINATE", "outcome": "UNRESOLVED", "draftPoints": 0},
+    {"mediaMs": 7600, "value": 3, "outcome": "WAVED OFF", "draftPoints": 0},
+    {"mediaMs": 9200, "value": 2, "outcome": "UNRESOLVED", "draftPoints": 0}
+  ]
+}
