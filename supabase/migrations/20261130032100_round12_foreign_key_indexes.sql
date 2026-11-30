@@ -1,0 +1,23 @@
+-- Provide leading-column indexes for the foreign keys flagged by the catalog check.
+create index engage_calendar_subscriptions_person_id_idx
+  on boss_private.engage_calendar_subscriptions (person_id);
+create index engage_check_outcomes_person_id_idx
+  on boss_private.engage_check_outcomes (person_id);
+create index engage_check_outcomes_recorded_by_idx
+  on boss_private.engage_check_outcomes (recorded_by);
+create index engage_poll_votes_person_id_idx
+  on boss_private.engage_poll_votes (person_id);
+create index engage_polls_author_id_idx
+  on boss_private.engage_polls (author_id);
+create index engage_push_deliveries_notification_id_idx
+  on boss_private.engage_push_deliveries (notification_id);
+create index engage_push_subscriptions_person_id_idx
+  on boss_private.engage_push_subscriptions (person_id);
+create index engage_widgets_published_by_idx
+  on boss_private.engage_widgets (published_by);
+create index fundraising_card_payout_approvals_approved_by_idx
+  on boss_private.fundraising_card_payout_approvals (approved_by);
+create index fundraising_card_payout_approvals_team_id_idx
+  on boss_private.fundraising_card_payout_approvals (team_id);
+create index fundraising_card_terms_recorded_by_idx
+  on boss_private.fundraising_card_terms (recorded_by);
