@@ -1,0 +1,18 @@
++ git remote get-url origin
+https://github.com/eaglevisiondigital/theboss.git
++ git rev-parse HEAD
+3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc
++ git ls-remote --exit-code --heads origin refs/heads/codex/engage-ai-stats-r11-scorekeeper refs/heads/codex/engage-ai-stats-r11-autonomy refs/heads/codex/engage-ai-stats-r11-e2e refs/heads/codex/engage-ai-stats-r12-autopsy
+f2b2c1abb69c1a3eb2fb1bc5db66058782892aed	refs/heads/codex/engage-ai-stats-r11-autonomy
+3c010bee7c2d8ea418ab2c64a6dabab9ef4fe3bc	refs/heads/codex/engage-ai-stats-r11-e2e
+bf1da6fafa8f3c9ed9a9d3974ff1c807778fb9b1	refs/heads/codex/engage-ai-stats-r11-scorekeeper
+38a13572777c8ae7ea9d3d41c785c26001c6dcdc	refs/heads/codex/engage-ai-stats-r12-autopsy
++ git diff --exit-code bf1da6fa HEAD -- engage/video-stats/round11-scorekeeper engage/video-stats/review-preview/review.css
++ git diff --exit-code f2b2c1ab HEAD -- engage/video-stats/autonomy-draft.mjs engage/video-stats/round11-autonomy
++ git diff --exit-code bbd620f4 HEAD -- engage/video-stats/contracts.mjs
++ git diff --exit-code HEAD -- engage/video-stats/round11-scorekeeper engage/video-stats/review-preview/review.css engage/video-stats/round11-autonomy engage/video-stats/autonomy-draft.mjs engage/video-stats/contracts.mjs
++ sha256sum engage/video-stats/round11-scorekeeper/synthetic-game.json engage/video-stats/round11-autonomy/synthetic-sequence.json
+7ee3a8253751caaa9448da8930c6eb76660de32755f5245563d77609904a59f4  engage/video-stats/round11-scorekeeper/synthetic-game.json
+c1dc776e041fa66b5196c0bcfd07dd85fa04bd8f241ef033a27f1d4b7c3297ce  engage/video-stats/round11-autonomy/synthetic-sequence.json
++ set +x
+Exit 0. Proof-bearing paths match the Round 11 source heads and the frozen Phase 1 contract matches its pinned source.
