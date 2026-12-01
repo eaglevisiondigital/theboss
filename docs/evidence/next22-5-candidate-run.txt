@@ -1,0 +1,965 @@
+BOSS twenty-second processing round candidate verification
+BOSS is not live and is not processing funds.
+
+Initial dependency setup, before any candidate check
+The install ran with an isolated environment that omitted inherited proxy settings.
+The npm debug log repeatedly reported registry DNS resolution failures. The scoped install process was stopped.
+Representative native debug line:
+451 http fetch GET https://registry.npmjs.org/require-main-filename/-/require-main-filename-2.0.0.tgz attempt 1 failed with EAI_AGAIN
+
+Assembled head: 947ea44ac1440b657fb72a8dc4dc2df24035838c
+Working directory: apps/platform
+Worktree status before checks: clean
+Node: v24.22.3
+npm: 11.19.1
+
+[install] command: npm ci --ignore-scripts --no-audit --no-fund
+[install] start: 2026-12-01 08:57:42 CST
+[install] end: 2026-12-01 09:00:02 CST
+[install] exit: 137
+
+Successful lockfile setup and candidate checks
+The dependency installation inherited workspace proxy and CA settings, used the lockfile, a task-local cache and disabled lifecycle scripts.
+Each of the four candidate commands then ran once in a fresh process environment using the committed workflow format-only fixtures and disabled telemetry.
+Transcript below preserves command output and normalizes line endings and trailing progress-line padding.
+
+Assembled head: 947ea44ac1440b657fb72a8dc4dc2df24035838c
+Working directory: apps/platform
+Worktree status before checks: clean
+Node: v24.22.3
+npm: 11.19.1
+
+[install] command: npm ci --ignore-scripts --no-audit --no-fund
+[install] start: 2026-12-01 09:00:02 CST
+[install] end: 2026-12-01 09:00:10 CST
+[install] exit: 0
+
+[typecheck] command: npm run typecheck
+[typecheck] start: 2026-12-01 09:00:10 CST
+[typecheck] end: 2026-12-01 09:00:21 CST
+[typecheck] exit: 0
+
+[lint] command: npm run lint
+[lint] start: 2026-12-01 09:00:21 CST
+[lint] end: 2026-12-01 09:00:28 CST
+[lint] exit: 0
+
+[test] command: npm test
+[test] start: 2026-12-01 09:00:28 CST
+[test] end: 2026-12-01 09:00:38 CST
+[test] exit: 0
+
+[build] command: npm run build
+[build] start: 2026-12-01 09:00:38 CST
+[build] end: 2026-12-01 09:00:58 CST
+[build] exit: 0
+
+Tested head after checks: 947ea44ac1440b657fb72a8dc4dc2df24035838c
+Worktree status after checks: clean
+
+--- [install] complete command output ---
+added 201 packages in 8s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+--- [typecheck] complete command output ---
+> @boss/platform@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+--- [lint] complete command output ---
+> @boss/platform@0.1.0 lint
+> eslint . --max-warnings=0
+
+--- [test] complete command output ---
+> @boss/platform@0.1.0 test
+> node --import tsx --test tests/*.test.ts
+
+✔ achievement commands reject forged authority, formula and unknown actions (1.860945ms)
+✔ historical revisions can be refreshed without rewriting definition history (0.179321ms)
+✔ finite definition parser closes formula and SVG fields (0.431881ms)
+✔ untrusted achievement projection fails closed (0.379503ms)
+✔ badge semantics remain text accessible without graphics (10.804057ms)
+✔ badge labels distinguish pending, corrected and manual facts (0.827848ms)
+✔ canonical public badges default to no private navigation without removing identity fields (0.916933ms)
+✔ canonical internal badges expose history only with explicit presentation permission (1.123834ms)
+✔ actual recruiting composition retains canonical badge provenance and approved external media without internal navigation (1.793474ms)
+✔ cross-origin achievement POST denies before RPC (29.220851ms)
+✔ wrong content type and oversized achievement request deny before RPC (9.821135ms)
+✔ changed authenticated identity cannot mutate achievement (1.299659ms)
+✔ achievement HTTP result strips notes and source manifests (1.246289ms)
+✔ achievement errors have finite safe response mapping (2.644366ms)
+✔ restricted admin read returns no records or actions and renders access denial instead of an outage (9.33986ms)
+✔ operational and malformed admin failures retain the unavailable state without leaking error details (1.773824ms)
+✔ successful admin reads preserve existing projection and bounded query context (0.768829ms)
+✔ invalid admin filters never issue a read or become authorization denial (0.224027ms)
+✔ other restricted workspaces render denial without advertising identity provisioning (0.506133ms)
+✔ mutations require same-origin POST before authentication or RPC (32.947433ms)
+✔ bounded streaming bodies reject untrusted shapes and privileged fields (9.85044ms)
+✔ atomic references are backward only and UUID fields are strictly shaped (1.20392ms)
+✔ guardian attendance capability is an explicit boolean independent of prior flags (0.237057ms)
+✔ current Auth user and verified identity must agree (1.078536ms)
+✔ successful response projects resource identifiers only (6.127462ms)
+✔ database and upstream errors expose no SQL or stack details (5.604209ms)
+✔ athlete history queries use only subject, sport, season and bounded complete keyset filters (2.123771ms)
+✔ history projection whitelists only selected subject provenance and sport statistics (1.271076ms)
+✔ history filters fail closed when an unrelated sport or season is injected (0.327243ms)
+✔ history preserves previous epochs and refuses to label reopened or nonlatest seals authoritative (0.612683ms)
+✔ history keyset cursor must belong to last visible authorized record and cannot imply unavailable pages (0.465743ms)
+✔ history supports sealed Basketball, Soccer and Football without assuming unavailable Soccer participation (0.352821ms)
+✔ Family Hub history is an independent per-game subject view retaining origin and seal provenance (13.760323ms)
+✔ history distinguishes preserved epochs and pending-refinalization latest seals (3.386685ms)
+✔ history keyset links preserve subject filters without team, organization or household access context (0.481236ms)
+✔ history unavailable and restricted projections fail safely without subject information (0.701658ms)
+✔ athlete commands reject forged authority and unknown fields (1.869698ms)
+✔ profile projection fails closed on malformed subject and authority (0.210487ms)
+✔ unavailable showcase reveals no partial fields (1.732883ms)
+✔ public projection requires explicit privacy contract (0.21209ms)
+✔ profile UI labels provenance and keeps completeness non-authoritative (11.291743ms)
+✔ authorized guardian can disable an active showcase (4.325421ms)
+✔ authorized staff verify measurables and use the policy-backed award workflow (1.440281ms)
+✔ cross-origin mutation stops before identity and RPC (31.129558ms)
+✔ wrong content and oversized input never reach RPC (8.364739ms)
+✔ changed or anonymous identity cannot mutate (1.902849ms)
+✔ mutation response strips private RPC payload (0.834998ms)
+✔ share creation generates raw token only in bounded response (2.302962ms)
+✔ database error mapping is finite (1.881015ms)
+✔ redirects permit normalized local application routes only (1.438979ms)
+✔ credential mutation requires a matching explicit Origin (25.939885ms)
+✔ login parser bounds the actual request body and rejects duplicate credentials (7.250871ms)
+✔ verified claims return subject only and ignore user-editable permission metadata (0.413263ms)
+✔ authentication fails closed on missing, expired, foreign, anonymous, privileged or failed claims (0.40478ms)
+✔ basketball commands whitelist typed event meaning and cannot accept points or authority overrides (2.61346ms)
+✔ unattributed events omit roster identifiers while athlete-only plays require an exact snapshot ID (0.475456ms)
+✔ basketball format, period clock and lineup inputs are finite, versioned and bounded (0.890873ms)
+✔ correction and reversal retain exact event references and a bounded reason (0.261535ms)
+✔ entry and statistics projection whitelists minimal authorized athletes without private profile or audit values (3.473215ms)
+✔ exact operator entry IDs authorize minimal player stats even without private core roster permission (0.715328ms)
+✔ family projection strips entry, lineup, internal correction and sealed epoch authority and intersects children (1.309985ms)
+✔ wrong-sport and malformed engine projections close basketball without losing the core game or unlocking manual scores (2.42122ms)
+✔ finite basketball flags close retained controls and detailed views while the configured engine remains locked (1.770909ms)
+✔ bounded play and stat projections exclude malformed counters and historical plays from ordinary viewers (1.292879ms)
+✔ a synchronous double tap emits one request and waits for the acknowledged server version (30.336822ms)
+✔ unknown outcomes retry the same request but the next confirmed identical play creates a new intent (1.093058ms)
+✔ transport denial, stale authority and mismatched resource results remain safe and unconfirmed (2.927373ms)
+✔ committed response loss followed by refreshed game data replays the immutable original intent before any new play (2.406608ms)
+✔ definitive denial of an unconfirmed replay clears its local intent without authorizing another caller (0.388515ms)
+✔ basketball form recovery keeps original corrections, substitutions and controls after version-keyed form remounts (1.716327ms)
+✔ canonical game refresh preserves the page context key when default dates advance, while explicit navigation resets it (0.310017ms)
+✔ basketball detail offers fast typed shot buttons and keeps the canonical score path closed (26.476874ms)
+✔ court athlete selection uses only the exact entry roster while team scoring stays explicitly unattributed (8.279751ms)
+✔ family basketball offers safe score, period and child statistics without any scorer or correction controls (6.216251ms)
+✔ coach view remains read only with safe aggregate and authorized athlete statistics (3.87351ms)
+✔ closed or disabled basketball leaves no manual-score escape and preserves safe engine summary (7.796332ms)
+✔ configuration renders explicit quarter or half format and bounded partial-lineup policy before activation (3.096618ms)
+✔ period and clock controls require explicit end confirmation while live plays close outside an active period (30.58717ms)
+✔ safe play-by-play escapes names and preserves chronological corrections without reasons or audit material (9.07439ms)
+✔ shooting percentages and clock/period labels derive display values without inventing incomplete stats (69.349184ms)
+✔ assist contexts match the selected period, authorized side and distinct shooter without duplicating an existing assist (10.482272ms)
+✔ spend contract accepts selected internal amount and bounded same-context allocations (1.590898ms)
+✔ clients cannot forge household, source grants, actor or paid status (0.206702ms)
+✔ allocation totals and positive integer bounds are enforced before RPC (0.208374ms)
+✔ duplicate, oversized, malformed and client-selected grant allocations are rejected (0.200252ms)
+✔ UUID casing cannot disguise duplicate allocation targets (0.15924ms)
+✔ spend requires finite wallet, organization, currency, amount and allocation context (0.392331ms)
+✔ reversal contract names original allocation and positive chosen amount (0.230277ms)
+✔ feature contract cannot enable external providers or money movement (0.39777ms)
+✔ currency amount parsing never rounds floating-point input (28.224017ms)
+✔ checkout shows own-organization value, selected amount and unpaid remainder (12.304869ms)
+✔ zero same-organization eligibility provides no spend action (5.070835ms)
+✔ receipt conserves the recorded amount and rejects partial or false provider evidence (0.427775ms)
+✔ receipt presents internal payment and remaining obligation without tax or processor language (6.201459ms)
+✔ finance reversal shows original allocation and requires an amount and reason (1.615405ms)
+✔ recovery history filters retain finite release and dependent cancellation kinds (0.826546ms)
+✔ clients cannot directly release recoveries or select replacement lineage on reversal (0.287533ms)
+✔ wallet provisioning excludes client credit and forged context (1.332298ms)
+✔ wallet provisioning requires explicit canonical household and subject (0.189606ms)
+✔ earning policy uses finite bounded basis points and source channels (0.322066ms)
+✔ charge preview is read-only integer arithmetic with no negative value (0.718022ms)
+✔ wallet query rejects malformed identifiers, arrays and unsupported activity (0.375536ms)
+✔ cross-origin wallet write denied before authentication or RPC (21.370831ms)
+✔ unsupported credit body denied before authentication or RPC (7.714359ms)
+✔ wallet backend failures expose no private details (0.851423ms)
+✔ wallet amounts retain integer precision above JavaScript safe totals (13.401553ms)
+✔ calendar volunteer link follows the authorized feature organization of the selected event (57.698315ms)
+✔ calendar wall time uses selected IANA zone and later DST fold (1.395944ms)
+✔ calendar defaults to personal agenda and custom range renders the requested dates (5.506261ms)
+✔ range and identifiers are bounded before database reads (4.034983ms)
+✔ month and week grids include Monday boundaries across year changes (1.31363ms)
+✔ multi-day and all-day display uses exclusive ends across DST (0.348455ms)
+✔ finite command input rejects forged capability, unknown fields and unsupported modules (2.073085ms)
+✔ Calendar attendance configuration accepts booleans and rejects unknown or malformed flags (0.727437ms)
+✔ Calendar settings expose current attendance state only to authorized configuration users (4.830752ms)
+✔ recurrence requires finite end, unique ISO weekdays and bounded horizon (2.665858ms)
+✔ single occurrence keeps original local key and canonical expected version (0.324559ms)
+✔ recurrence last date is compared with local anchor and exact five-year horizon (0.858234ms)
+✔ reminder settings validate enable and audience without providing delivery (8.101212ms)
+✔ calendar reminder guidance describes enabled notification preparation (3.973079ms)
+✔ calendar POST and preview reject cross-origin before RPC or Auth (24.091628ms)
+✔ bounded bodies and preview shape reject hostile or ambiguous envelopes (9.362233ms)
+✔ calendar requires verified and current Auth identities to agree (2.037451ms)
+✔ calendar results and conflict previews strip SQL, Auth and other unrequested fields (1.828356ms)
+✔ calendar database errors and thrown errors never return SQL details (2.990488ms)
+✔ successful mutation must echo the exact idempotency request (0.832105ms)
+✔ series editor retains canonical anchor, title and status from a canceled later exception (4.545102ms)
+✔ creation only advertises exact authorized targets and no sibling scheduling (3.335718ms)
+✔ single all-day exception controls preserve all-day semantics without changing series flag (1.739572ms)
+✔ notification event link opens only the authorized occurrence on its selected day (44.49767ms)
+✔ notification timezone opens a near-midnight event on its actual local date (12.197347ms)
+✔ moved recurrence notification selects the exact authorized occurrence among same-date entries (65.676171ms)
+✔ catalog product and variant IDs are unique and resolve to native prices (26.917668ms)
+✔ cart keeps variants separate and prices each from the native catalog (1.703859ms)
+✔ malformed, unknown, duplicate and client-supplied cart values cannot alter attribution or prices (0.248925ms)
+✔ shared notification markup is identical across server and first hydration timezones (22.52782ms)
+✔ invalid notification timestamps remain empty and do not crash rendering (0.680516ms)
+✔ message and delivery timestamps share stable markup without changing their original instants (4.183818ms)
+✔ communications finite commands reject authority injection and bounded audience violations (2.480029ms)
+✔ communications configuration matches finite SQL policy fields (0.310147ms)
+✔ communications queries reject malformed and repeated identifiers (1.724069ms)
+✔ communications read projection suppresses private paths, contact details and removed content (0.938815ms)
+✔ same-origin and current verified identity gate communications before the RPC (37.342964ms)
+✔ mutation envelopes exclude dedicated attachment operations and oversized streamed input (2.256581ms)
+✔ communications RPC results bind operation and retry ID while suppressing SQL details (2.734322ms)
+✔ real managed attachment UUID path contract supports upload and audited byte download (20.275935ms)
+✔ attachments reject MIME lies, oversized data, path substitutions and current revocation (1.234781ms)
+✔ private upload retries still require successful authoritative completion (12.344449ms)
+✔ notification destinations allow only fixed local source links, including payment family index (1.690399ms)
+✔ notification inputs reject raw recipient/email/link injection and future delivery channels (4.586915ms)
+✔ notification read strips provider/private payloads and unsafe destinations (0.630381ms)
+✔ notification mutations require current Auth, matching retry identity and safe failure responses (1.661354ms)
+✔ calendar notification destinations allow only real calendar dates on calendar links (0.55768ms)
+✔ calendar notification links preserve finite timezone and exact moved occurrence (1.942217ms)
+✔ same-file upload identities survive uncertainty but reset after confirmed success (0.255275ms)
+✔ confirmed completed upload replay recovers safely without new Storage writes (6.696785ms)
+✔ communications controls follow current row operations instead of role names (28.63655ms)
+✔ announcement audience controls contain only exact authorized target operations (2.62701ms)
+✔ disabled attachments and moderation do not advertise unavailable workflows (1.417396ms)
+✔ existing announcements can attach privately without exposing a conversational send control (2.062729ms)
+✔ message rendering escapes untrusted HTML and removes hidden bodies and attachments (0.755008ms)
+✔ conversation detail retains a mobile back link and bounded older-message cursor (1.758321ms)
+✔ notification center uses canonical unread count and inactive provider is explicit (3.496001ms)
+✔ notification drawer exposes canonical count, dialog semantics and safe destination only (2.440529ms)
+✔ delivery history requires its projected permission and shows safe status without provider details (2.530554ms)
+✔ group-only scope does not offer staff, coach or direct conversation kinds (4.878303ms)
+✔ group settings preserve current explicit members and add only projected choices (2.133336ms)
+✔ role audience picker filters catalog roles to exact authorized target scope (2.517475ms)
+✔ attendance and volunteer destinations are finite current-record links (3.394938ms)
+✔ coordination links reject foreign destinations, forged fields and duplicate resources (0.749681ms)
+✔ coordination categories retain independently scoped preferences (0.51083ms)
+✔ attendance finite input rejects injected authority, unrelated operation and forged occurrence syntax (2.569134ms)
+✔ staff response and check-in retain a separate canonical subject type (0.363167ms)
+✔ deadline configuration validates mutually exclusive fixed and recurring deadline models (0.47734ms)
+✔ attendance features are finite booleans with bounded self-response policy (0.321785ms)
+✔ coordination queries reject repeated and malformed IDs and bound actual date windows (0.965996ms)
+✔ attendance projections expose private absence notes only through explicit capability (1.049351ms)
+✔ attendance history discards snapshots, notes, responder contact and Auth metadata (0.327083ms)
+✔ volunteer signup, assignment, capacity and scope inputs reject injection (0.91601ms)
+✔ volunteer announcement and reminder operations remain bounded within existing providers (0.328395ms)
+✔ volunteer projections omit another volunteer's identity list without management capability (0.666855ms)
+✔ bounded volunteer targets retain a selected scope beyond the default hundred choices (0.819065ms)
+✔ volunteer detail preserves valid long locations without accepting oversized content (0.574726ms)
+✔ same-origin request and current nonanonymous identity gate all coordination RPCs (29.080639ms)
+✔ retries preserve request ID and reverify caller on every attempt (1.975889ms)
+✔ coordination result echo binds operation and request while stripping sensitive details (1.715846ms)
+✔ malformed and oversized streamed requests never reach coordination RPC (1.050634ms)
+✔ volunteer mutations use the volunteer RPC and reauthorize cancellation rather than raw client writes (0.719915ms)
+✔ guardian RSVP controls follow current subject capability and show child status (19.240184ms)
+✔ new guardian attendance checkbox defaults off and old capability flags do not check it (1.796739ms)
+✔ disabled RSVP and canceled occurrences do not advertise response actions (7.885507ms)
+✔ staff deadline authority does not advertise responses on completed, postponed or ended events (16.043546ms)
+✔ staff attendance summary includes unknown responses and total without exposing private details (3.60265ms)
+✔ global navigation availability does not enable actions in a disabled selected organization (2.684767ms)
+✔ private absence notes remain omitted for ordinary view-only staff (2.577966ms)
+✔ reconfirmation and late markers stay visible without exposing private detail (2.451255ms)
+✔ event settings keep recurring offset separate from fixed deadline while showing effective deadline (2.965731ms)
+✔ check-in is a separately feature and permission gated foundation (6.286136ms)
+✔ volunteer full and closed shifts hide enrollment while own cancellation remains available (7.759087ms)
+✔ coach shift editor contains exact manageable targets without implicit organization scope (3.072502ms)
+✔ bounded volunteer scope notice names the filters that refine manageable choices (1.528033ms)
+✔ volunteer staff assignment and announcement controls require distinct current capabilities (6.207267ms)
+✔ Family Hub uses child-only RSVP filters and actor-owned volunteer commitments (2.237193ms)
+✔ Family Hub preserves the actual selected domain organizations from a context-free URL (1.544108ms)
+✔ authorized Family Hub actions survive a denied older family-record view (2.237403ms)
+✔ coach dashboard compact next event shows counts and exact occurrence link without absence notes (1.396786ms)
+✔ untrusted event, child and shift labels render as text (3.265232ms)
+✔ official Diamond requests reject forged scope, coverage and practice meaning (1.404267ms)
+✔ Diamond projection masks roster mappings, inherited runners and unrelated player stats (4.065639ms)
+✔ Diamond practice scores synthetic state without any official identity or mutation (3.407828ms)
+✔ baseball: shared independent runner/score oracle and deterministic replay (3.578534ms)
+✔ softball: shared independent runner/score oracle and deterministic replay (0.806676ms)
+✔ walk force chain and PA/AB conventions (0.94185ms)
+✔ third-out ordering distinguishes timing play from force/batter-before-first (0.685353ms)
+✔ pitch count derives only from ordered facts; two-strike foul and foul bunt differ (0.608647ms)
+✔ four balls require walk and count cannot be separately edited (0.785574ms)
+✔ untracked zero is absent and mid-PA pitch start is partial (0.470069ms)
+✔ no duplicate occupancy/origin, backward advance, fabricated runner or scoring after third out (0.517681ms)
+✔ pitcher change preserves inherited responsibility and appearance history (0.584521ms)
+✔ steal/caught stealing/pinch runner preserve base and responsibility provenance (1.043283ms)
+✔ configurable regulation, run cap, extra inning placed-runner foundation (0.475346ms)
+✔ outs-derived IP and rate oracle use conventional accounting, never decimal innings (0.285941ms)
+✔ invalid sport/rules, duplicate lineups and wrong order fail closed (0.289737ms)
+✔ a runner cannot pass an occupied lead base or score first (0.719465ms)
+✔ a server-declared pitch observation gap permits truthful partial PA completion (0.430589ms)
+✔ ordinary finalization permits home-ahead skipped bottom and walkoff, never ties (0.428867ms)
+✔ both sports render one console with persistent state and contextual optional pitch entry (31.034164ms)
+✔ family console never renders operator, lineup editing or profile controls (2.968645ms)
+✔ delivery requires same origin before any private read (24.003565ms)
+✔ delivery does not let a caller supply private person, household, role or proof context (10.602373ms)
+✔ delivery requires a verified current signed user (1.070414ms)
+✔ Discounts exposes Home, Deals, Near Me, Favorites and Account with unique destinations (10.617685ms)
+✔ Deal browse filters do not infer a coverage tier (0.786446ms)
+✔ Near Me coordinate validation rejects partial, forged and out-of-range locations (0.21875ms)
+✔ merchant projections retain only exact public discovery fields and a bounded result list (0.605914ms)
+✔ physical claim requires secret and does not accept forged roles or person context (1.658239ms)
+✔ mutations have finite membership scope and no cash mark-paid or arbitrary entitlement grant (0.133541ms)
+✔ bounded inventory rejects duplicate case variants and arbitrary identifiers (0.224228ms)
+✔ public trial excludes recipient identity and forged path (0.428726ms)
+✔ private gift claim requires exact original capability and excludes member-ID guesses (0.1792ms)
+✔ client cannot rewrite frozen product economics or trust claimed checkout success (0.190377ms)
+✔ household selectors and fundraiser reports use canonical bounded identities (0.890422ms)
+✔ cross-origin signed and public writes are denied before RPC (71.15102ms)
+✔ signed claim requires current verified account and does not leak backend details (18.430013ms)
+✔ normal projection rejects nested activation secret, contact and session material (0.53074ms)
+✔ digital card presents brand, source, configured country, status and dates without Wallet balance (20.002403ms)
+✔ expired digital card does not display active coverage (0.924083ms)
+✔ nationwide label preserves country and active-market limitation (0.128444ms)
+✔ public purchase dispatch reuses the canonical payment support RPC and exact URL context (1.383565ms)
+✔ public receipt rejects nested contact or credential fields in order items (1.868837ms)
+✔ upgrade choices require the same subject, product, geography and permitted current tier (0.241044ms)
+✔ unassigned platform stock omits organization while organization and campaign ownership preserve exact scope (0.183576ms)
+✔ calendar feed preserves event identity on a changed time and marks cancellations (3.520397ms)
+✔ all-day team events use their venue date and the exclusive end day (0.921799ms)
+✔ outdoor event weather matches the event time and omits out-of-range forecasts (0.27849ms)
+✔ browser push endpoints require an exact supported HTTPS provider hostname (0.322105ms)
+✔ waitlisted is a server-assigned response and file paths stay in the team namespace (0.253262ms)
+✔ YouTube recognizes youtu.be/dQw4w9WgXcQ (2.376242ms)
+✔ YouTube recognizes www.youtube.com/live/dQw4w9WgXcQ (0.231408ms)
+✔ YouTube recognizes www.youtube.com/channel/UCabcdefghijklmnopqrstuv (0.226401ms)
+✔ YouTube recognizes www.youtube.com/@example/live (0.250097ms)
+✔ Facebook recognizes www.facebook.com/example/videos/123456789/ (0.261154ms)
+✔ Vimeo recognizes vimeo.com/event/123456 (0.214564ms)
+✔ Vimeo recognizes player.vimeo.com/video/123456 (0.310328ms)
+✔ Hudl recognizes vcloud.blueframetech.com/broadcast/embed/123456 (0.234203ms)
+✔ Hudl recognizes fan.hudl.com/usa/il/example/organization/123/watch (0.335456ms)
+✔ Pixellot recognizes pixellot-web-sdk.pixellot.tv/v3-public/embed.html (0.483088ms)
+✔ Pixellot recognizes you.pixellot.tv/my/game/demo (0.184017ms)
+✔ Veo recognizes live.veo.co/matches/demo (0.090406ms)
+✔ arbitrary origins and invalid provider locator paths are rejected (0.230036ms)
+✔ iframe response permits the exact configured origin and escapes title and event text (21.862198ms)
+✔ standings table uses team totals and registration uses a controlled top-level handoff (0.747617ms)
+✔ unknown or improperly scoped widgets cannot be framed (0.609849ms)
+✔ exact environment CLI selects development files for dev when NODE_ENV is unset (185.524853ms)
+✔ exact environment CLI selects production files for build, start and standalone checks (317.456097ms)
+✔ invalid production configuration cannot pass because development files are valid (86.221038ms)
+✔ explicit NODE_ENV follows Next command-phase and test-mode loading rules (424.008559ms)
+✔ requires canonical public configuration and freezes validated output (1.362904ms)
+✔ rejects other projects and URL ambiguity (0.358901ms)
+✔ rejects privileged, legacy and placeholder key values without echoing them (0.25243ms)
+✔ rejects other public privileged variable names and secret key values (0.178309ms)
+✔ server parser exposes only validated runtime mode and approved app origin (0.804773ms)
+✔ production requires a single safe app origin and Netlify rejects loopback HTTP (0.380404ms)
+✔ Family Hub keeps fundraising progress and sharing while the participant board stays in Fundraising (25.304196ms)
+✔ Household calendar renders same-name options separately and follows the selected household (2.391124ms)
+✔ Household and calendar parameters are single values with UUID and date validation (3.989665ms)
+✔ Family Wallet renders scoped noncash value and keeps its selected household in activity filters (3.500467ms)
+✔ Football commands share the signed game route and reject arbitrary authority, engine or raw-state fields (1.820965ms)
+✔ Football validates signed yardage, unique participant fields and whole-play placement tuples (0.718253ms)
+✔ Football configuration requires explicit finite competition policies and coherent overtime (0.226011ms)
+✔ Football replacement/reversal require original event and nonempty reviewed reason (0.411981ms)
+✔ Football type-specific meaning rejects irrelevant yards, wrong fumble base roles and duplicate tackle credit (0.548467ms)
+✔ Football rejects contradictory touchback, confirmed penalty down and sack tackle outcomes (0.362567ms)
+✔ Football projection masks every payload identity independently and drops private audit material (4.375816ms)
+✔ configured Football remains engine-owned when live feature is disabled and PBP-off strips injected drives (2.31534ms)
+✔ Football projection validates field phase, coherent goal-to-go and format clock boundaries (0.859916ms)
+✔ Football statistics preserve signed net yardage and unavailable longest field goal without arbitrary fields (0.361755ms)
+✔ Football shared intent serializes double taps and waits for the acknowledged canonical version (21.262213ms)
+✔ lost committed Football outcomes replay the same immutable request after refresh before any new sport mutation (3.145872ms)
+✔ Football definitive authority denials clear retry and mismatched result identities remain unconfirmed (1.224956ms)
+✔ Football provides structured sideline plays, field state and grouped box score within existing game detail (35.030823ms)
+✔ family Football displays only the authorized child and safe aggregates without scoring or correction controls (8.360072ms)
+✔ Football setup selects explicit youth/timed/possession format and stores optional play-clock foundation (4.210067ms)
+✔ Football highlights halftime, overtime and touchdown try/kickoff dependencies (35.623462ms)
+✔ Football PBP-off preserves current correction choices and keeps injected drive history unavailable (15.612105ms)
+✔ Football structured whole-play builder records kick-return and fumble exactly once without injected fields (26.207983ms)
+✔ Football whole-play controls show only meaningful type and base-action fields (5.383255ms)
+✔ Football clock estimate is clamped display only and field notation is possession-relative (0.599423ms)
+✔ Football nonoperator correctors use only active authorized current roster revision (1.533171ms)
+✔ allocation command preserves exact scope, cents basis and immutable revision identity (1.934517ms)
+✔ finite platform economics, bounded delegation and destination contracts (0.332912ms)
+✔ allocation report rejects unbounded lists and strips nested noncontract values (0.541847ms)
+✔ portable adapters resolve canonical ownership then current resource authority (0.395386ms)
+✔ allocation route rejects cross-origin input before Auth or RPC and keeps exceptions sanitized (28.93527ms)
+✔ native settlement UI separates organization routing from platform policy authorship (153.254429ms)
+✔ native allocation report renders explicit monetary metrics and noncash credit without policy escalation (45.397417ms)
+✔ sandbox card economics keeps each balance separate in the allocation console (3.117179ms)
+✔ fixed fundraising fee contract preserves old callers and rejects unsupported pricing contexts (9.186784ms)
+✔ diagnostic routes normalize private paths and ignore unrelated modules (1.136884ms)
+✔ finite record ignores payloads and rejects invalid correlations (0.839706ms)
+✔ exceptions retain only category digest and approved source location (1.018155ms)
+✔ diagnostic sinks cannot change execution (0.229756ms)
+✔ cleanup and policy diagnostics use bounded labels without retaining command fields (0.187693ms)
+✔ retrieval rejects payload smuggling and malformed finite fields (0.759855ms)
+✔ real Next server hook diagnoses fundraising without exporting request material (0.604071ms)
+✔ local operator retrieves matching correlations into owner-only export (274.210905ms)
+✔ retrieval refuses readable-by-others input and never overwrites evidence (122.123175ms)
+✔ cart confirmation diagnostics exclude the generated secure capability (36.867763ms)
+✔ protected denial remains before RPC with safe correlation (0.829951ms)
+✔ invalid receipt never emits confirmed success (0.859155ms)
+✔ allocation policy origin denial retains platform authorization boundaries (0.694096ms)
+✔ caught RPC exception exports a category without its message (1.506841ms)
+✔ native client/server correlations preserve the exact original retry body (3.317361ms)
+✔ error boundary distinguishes confirmed refresh from denied response (0.963442ms)
+✔ diagnostic setup failure still executes original fetch (0.757713ms)
+✔ minor currency parsing avoids fractional and binary-money drift (25.441893ms)
+✔ board preview uses explicit count and deterministic arithmetic (1.134009ms)
+✔ public attribution paths reject UUIDs and traversal (0.304329ms)
+✔ support commands cannot name a participant, board or payment status (1.16127ms)
+✔ management commands are finite and prohibit unrelated fields (0.331009ms)
+✔ family filters reject malformed or array scope (0.310248ms)
+✔ QR is a generated representation of canonical URL, not an identity row (11.453946ms)
+✔ guest native POST permits no credential request and projects finite receipt (34.288059ms)
+✔ cross-origin guest write denied before RPC (0.766586ms)
+✔ path substitution denied before RPC (0.91526ms)
+✔ provider errors never leak PII or backend details (0.826446ms)
+✔ Football create preserves the native occurrence, sport and event revision through the route (50.284314ms)
+✔ a known game-create validation rejection is not presented as an unknown outcome (1.372609ms)
+✔ game creation binds an explicit sport and competitive occurrence with Calendar version (0.539553ms)
+✔ Game Center configuration accepts only versioned finite Sports capability switches (0.349417ms)
+✔ configuration response binds the exact organization and cannot substitute a game result (3.700709ms)
+✔ game operations reject injected actor, tenant, engine and last-write-wins inputs (0.472803ms)
+✔ operator assignments require canonical referenced role, exact team, finite function and expiry (0.783521ms)
+✔ final reopening and reversal require explicit finite correction input (0.425702ms)
+✔ game filters validate dates, exact identifiers, repeated fields and finite views (0.746896ms)
+✔ game projection omits private profile, absence reasons, contact and unknown feature flags (3.397311ms)
+✔ family projection forcibly strips operating controls, operators, internal history and management choices (0.608938ms)
+✔ view-only projections omit private roster and operator candidates without corresponding capability (0.496529ms)
+✔ game projection discards invalid times, malformed identities and oversized collections (6.062238ms)
+✔ same-origin and current nonanonymous identity gate every game mutation (3.383991ms)
+✔ game mutation retries keep the request identifier and reverify the current caller (0.990123ms)
+✔ revoked or stale game writes surface safe denial/conflict without database details (1.248192ms)
+✔ malformed, oversized and non-JSON game requests never call the database (1.124235ms)
+✔ Game Center administrators can see the internal-matchup Calendar target requirement (15.520146ms)
+✔ assigned operator game detail shows score controls and explicit finalization confirmation (6.380548ms)
+✔ post-Start internal game projects and renders its roster, operator and four-operation history without a final seal (6.260829ms)
+✔ game start requires a labeled review confirmation and snapshot context (2.909906ms)
+✔ scorekeeper UI cannot finalize, reopen, publish, assign or view another private roster (2.283853ms)
+✔ family view exposes matchup and safe result without any operating or administrative controls (1.926905ms)
+✔ disabled operation feature and final lifecycle close ordinary live controls (4.241895ms)
+✔ disabled and inaccessible Game Center display distinct safe messages (2.483404ms)
+✔ Calendar links follow one-time schedule changes while recurring links retain original key (0.45813ms)
+✔ Game Center list and family integration use authorized identity links and escaped labels (2.064583ms)
+✔ operator choices retain both exact teams for the same organization role assignment (3.566486ms)
+✔ elevated correction can reverse an eligible score without pretending to be an assigned scorer (2.549053ms)
+✔ a started delayed game can resume while its roster stays sealed (3.723263ms)
+✔ a pre-start delay keeps explicit start and never offers a lifecycle shortcut to live (3.043248ms)
+✔ only current administrators receive finite Game Center settings, including before enablement (5.543056ms)
+✔ family game Attendance link preserves selected child across module navigation (2.860092ms)
+✔ historical rescheduled game Attendance link resolves its exact occurrence instead of the list range (4.31139ms)
+✔ score reversal selects only the latest eligible update and respects reversal and final boundaries (8.127161ms)
+✔ health reports configuration readiness without credentials or backend calls (1.853424ms)
+✔ actual health route validates the full hosted production configuration (4.977723ms)
+✔ redirects retain refreshed session cookies and prohibit shared caching (1.382795ms)
+✔ diagnostic record reconstructs only explicit fields and never serializes confidential error or caller properties (2.446658ms)
+✔ source capture ignores message lines, query-bearing frames, unlisted files and unbounded positions (0.65042ms)
+✔ unknown exception names, confidential digests, arbitrary phases/stages and unsafe build identifiers are not logged (0.305801ms)
+✔ untrusted error getters and failing diagnostic sinks cannot break application work (0.544491ms)
+✔ Next server hook captures merchant failures, keeps the request correlation, and omits headers/query/context values (3.306014ms)
+✔ Next hook emits nothing for unrelated routes and never guesses an HTTP 500 for a streamed error (1.296965ms)
+✔ browser read, mutation receipt and refreshed read form a finite correlation chain without storing identity (0.401355ms)
+✔ browser boundary and runtime diagnostics are merchant-only and do not record arbitrary error text (0.921278ms)
+✔ error boundary keeps the supported retry interface and never renders exception details (7.318472ms)
+✔ sales route and finite sales operation categories preserve diagnostic privacy (0.321325ms)
+✔ sales server errors use the exact sales route and safe known source (0.236506ms)
+✔ accepted mutation then error boundary is a refresh failure without losing confirmed response evidence (0.499634ms)
+✔ canonical unconverted lead receipt is accepted after RPC commit (50.046754ms)
+✔ only unconverted lead create/state/reassign receipts permit null merchant_id (0.498191ms)
+✔ all canonical sales action receipts match finite fields before and after conversion (0.396658ms)
+✔ successful response, missing HTTP, bad JSON, rejected contract and non-2xx remain distinct (5.344607ms)
+✔ lost post-commit response replays identical request and changed input conflicts without another lead (2.435532ms)
+✔ server contract rejection after commit is explicitly unknown and does not forward raw fields (0.855179ms)
+✔ safe sales diagnostics cover transport, HTTP, JSON, receipt acceptance and refresh correlation (2.87243ms)
+✔ denied reconciliation cannot turn an unknown original commit into confirmed rejection (0.423108ms)
+✔ redemption binds merchant/location proof and rejects client membership, actor and financial assertions (2.835184ms)
+✔ finite actions exclude merchant billing, retail tender, partner feeds and session impersonation (0.248955ms)
+✔ typed merchant input rejects malformed IDs, active content, control characters and duplicate target locations (0.497811ms)
+✔ market and offer pagination use separate validated cursors and bounded literal prefix searches (1.320221ms)
+✔ merchant projections fail closed on malformed economics, scope and private contact/session fields (1.284977ms)
+✔ mutation receipts allow safe terms and immutable receipts while excluding secret or actor expansion (0.351129ms)
+✔ cross-origin merchant mutation and oversized JSON are denied before RPC (44.939225ms)
+✔ merchant writes require a currently verified account and report safe errors (1.891761ms)
+✔ listing-only public directory exposes no member economics, roles or redemption form (17.030233ms)
+✔ location-scoped workspace links retain the exact location and show no company grants (3.631505ms)
+✔ shared corporate offers hide global editing from local editors (4.405261ms)
+✔ a confirmed draft-to-review projection renders its review form without changing offer terms (15.64855ms)
+✔ clerk confirmation starts with code verification and hides redeem until verified (0.625022ms)
+✔ percentage and fixed terms use basis points and currency minor digits (4.183767ms)
+✔ regional manager reassignment is per-opportunity while platform grants stay separate (3.6086ms)
+✔ merchant notifications accept only canonical merchant destinations and preserve organization boundaries (1.395694ms)
+✔ merchant paging preserves finite filters and omits secrets and empty optional context (0.37124ms)
+✔ cart contract reconstructs exact finite public data and strips private fields (2.186816ms)
+✔ recovery retains every defined state without inventing success (0.266442ms)
+✔ safe board protects arithmetic, generation, net and count reconciliation (1.263395ms)
+✔ command cannot forge destination, price, currency, capability, payment or recurring months (0.388877ms)
+✔ prepare only accepts one-time finite donor choices (0.193682ms)
+✔ huge-board range shortcuts bounded and preserve first/current/last (0.237758ms)
+✔ subtotal uses integer arithmetic beyond floating accumulation limits (0.210377ms)
+✔ open generates only an HttpOnly server cookie; public response excludes bearer (26.97176ms)
+✔ same-origin/JSON/body/path violations rejected before RPC (1.972383ms)
+✔ recover requires existing server cookie and never renews fixed lifetime (1.491579ms)
+✔ unknown RPC error remains safe without a new checkout or reflected values (0.681147ms)
+✔ real grouped component renders approved controls, net progress and zero payment collection (44.567901ms)
+✔ nonaligned starting amounts never render outside their labeled range (28.950913ms)
+✔ board projection rejects duplicate ordinals even with different tile IDs and enforces 8–10 minutes (0.288785ms)
+✔ Money Board Deals navigation reaches the signed member offers route (5.018545ms)
+✔ restricted notification read renders denial and discards every record and action (11.39672ms)
+✔ notification timeout, authentication and request failures retain safe outage handling (5.418428ms)
+✔ notification transport exceptions and malformed projections stay unavailable without error disclosure (2.489523ms)
+✔ successful notification read preserves canonical count, organization and safe projected controls (4.449247ms)
+✔ successful feature-disabled notification projection remains distinct from denial and outage (1.664198ms)
+✔ denied filtered inbox does not replace a separately authorized global header summary (1.860685ms)
+✔ production email is explicitly not configured (1.084635ms)
+✔ provider acceptance records sent without inventing delivery (0.646915ms)
+✔ simultaneous workers claim one delivery (0.799545ms)
+✔ authority removal suppresses before provider send (0.17248ms)
+✔ optional preference suppresses email (0.154102ms)
+✔ fixed internal mandatory policy bypasses preference only (0.186511ms)
+✔ missing provider records a truthful suppressed state (0.486464ms)
+✔ transient failure waits for backoff then retries stable work (0.261864ms)
+✔ five transient failures exhaust bounded retries (0.377339ms)
+✔ permanent failure never retries (0.261374ms)
+✔ ambiguous provider outcome requires idempotency (0.979607ms)
+✔ throwing provider has safe ambiguous classification (0.231078ms)
+✔ expired lease without idempotency does not send again (0.118228ms)
+✔ accepted-provider crash retries same key and reference (0.163396ms)
+✔ provider empty or excessive reference is not trusted (0.182425ms)
+✔ synthetic adapter refuses real email destinations (0.619003ms)
+✔ stable delivery key normalizes UUID and refuses arbitrary keys (0.406843ms)
+✔ template escapes all untrusted text (0.455917ms)
+✔ destination refuses https://evil.example/ (0.838694ms)
+✔ destination refuses /app/messages?org=x&thread=y (0.276247ms)
+✔ destination refuses /app/calendar?org=ab77c499-33b5-4a51-8e39-1fe (0.058398ms)
+✔ destination refuses //evil.example (0.042935ms)
+✔ destination refuses /app/registrations?view=admin (0.078789ms)
+✔ template rejects subject injection and external origins (0.253923ms)
+✔ calendar CTA accepts an actual day and rejects impossible dates (0.684201ms)
+✔ calendar CTA preserves moved occurrence with canonical encoded timezone (13.572931ms)
+✔ offline quarter entries survive reload and sync in order with stable IDs (29.202422ms)
+✔ a server conflict stops every remaining play without rebasing (0.786205ms)
+✔ a replay can confirm an applied entry before the next entry conflicts (0.613585ms)
+✔ actual browser listeners distinguish pre-render ErrorEvent and rejection without inferring origin (21.894526ms)
+✔ after first render a global error uses the registered read rather than a new request identity (0.389236ms)
+✔ pending mutation retains read context; response/refresh uses response trace and boundary preserves confirmed success (1.344567ms)
+✔ initial boundary and retry expose registered boundary context without assuming server or client cause (0.309817ms)
+✔ generic framework and application errors stay window_error, not silently recoverable (0.708919ms)
+✔ known browser event kinds do not retain event objects, private URLs, bodies or raw exception text (0.373442ms)
+✔ browser diagnostic sink failure does not recurse or prevent trace initialization (0.708228ms)
+✔ Merchant and Sales listeners retain their original exception contract and Partner emits nothing off route (1.034389ms)
+✔ trace metadata is finite, defaults null outside client trace context and rejects arbitrary values (0.169356ms)
+✔ Partner records exclude commands, personal identifiers, terms and confidential exception values (3.179854ms)
+✔ Partner channel rejects invalid enums, unsafe digests and unlisted/query-bearing frames (0.631352ms)
+✔ hostile getters and broken diagnostic sinks cannot break a confirmed mutation (26.351434ms)
+✔ Next Partner server hook keeps the opaque trace while omitting headers/query/context (0.700697ms)
+✔ read, mutation response, refresh and new render link without business identifiers (1.40036ms)
+✔ lost confirmation retries the identical original request, never a new business request (4.182314ms)
+✔ invalid JSON/receipt cannot become success; retry rejection stays unknown (4.361535ms)
+✔ accepted confirmation survives an error boundary with refresh-failed classification (1.109833ms)
+✔ initial-read boundary and retry share an ephemeral trace even before any rendered page (0.618963ms)
+✔ all rest adapters are disabled without transport (2.420038ms)
+✔ all scheduled_feed adapters are disabled without transport (0.209356ms)
+✔ all secure_file adapters are disabled without transport (0.162044ms)
+✔ all hosted_redirect adapters are disabled without transport (0.187373ms)
+✔ all sso adapters are disabled without transport (0.144237ms)
+✔ all reservation_flow adapters are disabled without transport (0.109695ms)
+✔ all mock adapters are disabled without transport (0.123036ms)
+✔ unsupported capability and explicit synthetic adapters (0.503348ms)
+✔ travel availability separate discount=false commission=false (0.951945ms)
+✔ travel availability separate discount=false commission=true (0.211519ms)
+✔ travel availability separate discount=true commission=false (0.106481ms)
+✔ travel availability separate discount=true commission=true (0.067922ms)
+✔ travel rejects expired (0.080381ms)
+✔ travel rejects wrong country (0.03919ms)
+✔ travel rejects wrong tier (0.079821ms)
+✔ travel rejects bad currency (0.078949ms)
+✔ travel rejects negative taxes (0.045298ms)
+✔ unavailable travel and changed recheck are not guaranteed prices (0.254313ms)
+✔ gift card discount (0.148924ms)
+✔ gift card wrong country (0.040771ms)
+✔ gift card withdrawn (0.036755ms)
+✔ gift card expired (0.038859ms)
+✔ gift card denomination mismatch (0.072389ms)
+✔ gift card fractional minor units (0.081463ms)
+✔ gift card above face (0.048022ms)
+✔ synthetic commission percentage (0.193291ms)
+✔ synthetic commission fixed (0.050075ms)
+✔ synthetic commission zero (0.044057ms)
+✔ synthetic commission unknown (0.045178ms)
+✔ synthetic commission canceled (0.037727ms)
+✔ synthetic commission partial refund (0.036445ms)
+✔ synthetic commission unknown fixed refund treatment (0.036055ms)
+✔ synthetic commission delayed confirmation (0.046741ms)
+✔ cross currency, expired contract and over-refund denied (0.144327ms)
+✔ all independent access facts required (0.324088ms)
+✔ finite inputs reject client authority or credential assertions (0.57026ms)
+✔ receipts cannot carry private data (0.23227ms)
+✔ cross origin and oversized mutation denied before RPC (43.873179ms)
+✔ safe admin contract rejects private values (0.380333ms)
+✔ empty discovery and restricted rendering never offer live mock transactions (11.770925ms)
+✔ malformed calendar dates and unknown commission lifecycle fail closed (0.163086ms)
+✔ real-shaped policy projection renders and malformed field types are rejected (8.101944ms)
+✔ verified partner response confirms only a safe committed receipt (3.3102ms)
+✔ unconfirmed or private provider results cannot produce success or expose details (1.525269ms)
+✔ changed current identity cannot reach the provider RPC (0.528477ms)
+BOSS_FUNDRAISING_DIAGNOSTIC {"schema":"boss.fundraising.diagnostic.v1","timestamp":"2026-12-01T15:00:35.795Z","commit":"local","deployment":"local","route":"/app/payments/mutate","phase":"server-route","stage":"http_response","correlation_id":"81000000-0000-4000-8000-000000000002","parent_correlation_id":null,"observed_at":"src/lib/fundraising/diagnostics-server.ts","operation":"payments.command","classification":"scope-denied","http_status":403,"exception_category":null,"digest":null,"source":null}
+✔ Payments diagnostic scope includes existing routes and excludes any diagnostic endpoint (1.033689ms)
+✔ authoritative policy rejection is a distinct correlated 403, never a success (11.168015ms)
+✔ permitted authoritative policy result remains a 200 with safe projection (1.931021ms)
+✔ cross-origin rejection is not mislabeled an authoritative policy decision (0.558352ms)
+✔ invalid command is bounded parsing rejection before RPC (0.764312ms)
+✔ unverified caller cannot reach policy RPC (0.823722ms)
+✔ other Payments command projection and number of RPC calls are unchanged (1.27979ms)
+✔ invalid upstream contract never emits a successful policy result (1.301462ms)
+✔ exceptions and sink failures do not expose details or alter permission denial (4.014733ms)
+✔ server diagnostic response correlation preserves existing status/cache contract (1.529736ms)
+✔ normal policy client fetch connects response correlation without reading session material (0.953758ms)
+✔ operator retrieval admits finite payment denial schema and denies unprotected exports (227.863332ms)
+✔ minor currency conversion is exact and rejects zero/fractional/overflow input (2.150982ms)
+✔ Authorize.Net tokenized sale captures without claiming settlement (31.286905ms)
+✔ Authorize.Net rejects mismatched/unverified account {"verified":false} (0.147802ms)
+✔ Authorize.Net rejects mismatched/unverified account {"environment":"production"} (0.103446ms)
+✔ Authorize.Net rejects mismatched/unverified account {"provider":"nmi"} (0.101753ms)
+✔ Authorize.Net rejects mismatched/unverified account {"merchantReference":"unrelated-merchant"} (0.07324ms)
+✔ Authorize.Net rejects mismatched/unverified account {"capabilities":[]} (0.120582ms)
+✔ Authorize.Net production money movement is disabled independently of valid context (0.162074ms)
+✔ Authorize.Net auth and capture remain distinct (0.777803ms)
+✔ Authorize.Net ACH accepted submission remains pending (0.231129ms)
+✔ Authorize.Net authoritative settlement is a separate result (0.130798ms)
+✔ Authorize.Net decline/error/duplicate are conservatively distinct (0.178389ms)
+✔ Authorize.Net partial refund uses the original reference and masked last four only (0.905946ms)
+✔ Authorize.Net unsupported ACH refund is fail closed (0.114522ms)
+✔ bounded refunds require certified partial-refund account capability (0.288495ms)
+✔ provider responses project safe metadata without provider text/address/unmasked data (0.18589ms)
+✔ NMI sale uses exact sandbox route, token-only JSON, disabled provider receipts (0.617131ms)
+✔ NMI production endpoint is fail closed pending account certification (0.18555ms)
+✔ NMI rejects foreign collection tokens and account/method mismatch (0.120692ms)
+✔ NMI ACH pending, card auth, settlement and refund have separate states (0.113912ms)
+✔ NMI refund never passes zero as full refund and includes ACH variant (0.33815ms)
+✔ NMI retrieval uses the stored transaction and no replacement sale (0.35152ms)
+✔ NMI profile save keeps references only; remote customer-wide deletion is disabled (0.347373ms)
+✔ authorize_net webhook validates raw-body signature and returns only routing hints (1.096472ms)
+✔ nmi webhook validates raw-body signature and returns only routing hints (0.329587ms)
+✔ provider transport discards errors/invalid JSON/excessive body/redirects without retries (3.05867ms)
+✔ concurrent payment workers cause one initial dispatch (0.720496ms)
+✔ timeout/recovered dispatch without reference is unresolved and never recharged (0.50389ms)
+✔ recovered dispatch queries original transaction (0.506603ms)
+✔ unconfigured execution stays unknown without simulated payment (0.228715ms)
+✔ success without verified amount remains a reconciliation hint (0.520074ms)
+✔ recovered evidence mismatch rejected {"settleAmount":"351.00"} (0.336287ms)
+✔ recovered evidence mismatch rejected {"transId":"UNRELATED-TRANSACTION"} (0.298611ms)
+✔ unknown Authorize.Net request is queried by its original reference without redispatch (0.577741ms)
+✔ ambiguous Authorize.Net reference stays unknown rather than choosing a transaction (0.254734ms)
+✔ Authorize.Net batch reporting is bounded, safe and does not invent processor cost (0.677972ms)
+✔ provider batch date ranges cannot scan full history (0.268845ms)
+✔ NMI reporting rejects entity declarations before reference extraction (1.205127ms)
+✔ draft account contract accepts explicit scoped merchant metadata (1.49937ms)
+✔ public account rejects password (0.244319ms)
+✔ public account rejects api_key (0.115214ms)
+✔ public account rejects transaction_key (0.067602ms)
+✔ public account rejects signature_key (0.071678ms)
+✔ public account rejects token (0.275515ms)
+✔ public account rejects balance (0.17953ms)
+✔ public account rejects status (0.140272ms)
+✔ public account rejects capabilities (0.126741ms)
+✔ public account rejects secret_handle (0.151338ms)
+✔ no public mark_paid command (0.176275ms)
+✔ no public capture.success command (0.045759ms)
+✔ no public settlement.paid command (0.078458ms)
+✔ no public wallet.credit command (0.036675ms)
+✔ no public payout.execute command (0.02634ms)
+✔ no public webhook.ingest command (0.090847ms)
+✔ routes require finite exact scope and canonical identifiers (0.378801ms)
+✔ policies require explicit balanced basis points and bounded timing (0.259ms)
+✔ canonical split presentation preserves principal without posting money (0.951545ms)
+✔ allocation UUID case cannot split a duplicated charge (0.32489ms)
+✔ query rejects forged identifiers and duplicate parameter arrays (0.254984ms)
+✔ cross-origin payment mutation stops before Auth or RPC (16.811664ms)
+✔ credential-shaped and fake success inputs stop before RPC (7.829432ms)
+✔ safe errors hide internal provider and SQL details (0.304028ms)
+✔ private DB repository parameterizes claim identity (0.738343ms)
+✔ persistence drops transient instrument/profile and free-form material (0.465853ms)
+✔ malformed claim cannot dispatch a provider operation (0.113841ms)
+✔ unconfigured hosted webhook never consumes or fabricates provider evidence (0.705303ms)
+✔ receipt uses canonical accounting without tax or provider-secret language (14.886622ms)
+✔ public consent accepts explicit plan consent and rejects instrument data (0.314254ms)
+✔ finite commands require all mandatory identifiers before Auth (0.160522ms)
+✔ family checkout shows disabled external collection and integer-derived split (22.731168ms)
+✔ outcome and capture-review states have readable non-color labels (1.404507ms)
+✔ restricted payment projection reveals no financial controls (0.354455ms)
+✔ draft processing configuration requires explicit fields and cannot activate credentials (1.111064ms)
+✔ ranking filters reject forged scope and absent comparative definition (2.510154ms)
+✔ competition game picker stays within the Game Center range contract (0.615318ms)
+✔ projection fails closed on stale rows, invalid qualification and unbounded pages (0.695679ms)
+✔ untracked stays unavailable and measured zero stays zero (14.187488ms)
+✔ restricted UI reveals no peer table or rank (0.604581ms)
+✔ command rejects broader authority and malformed booleans (0.476488ms)
+✔ signed POST denies cross-origin before Auth/RPC (25.265558ms)
+✔ unsupported content and oversized requests never reach RPC (11.295067ms)
+✔ changed or anonymous identity cannot mutate (1.130064ms)
+✔ bounded rebuild response strips private payload and keeps retry receipt (1.194761ms)
+✔ revocation and conflict statuses are finite (1.488174ms)
+✔ missing completion or mismatched operation fails closed (0.601537ms)
+✔ authorized direct registration link re-reads the actual organization with existing view and filters (2.059184ms)
+✔ denied direct registration does not infer an organization or retry (0.267483ms)
+✔ missing or mismatched detail cannot supply inferred organization context (0.260032ms)
+✔ revocation or scoped read failure suppresses the previously authorized detail (0.36512ms)
+✔ explicit organization and all-organization lists retain a single guarded read (0.247193ms)
+✔ contacts-only emergency form sends empty optional sections without blank string members (21.734265ms)
+✔ emergency edits preserve entered optional data and stored version while clearing omitted fields (0.48412ms)
+✔ form definition accepts all supported field types and preserves their order (1.424247ms)
+✔ form definitions reject unknown fields, scripts, duplicates and forward condition references (0.241905ms)
+✔ conditional visibility removes stale hidden answers before evaluating later questions (0.853898ms)
+✔ age, context and conditional requiredness use typed finite values (0.191208ms)
+✔ answer collection preserves false answers and excludes hidden stale controls (15.702522ms)
+✔ answer collection supports split fields, typed numbers, signature consent and references (0.399552ms)
+✔ definition and condition bounds prevent unbounded rendering (0.212701ms)
+✔ registration finite commands reject forged authority, actors and future tender (2.723666ms)
+✔ registration inputs reject nonfinite values, control bytes, excessive nesting and collections (0.374094ms)
+✔ registration filters reject repeated parameters and malformed resource IDs (1.254341ms)
+✔ ordinary registration projection strips credentials, SQL and private object paths recursively (1.299288ms)
+✔ ordinary registration projection rejects malformed operations and oversized collections (0.224438ms)
+✔ mutation result only contains safe identifiers and verifies exact retry identity (0.263487ms)
+✔ bounded JSON rejects declared and actual overflow, malformed JSON and invalid UTF-8 (40.474154ms)
+✔ registration mutations reject cross-origin requests before Auth or RPC (2.686289ms)
+✔ generic mutation route refuses every sensitive retrieval and raw Storage intent (1.571379ms)
+✔ registration mutations require cryptographically verified and current Auth identities to agree (1.225217ms)
+✔ successful registration request forwards the same request UUID and finite command (0.649389ms)
+✔ database safe errors and thrown failures never expose SQL, credentials or stacks (1.807575ms)
+✔ untrusted or stale mutation results fail closed (0.293423ms)
+✔ document byte validation rejects misleading MIME, truncated formats and oversized content (0.36459ms)
+✔ private upload rejects cross-origin, ambiguous identifiers and wrong types before Storage (0.697892ms)
+✔ private upload checks current authentication and actual file bytes before creating an intent (0.598603ms)
+✔ private byte reader enforces real stream size when Content-Length is absent (0.814177ms)
+✔ upload uses immutable private object intent then transactional completion without returning a URL (15.255647ms)
+✔ duplicate immutable upload still delegates retry authorization to authoritative completion (2.363093ms)
+✔ same-size file changes produce distinct server-computed retry digests (2.741012ms)
+✔ upload refuses a stale or unsafe intent before any Storage operation (2.625368ms)
+✔ failed completion cannot be reported as a successful private document submission (2.101509ms)
+✔ download audits the requested ordinary or exact-team emergency access before Storage (0.826806ms)
+✔ pinned SSR Storage SDK downloads actual bytes with a single object GET and no info request (7.001404ms)
+✔ download refuses metadata JSON, wrong MIME, empty and malformed bytes (5.156864ms)
+✔ denied document access never invokes Storage and does not expose private paths (0.534526ms)
+✔ download requires document identity echoed by the audited access result (0.380764ms)
+✔ Storage denial remains fail-closed after an access lease was issued (0.43794ms)
+✔ sensitive access rejects generic mutations, forged fields and cross-origin input (0.89525ms)
+✔ emergency result exposes only necessary audited fields and excludes insurance (0.662149ms)
+✔ sensitive form read preserves authorized answers while discarding unknown RPC fields (0.562127ms)
+✔ first medical form access permits a blank audited definition without fabricating an answer version (0.53702ms)
+✔ sensitive access rejects denied, malformed or stale responses without medical leakage (0.846646ms)
+✔ registration controls follow projected operations in family and staff views (41.807284ms)
+✔ all-organization registration links select each row's organization and preserve staff filters (4.061482ms)
+✔ authorized direct detail renders organization-enabled payments, plans and team choices (31.039762ms)
+✔ draft review and completed forms render without editable answer controls (2.44133ms)
+✔ medical answers are absent from ordinary markup until explicit audited access (5.397396ms)
+✔ submitted registration preserves independent document, payment and roster states (3.271011ms)
+✔ offering edits preserve owning scope and creation advertises only authorized contexts (6.38117ms)
+✔ offline financial controls expose cash and check only and require feature plus operation (5.399259ms)
+✔ family participant choices support multiple children and exclude unavailable authority (4.094673ms)
+✔ exact-team emergency access uses the explicit emergency document purpose (5.401192ms)
+✔ approved origin fixes adapter URL normalization while binding the actual Host (27.43022ms)
+✔ hostile forwarding headers cannot change POST policy, redirect origin or HTTPS cookie security (1.538559ms)
+✔ early proxy redirects retain the full security policy and every session cookie update (5.53907ms)
+✔ rejected auth responses receive the same security policy without changing their contract (3.924085ms)
+✔ soccer outcomes are finite and cannot submit goals, statistics, sport or authority overrides (1.939364ms)
+✔ saved shots have one attacking outcome and only their optional defending keeper while assists and second yellows require an athlete (0.493584ms)
+✔ match format, added time, ascending clock and participation inputs are bounded and exact (0.72981ms)
+✔ safe participation corrections are finite leaf replacements and never accept arbitrary timeline overrides (0.397439ms)
+✔ Soccer entry and stats preserve nullable participation and whitelist exact operator athlete identities (2.587721ms)
+✔ family Soccer intersects authorized children and removes all entry, keeper lineup, correction and sealed authority (1.314742ms)
+✔ private Soccer entry contexts remain independent of visible play-by-play and close for family, readers and disabled write flags (3.035386ms)
+✔ private Soccer entry context accepts bounded active correctable facts and rejects other controls or superseded targets (2.109681ms)
+✔ configured Soccer remains engine locked through wrong sport, malformed projection or disabled finite flags (2.030211ms)
+✔ Soccer stats and history reject malformed totals and bound arrays without inventing partial stats (1.803789ms)
+✔ sport wrappers reject cross-sport input while the selected-game controller supports either finite sport (19.415349ms)
+✔ lost committed Soccer outcomes block all new sport intent across refresh and replay the original version and request ID (3.364483ms)
+✔ Soccer double tap and definitive denial preserve synchronous serialization without leaking response detail (1.120128ms)
+✔ Soccer detail layers fast sideline controls into the existing score and keeps manual summaries and Basketball closed (25.897451ms)
+✔ Soccer own goals and saves state the conceding side and single canonical shot meaning (10.210833ms)
+✔ family Soccer shows the authorized child and safe statistics while stripping scorer, keeper and correction authority (3.974622ms)
+✔ read-only authorized Soccer views expose safe aggregates and no operator controls (5.481343ms)
+✔ nonoperator Soccer correctors reuse only authorized current exact-team roster identities while family remains closed (6.910127ms)
+✔ format includes youth size, reentry, substitution limit and optional extra time without operational shootout (4.038668ms)
+✔ server elapsed clock displays announced added time and requires explicit segment end confirmation (29.540943ms)
+✔ lineup and keeper forms expose exact eligible side and enforce policy wording and dismissal exclusions (23.580927ms)
+✔ unavailable minutes, keeper goals allowed and clean sheets render an explicit unavailable value (10.589934ms)
+✔ configured feature-off Soccer retains clock and engine ownership but suppresses all sport mutations and details (10.193216ms)
+✔ Soccer play-by-play disabled preserves authorized assist and correction selectors without showing the timeline (16.290939ms)
+✔ Soccer play-by-play escapes names, distinguishes own goals and preserves correction ordering without private audit contents (10.410174ms)
+✔ Soccer assist context requires an accepted same-segment same-side goal, a distinct known scorer and one assist (0.870923ms)
+✔ Soccer permits a known assister for an unattributed team goal while preserving goal-context isolation and deduplication (0.63691ms)
+✔ canonical scoped administrator projection exposes statistics rebuild (0.733085ms)
+✔ top-level operation or another organization cannot grant rebuild UI (0.130136ms)
+✔ guardian, unprovisioned and denied projections do not expose rebuild (0.136135ms)
+✔ statistical action parser admits finite native scope only (1.451147ms)
+✔ statistical POST rejects cross-origin before authentication/RPC (19.544674ms)
+✔ statistical POST rejects malformed/oversized and forged scope before RPC (6.324625ms)
+✔ statistical POST denies anonymous or changed authenticated identity (1.179168ms)
+✔ classification retry preserves UUID and projects no private payload (1.681114ms)
+✔ classification receipt mismatch fails closed (0.511451ms)
+✔ statistical authority conflict does not expose backend errors (1.005456ms)
+✔ rebuild projects bounded continuation without aggregate payload (0.648237ms)
+✔ finite stat filters reject forged identifiers and unsupported sports (1.768616ms)
+✔ pending projection discards stale totals before rendering (5.891441ms)
+✔ restricted and unavailable views contain no statistical detail (0.849591ms)
+✔ measured zero, partial observation and Not tracked remain distinct (1.341823ms)
+✔ invalid aggregate contract cannot surface unknown payload fields (0.130767ms)
+✔ all sport adapter catalogs are finite acyclic and preserve required game facts (3.024008ms)
+✔ Volleyball custom selection closes dependencies and preserves Quick Stats order (0.327354ms)
+✔ Quick Stats and selections reject unsupported, duplicate, wrong-sport and disabled inputs (0.524471ms)
+✔ untracked differs from measured zero; later enablement and disable/re-enable remain partial (0.520454ms)
+✔ practice is synthetic isolated state and cannot pass the official mutation boundary (0.39152ms)
+✔ migration catalog definitions match the versioned runtime catalog (12.324609ms)
+✔ scoped profile receipts match configuration context without pretending to be a game (35.445593ms)
+✔ tournament query requires bounded canonical identifiers (2.156731ms)
+✔ commands reject broader scope, malformed seeds and stale-version omission (0.80971ms)
+✔ read projection rejects unbounded or malformed bracket payloads (0.507325ms)
+✔ bracket rendering keeps dependency and result states explicit (6.742814ms)
+✔ signed mutation denies cross-origin before auth or RPC (18.83225ms)
+✔ verified mutation strips private RPC payload and maps finite conflicts (10.493399ms)
+✔ changed or anonymous identity cannot mutate (0.985966ms)
+✔ match format validates strict rotation, optional limits and finite keys (1.045637ms)
+✔ both live entry orders use the identical canonical fact builder (1.210745ms)
+✔ assisted block needs distinct roster athletes; assist requires a fact reference (0.26582ms)
+✔ official Volleyball parser rejects arbitrary meaning and practice fields (0.372301ms)
+✔ box projection rejects an untracked numeric zero and preserves partial values (0.346072ms)
+ℹ tests 754
+ℹ suites 0
+ℹ pass 754
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9683.752243
+
+--- [build] complete command output ---
+> @boss/platform@0.1.0 build
+> node --import tsx scripts/check-env.ts && next build
+
+Platform public and server environment validation passed.
+▲ Next.js 16.3.7 (Turbopack)
+✓ Running next.config.ts took 31ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.4s
+  Running TypeScript ...
+  Finished TypeScript in 11.2s ...
+  Collecting page data using 4 workers ...
+  Generating static pages using 4 workers (0/17) ...
+  Generating static pages using 4 workers (4/17)
+  Generating static pages using 4 workers (8/17)
+  Generating static pages using 4 workers (12/17)
+✓ Generating static pages using 4 workers (17/17) in 253ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/engage-push
+├ ƒ /api/payments/webhooks/[accountId]
+├ ƒ /app
+├ ƒ /app/access
+├ ƒ /app/account
+├ ƒ /app/achievements
+├ ƒ /app/achievements/mutate
+├ ƒ /app/admin/mutate
+├ ƒ /app/announcements
+├ ƒ /app/athletes
+├ ƒ /app/athletes/mutate
+├ ƒ /app/attendance
+├ ƒ /app/attendance/mutate
+├ ƒ /app/audit
+├ ƒ /app/boss-bucks
+├ ƒ /app/boss-bucks/deals
+├ ƒ /app/boss-bucks/discounts
+├ ƒ /app/boss-bucks/discounts/delivery
+├ ƒ /app/boss-bucks/discounts/mutate
+├ ƒ /app/boss-bucks/discounts/near-me
+├ ƒ /app/boss-bucks/mutate
+├ ƒ /app/calendar
+├ ƒ /app/calendar/mutate
+├ ƒ /app/calendar/preview
+├ ƒ /app/communications/download
+├ ƒ /app/communications/mutate
+├ ƒ /app/communications/upload
+├ ƒ /app/competitions
+├ ƒ /app/competitions/mutate
+├ ƒ /app/families
+├ ƒ /app/fundraising
+├ ƒ /app/fundraising/allocation
+├ ƒ /app/fundraising/allocation/mutate
+├ ƒ /app/fundraising/mutate
+├ ƒ /app/games
+├ ƒ /app/games/mutate
+├ ƒ /app/merchant-sales
+├ ƒ /app/merchants
+├ ƒ /app/merchants/mutate
+├ ƒ /app/messages
+├ ƒ /app/notifications
+├ ƒ /app/notifications/mutate
+├ ƒ /app/organizations
+├ ƒ /app/partners
+├ ƒ /app/partners/discovery
+├ ƒ /app/partners/mutate
+├ ƒ /app/payments
+├ ƒ /app/payments/mutate
+├ ƒ /app/people
+├ ƒ /app/registrations
+├ ƒ /app/registrations/download
+├ ƒ /app/registrations/mutate
+├ ƒ /app/registrations/sensitive
+├ ƒ /app/registrations/upload
+├ ƒ /app/statistics
+├ ƒ /app/statistics/mutate
+├ ƒ /app/teams
+├ ƒ /app/teams/[teamId]/engage
+├ ƒ /app/teams/[teamId]/engage/files
+├ ƒ /app/teams/[teamId]/engage/mutate
+├ ƒ /app/teams/[teamId]/watch
+├ ƒ /app/teams/[teamId]/watch/source
+├ ƒ /app/tournaments
+├ ƒ /app/tournaments/mutate
+├ ƒ /app/volunteers
+├ ƒ /app/volunteers/background-checks
+├ ƒ /app/volunteers/mutate
+├ ƒ /app/website-widgets
+├ ƒ /auth/login
+├ ƒ /auth/logout
+├ ○ /boss-bucks-account
+├ ƒ /fundraise/[path]
+├ ƒ /fundraise/[path]/board
+├ ƒ /fundraise/[path]/candidate
+├ ƒ /fundraise/[path]/cart
+├ ƒ /fundraise/[path]/discounts
+├ ƒ /fundraise/[path]/qr
+├ ƒ /fundraise/[path]/support
+├ ƒ /health
+├ ƒ /login
+├ ƒ /merchant-directory
+├ ƒ /preview-build
+├ ƒ /recruiting/[token]
+├ ○ /shop
+├ ƒ /shop/cart
+├ ○ /shop/checkout
+├ ƒ /shop/products/[slug]
+├ ƒ /team-calendar/[token]
+└ ƒ /widgets/engage/[widgetId]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
