@@ -1,0 +1,46 @@
+# N17-3 Pass B source and receiving evidence
+
+BOSS is not live and is not processing funds.
+
+N17-1 classifies AC2, AC3, AC4, AC5 and AC17 as **NO BLOCKER STATED** in the N16 records. The N16 passages give the missing returns. This record establishes, for each action, why the return remains unavailable to engineering in the records we can inspect. None of the five originals resolves within the retrievable source set. The owners' outbound delivery records and DT's existing private intake were unavailable in this task. Their absence from this evidence leaves prior private forwarding, receipt and the custodians' own retrieval attempts unverified. [N17-1 blocker table](NEXT17_1_BLOCKER_TABLE.md) · [Opening search](NEXT17_1_ESTABLISHMENT.md#owner-return-search)
+
+## AC2
+
+`git ls-remote` for `refs/heads/build/r3-*` and `refs/tags/*` returned no refs. GitHub's commit lookup for `6a64675e` returned HTTP 422, “No commit found for SHA: 6a64675e.” The GitHub PR-triggered workflow query returned `{"workflow_runs":[]}`. A path search in the pinned R13-3 `docs` and `supabase` tree for 754, assertion inventory/manifest and Round 3 replay or fixture filenames returned no matching paths. R13-3's historical section distinguishes its own executable SQL selections from the original Round 3 selection and records the missing original invocation and synthetic fixture set. The available count has no matching original provenance chain from which to reconstruct that packet. The engineering-side receiver is staged for the original packet. Prior private sending and transfer are unverified. [R13-3 historical replay source audit](https://github.com/eaglevisiondigital/theboss/blob/bf234b315f3ae4facd36609342b7b7ebae9711ec/docs/ROUND_13_SQL_REPLAY.md#historical-754-assertion-db-replay) · [Round 7 replay source audit](https://github.com/eaglevisiondigital/theboss/blob/9cb58b67d548f07d91931e0a798dba1dbd59ce9b/docs/ROUND_7_DB_REPLAY.md#source-audit) · [Receiving and delivery evidence](#receiving-state-and-delivery)
+
+## AC3
+
+The R7-3 tree path search for preview test, spec or guard sources under `apps/platform`, `.github`, `docs` and `supabase/tests` returned `docs/ROUND_7_PREVIEW_GUARDS.md` and `supabase/tests/phase7b_policy_preview.sql`. The latter is the Wallet policy suite. The former reports that the original Round 3 suite and preview configuration are missing from the reconstructed baseline and that no historical test could be selected. The commit lookup for the historical candidate `6a64675e` returned HTTP 422, and the PR-triggered workflow query for R7-3 at `cacd4f3b253e545f9d27caf8721d9a2e84932108` returned `{"workflow_runs":[]}`. The retrievable candidate therefore offers the source-gap record without the four callable originals or runner/configuration. A later authorized preview target cannot supply these historical artifacts. The receiver is staged. Prior private sending and transfer are unverified. [R7-3 committed guard source inventory and G1](https://github.com/eaglevisiondigital/theboss/blob/cacd4f3b253e545f9d27caf8721d9a2e84932108/docs/ROUND_7_PREVIEW_GUARDS.md) · [Receiving and delivery evidence](#receiving-state-and-delivery)
+
+## AC4
+
+The R8-3 tree path search under `apps/platform`, `.github` and `docs` for a historical/route manifest, redirect trace or routes returned `docs/ROUND_8_PREVIEW_ROUTES.md`. The PR-triggered workflow query for R8-3 at `d4325e252c74ac9a85e73319444d237171ccc709` returned `{"workflow_runs":[]}`. R8-3 says the Round 7 guard and cumulative records contain “no six-route manifest, invocation or HTTP status for the reported home redirect,” and points to the absent original trace and emitter configuration. The committed record's local 404 and separately selected loopback checks have different invocations and no correlation to the historical emitter. The original route expectation and trace cannot be recovered from those candidate checks. The receiver is staged. Prior private sending and transfer are unverified. [R8-3 original-source boundary and separate local observation](https://github.com/eaglevisiondigital/theboss/blob/d4325e252c74ac9a85e73319444d237171ccc709/docs/ROUND_8_PREVIEW_ROUTES.md#source-and-reproduced-defect) · [Receiving and delivery evidence](#receiving-state-and-delivery)
+
+## AC5
+
+GitHub commit lookups for the referenced `8bb1ec9` issuer, `07705e5` R3-2 record and `6a64675e` candidate all returned HTTP 422, “No commit found for SHA,” with the respective SHA. The R7-4 tree path search under `apps/platform`, `.github`, `docs` and `supabase/tests` for hosted or signed tests, runners, fixtures or assertions yielded the R7-4 gap record and three SQL files (`phase6a_unassigned.sql`, `phase7d_signed_commands.sql` and `round5_signed_sessions.sql`). The PR-triggered workflow query for R7-4 at `ccee2149a5fbf689a0d8a99aa7a0c93c2bc36bde` returned `{"workflow_runs":[]}`. The R7-4 record traces three described outcomes to a later bundle, leaves six original case identities absent and distinguishes the separate Round 5 matrix. Consequently there is no attributable nine-case runner and fixture packet in these sources. The receiver is staged without any hosted or session access. Prior private sending and transfer are unverified. [R7-4 historical runner audit](https://github.com/eaglevisiondigital/theboss/blob/ccee2149a5fbf689a0d8a99aa7a0c93c2bc36bde/docs/ROUND_7_SIGNED_HOSTED_ASSERTIONS.md#round-7-prerequisites) · [Receiving and delivery evidence](#receiving-state-and-delivery)
+
+## AC17
+
+GitHub's pinned source reads at `2956a394c6025009560ce969d75fea8e5d5f4f03` resolved form declaration blob `a96e2063bfb17ffe26805d0248485f140059affd` and intake wiring blob `0981fb3e890be444b467f21f565ee46ccf88b99e`. The requested form name appears in the registration and intake. Neither read supplies the provider notification configuration, captured-event receipt or matching recipient-delivery record. The PR-triggered workflow query for the pinned commit returned `{"workflow_runs":[]}`. N8-1's originating record reports no provider-side item in its cited committed searches and no recipient receipt in its cited evidence searches. The retrievable sources establish the form wiring and the intended recipient but leave each event-specific provider or recipient field unverified. The receiver is staged with three separate proof sources and one capture-to-delivery correlation field for the existing synthetic event. Prior private sending and transfer are unverified. [Form registration](https://github.com/eaglevisiondigital/theboss/blob/2956a394c6025009560ce969d75fea8e5d5f4f03/public/__forms.html#L16) · [Intake wiring](https://github.com/eaglevisiondigital/theboss/blob/2956a394c6025009560ce969d75fea8e5d5f4f03/app/fundraising/get-started/Intake.tsx#L12) · [N8-1 originating finding](https://github.com/eaglevisiondigital/theboss/blob/5d20cc92411ce5ca352a28eef1056032b076fae7/docs/NEXT8_1_ESTABLISHMENT.md#form-notification-finding) · [Receiving and delivery evidence](#receiving-state-and-delivery)
+
+## Receiving state and delivery
+
+This task's attachment inventory output was `engineer-bundle-boss-next17-20261201.md`. The adjoining library, shared and scratch locations showed no visible return files. The search for intake or receipt directories in the workspace before staging returned no paths. The N17-1 GitHub exact-label searches augment these source-specific reads. The published N16-3 action entries, at GitHub head `632e1208ceec005bc2d9784bd925dc9e789cd613`, establish that each named instruction was ready for DT to forward. Neither the attachment inventory nor the committed delivery references contain a forwarding acknowledgment by the custodians. The fresh batch prepared below is a local private receiving record for this task. DT can stage the same entries at the designated access-controlled intake with the committed command, which preserves an existing receipt. [N17-1 GitHub search](NEXT17_1_ESTABLISHMENT.md#owner-return-search) · [N16-3 issued requests](https://github.com/eaglevisiondigital/theboss/blob/632e1208ceec005bc2d9784bd925dc9e789cd613/docs/NEXT16_3_ACTIONS.md) · [Intake command](evidence/prepare_next16_pass_b_intake.py)
+
+The local `prepare` command exited `0`. A filesystem mode read found five directories at `0700` and all five receipts at `0600`. The blank batch check exited `1` with the following lines. All per-action evidence statuses were `missing`, and each receipt lacked `received_at, source_locator, artifact_inventory, verifier`.
+
+```text
+AC2: created AC2-round3-database-replay/receipt.json
+AC3: created AC3-round3-preview-guards/receipt.json
+AC4: created AC4-historical-preview-routes/receipt.json
+AC5: created AC5-round3-signed-hosted/receipt.json
+AC17: created AC17-bossplus-notification-evidence/receipt.json
+AC2: 0/5 evidence elements marked verified
+AC3: 0/7 evidence elements marked verified
+AC4: 0/7 evidence elements marked verified
+AC5: 0/15 evidence elements marked verified
+AC17: 0/4 evidence elements marked verified
+```
+
+The historical replay, preview guards, route equivalence, signed hosted assertions and AC17 provider verification were **NOT RUN**. Their source packets were absent in the inspected records. The fresh checks above used Git reads, committed public source and empty format-only receipts.
