@@ -346,3 +346,7 @@ The return remains with the bossplus Netlify notification and QA evidence custod
 **THE ONE INPUT DAVID GIVES** `AC17 Route the existing November 29 notification evidence request` or `AC17 Hold the existing-event notification evidence request`.
 
 **ITEM IN GOVERNING FORM.** The options are limited to the existing synthetic event. Its configuration, capture and matched delivery must remain attributable, with the named fallback receipt in the linked blocker list. [PR #55 committed item](https://github.com/eaglevisiondigital/theboss/blob/21d48615d9802418a963186785e6c00d3cba64df/docs/NEXT21_4_DAVID_RECORD.md#ac17) · [N21-1 action record](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_ACTION_TABLE.md#ac17) · [N21-1 decision material](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_DECISION_MATERIAL.md#ac17)
+
+## External blockers
+
+[AC17’s exact external blocker and named evidence holders](NEXT22_1_DAVID_TABLE.md#external-blockers) are carried in the David table. [PR #55 external blocker source](https://github.com/eaglevisiondigital/theboss/blob/21d48615d9802418a963186785e6c00d3cba64df/docs/NEXT21_4_DAVID_RECORD.md#external-blockers)
