@@ -2,6 +2,11 @@
 
 BOSS is not live and is not processing funds.
 
+The verification below preserves the pre-merge record. David's November 30, 2026
+Engage item 12 approval supersedes its dated mechanics disposition. PR #8's
+merge and the current mechanics correction are recorded in the
+[N6-3 landed verification](NEXT6_3_LANDED_VERIFICATION.md).
+
 ## V21 / U21 / T21 / M21 and the established draft
 
 At intake GitHub reported [PR #8][pr8] open, draft, unmerged and mergeable. Its head was `build/next-3` at `0b6d6eee6be110a9d5bf4fcbeed4e34f8f56c406`, into `build/next-1` at `e2419b4ba2032ef3705dd0a0d539cb1e09c83f1a`. `git ls-remote` returned matching branch, base and `refs/pull/8/head` values. The 15 filenames reported by the GitHub changed-files endpoint matched the local three-dot diff below. These facts agree with N5-1's establishment and the N4-3 record. [N5-1][n51] · [N4-3][n43]

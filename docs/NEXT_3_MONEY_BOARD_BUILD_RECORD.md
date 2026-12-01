@@ -86,9 +86,21 @@ approval are each required for any organization payout. This build change
 records scope and lineage. Family allocation and posting logic, settlement,
 payment and payouts remain inactive.
 
-The Phase 2 allocation basis, posting trigger, reversal authority and fan
-visibility for campaign proceeds and family allocations are each **awaiting
-David's ruling in the app decision walk**. [Standing handoff package][n5-4]
+David approved the Boss Engage blueprint's recommended Money Board mechanics
+on November 30, 2026, in item 12 of the Boss Engage app decision walk.
+The sixth processing round's supplied engineer bundle transmits that approval
+and the following record of the four mechanics.
+
+| Mechanic | Approved form |
+| --- | --- |
+| Allocation basis | Set the rule per campaign using the eligible, verified and linked transaction trail inside that campaign. |
+| Posting trigger | Use the trigger registered in the Boss Engage blueprint's approved recommended package. |
+| Reversal authority | Use the reversal authority registered in that approved package. |
+| Fan visibility | Use the fan visibility registered in that approved package. |
+
+The supplied record gives the allocation basis directly and incorporates the
+other three mechanics by reference. This update records the approval at that
+scope. It supplies no executable values or fallback defaults.
 
 ## N25 Discounts app carrying no Money Board surface
 
