@@ -83,9 +83,24 @@ retain their own status and provenance.
 Keep proceeds, commissions, platform revenue, refunds, recognition and Wallet
 value in separate balances. Verified settlement, reconciliation, contract and
 approval are each required for any organization payout. This build change
-records scope and lineage. No family allocation or posting logic, settlement,
-payment or payout is activated. The three David-owned decisions on allocation,
-posting and reversal route to N-4 by the [N-1 work table][table].
+records scope and lineage. Family allocation and posting logic, settlement,
+payment and payouts remain inactive.
+
+### Approved Money Board mechanics
+
+Engage item 12 is **APPROVED**. David approved the Boss Engage blueprint's
+recommended package on November 30, 2026 at 15:28 CST: “Yes, I would go with
+those recommendations. I agree and I approve.” [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
+| Mechanic | Approved form |
+| --- | --- |
+| Allocation basis | Set the rule per campaign using the eligible, verified and linked transaction trail inside that campaign. |
+| Posting trigger | Use the trigger registered in the Boss Engage blueprint's approved recommended package. |
+| Reversal authority | Use the reversal authority registered in that approved package. |
+| Fan visibility | Use the fan visibility registered in that approved package. |
+
+The supplied record states the allocation basis directly and incorporates the
+other three mechanics by reference to the approved blueprint package.
 
 ## N25 Discounts app carrying no Money Board surface
 
