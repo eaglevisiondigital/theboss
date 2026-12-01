@@ -420,7 +420,7 @@ The `git diff --name-status` against the inherited candidate, before this handof
 [board-contract]: https://github.com/eaglevisiondigital/theboss/blob/7e1727cc11b5a12a1cdc35ed3a98d672385cf3c0/apps/platform/src/lib/money-board/contracts.ts#L4-L6
 [naming]: https://github.com/eaglevisiondigital/theboss/blob/7e1727cc11b5a12a1cdc35ed3a98d672385cf3c0/docs/NEXT_3_DISCOUNTS_NAMING_REVIEW.md#L23-L72
 
-[n91-pr22]: https://github.com/eaglevisiondigital/theboss/blob/b50159b47794d42989243911c550463d1888ebe2/docs/NEXT9_1_ESTABLISHMENT.md#pr-22-reconciliation
+[n91-pr22]: https://github.com/eaglevisiondigital/theboss/blob/b50159b47794d42989243911c550463d1888ebe2/docs/NEXT9_1_ESTABLISHMENT.md#prs-23-24-and-25-and-the-pr-22-conflict
 [pr22]: https://github.com/eaglevisiondigital/theboss/pull/22
 [pr22-files]: https://github.com/eaglevisiondigital/theboss/pull/22/files
 
