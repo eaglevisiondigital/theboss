@@ -2,6 +2,8 @@
 
 BOSS is not live and is not processing funds.
 
+> **Current candidate record.** Engage item 12 is **APPROVED** on David's November 30, 2026 15:28 CST word. The text below records the earlier round's wording. [Approved Money Board mechanics](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#approved-money-board-mechanics) · [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
 ## Governing committed records
 
 | Prior handoff | Branch and verified GitHub SHA | Sources |

@@ -1,5 +1,7 @@
 # CLOSING STATEMENT: THE RECORD AS IT STANDS
 
+> **Current candidate record.** Engage item 12 is **APPROVED** on David's November 30, 2026 15:28 CST word. The text below records the earlier round's wording. [Approved Money Board mechanics](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#approved-money-board-mechanics) · [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
 ## Work table
 
 The inherited owner comparison in `build/next5-2` at `39b50dce484fd4cd417848c12717530a90e9c3a2` governs the historical assignments. The owner-confirmed rulings in `build/next5-1` at `4b12eced1e1aa76fde2e7225abd5a89224a1d20d` close V12–V16 on newly supplied primary evidence. The prior round recorded five absent entries in its then-available source chain. V17 retains the original four-number attribution gap. V22 is the scope finding introduced by N5-1 and closed by N5-2. [N5-2 ownership and finding][owners] · [N5-1 decision supplement][decisions]

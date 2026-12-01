@@ -2,6 +2,8 @@
 
 BOSS is not live and is not processing funds.
 
+> **Current candidate record.** Engage item 12 is **APPROVED** on David's November 30, 2026 15:28 CST word. The text below records the earlier round's wording. [Approved Money Board mechanics](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#approved-money-board-mechanics) · [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
 The annex reproduces the complete N5-5 closing statement byte for byte, including the closed table, each row's evidence and closing action, counts, carried-row list, candidate, PR inventory and hosted state, from `build/next5-5` at `2ec23c7906f998dfaf59fca873b368f349f2e25f`. [N5-5 statement][n55] · [Current work table](NEXT6_1_WORK_TABLE.md)
 
 ## Closed table and findings

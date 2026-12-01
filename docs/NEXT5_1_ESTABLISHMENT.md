@@ -2,6 +2,8 @@
 
 BOSS is not live and is not processing funds.
 
+> **Current candidate record.** Engage item 12 is **APPROVED** on David's November 30, 2026 15:28 CST word. The text below records the earlier round's wording. [Approved Money Board mechanics](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#approved-money-board-mechanics) · [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
 ## Sources and predecessor table
 
 N4-5's closing statement and full U1–U21 closing table are committed on `build/next4-5` at `b33e074453f0a3dacba40e6715c6b71d8193e0f1`. The full text is reproduced verbatim in the annex below. The owning records are N4-1's establishment and work table on `build/next4-1` at `3b37424d3037273f70cc1edd3d339f8d3691e358`, N4-2's owner verification on `build/next4-2` at `78f2189ef5495255606aab329d0aad9069fcc5d1`, N4-3's PR #8 record on `build/next-3` at `0b6d6eee6be110a9d5bf4fcbeed4e34f8f56c406`, and N4-4's issued package on `build/next4-4` at `e35af53b704a64071f2ea9541e25349c6c282798`. [N4-5 original][n4-5] · [N4-1 establishment][n4-1] · [N4-1 intake table][n4-1-table] · [N4-2 verification][n4-2] · [N4-3 record][n4-3] · [N4-4 issued package][n4-4]

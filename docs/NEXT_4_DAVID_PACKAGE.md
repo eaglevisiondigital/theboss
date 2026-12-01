@@ -2,6 +2,8 @@
 
 BOSS is not live and is not processing funds.
 
+> **Current candidate record.** Engage item 12 is **APPROVED** on David's November 30, 2026 15:28 CST word. The text below records the earlier round's wording. [Approved Money Board mechanics](NEXT_3_MONEY_BOARD_BUILD_RECORD.md#approved-money-board-mechanics) · [Item-12 reconciliation](NEXT8_2_CLOSING_RECORD.md#y17-item-12-wording-reconciliation)
+
 This package supersedes the closure round's C-5 package and every prior round's
 David list as the standing David record for BOSS. It preserves every C-5 item
 through the five decision-text entries, the historical attribution, the four
