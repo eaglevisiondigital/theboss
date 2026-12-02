@@ -9,7 +9,23 @@ do $$declare t text;role text;begin for t in select tablename from pg_tables whe
  foreach role in array array['anon','authenticated','service_role','boss_payment_worker']loop perform pg_temp.check(t||' denies raw '||role,'ACL',not has_table_privilege(role,'public.'||t,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'));end loop;end loop;
  for t in select tablename from pg_tables where schemaname='boss_private'and tablename like'discount_%'loop
  foreach role in array array['anon','authenticated','service_role','boss_payment_worker']loop perform pg_temp.check('private '||t||' denies '||role,'ACL',not has_table_privilege(role,'boss_private.'||t,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'));end loop;end loop;end$$;
-select pg_temp.check('only signed read/mutate private routines callable','ACL',not exists(select 1 from pg_proc where pronamespace='boss_private'::regnamespace and proname like'discount_%'and proname not in('discount_read','discount_mutate')and(has_function_privilege('anon',oid,'EXECUTE')or has_function_privilege('authenticated',oid,'EXECUTE')or has_function_privilege('service_role',oid,'EXECUTE')or has_function_privilege('boss_payment_worker',oid,'EXECUTE'))));
+-- Check the original inventory, including the separately signed discovery helpers.
+-- Exact signatures keep unexpected overloads subject to denial for all four roles.
+select pg_temp.check('private discount routine grants match signed contracts', 'ACL', not exists (
+  select 1
+  from pg_catalog.pg_proc as routine
+  cross join (values ('anon'::name), ('authenticated'), ('service_role'), ('boss_payment_worker')) as checked(role_name)
+  where routine.pronamespace = 'boss_private'::regnamespace
+    and routine.proname like 'discount_%'
+    and pg_catalog.has_function_privilege(checked.role_name, routine.oid, 'EXECUTE') <> (
+      checked.role_name = 'authenticated' and routine.oid in (
+        'boss_private.discount_read(jsonb)'::regprocedure,
+        'boss_private.discount_mutate(jsonb)'::regprocedure,
+        'boss_private.discounts_save_location(uuid,uuid,double precision,double precision)'::regprocedure,
+        'boss_private.discounts_discover(text,uuid,text,double precision,double precision)'::regprocedure
+      )
+    )
+));
 select pg_temp.check('all product helpers pin search path','SEARCH_PATH',not exists(select 1 from pg_proc where pronamespace='boss_private'::regnamespace and proname like'discount_%'and not coalesce(proconfig,'{}')@>array['search_path=""']));
 select pg_temp.check('membership does not require a wallet','SEPARATION',not exists(select 1 from information_schema.columns where table_name='discount_memberships'and column_name in('wallet_id','balance_minor')));
 set local role authenticated;select pg_temp.actor('coach');

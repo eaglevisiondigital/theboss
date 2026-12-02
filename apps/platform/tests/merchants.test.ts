@@ -9,6 +9,7 @@ import { performMerchantMutation, merchantFailure, type MerchantClient } from ".
 import { MerchantPortal, RedemptionConsole } from "../src/components/merchants/portal";
 import { MerchantDirectory } from "../src/components/merchants/discovery";
 import { MerchantSales } from "../src/components/merchants/sales";
+import { MerchantRedemptionInstructions } from "../src/components/merchants/redemption-method";
 import { TermsSummary } from "../src/components/merchants/shared";
 import { safeNotificationDestination, projectNotificationData } from "../src/lib/notifications/input";
 import { emptyNotifications } from "../src/lib/notifications/contracts";
@@ -98,4 +99,66 @@ test("merchant paging preserves finite filters and omits secrets and empty optio
  const query=merchantQuery({market_id:id,location_id:"",search:"Synthetic",category:"restaurants",favorites:"true"},"consumer"); assert.ok(query);
  const link=merchantPageLink({...query,capability:"untrusted-proof",session:"private"},{after:other,after_location_id:id});
  const params=new URLSearchParams(link.slice(1)); assert.equal(params.get("market_id"),id); assert.equal(params.get("search"),"Synthetic"); assert.equal(params.get("favorites"),"true"); assert.equal(params.get("after"),other); assert.equal(params.has("capability"),false); assert.equal(params.has("session"),false); assert.equal(params.has("location_id"),false);
+});
+
+test("merchant profile settings accept exact text, numeric, mixed, and honor redemption methods", () => {
+ const edit = { action: "merchant.edit", request_id: id, input: { merchant_id: id, expected_version: 1 } };
+ assert.ok(parseMerchantCommand(edit));
+ for (const method of [
+  { redemption_method: "text", redemption_code: "sAVE" },
+  { redemption_method: "numeric", redemption_code: "0042" },
+  { redemption_method: "mixed", redemption_code: "Save42" },
+  { redemption_method: "honor" },
+ ]) {
+  const input = { ...edit.input, ...method };
+  assert.deepEqual(parseMerchantCommand({ ...edit, input })?.input, input);
+ }
+ for (const method of [
+  { redemption_code: "0042" },
+  { redemption_method: "text" },
+  { redemption_method: "text", redemption_code: "42" },
+  { redemption_method: "numeric", redemption_code: 42 },
+  { redemption_method: "mixed", redemption_code: "LETTERS" },
+  { redemption_method: "mixed", redemption_code: "A-1" },
+  { redemption_method: "mixed", redemption_code: "A1\n" },
+  { redemption_method: "text", redemption_code: " SAVE" },
+  { redemption_method: "numeric", redemption_code: "0042 " },
+  { redemption_method: "text", redemption_code: "A".repeat(33) },
+  { redemption_method: "honor", redemption_code: null },
+  { redemption_method: "honor", redemption_code: "A1" },
+ ]) assert.equal(parseMerchantCommand({ ...edit, input: { ...edit.input, ...method } }), null);
+ assert.equal(parseMerchantCommand({ ...command, input: { ...command.input, capability: "Save42" } }), null);
+ assert.equal(parseMerchantCommand({ ...edit, input: { ...edit.input, location_id: other, redemption_method: "honor" } }), null);
+});
+
+test("offer codes only pass the authorized portal and canonical intent receipt contracts", () => {
+ const merchant = { id, name: "Synthetic merchant", status: "active" };
+ const method = { kind: "numeric", code: "0042" };
+ const intent = { action: "intent.create", replayed: false, intent_id: id, expires_at: "2026-12-02T00:05:00Z" };
+ assert.ok(validMerchantReceipt({ ...intent, redemption_method: method }, "intent.create"));
+ assert.ok(validMerchantReceipt({ ...intent, redemption_method: { kind: "honor" } }, "intent.create"));
+ assert.equal(validMerchantReceipt({ ...intent, redemption_method: { ...method, guardian_id: id } }, "intent.create"), false);
+ assert.equal(validMerchantReceipt({ ...intent, intent_id: undefined, redemption_method: method }, "intent.create"), false);
+ assert.equal(validMerchantReceipt({ action: "token.verify", replayed: false, valid: true, redemption_method: method }, "token.verify"), false);
+ assert.ok(validMerchantData({ mode: "portal", merchant, can_manage: true, redemption_method: method }));
+ for (const mode of ["consumer", "sales", "public"]) {
+  assert.equal(validMerchantData({ mode, merchant, can_manage: true, redemption_method: method }), false);
+ }
+ assert.equal(validMerchantData({ mode: "portal", merchant, can_manage: false, redemption_method: method }), false);
+ assert.equal(validMerchantData({ items: [{ ...merchant, redemption_method: method }] }), false);
+ assert.equal(validMerchantData({ items: [{ ...merchant, redemption_code: method.code }] }), false);
+});
+
+test("company managers get merchant method settings and separate eligibility instructions", () => {
+ const data: MerchantData = { mode: "portal", merchant: { id, name: "Synthetic", status: "active", version: 1 }, can_manage: true,
+  redemption_method: { kind: "mixed", code: "Save42" } };
+ const manager = render(createElement(MerchantPortal, { data, merchantId: id }));
+ assert.match(manager, /Save redemption method/);
+ assert.match(manager, /Honor offer without a code/);
+ assert.match(manager, /value="Save42"/);
+ const clerk = render(createElement(MerchantPortal, { data: { ...data, can_manage: false, can_redeem: true }, merchantId: id, locationId: other }));
+ assert.match(clerk, /Verify current eligibility/);
+ assert.doesNotMatch(clerk, /Save redemption method|Save42/);
+ assert.match(renderToStaticMarkup(createElement(MerchantRedemptionInstructions, { method: { kind: "numeric", code: "0042" } })), /<strong>0042<\/strong>/);
+ assert.match(renderToStaticMarkup(createElement(MerchantRedemptionInstructions, { method: { kind: "honor" } })), /honors the offer without a code/);
 });

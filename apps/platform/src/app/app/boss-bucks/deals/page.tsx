@@ -6,9 +6,9 @@ import { merchantQuery } from "@/lib/merchants/input";
 import { MerchantDirectory } from "@/components/merchants/discovery";
 import { DiscountMerchants } from "@/components/discounts/discovery";
 import { DiscountsFrame } from "@/components/discounts/frame";
-import { browseRange, browseRanges, discountsDealsPath } from "@/lib/discounts/discovery";
+import { browseRange, browseRanges, discountsDealsPath, localDiscountQuery } from "@/lib/discounts/discovery";
 import { loadDiscountDirectory } from "@/lib/discounts/discovery-data";
-import { hasControlCharacters, uuid } from "@/lib/communications/input";
+import { uuid } from "@/lib/communications/input";
 
 export const metadata: Metadata = { title: "Boss Bucks member deals", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -23,12 +23,12 @@ export default async function DealsPage({ searchParams }: {
   if (!query || (input.range !== undefined && !range)) return <p role="status">Review the discovery filters.</p>;
   const marketId = uuid(input.market_id) ? input.market_id : undefined;
   const city = typeof input.city === "string" ? input.city.trim() : "";
-  const validCity = city.length > 0 && city.length <= 100 && !/[<>]/.test(city) && !hasControlCharacters(city);
+  const directoryQuery = range === "local"
+    ? localDiscountQuery(marketId, city)
+    : range && marketId ? { browse_scope: range, anchor_market: marketId } : null;
   const [data, hits] = await Promise.all([
     loadMerchants(range ? { mode: "consumer", ...(marketId ? { market_id: marketId } : {}) } : query),
-    range && marketId && (range !== "local" || validCity) ? loadDiscountDirectory({
-      browse_scope: range, anchor_market: marketId, ...(range === "local" ? { home_city: city } : {}),
-    }) : Promise.resolve(undefined),
+    directoryQuery ? loadDiscountDirectory(directoryQuery) : Promise.resolve(undefined),
   ]);
 
   return (
@@ -48,7 +48,7 @@ export default async function DealsPage({ searchParams }: {
           <label>City for Local search<input name="city" maxLength={100} defaultValue={city} /></label>
           <button type="submit" className="button button-primary">Find merchants</button>
         </form>
-        {range === "local" && !validCity && <p role="status">Enter a city to search locally.</p>}
+        {range === "local" && !directoryQuery && <p role="status">Select a market and enter a city to search locally.</p>}
         {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating merchants in this area." />}
       </section>
       {!range && <div id="merchant-directory"><MerchantDirectory query={query} data={data} member marketId={marketId} /></div>}

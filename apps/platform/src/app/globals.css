@@ -982,6 +982,8 @@ button:disabled { cursor: wait; opacity: .65; }
 .fundraising-progress progress { width: 100%; accent-color: #ff7a18; }
 .fundraising-panel .button { margin: .3rem; max-width: 100%; white-space: normal; }
 .money-board-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; margin-block: 1rem; }
+.money-board-preview { list-style: none; padding: 0; }
+.money-board-preview .money-tile { cursor: default; }
 .money-tile { display: grid; gap: .4rem; min-height: 80px; border: 2px solid #ff8b32; border-radius: .6rem; padding: .6rem; background: #151515; color: #fff; cursor: pointer; }
 .money-tile strong { font-size: 1.15rem; }.money-tile span { font-size: .78rem; text-transform: capitalize; }
 .money-tile:disabled { border-color: #777; cursor: default; }.tile-claimed { background: #ff7a18; color: #111; }

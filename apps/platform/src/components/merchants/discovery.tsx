@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { Json } from "@/lib/supabase/database.types";
 import { merchantPageLink } from "@/lib/merchants/input";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { MerchantData, Offer } from "@/lib/merchants/contracts";
+import { validMerchantRedemptionMethod, type MerchantRedemptionMethod } from "@/lib/merchants/redemption";
+import { MerchantRedemptionInstructions } from "./redemption-method";
 import { CategoryChoice, MerchantState, TermsSummary, useMerchantAction, type Act } from "./shared";
 export function MerchantDirectory({ data, member = false, marketId, query = {} }: { data: MerchantData; member?: boolean; marketId?: string; query?: Record<string, Json> }) {
  const { act, busy, status } = useMerchantAction();
@@ -20,12 +22,86 @@ export function MerchantDirectory({ data, member = false, marketId, query = {} }
  </div>;
 }
 function businessProof() { return Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join(""); }
-function MemberOffer({ offer: o, act, busy }: { offer: Offer; act: Act; busy: boolean }) {
- const [proof, setProof] = useState<string | null>(null), [expiry, setExpiry] = useState(""), [qr, setQr] = useState(""), [confirmation, setConfirmation] = useState(""), [verified, setVerified] = useState(false);
- const scope = { merchant_id: o.merchant_id ?? "", location_id: o.location_id ?? "" };
- async function intent() { const code = businessProof(), r = await act("intent.create", { ...scope, revision_id: o.revision_id ?? "", capability: code }); if (r && typeof r.expires_at === "string") { setProof(code); setExpiry(r.expires_at); } }
- return <article className="merchant-panel"><h3>{o.terms.title}</h3><p>{o.merchant_name} · {o.location_name}</p><TermsSummary terms={o.terms} />{o.presentation_note && <p>{o.presentation_note}</p>}<p>{o.weekly_special ? "Weekly special" : "Offer"} · Local timezone {o.timezone}</p>{o.local_start && <p>Available local hours: {o.local_start} to {o.local_end}</p>}<p>Remaining uses: {o.remaining_uses === null ? "Unlimited" : o.remaining_uses} · {o.reset_period}</p>
- {!proof ? <button disabled={busy || o.availability !== "eligible"} className="button button-primary" onClick={() => { void intent(); }}>Redeem offer</button> : <div><p role="status">One-time redemption prepared. Expires {new Date(expiry).toLocaleTimeString()}. It works only at this selected location.</p><button disabled={busy} className="button button-outline" onClick={async () => { setQr(await QRCode.toDataURL(proof, { width: 240, margin: 2 })); }}>Show merchant QR</button>{qr && <div><Image src={qr} width={240} height={240} unoptimized alt="Short-lived merchant redemption QR" /><label>Accessible merchant code<input value={proof} readOnly type="password" autoComplete="off" /></label><button className="button button-outline" onClick={() => { setQr(""); }}>Conceal redemption proof</button></div>}
- {o.can_redeem && <fieldset><legend>Your authorized merchant confirmation</legend><p>Your separate merchant permission authorizes verification at this location.</p><button disabled={busy} className="button button-outline" onClick={async () => { const r = await act("token.verify", { ...scope, capability: proof }); if (r?.valid) { setVerified(true); setConfirmation("Valid current member and offer at this location. Review the displayed terms before confirming."); } }}>Verify at this location</button><button disabled={busy || !verified} className="button button-primary" onClick={async () => { const r = await act("token.redeem", { ...scope, capability: proof }); if (r) { setVerified(false); setConfirmation("Redemption confirmed once."); } }}>Confirm redemption at this location</button><p role="status">{confirmation}</p></fieldset>}
- <button className="button button-outline" onClick={() => { setProof(null); setQr(""); setConfirmation(""); setVerified(false); }}>Close redemption</button></div>}</article>;
+function MemberOffer({ offer, act, busy }: { offer: Offer; act: Act; busy: boolean }) {
+  const [prepared, setPrepared] = useState<{ proof: string; expiry: string; method?: MerchantRedemptionMethod } | null>(null);
+  const [qr, setQr] = useState<{ proof: string; url: string } | null>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [verifiedProof, setVerifiedProof] = useState<string | null>(null);
+  const scope = { merchant_id: offer.merchant_id ?? "", location_id: offer.location_id ?? "" };
+
+  useEffect(() => {
+    if (!prepared) return;
+    const timeout = setTimeout(() => {
+      setPrepared(null);
+      setQr(null);
+      setVerifiedProof(null);
+      setConfirmation("The one-time eligibility proof expired. Prepare a new proof to redeem.");
+    }, Math.max(0, Date.parse(prepared.expiry) - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [prepared]);
+
+  async function prepareRedemption() {
+    setConfirmation("");
+    const proof = businessProof();
+    const result = await act("intent.create", { ...scope, revision_id: offer.revision_id ?? "", capability: proof });
+    if (result && typeof result.expires_at === "string") {
+      const method = validMerchantRedemptionMethod(result.redemption_method) ? result.redemption_method : undefined;
+      setPrepared({ proof, expiry: result.expires_at, method });
+    }
+  }
+
+  function closeRedemption(message = "") {
+    setPrepared(null);
+    setQr(null);
+    setVerifiedProof(null);
+    setConfirmation(message);
+  }
+
+  return (
+    <article className="merchant-panel">
+      <h3>{offer.terms.title}</h3>
+      <p>{offer.merchant_name} · {offer.location_name}</p>
+      <TermsSummary terms={offer.terms} />
+      {offer.presentation_note && <p>{offer.presentation_note}</p>}
+      <p>{offer.weekly_special ? "Weekly special" : "Offer"} · Local timezone {offer.timezone}</p>
+      {offer.local_start && <p>Available local hours: {offer.local_start} to {offer.local_end}</p>}
+      <p>Remaining uses: {offer.remaining_uses === null ? "Unlimited" : offer.remaining_uses} · {offer.reset_period}</p>
+      {prepared ? (
+        <div>
+          <p role="status">One-time eligibility proof prepared. Expires {new Date(prepared.expiry).toLocaleTimeString()}. It works only at this selected location.</p>
+          {prepared.method && <MerchantRedemptionInstructions method={prepared.method} />}
+          <button disabled={busy} className="button button-outline" onClick={async () => {
+            const url = await QRCode.toDataURL(prepared.proof, { width: 240, margin: 2 });
+            setQr({ proof: prepared.proof, url });
+          }}>Show BOSS eligibility proof</button>
+          {qr?.proof === prepared.proof && (
+            <div>
+              <Image src={qr.url} width={240} height={240} unoptimized alt="Short-lived BOSS eligibility QR" />
+              <label>Accessible BOSS eligibility proof<input value={prepared.proof} readOnly type="password" autoComplete="off" /></label>
+              <button className="button button-outline" onClick={() => setQr(null)}>Conceal eligibility proof</button>
+            </div>
+          )}
+          {offer.can_redeem && (
+            <fieldset>
+              <legend>Your authorized merchant confirmation</legend>
+              <p>Your separate merchant permission authorizes verification at this location.</p>
+              <button disabled={busy} className="button button-outline" onClick={async () => {
+                const result = await act("token.verify", { ...scope, capability: prepared.proof });
+                if (result?.valid) setVerifiedProof(prepared.proof);
+              }}>Verify at this location</button>
+              <button disabled={busy || verifiedProof !== prepared.proof} className="button button-primary" onClick={async () => {
+                const result = await act("token.redeem", { ...scope, capability: prepared.proof });
+                if (result) closeRedemption("Redemption confirmed once.");
+              }}>Confirm redemption at this location</button>
+              <p role="status">{verifiedProof === prepared.proof && "Valid current member and offer at this location. Review the displayed terms before confirming."}</p>
+            </fieldset>
+          )}
+          <button className="button button-outline" onClick={() => closeRedemption()}>Close redemption</button>
+        </div>
+      ) : (
+        <button disabled={busy || offer.availability !== "eligible"} className="button button-primary" onClick={() => { void prepareRedemption(); }}>Redeem offer</button>
+      )}
+      <p role="status">{confirmation}</p>
+    </article>
+  );
 }

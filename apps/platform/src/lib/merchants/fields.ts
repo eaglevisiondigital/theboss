@@ -45,7 +45,9 @@ export const merchantFields = {
     "name",
     "description",
     "website",
-    "public_phone"
+    "public_phone",
+    "redemption_method",
+    "redemption_code"
   ],
   "access.grant": [
     "merchant_id",

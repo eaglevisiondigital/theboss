@@ -1,4 +1,4 @@
-import { uuid } from "../communications/input";
+import { hasControlCharacters, uuid } from "../communications/input";
 
 export const discountsPath = "/app/boss-bucks/discounts";
 export const discountsNearMePath = discountsPath + "/near-me";
@@ -18,6 +18,13 @@ export function discountsSurface(value: unknown) {
 
 export function browseRange(value: unknown): BrowseRange | undefined {
   return browseRanges.find(([key]) => key === value)?.[0];
+}
+
+export function localDiscountQuery(market: unknown, value: unknown) {
+  if (!uuid(market) || typeof value !== "string") return null;
+  const city = value.trim();
+  if (!city || city.length > 100 || /[<>\t\r\n]/.test(city) || hasControlCharacters(city)) return null;
+  return { browse_scope: "local", anchor_market: market, home_city: city } as const;
 }
 
 export function coordinatePair(latitude: unknown, longitude: unknown) {

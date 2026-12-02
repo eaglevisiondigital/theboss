@@ -10,6 +10,8 @@ import { CoordinationHub } from "@/components/coordination/hub";
 import { loadGames } from "@/lib/games/data";
 import { parseGameQuery } from "@/lib/games/input";
 import { GameHub } from "@/components/games/hub";
+import { loadEngageTeams } from "@/lib/engage-parity/data";
+import { EngageTeamChooser } from "@/components/engage-parity/team-chooser";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -19,6 +21,18 @@ export default async function AppHomePage({ searchParams }: { searchParams: Prom
   const attendanceQuery = parseAttendanceQuery({ org: query.org, view: "family" })!, volunteerQuery = parseVolunteerQuery({ org: query.org, view: "family" })!;
   const gameQuery = parseGameQuery({ org: query.org, view: "all" });
   if (!attendanceQuery || !volunteerQuery || !gameQuery) return <p role="status" className="form-notice">Review the organization selection.</p>;
-  const [data, attendance, volunteers, staff, games] = await Promise.all([loadAdminView("home", typeof query.org === "string" ? query.org : undefined), loadAttendance(attendanceQuery), loadVolunteers(volunteerQuery), loadAttendance({ ...attendanceQuery, view: "staff" }), loadGames(gameQuery)]);
-  return <><AdminConsole view="home" data={data} /><CoordinationHub attendance={attendance} volunteers={volunteers} staff={staff} attendanceQuery={attendanceQuery} volunteerQuery={volunteerQuery} /><GameHub data={games} query={gameQuery} /></>;
+  const [data, attendance, volunteers, staff, games, engageTeams] = await Promise.all([
+    loadAdminView("home", typeof query.org === "string" ? query.org : undefined),
+    loadAttendance(attendanceQuery),
+    loadVolunteers(volunteerQuery),
+    loadAttendance({ ...attendanceQuery, view: "staff" }),
+    loadGames(gameQuery),
+    loadEngageTeams(),
+  ]);
+  return <>
+    <AdminConsole view="home" data={data} />
+    <EngageTeamChooser teams={engageTeams} />
+    <CoordinationHub attendance={attendance} volunteers={volunteers} staff={staff} attendanceQuery={attendanceQuery} volunteerQuery={volunteerQuery} />
+    <GameHub data={games} query={gameQuery} />
+  </>;
 }

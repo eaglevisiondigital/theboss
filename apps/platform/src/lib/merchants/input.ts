@@ -1,6 +1,7 @@
 import type { Json } from "../supabase/database.types";
 import { hasControlCharacters, isRecord, uuid } from "../communications/input";
 import { merchantFields, merchantRequired, type MerchantAction } from "./fields";
+import { validMerchantRedemptionMethod } from "./redemption";
 export type MerchantCommand = { action: MerchantAction; request_id: string; input: Record<string, Json> };
 const integers = new Set(["expected_version", "usage_limit", "discount_bps", "amount_minor", "buy_quantity", "benefit_quantity", "minimum_minor"]);
 const booleans = new Set(["controlled", "portal", "offers", "redemption", "include_future", "allow_local_pause", "weekly_special", "paused", "favorite", "restore_allowance"]);
@@ -9,6 +10,8 @@ export function parseMerchantCommand(value: unknown): MerchantCommand | null {
  const action = value.action as MerchantAction, input = value.input, allowed: readonly string[] = merchantFields[action];
  if (merchantRequired[action].some((key: string)=>input[key] === undefined || input[key] === null)) return null;
  if (Object.keys(input).some(k => !allowed.includes(k))) return null;
+ if (action === "merchant.edit" && ("redemption_method" in input || "redemption_code" in input) &&
+  !validMerchantRedemptionMethod({ kind: input.redemption_method, ...("redemption_code" in input ? { code: input.redemption_code } : {}) })) return null;
  for (const [key, item] of Object.entries(input)) {
   if (item === null) { if (!["usage_limit", "discount_bps", "amount_minor", "currency", "buy_quantity", "benefit_quantity", "minimum_minor", "qualifying_description", "purchase_description", "benefit_description", "stacking_policy"].includes(key)) return null; continue; }
   if (key.endsWith("_id") && !uuid(item)) return null;

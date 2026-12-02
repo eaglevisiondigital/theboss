@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dealLocationLink, type DirectoryHit } from "@/lib/discounts/discovery";
+import { dealLocationLink, discountsNearMePath, type DirectoryHit } from "@/lib/discounts/discovery";
+import type { Market } from "@/lib/merchants/contracts";
 import { useMerchantAction } from "@/components/merchants/shared";
 
 export function DiscountMerchants({ hits, empty, documentNavigation = false }: {
@@ -56,7 +57,7 @@ export function NearbyDiscounts({ findNearby }: {
   const [hits, setHits] = useState<DirectoryHit[] | null>();
   function locate() {
     if (!navigator.geolocation) {
-      setStatus("Location is unavailable in this browser. Browse Deals by market.");
+      setStatus("Location is unavailable in this browser. Search by city below.");
       return;
     }
     setWorking(true);
@@ -73,7 +74,7 @@ export function NearbyDiscounts({ findNearby }: {
         setWorking(false);
       }
     }, () => {
-      setStatus("Location was not available. Browse Deals by market.");
+      setStatus("Location was not available. Search by city below.");
       setWorking(false);
     }, { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 });
   }
@@ -85,6 +86,36 @@ export function NearbyDiscounts({ findNearby }: {
       <button type="button" className="button button-primary" onClick={locate} disabled={working}>Use my location</button>
       <p role="status">{status}</p>
       {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating locations have been mapped yet." documentNavigation />}
+    </section>
+  );
+}
+
+export function NearMeCitySearch({ markets, organizationId, marketId, city, hits, invalid, unavailable }: {
+  markets: Market[];
+  organizationId?: string;
+  marketId?: string;
+  city?: string;
+  hits?: DirectoryHit[] | null;
+  invalid: boolean;
+  unavailable: boolean;
+}) {
+  return (
+    <section className="discount-panel" aria-labelledby="nearby-city-heading">
+      <h2 id="nearby-city-heading">Search by city</h2>
+      <p>Find participating merchants in a city without sharing your device location.</p>
+      {markets.length ? (
+        <form method="get" action={discountsNearMePath} className="discount-form">
+          {organizationId && <input type="hidden" name="org" value={organizationId} />}
+          <label>Market<select name="market_id" defaultValue={marketId ?? ""} required>
+            <option value="">Select a market</option>
+            {markets.map(market => <option key={market.id} value={market.id}>{market.market} · {market.region}, {market.country}</option>)}
+          </select></label>
+          <label>City<input name="city" required maxLength={100} defaultValue={city} /></label>
+          <button type="submit" className="button button-primary">Find merchants</button>
+        </form>
+      ) : <p role="status">{unavailable ? "Markets are temporarily unavailable." : "No participating markets are available."}</p>}
+      {invalid && <p role="status">Select a market and enter a city to search.</p>}
+      {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating merchants in this city." />}
     </section>
   );
 }

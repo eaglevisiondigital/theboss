@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
+import { NearMeCitySearch } from "../src/components/discounts/discovery";
 import { DiscountsNavigation } from "../src/components/discounts/navigation";
 import {
   browseRange, browseRanges, coordinatePair, dealLocationLink, discountsDealsPath, discountsNearMePath,
-  discountsPath, discountsSurface, safeDirectoryHits,
+  discountsPath, discountsSurface, localDiscountQuery, safeDirectoryHits,
 } from "../src/lib/discounts/discovery";
+import { merchantQuery } from "../src/lib/merchants/input";
 
 const merchant = "10000000-0000-4000-8000-000000000001";
 const location = "10000000-0000-4000-8000-000000000002";
@@ -43,6 +46,57 @@ test("Near Me coordinate validation rejects partial, forged and out-of-range loc
   assert.deepEqual(coordinatePair(-90, 180), { latitude: -90, longitude: 180 });
   for (const invalid of ["40", NaN, Infinity, 90.01]) assert.equal(coordinatePair(invalid, -80), null);
   assert.equal(coordinatePair(0, -181), null);
+});
+
+test("Near Me manual search accepts only a local market and city", () => {
+  assert.deepEqual(localDiscountQuery(market, "  Synthetic City  "), {
+    browse_scope: "local", anchor_market: market, home_city: "Synthetic City",
+  });
+  for (const invalid of ["", "<City>", "Two\nCities", "x".repeat(101), ["City"], undefined]) {
+    assert.equal(localDiscountQuery(market, invalid), null);
+  }
+  for (const invalid of ["nationwide", [market], undefined]) {
+    assert.equal(localDiscountQuery(invalid, "Synthetic City"), null);
+  }
+});
+
+test("Near Me offers a city fallback on the same page without device coordinates", () => {
+  const html = renderToStaticMarkup(createElement(NearMeCitySearch, {
+    markets: [{ id: market, market: "Synthetic market", region: "VA", country: "US" }],
+    organizationId: merchant,
+    marketId: market,
+    city: "Synthetic City",
+    invalid: false,
+    unavailable: false,
+  }));
+  assert.match(html, /Search by city/);
+  assert.match(html, new RegExp(`<form[^>]+action="${discountsNearMePath}"`));
+  assert.match(html, /name="org"/);
+  assert.match(html, /name="market_id"/);
+  assert.match(html, /name="city"[^>]+value="Synthetic City"/);
+  assert.doesNotMatch(html, /name="[^"]*(?:latitude|longitude|address|coverage|tier|membership)/i);
+});
+
+test("Near Me city results use the same exact location Deals path and contain no member terms", () => {
+  const row = {
+    merchant_id: merchant, merchant_name: "Synthetic brand", location_id: location, location_name: "Synthetic storefront",
+    address: "1 Synthetic Street", city: "Synthetic City", postal_code: "00000", market_id: market,
+    region: "VA", country: "US", favorite: false, distance_km: null,
+  };
+  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, {
+    value: {} as NonNullable<React.ContextType<typeof AppRouterContext>>,
+    children: createElement(NearMeCitySearch, {
+      markets: [{ id: market, market: "Synthetic market", region: "VA", country: "US" }],
+      city: row.city, marketId: market, hits: [row], invalid: false, unavailable: false,
+    }),
+  }));
+  const href = dealLocationLink(row);
+  assert.ok(html.includes(`href="${href.replaceAll("&", "&amp;")}"`));
+  assert.doesNotMatch(html, /eligible|redeem|km away/i);
+  const params = Object.fromEntries(new URL(href, "https://boss.invalid").searchParams);
+  assert.deepEqual(merchantQuery(params, "consumer"), {
+    mode: "consumer", merchant_id: merchant, location_id: location, market_id: market,
+  });
 });
 
 test("merchant projections retain only exact public discovery fields and a bounded result list", () => {
