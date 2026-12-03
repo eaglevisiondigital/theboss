@@ -21,7 +21,7 @@ revoke all on boss_private.engage_youtube_channels, boss_private.engage_youtube_
 
 create function boss_private.engage_youtube_manage_allowed(p_organization_id uuid)
 returns boolean language sql volatile security definer set search_path = '' as $$
-  select boss_private.has_permission('organization.manage', p_organization_id, null, null)
+  select boss_private.games_role_permission((select boss_private.current_person_id()), 'organization.manage', p_organization_id)
     and boss_private.organization_module_active(p_organization_id, 'engage')
     and exists (select 1 from public.organizations where id = p_organization_id and status = 'active')
 $$;

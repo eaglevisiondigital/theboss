@@ -86,5 +86,12 @@ select pg_temp.check('rights review and changes are audited without YouTube loca
   select count(*) = 5 and bool_and(after_data ? 'rights_status' and not (after_data ? 'video_id') and not (after_data ? 'channel_id'))
   from public.audit_events where organization_id = pg_temp.f('org') and action like 'engage.youtube.%'
 ));
+update public.organization_memberships set status = 'inactive'
+where organization_id = pg_temp.f('org') and person_id = pg_temp.f('admin');
+set local role authenticated;
+select pg_temp.actor('admin');
+select pg_temp.check('an organization role without its current membership cannot read review settings', 'scope',
+  public.boss_engage_youtube_settings(pg_temp.f('org')) is null);
+reset role;
 select count(*) as passed_assertions from phase5a_assertions;
 rollback;
