@@ -77,6 +77,7 @@ test("email exchange only completes after recording verified provenance", async 
     signOut: async (options: { scope: "local" }) => {
       assert.deepEqual(options, { scope: "local" });
       signOuts += 1;
+      return { error: new Error("Session revocation unavailable") };
     },
   };
   const rpc = { rpc: async (name: string, args: unknown) => {

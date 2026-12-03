@@ -18,9 +18,9 @@ export async function GET(request: NextRequest) {
   try {
     const route = createRouteClient(request);
     const completed = await completeGuardianEmail(route.client.auth, route.client as unknown as GuardianEmailRpc, code);
-    return route.finish(completed
-      ? NextResponse.redirect(new URL(guardianEmailPath, origin), 303)
-      : unavailable);
+    return completed
+      ? route.finish(NextResponse.redirect(new URL(guardianEmailPath, origin), 303))
+      : preventAuthCaching(unavailable);
   } catch {
     return preventAuthCaching(unavailable);
   }
