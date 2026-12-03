@@ -8,6 +8,8 @@ create table boss_private.wave2_media_consents (
   primary key (person_id, purpose)
 );
 
+create index wave2_media_consents_changed_by_idx on boss_private.wave2_media_consents (changed_by);
+
 create table boss_private.wave2_media (
   id uuid primary key,
   person_id uuid not null references public.people(id),
@@ -33,6 +35,8 @@ create table boss_private.wave2_media_leases (
   expires_at timestamptz not null,
   primary key (media_id, actor_id, session_id)
 );
+
+create index wave2_media_leases_actor_idx on boss_private.wave2_media_leases (actor_id);
 
 alter table boss_private.wave2_media_consents enable row level security;
 alter table boss_private.wave2_media enable row level security;

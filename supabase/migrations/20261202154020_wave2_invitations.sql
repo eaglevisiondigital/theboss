@@ -13,6 +13,8 @@ create table boss_private.wave2_imported_contacts (
   unique (organization_id, batch_id, row_id)
 );
 
+create index wave2_imported_contacts_recorded_by_idx on boss_private.wave2_imported_contacts (recorded_by);
+
 create table boss_private.wave2_invitations (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('org_contact','household_viewer')),
@@ -33,6 +35,9 @@ create unique index wave2_one_open_invitation
   where revoked_at is null and consumed_at is null;
 create index wave2_invitations_issuer_idx on boss_private.wave2_invitations (inviter_person_id);
 create index wave2_invitations_recipient_idx on boss_private.wave2_invitations (recipient_email);
+
+create index wave2_invitations_consumed_by_idx on boss_private.wave2_invitations (consumed_by);
+create index wave2_invitations_import_contact_idx on boss_private.wave2_invitations (import_contact_id);
 
 create table boss_private.wave2_communication_opt_outs (
   person_id uuid primary key references public.people(id),
