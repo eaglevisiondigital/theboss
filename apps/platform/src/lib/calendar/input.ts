@@ -8,6 +8,8 @@ const featureKeys = ["organization_calendar", "team_calendar", "recurrence", "pu
 const eventKeys = ["organization_id", "title", "description", "event_type_key", "start_at", "end_at", "timezone", "all_day", "arrival_at", "status", "visibility", "publication_state", "venue_id", "resource_id", "instructions", "rsvp_mode", "audience", "recurrence", "targets", "reminders", "game", "override_conflicts", "reset_exceptions"];
 const operations: Record<string, readonly string[]> = {
   "event.create": eventKeys, "event.update": [...eventKeys, "event_id", "expected_version"],
+  "event.split_following": ["event_id", "expected_version", "occurrence_key", "title", "instructions"],
+  "event.follow": ["event_id", "following"],
   "event.exception": ["event_id", "expected_version", "occurrence_key", "override_start_at", "override_end_at", "override_arrival_at", "status", "title", "instructions", "override_conflicts"],
   "venue.create": ["organization_id", "name", "timezone", "address_line1", "address_line2", "city", "region", "postal_code", "country_code", "instructions", "status", "is_public"],
   "venue.update": ["organization_id", "name", "timezone", "address_line1", "address_line2", "city", "region", "postal_code", "country_code", "instructions", "status", "is_public", "venue_id", "expected_version"],
@@ -54,7 +56,7 @@ export function parseCalendarCommand(value: unknown): CalendarCommand | null {
   for (const [key, field] of Object.entries(input)) {
     if (key.endsWith("_id")) { if (field === null && ["venue_id", "resource_id"].includes(key) && value.operation.startsWith("event.")) continue; if (!uuid(field)) return null; }
     else if (key === "expected_version") { if (!integer(field,1,2_147_483_647)) return null; }
-    else if (["all_day", "is_public", "override_conflicts", "reset_exceptions"].includes(key)) { if (typeof field !== "boolean") return null; }
+    else if (["all_day", "is_public", "override_conflicts", "reset_exceptions", "following"].includes(key)) { if (typeof field !== "boolean") return null; }
     else if (["start_at", "end_at", "arrival_at", "override_start_at", "override_end_at", "override_arrival_at"].includes(key)) { if (field === null && key.includes("arrival")) continue; if (!instant(field)) return null; }
     else if (key === "occurrence_key") { if (typeof field !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(field) || !validDate(field.slice(0,10))) return null; }
     else if (key === "timezone") { if (typeof field !== "string" || !validTimezone(field)) return null; }
@@ -80,6 +82,10 @@ export function parseCalendarCommand(value: unknown): CalendarCommand | null {
     if (!uuid(input.event_id) || !integer(input.expected_version,1,2_147_483_647) || typeof input.occurrence_key !== "string" || Object.keys(input).length <= 3) return null;
     if ((input.override_start_at !== undefined) !== (input.override_end_at !== undefined)) return null;
     if (instant(input.override_start_at) && instant(input.override_end_at) && (Date.parse(input.override_end_at) <= Date.parse(input.override_start_at) || Date.parse(input.override_end_at) - Date.parse(input.override_start_at) > 31 * 86_400_000)) return null;
+  } else if (value.operation === "event.split_following") {
+    if (!uuid(input.event_id) || !integer(input.expected_version,1,2_147_483_647) || typeof input.occurrence_key !== "string" || !text(input.title,200) || !input.title.trim()) return null;
+  } else if (value.operation === "event.follow") {
+    if (!uuid(input.event_id) || typeof input.following !== "boolean") return null;
   } else if (value.operation === "calendar.configure") {
     if (!uuid(input.organization_id) || !isObject(input.features)) return null;
   } else {
@@ -102,7 +108,7 @@ export async function readCalendarInput(request: Request, preview = false) {
     const envelope: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     if (!isObject(envelope) || !keys(envelope,preview ? ["command"] : ["command", "request_id"]) || (!preview && !uuid(envelope.request_id))) return null;
     const command = parseCalendarCommand(envelope.command);
-    if (!command || (preview && !command.operation.startsWith("event."))) return null;
+    if (!command || (preview && !["event.create", "event.update", "event.exception"].includes(command.operation))) return null;
     return { command, request_id: typeof envelope.request_id === "string" ? envelope.request_id : "" };
   } catch { return null; } finally { reader.releaseLock(); }
 }
@@ -129,13 +135,13 @@ const recurrence = nullable(scalar(value => validRecurrence(value)));
 const reminder = shape({ minutes_before: scalar(value => integer(value,0,10080)), audience: array(str,20), enabled: bool });
 const game = nullable(shape({ opponent_team_id: nullable(id), external_opponent_name: nullable(str), home_away: choice(["home", "away", "neutral"]), game_status: choice(["scheduled", "postponed", "canceled", "completed"]) }));
 const occurrence = shape({ event_id: id, organization_id: id, occurrence_key: str, start_at: time, end_at: time, arrival_at: nullable(time), timezone: scalar(value => typeof value === "string" && validTimezone(value)), all_day: bool, title: str, description: nullable(str), event_type_key: str, status: choice(statuses), visibility: choice(visibilities), publication_state: choice(["unpublished", "published"]), rsvp_mode: choice(["not_required", "optional", "required"]), instructions: nullable(str), audience: array(str,20), venue_id: nullable(id), resource_id: nullable(id), targets: array(target,100), game, reminders: array(reminder,8), recurrence, is_exception: bool, exception_id: nullable(id), version, series_start_at: nullable(time), series_end_at: nullable(time), series_arrival_at: nullable(time), series_title: nullable(str), series_instructions: nullable(str), series_status: nullable(choice(statuses)), capabilities: shape({ manage: bool, publish: bool, override_conflict: bool }) });
-const dataProjection = shape({ range: shape({ from: time, to: time }), options_limited: optional(bool), organizations: array(shape({ id, name: str, timezone: zone })), units: array(shape({ id, organization_id: id, name: str })), teams: array(shape({ id, organization_id: id, parent_unit_id: nullable(id), season_id: nullable(id), name: str })), seasons: array(shape({ id, organization_id: id, name: str })), children: array(shape({ id, name: str })), event_types: array(shape({ key: str, name: str })), venues: array(shape({ id, organization_id: id, name: str, timezone: zone, instructions: nullable(str), address_line1: nullable(str), address_line2: nullable(str), city: nullable(str), region: nullable(str), postal_code: nullable(str), country_code: nullable(str), is_public: bool, version: optional(version), status: optional(choice(["active", "inactive", "archived"])) })), resources: array(shape({ id, organization_id: id, venue_id: id, name: str, resource_type: str, is_public: bool, version: optional(version), status: optional(choice(["active", "inactive", "archived"])) })), features: shape(Object.fromEntries(featureKeys.map(key => [key,key === "conflict_overrides" ? optional(bool) : bool]))), capabilities: shape({ create: bool, manage_venues: bool, configure: bool, publish: bool, override_conflict: bool, create_targets: array(target,10000) }), occurrences: array(occurrence,10000) });
+const dataProjection = shape({ followed_event_ids: optional(array(id)), range: shape({ from: time, to: time }), options_limited: optional(bool), organizations: array(shape({ id, name: str, timezone: zone })), units: array(shape({ id, organization_id: id, name: str })), teams: array(shape({ id, organization_id: id, parent_unit_id: nullable(id), season_id: nullable(id), name: str })), seasons: array(shape({ id, organization_id: id, name: str })), children: array(shape({ id, name: str })), event_types: array(shape({ key: str, name: str })), venues: array(shape({ id, organization_id: id, name: str, timezone: zone, instructions: nullable(str), address_line1: nullable(str), address_line2: nullable(str), city: nullable(str), region: nullable(str), postal_code: nullable(str), country_code: nullable(str), is_public: bool, version: optional(version), status: optional(choice(["active", "inactive", "archived"])) })), resources: array(shape({ id, organization_id: id, venue_id: id, name: str, resource_type: str, is_public: bool, version: optional(version), status: optional(choice(["active", "inactive", "archived"])) })), features: shape(Object.fromEntries(featureKeys.map(key => [key,key === "conflict_overrides" ? optional(bool) : bool]))), capabilities: shape({ create: bool, manage_venues: bool, configure: bool, publish: bool, override_conflict: bool, create_targets: array(target,10000) }), occurrences: array(occurrence,10000) });
 export function projectCalendarData(value: unknown): CalendarData | null { const projected = dataProjection(value); return projected === bad ? null : projected as CalendarData; }
 export function projectCalendarPreview(value: unknown): CalendarPreview | null {
   const projected = shape({ conflicts: array(shape({ kind: choice(["resource", "team", "coach", "participant"]), event_id: nullable(id), title: str, start_at: time, end_at: time }),1000), has_conflicts: bool, can_override: bool })(value);
   return projected === bad ? null : projected as CalendarPreview;
 }
 export function projectCalendarMutation(value: unknown): CalendarMutationResult | null {
-  const projected = shape({ request_id: id, resource_type: choice(["event", "event_exception", "venue", "venue_resource", "calendar_settings", "calendar_configuration", "organization_calendar_settings"]), resource_id: id, version })(value);
+  const projected = shape({ request_id: id, resource_type: choice(["event", "event_exception", "venue", "venue_resource", "calendar_settings", "calendar_configuration", "organization_calendar_settings", "calendar_follow"]), resource_id: id, version })(value);
   return projected === bad ? null : projected as CalendarMutationResult;
 }
