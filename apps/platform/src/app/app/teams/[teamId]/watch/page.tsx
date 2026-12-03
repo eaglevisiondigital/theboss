@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { uuidPattern } from "@/lib/admin/input";
 import { requireSession } from "@/lib/auth/session";
 import { readTeamVideo } from "@/lib/engage-video/data";
+import { readTeamYouTubeArchive } from "@/lib/engage-video/youtube-data";
+import { fetchYouTubeFeedVideoIds } from "@/lib/engage-video/youtube-archive";
 import styles from "./watch.module.css";
 
 export const metadata: Metadata = { title: "Watch Live" };
@@ -31,6 +33,8 @@ export default async function WatchPage({ params, searchParams }: {
   const data = await readTeamVideo(teamId);
   if (!data) notFound();
   const { teamName, organizationId, canManage, revision, source } = data;
+  const archive = await readTeamYouTubeArchive(teamId);
+  const verifiedVideos = archive?.games.length ? await fetchYouTubeFeedVideoIds(archive.channelId) : null;
   const message = canManage ? notice((await searchParams).status) : null;
 
   return <>
@@ -55,6 +59,15 @@ export default async function WatchPage({ params, searchParams }: {
       </p>}
       {source && !source.embedUrl && <p>This source plays on {source.provider}.</p>}
     </section>
+    {archive && <section className="admin-section" aria-labelledby="team-archive-heading">
+      <h2 id="team-archive-heading">Game archives</h2>
+      <p><a href={`https://www.youtube.com/channel/${archive.channelId}/videos`} rel="noopener noreferrer" target="_blank">Browse organization uploads on YouTube</a></p>
+      {archive.games.length > 0 && <ul>{archive.games.map(game => <li key={game.videoId}>
+        {game.videoId && verifiedVideos?.includes(game.videoId)
+          ? <a href={`https://www.youtube.com/watch?v=${game.videoId}`} rel="noopener noreferrer" target="_blank">{game.title}</a>
+          : <>{game.title} (open the channel to find this recording)</>}
+      </li>)}</ul>}
+    </section>}
     {canManage && <section className="admin-section" aria-labelledby="video-settings">
       <div className="section-heading"><h2 id="video-settings">Video settings</h2></div>
       {message && <p className="form-notice" role="status">{message}</p>}

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { merchantClientRendered } from "@/lib/merchants/diagnostics-client";
 import type { Json } from "@/lib/supabase/database.types";
 import type { MerchantData, Location, Terms } from "@/lib/merchants/contracts";
@@ -16,7 +16,7 @@ export function MerchantPortal({ data, merchantId, locationId, diagnosticCorrela
  if (data.unavailable || data.restricted) return <MerchantState data={data} />;
  const m = data.merchant, scope = { merchant_id: merchantId ?? "" };
  if (!m) return <div className="merchant-workspace"><p>Initial merchant tools are free, including listing-only businesses with no offers. Your Boss account remains your only identity.</p>
- <div className="merchant-grid">{data.merchants?.map(b => <article key={b.id} className="merchant-panel"><h2>{b.name}</h2><p>{b.status}</p><Link href={`/app/merchants?merchant_id=${b.id}${b.preferred_location_id ? `&location_id=${b.preferred_location_id}` : ""}`}>Open merchant workspace</Link></article>)}</div>
+ <div className="merchant-grid">{data.merchants?.map(b => <article key={b.id} className="merchant-panel"><h2>{b.name}</h2><p>{b.status}</p><Link href={`/app/merchants?merchant_id=${b.id}${b.preferred_location_id ? `&location_id=${b.preferred_location_id}` : ""}`} aria-label={`Open merchant workspace for ${b.name}`}>Open merchant workspace</Link></article>)}</div>
  <section className="merchant-panel"><h2>Join the merchant network</h2><form className="merchant-form" action={async form => { const r = await act("merchant.create", { name: formText(form,"name"), category: formText(form,"category"), market_id: formText(form,"market_id"), ...optionalText(form,"legal_name"), ...optionalText(form,"description"), ...optionalText(form,"website") }); if (typeof r?.merchant_id === "string") router.push(`/app/merchants?merchant_id=${r.merchant_id}`); }}><label>Public business name<input name="name" required maxLength={120} /></label><label>Legal business name (optional)<input name="legal_name" maxLength={160} /></label><MarketChoice markets={data.markets} /><CategoryChoice categories={data.categories} /><label>Public description<textarea name="description" maxLength={1500} /></label><label>Business website<input name="website" type="url" placeholder="https://" maxLength={500} /></label><button disabled={busy} className="button button-primary">Create prospect profile</button></form><p>Creating a profile does not approve a listing or prove ownership. Submit an ownership claim for independent review.</p></section>
  {data.can_market && <details className="merchant-panel"><summary>Configure a merchant category</summary><form className="merchant-form" action={async form=>{await act("category.configure",{key:formText(form,"key"),name:formText(form,"name"),status:formText(form,"status")});}}><label>Stable category key<input name="key" required minLength={2} maxLength={40} pattern="[a-z][a-z0-9_]{1,39}" /></label><label>Category name<input name="name" required maxLength={80} /></label><label>Status<select name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></label><button disabled={busy} className="button button-outline">Save category configuration</button></form></details>}
  {data.can_market && <details className="merchant-panel"><summary>Platform market configuration</summary><form className="merchant-form" action={async form => { await act("market.create", { country: formText(form,"country").toUpperCase(), region: formText(form,"region"), market: formText(form,"market") }); }}><label>Country code<input name="country" pattern="[A-Za-z]{2}" maxLength={2} required /></label><label>Exact membership region<input name="region" maxLength={80} required /></label><label>Exact membership market<input name="market" maxLength={100} required /></label><button disabled={busy} className="button button-outline">Create approved market</button></form></details>}{status}</div>;
@@ -41,7 +41,7 @@ export function MerchantPortal({ data, merchantId, locationId, diagnosticCorrela
  <section><h3>Redemptions and aggregate analytics</h3><p>Operational history is bounded. Consumer contacts, family records and sports records are excluded.</p>{data.analytics?.map((a,index) => <p key={index}>{new Date(a.day).toLocaleDateString()} · {data.locations?.find(l => l.id===a.location_id)?.name ?? "Assigned location"} · {a.redemptions} recorded redemptions</p>)}{data.redemptions?.map(r => <article key={r.id} className="merchant-panel"><h4>{r.title}</h4><p>{new Date(r.created_at).toLocaleString()} · {r.corrected ? "Reviewed correction recorded" : "Redeemed"}</p>{data.can_review && !r.corrected && <form className="merchant-form" action={async form => { await act("redemption.correct", { ...scope, redemption_id: r.id, reason: formText(form,"reason"), restore_allowance: form.get("restore_allowance")==="on" }); }}><label>Reviewed correction reason<textarea name="reason" required minLength={10} maxLength={1200} /></label><label className="merchant-check"><input type="checkbox" name="restore_allowance" />Explicitly restore this single use</label><button disabled={busy} className="button button-outline">Record immutable correction</button></form>}</article>)}</section>{status}
  </div>;
 }
-function LocationPanel({ location: l, merchantId, act, busy, manageable, coordinatesAction }: { location: Location; merchantId: string; act: Act; busy: boolean; manageable: boolean; coordinatesAction?: CoordinatesAction }) { return <article className="merchant-panel"><h4>{l.name}</h4><p>{l.address}, {l.city} {l.postal_code}</p><p>Timezone: {l.timezone} · {l.status}</p><Link href={`/app/merchants?merchant_id=${merchantId}&location_id=${l.id}`}>Open exact location</Link>{manageable && coordinatesAction && <LocationCoordinates merchant={merchantId} location={l.id} coordinatesAction={coordinatesAction} />}{manageable && <button className="button button-outline" disabled={busy} onClick={() => { void act("location.edit", { merchant_id: merchantId, location_id: l.id, expected_version: l.version ?? 1, status: l.status === "active" ? "paused" : "active" }); }}>{l.status === "active" ? "Pause location" : "Resume location"}</button>}</article>; }
+function LocationPanel({ location: l, merchantId, act, busy, manageable, coordinatesAction }: { location: Location; merchantId: string; act: Act; busy: boolean; manageable: boolean; coordinatesAction?: CoordinatesAction }) { return <article className="merchant-panel"><h4>{l.name}</h4><p>{l.address}, {l.city} {l.postal_code}</p><p>Timezone: {l.timezone} · {l.status}</p><Link href={`/app/merchants?merchant_id=${merchantId}&location_id=${l.id}`} aria-label={`Open exact location at ${l.name}`}>Open exact location</Link>{manageable && coordinatesAction && <LocationCoordinates merchant={merchantId} location={l.id} coordinatesAction={coordinatesAction} />}{manageable && <button className="button button-outline" disabled={busy} onClick={() => { void act("location.edit", { merchant_id: merchantId, location_id: l.id, expected_version: l.version ?? 1, status: l.status === "active" ? "paused" : "active" }); }}>{l.status === "active" ? "Pause location" : "Resume location"}</button>}</article>; }
 function OfferEditor({ data, merchantId, locationId, act, busy }: { data: MerchantData; merchantId: string; locationId?: string; act: Act; busy: boolean }) {
  const [type, setType] = useState("percentage_off"), [newFamily, setNewFamily] = useState(""), [qualification, setQualification] = useState("none");
  return <section className="merchant-panel"><h3>Create an offer or weekly special</h3><details><summary>Create stable allowance family</summary><form className="merchant-form" action={async form => { const r = await act("family.create", { merchant_id: merchantId, ...(locationId ? { location_id: locationId } : {}), usage_limit: form.get("usage_limit") ? Number(form.get("usage_limit")) : null, reset_period: formText(form,"reset_period"), usage_timezone: formText(form,"usage_timezone"), ...optionalDate(form,"period_start"), ...optionalDate(form,"period_end") }); if (typeof r?.resource_id === "string") setNewFamily(r.resource_id); }}><label>Custom positive use limit (blank for unlimited)<input name="usage_limit" type="number" min={1} max={1000000} /></label><label>Allowance window<select name="reset_period">{["lifetime","promotion","weekly","monthly"].map(k => <option key={k} value={k}>{k}</option>)}</select></label><label>Explicit allowance timezone<input name="usage_timezone" required placeholder="America/New_York" /></label><label>Promotion starts (when selected)<input name="period_start" type="datetime-local" /></label><label>Promotion ends (when selected)<input name="period_end" type="datetime-local" /></label><button disabled={busy} className="button button-outline">Create immutable allowance policy</button></form></details>
@@ -66,7 +66,55 @@ function OfferEditor({ data, merchantId, locationId, act, busy }: { data: Mercha
 }
 
 export function RedemptionConsole({ merchantId, locationId, act, busy }: { merchantId: string; locationId: string; act: Act; busy: boolean }) {
- const [code,setCode]=useState(""),[verified,setVerified]=useState<{ terms: Terms; remaining: number | null } | null>(null),[message,setMessage]=useState("");
- const scope={merchant_id:merchantId,location_id:locationId};
- return <section className="merchant-panel"><h3>Merchant redemption console</h3><p>Verify the member&apos;s one-time BOSS eligibility proof and review its current terms at this selected location before confirming. No retail payment or Wallet debit is processed.</p><form className="merchant-form" action={async()=>{ const r=await act("token.verify",{...scope,capability:code});if(r?.valid && validMerchantTerms(r.terms))setVerified({terms:r.terms,remaining:typeof r.remaining_uses==="number" ? r.remaining_uses : null}); }}><label>One-time BOSS eligibility proof<input type="password" value={code} onChange={e=>{setCode(e.target.value);setVerified(null);setMessage("");}} autoComplete="off" spellCheck={false} minLength={64} maxLength={64} pattern="[a-f0-9]{64}" required /></label><button disabled={busy} className="button button-outline">Verify current eligibility</button></form>{verified && <div><h4>{verified.terms.title}</h4><TermsSummary terms={verified.terms} /><p>Remaining uses: {verified.remaining ?? "Unlimited"}</p><button disabled={busy} className="button button-primary" onClick={async()=>{const r=await act("token.redeem",{...scope,capability:code});if(r){setCode("");setVerified(null);setMessage("Redemption confirmed once.");}}}>Confirm redemption once</button><button className="button button-outline" onClick={()=>{setCode("");setVerified(null);}}>Cancel confirmation</button></div>}<p role="status">{message}</p></section>;
+ const [code, setCode] = useState("");
+ const [verified, setVerified] = useState<{ terms: Terms; remaining: number | null } | null>(null);
+ const [message, setMessage] = useState("");
+ const proof = useRef<HTMLInputElement>(null);
+ const review = useRef<HTMLHeadingElement>(null);
+ useEffect(() => { if (verified) review.current?.focus(); }, [verified]);
+ const heading = useId();
+ const help = useId();
+ const termsHeading = useId();
+ const scope = { merchant_id: merchantId, location_id: locationId };
+
+ function reset(message: string) {
+  setCode("");
+  setVerified(null);
+  setMessage(message);
+  proof.current?.focus();
+ }
+
+ return <section className="merchant-panel" aria-labelledby={heading}>
+  <h3 id={heading}>Merchant redemption console</h3>
+  <p id={help}>Verify the member&apos;s one-time BOSS eligibility proof and review its current terms at this selected location before confirming. No retail payment or Wallet debit is processed.</p>
+  <form className="merchant-form" action={async () => {
+   if (busy || verified) return;
+   setMessage("");
+   const result = await act("token.verify", { ...scope, capability: code });
+   if (result?.valid === true && validMerchantTerms(result.terms)) {
+    setVerified({ terms: result.terms, remaining: typeof result.remaining_uses === "number" ? result.remaining_uses : null });
+   } else {
+    setMessage("Eligibility could not be verified.");
+    proof.current?.focus();
+   }
+  }}>
+   <label>One-time BOSS eligibility proof
+    <input ref={proof} type="password" value={code} onChange={event => { setCode(event.target.value); setVerified(null); setMessage(""); }} aria-describedby={help} autoComplete="off" spellCheck={false} minLength={64} maxLength={64} pattern="[a-f0-9]{64}" readOnly={busy} required />
+   </label>
+   <button disabled={busy || verified !== null} className="button button-outline">Verify current eligibility</button>
+  </form>
+  {verified && <div role="group" aria-labelledby={termsHeading}>
+   <h4 id={termsHeading} tabIndex={-1} ref={review}>{verified.terms.title}</h4>
+   <TermsSummary terms={verified.terms} />
+   <p>Remaining uses: {verified.remaining ?? "Unlimited"}</p>
+   <div className="merchant-actions">
+    <button disabled={busy} className="button button-primary" onClick={async () => {
+     const result = await act("token.redeem", { ...scope, capability: code });
+     if (result) reset("Redemption confirmed once.");
+    }}>Confirm redemption once</button>
+    <button disabled={busy} className="button button-outline" onClick={() => reset("Confirmation canceled.")}>Cancel confirmation</button>
+   </div>
+  </div>}
+  <p role="status" aria-atomic="true">{message}</p>
+ </section>;
 }

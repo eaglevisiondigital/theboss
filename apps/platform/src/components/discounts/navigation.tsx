@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { discountsDealsPath, discountsNearMePath, discountsPath } from "@/lib/discounts/discovery";
+import { discountsDealsPath, discountsNearMePath, discountsPath, discountsScopedHref } from "@/lib/discounts/discovery";
 
 const surfaces = [
   ["home", "Home", discountsPath],
@@ -19,15 +19,15 @@ const icons: Record<DiscountsSurface, string> = {
   account: "M16 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0ZM4 21v-2a8 8 0 0 1 16 0v2z",
 };
 
-export function DiscountsNavigation({ active, organizationId }: {
+export function DiscountsNavigation({ active, organizationId, teamId }: {
   active: DiscountsSurface;
   organizationId?: string;
+  teamId?: string;
 }) {
   return (
     <nav className="discounts-bottom-nav" aria-label="Boss Bucks Discounts">
       {surfaces.map(([key, label, href]) => {
-        const target = organizationId ? href + (href.includes("?") ? "&" : "?") +
-          new URLSearchParams({ org: organizationId }) : href;
+        const target = discountsScopedHref(href, organizationId, teamId);
         const current = active === key ? "page" : undefined;
         const content = <><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[key]} /></svg>{label}</>;
         // Permissions-Policy is attached to the rendered document, so entering

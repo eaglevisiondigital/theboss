@@ -21,6 +21,7 @@ export type Occurrence = {
 };
 export type Venue = { id: string; organization_id: string; name: string; timezone: string; instructions: string | null; address_line1: string | null; address_line2: string | null; city: string | null; region: string | null; postal_code: string | null; country_code: string | null; is_public: boolean; version?: number; status?: "active" | "inactive" | "archived" };
 export type CalendarData = {
+  followed_event_ids?: string[];
   range: { from: string; to: string };
   organizations: { id: string; name: string; timezone: string }[];
   units: { id: string; organization_id: string; name: string }[];
@@ -47,6 +48,8 @@ export type ResourceInput = { organization_id: string; venue_id: string; name: s
 export type CalendarCommand =
   | { operation: "event.create" | "event.update"; input: EventInput }
   | { operation: "event.exception"; input: ExceptionInput }
+  | { operation: "event.split_following"; input: { event_id: string; expected_version: number; occurrence_key: string; title: string; instructions?: string | null } }
+  | { operation: "event.follow"; input: { event_id: string; following: boolean } }
   | { operation: "venue.create" | "venue.update"; input: VenueInput }
   | { operation: "resource.create" | "resource.update"; input: ResourceInput }
   | { operation: "calendar.configure"; input: { organization_id: string; features: Partial<CalendarFeatures> } };

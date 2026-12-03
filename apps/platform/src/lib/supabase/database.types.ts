@@ -19531,6 +19531,7 @@ export type Database = {
         Returns: Json
       }
       boss_fundraising_read: { Args: { query: Json }; Returns: Json }
+      boss_fundraising_report: { Args: { query: Json }; Returns: Json }
       boss_fundraising_support: { Args: { command: Json }; Returns: Json }
       boss_games_mutate: {
         Args: { p_command: Json; p_request_id: string }

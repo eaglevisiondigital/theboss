@@ -6,9 +6,10 @@ import { dealLocationLink, discountsNearMePath, type DirectoryHit } from "@/lib/
 import type { Market } from "@/lib/merchants/contracts";
 import { useMerchantAction } from "@/components/merchants/shared";
 
-export function DiscountMerchants({ hits, empty, documentNavigation = false }: {
+export function DiscountMerchants({ hits, empty, teamId, documentNavigation = false }: {
   hits: DirectoryHit[] | null;
   empty: string;
+  teamId?: string;
   documentNavigation?: boolean;
 }) {
   const { act, busy, status } = useMerchantAction();
@@ -28,8 +29,8 @@ export function DiscountMerchants({ hits, empty, documentNavigation = false }: {
               {hit.distance_km !== null && <p>About {hit.distance_km.toFixed(1)} km away</p>}
               <div className="merchant-actions">
                 {documentNavigation
-                  ? <a className="button button-outline" href={dealLocationLink(hit)}>View location deals</a>
-                  : <Link className="button button-outline" href={dealLocationLink(hit)}>View location deals</Link>}
+                  ? <a className="button button-outline" href={dealLocationLink(hit, teamId)}>View location deals</a>
+                  : <Link className="button button-outline" href={dealLocationLink(hit, teamId)}>View location deals</Link>}
                 <button type="button" className="button button-outline" disabled={busy}
                   aria-pressed={saved}
                   onClick={async () => {
@@ -49,7 +50,8 @@ export function DiscountMerchants({ hits, empty, documentNavigation = false }: {
   );
 }
 
-export function NearbyDiscounts({ findNearby }: {
+export function NearbyDiscounts({ findNearby, teamId }: {
+  teamId?: string;
   findNearby: (latitude: number, longitude: number) => Promise<DirectoryHit[] | null>;
 }) {
   const [working, setWorking] = useState(false);
@@ -85,14 +87,15 @@ export function NearbyDiscounts({ findNearby }: {
       <p>Use your approximate location to find up to 30 nearby participating merchants.</p>
       <button type="button" className="button button-primary" onClick={locate} disabled={working}>Use my location</button>
       <p role="status">{status}</p>
-      {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating locations have been mapped yet." documentNavigation />}
+      {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating locations have been mapped yet." documentNavigation />}
     </section>
   );
 }
 
-export function NearMeCitySearch({ markets, organizationId, marketId, city, hits, invalid, unavailable }: {
+export function NearMeCitySearch({ markets, organizationId, teamId, marketId, city, hits, invalid, unavailable }: {
   markets: Market[];
   organizationId?: string;
+  teamId?: string;
   marketId?: string;
   city?: string;
   hits?: DirectoryHit[] | null;
@@ -106,6 +109,7 @@ export function NearMeCitySearch({ markets, organizationId, marketId, city, hits
       {markets.length ? (
         <form method="get" action={discountsNearMePath} className="discount-form">
           {organizationId && <input type="hidden" name="org" value={organizationId} />}
+          {teamId && <input type="hidden" name="team" value={teamId} />}
           <label>Market<select name="market_id" defaultValue={marketId ?? ""} required>
             <option value="">Select a market</option>
             {markets.map(market => <option key={market.id} value={market.id}>{market.market} · {market.region}, {market.country}</option>)}
@@ -113,9 +117,9 @@ export function NearMeCitySearch({ markets, organizationId, marketId, city, hits
           <label>City<input name="city" required maxLength={100} defaultValue={city} /></label>
           <button type="submit" className="button button-primary">Find merchants</button>
         </form>
-      ) : <p role="status">{unavailable ? "Markets are temporarily unavailable." : "No participating markets are available."}</p>}
+      ) : <p role="status">{unavailable ? "Markets are temporarily unavailable." : "No participating markets are covered in this selection."}</p>}
       {invalid && <p role="status">Select a market and enter a city to search.</p>}
-      {hits !== undefined && <DiscountMerchants hits={hits} empty="No participating merchants in this city." />}
+      {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating merchants in this city." />}
     </section>
   );
 }
