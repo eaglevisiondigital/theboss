@@ -74,6 +74,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
           {statUuid(input.after) && <Link href={boardHref(undefined, "")}>First campaign page</Link>}
           {data.campaigns.length === campaignPageSize && lastCampaign && <Link href={boardHref(undefined, lastCampaign)}>Next campaign page</Link>}
         </div>}
-    </> : <FundraisingConsole diagnosticId={trace.correlationId} data={data} organizationId={organizationId} family={family} />}
+    </> : <FundraisingConsole diagnosticId={trace.correlationId} data={data} organizationId={organizationId} family={family}
+      teamId={statUuid(input.team) ? input.team : undefined} unitId={statUuid(input.unit) ? input.unit : undefined} />}
   </>;
 }
