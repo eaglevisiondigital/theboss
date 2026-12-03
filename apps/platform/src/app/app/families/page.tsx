@@ -31,6 +31,7 @@ import { loadAthleteProfiles } from "@/lib/athlete-profiles/data";
 import { HouseholdCalendar } from "@/components/family-hub/household-calendar";
 import { loadFamilyHub, loadHouseholdWallet } from "@/lib/family-hub/data";
 import { familyCalendarSelection } from "@/lib/family-hub/input";
+import { familyViewersPath } from "@/lib/engage-family/contracts";
 
 export const metadata: Metadata = { title: "Family Hub" };
 export const dynamic = "force-dynamic";
@@ -61,7 +62,7 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
     Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
   return <>
-    <div className="page-heading"><h1>Family Hub</h1></div>
+    <div className="page-heading"><h1>Family Hub</h1><Link href={familyViewersPath}>Family viewer access</Link></div>
     <HouseholdCalendar data={family} date={calendarSelection.date} org={organization} />
     {family.household_id && <BucksConsole
       key={family.household_id}

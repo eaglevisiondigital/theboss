@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
 import { loadAdminView } from "@/lib/admin/data";
 import { AdminConsole } from "@/components/admin/console";
@@ -12,6 +13,7 @@ import { parseGameQuery } from "@/lib/games/input";
 import { GameHub } from "@/components/games/hub";
 import { loadEngageTeams } from "@/lib/engage-parity/data";
 import { EngageTeamChooser } from "@/components/engage-parity/team-chooser";
+import { followTeamsPath } from "@/lib/engage-family/contracts";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -32,6 +34,7 @@ export default async function AppHomePage({ searchParams }: { searchParams: Prom
   return <>
     <AdminConsole view="home" data={data} />
     <EngageTeamChooser teams={engageTeams} />
+    <Link className="button button-outline button-small" href={followTeamsPath}>Follow teams</Link>
     <CoordinationHub attendance={attendance} volunteers={volunteers} staff={staff} attendanceQuery={attendanceQuery} volunteerQuery={volunteerQuery} />
     <GameHub data={games} query={gameQuery} />
   </>;
