@@ -5,13 +5,16 @@ import { loadAdminView } from "@/lib/admin/data";
 import { loadDiscounts } from "@/lib/discounts/data";
 import { discountsQuery } from "@/lib/discounts/input";
 import { uuid } from "@/lib/communications/input";
-import { discountsPath, discountsSurface } from "@/lib/discounts/discovery";
-import { loadDiscountDirectory } from "@/lib/discounts/discovery-data";
+import { discountsPath, discountsSurface, discountsTeam } from "@/lib/discounts/discovery";
+import { loadDiscountDirectory, loadDiscountOffers } from "@/lib/discounts/discovery-data";
 import { DiscountsConsole } from "@/components/discounts/console";
 import { DiscountMerchants } from "@/components/discounts/discovery";
 import { DiscountsFrame } from "@/components/discounts/frame";
+import { DiscountExpiryReminders } from "@/components/discounts/expiry-reminders";
+import { discountReminderPreference } from "@/lib/discounts/reminders";
+import { updateDiscountReminderPreference } from "./reminder-actions";
 import { DiscountsHome } from "@/components/discounts/home";
-import { loadMerchants } from "@/lib/merchants/data";
+import { loadEngageTeams } from "@/lib/engage-parity/data";
 import { deletionRequestPath } from "@/lib/account/deletion-request";
 
 export const metadata: Metadata = { title: "Boss Bucks Discounts" };
@@ -22,29 +25,35 @@ export default async function DiscountsPage({ searchParams }: {
 }) {
   const input = await searchParams;
   const org = uuid(input.org) ? input.org : undefined;
+  const teamId = discountsTeam(input.team);
   const membershipLink = input.view !== undefined || input.path !== undefined ||
     input.membership !== undefined || input.before !== undefined ||
     input.fundraiser !== undefined || input.order !== undefined;
   const surface = membershipLink ? "account" : discountsSurface(input.surface);
   await requireSession(surface === "home" ? discountsPath : discountsPath + "?surface=" + surface);
+  if (teamId === null) return <p role="status">Choose a valid team context.</p>;
 
   if (surface === "home") {
     const marketId = uuid(input.market_id) ? input.market_id : undefined;
-    const catalog = await loadMerchants({ mode: "consumer", ...(marketId ? { market_id: marketId } : {}), limit: 4 });
+    const [catalog, teams] = await Promise.all([
+      loadDiscountOffers({ mode: "consumer", ...(marketId ? { market_id: marketId } : {}), limit: 4 }, teamId),
+      loadEngageTeams(),
+    ]);
     return (
-      <DiscountsFrame active="home" organizationId={org}>
-        <DiscountsHome offers={catalog.offers ?? []} markets={catalog.markets ?? []} marketId={marketId} organizationId={org}
+      <DiscountsFrame active="home" organizationId={org} teamId={teamId} teams={teams}>
+        <DiscountsHome offers={catalog.offers ?? []} markets={catalog.markets ?? []} marketId={marketId} organizationId={org} teamId={teamId}
           unavailable={catalog.unavailable || catalog.restricted} />
       </DiscountsFrame>
     );
   }
 
   if (surface === "favorites") {
+    const [hits, teams] = await Promise.all([loadDiscountDirectory({ browse_scope: "favorites" }, teamId), loadEngageTeams()]);
     return (
-      <DiscountsFrame active="favorites" organizationId={org}>
+      <DiscountsFrame active="favorites" organizationId={org} teamId={teamId} teams={teams}>
         <section aria-labelledby="favorites-heading">
           <h1 id="favorites-heading">Favorites</h1>
-          <DiscountMerchants hits={await loadDiscountDirectory({ browse_scope: "favorites" })}
+          <DiscountMerchants hits={hits} teamId={teamId}
             empty="Your favorite merchants will appear here." />
         </section>
       </DiscountsFrame>
@@ -55,10 +64,13 @@ export default async function DiscountsPage({ searchParams }: {
   const accountOrg = org ?? admin.organizationId ?? undefined;
   const query = discountsQuery({ ...input, ...(accountOrg ? { org: accountOrg } : {}) });
   if (!query) return <p role="status">Review the membership filters.</p>;
-  const data = await loadDiscounts(query);
+  const [data, reminderPreference] = await Promise.all([
+    loadDiscounts(query),
+    query.mode === "consumer" ? discountReminderPreference() : Promise.resolve(null),
+  ]);
   const suffix = accountOrg ? `?org=${accountOrg}` : "";
   return (
-    <DiscountsFrame active="account" organizationId={accountOrg}>
+    <DiscountsFrame active="account" organizationId={accountOrg} teamId={teamId}>
       <h1>Account</h1>
       <nav className="bucks-tabs" aria-label="Your membership and Wallet">
         <Link href={`/app/boss-bucks${suffix}`}>Wallet: earned fundraising value</Link>
@@ -74,6 +86,16 @@ export default async function DiscountsPage({ searchParams }: {
         </select></label>
         <button className="button button-outline">View products</button>
       </form>}
+      {input.renewal === "info" && !data.restricted && !data.unavailable &&
+        data.memberships.some(member => !member.effective.available && member.effective.state === "expired") &&
+        <section className="discount-panel" id="membership-renewal" aria-labelledby="membership-renewal-heading">
+          <h2 id="membership-renewal-heading">Membership renewal</h2>
+          <p>This membership has expired. Renewal and reactivation are currently unavailable here.</p>
+          <Link href={`${discountsPath}?surface=account`}>View your memberships</Link>
+        </section>}
+      {data.mode === "consumer" && !data.restricted && !data.unavailable &&
+        <DiscountExpiryReminders enabled={reminderPreference} onChange={updateDiscountReminderPreference}
+          notice={input.reminders === "saved" || input.reminders === "unavailable" ? input.reminders : undefined} />}
       <DiscountsConsole data={data} organizationId={accountOrg} path={typeof input.path === "string" ? input.path : undefined} />
     </DiscountsFrame>
   );

@@ -2,17 +2,19 @@ import Link from "next/link";
 import type { Market, Offer } from "@/lib/merchants/contracts";
 import { discountsDealsPath, discountsPath } from "@/lib/discounts/discovery";
 
-export function DiscountsHome({ offers, markets, marketId, organizationId, unavailable }: {
+export function DiscountsHome({ offers, markets, marketId, organizationId, teamId, unavailable }: {
   offers: Offer[];
   markets: Market[];
   marketId?: string;
   organizationId?: string;
+  teamId?: string;
   unavailable?: boolean;
 }) {
   const [featured, ...additional] = offers;
   const browseParams = new URLSearchParams();
   if (marketId) browseParams.set("market_id", marketId);
   if (organizationId) browseParams.set("org", organizationId);
+  if (teamId) browseParams.set("team", teamId);
   const browseHref = browseParams.size ? discountsDealsPath + "?" + browseParams : discountsDealsPath;
 
   function card(offer: Offer, featured = false) {
@@ -47,6 +49,7 @@ export function DiscountsHome({ offers, markets, marketId, organizationId, unava
       </section>}
       {markets.length > 0 && <form className="discounts-market" action={discountsPath} method="get">
         {organizationId && <input type="hidden" name="org" value={organizationId} />}
+        {teamId && <input type="hidden" name="team" value={teamId} />}
         <label>Market
           <select name="market_id" required defaultValue={marketId ?? ""}>
             <option value="">Choose a market</option>
@@ -62,7 +65,7 @@ export function DiscountsHome({ offers, markets, marketId, organizationId, unava
           <h2 id="discounts-browse-heading">Save more every day</h2>
           {!featured && <p>{unavailable ? "Deals are temporarily unavailable." : marketId
             ? "No eligible offers to feature in this market."
-            : "Choose a market to see participating offers."}</p>}
+            : markets.length ? "Choose a covered market to see participating offers." : "No current coverage is available in this selection."}</p>}
         </div>
         <Link className="discounts-browse-link" href={browseHref}>Browse deals <span aria-hidden="true">›</span></Link>
       </section>

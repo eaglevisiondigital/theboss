@@ -71,8 +71,23 @@ export function safeDirectoryHits(value: unknown): DirectoryHit[] | null {
   return rows;
 }
 
-export function dealLocationLink(hit: Pick<DirectoryHit, "merchant_id" | "location_id" | "market_id">) {
-  return discountsDealsPath + "?" + new URLSearchParams({
+export function discountsTeam(value: unknown) {
+  if (value === undefined || value === "") return undefined;
+  return uuid(value) ? value : null;
+}
+
+export function discountsScopedHref(href: string, organizationId?: string, teamId?: string) {
+  const [pathAndQuery, hash] = href.split("#", 2);
+  const [path, query] = pathAndQuery.split("?", 2);
+  const params = new URLSearchParams(query);
+  if (organizationId) params.set("org", organizationId);
+  if (teamId) params.set("team", teamId);
+  return path + (params.size ? "?" + params : "") + (hash === undefined ? "" : "#" + hash);
+}
+
+export function dealLocationLink(hit: Pick<DirectoryHit, "merchant_id" | "location_id" | "market_id">,
+  teamId?: string) {
+  return discountsScopedHref(discountsDealsPath + "?" + new URLSearchParams({
     merchant_id: hit.merchant_id, location_id: hit.location_id, market_id: hit.market_id,
-  }).toString();
+  }), undefined, teamId);
 }
