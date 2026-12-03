@@ -22,6 +22,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   const stats = statsQuery?.team_id && statsQuery.season_id && data.organizationId ? await loadStats("team_season", { sport_key: statsQuery.sport_key, team_id: statsQuery.team_id, season_id: statsQuery.season_id, organization_id: data.organizationId }) : null;
   return <>
     <Link className="button button-outline button-small" href={`/app/statistics${data.organizationId ? `?org=${data.organizationId}` : ""}`}>Season statistics</Link>
+    {data.operations.includes("organization_membership.add") && <Link className="button button-outline button-small" href={`/app/teams/roster${data.organizationId ? `?org=${data.organizationId}` : ""}`}>Roster review</Link>}
     {engageTeams.length > 0 && <section className="coordination-card" aria-labelledby="engage-team-spaces">
       <h2 id="engage-team-spaces">Engage team spaces</h2>
       <ul>{engageTeams.map(team => <li key={team.id}><Link href={"/app/teams/" + team.id + "/engage"}>{team.name}</Link></li>)}</ul>
