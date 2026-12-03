@@ -12,6 +12,7 @@ import { DiscountMerchants } from "@/components/discounts/discovery";
 import { DiscountsFrame } from "@/components/discounts/frame";
 import { DiscountsHome } from "@/components/discounts/home";
 import { loadMerchants } from "@/lib/merchants/data";
+import { deletionRequestPath } from "@/lib/account/deletion-request";
 
 export const metadata: Metadata = { title: "Boss Bucks Discounts" };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,7 @@ export default async function DiscountsPage({ searchParams }: {
         <Link href={`${discountsPath}?surface=account${accountOrg ? `&org=${accountOrg}` : ""}`}
           aria-current={input.view !== "organization" ? "page" : undefined}>Membership access</Link>
         <Link href={`${discountsPath}?view=organization${accountOrg ? `&org=${accountOrg}` : ""}`}>Products &amp; inventory</Link>
+        <Link href={deletionRequestPath}>Account deletion request</Link>
       </nav>
       {input.view === "organization" && <form method="get" className="discount-form">
         <input type="hidden" name="view" value="organization" />
