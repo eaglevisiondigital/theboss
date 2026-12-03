@@ -152,3 +152,27 @@ test("score reversal selects only the latest eligible update and respects revers
     assert.doesNotMatch(closed, /Reverse score summary/);
   }
 });
+
+test("a staff publisher receives an explicit scoreboard review control only with the feature enabled", () => {
+  const games = [{ ...row, capabilities: { publish: true } }];
+  const disabled = render(createElement(GameConsole, { data: data({ games }), query }));
+  assert.doesNotMatch(disabled, /Publish game summary/);
+  const features = { game_center: true, game_operations: true, public_game_center: true };
+  const enabled = render(createElement(GameConsole, { data: data({ games, features }), query }));
+  assert.match(enabled, /Publish game summary/);
+  assert.match(enabled, /I have reviewed Calendar publication and the safe matchup and score summary/);
+  assert.match(enabled, /<input(?=[^>]*name="confirmed")(?=[^>]*required)[^>]*>/);
+});
+
+test("a signed scoreboard viewer can see a published score without staff controls", () => {
+  const games = [{ ...row, publication_state: "published", capabilities: {} }];
+  const features = { game_center: true, public_game_center: true };
+  const projected = data({ games, features });
+  const html = render(createElement(GameConsole, { data: projected, query }));
+  assert.equal(projected.games[0].publication_state, "published");
+  assert.equal(projected.games[0].primary.score, 10);
+  assert.equal(projected.games[0].opponent.score, 8);
+  assert.match(html, /Falcons/);
+  assert.match(html, /External opponent/);
+  assert.doesNotMatch(html, /Publish game summary|Record score summary|Game operator assignments/);
+});
