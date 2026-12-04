@@ -10,7 +10,7 @@ import { requestMerchantMutation } from "@/lib/merchants/action";
 import { merchantDiagnosticOperation } from "@/lib/merchants/diagnostics";
 import { merchantClientDiagnostic } from "@/lib/merchants/diagnostics-client";
 export type Act = (action: MerchantAction, input: Record<string, Json>) => Promise<Record<string, unknown> | null>;
-export function useMerchantAction() {
+export function useMerchantAction({ redemptionConsoleAnnounces = false }: { redemptionConsoleAnnounces?: boolean } = {}) {
  const router = useRouter(), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
  const pending = useRef<MerchantCommand | null>(null), sending=useRef(false), [retry, setRetry] = useState(false);
  async function send(command: MerchantCommand, previouslyUnconfirmed=false): Promise<Record<string, unknown> | null> {
@@ -23,7 +23,9 @@ export function useMerchantAction() {
     if(result.outcome==="confirmed-rejection")pending.current=null;
     return null;
    }
-   setMessage(result.receipt.replayed ? "Existing request confirmed." : "Change confirmed.");pending.current=null;
+   // The redemption console announces review and confirmation in its own region.
+   const consoleAnnounces = redemptionConsoleAnnounces && !previouslyUnconfirmed && (command.action === "token.verify" || command.action === "token.redeem");
+   setMessage(consoleAnnounces ? "" : result.receipt.replayed ? "Existing request confirmed." : "Change confirmed.");pending.current=null;
    merchantClientDiagnostic({stage:"refresh_requested",observedAt:"src/components/merchants/shared.tsx",operation:merchantDiagnosticOperation(command.action)});
    try {router.refresh();}catch(error){merchantClientDiagnostic({stage:"client_exception",observedAt:"src/components/merchants/shared.tsx",classification:"refresh-failed",error});setMessage("Change confirmed. The workspace could not be refreshed. Reload to review it.");}
    return result.receipt;

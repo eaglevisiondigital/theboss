@@ -68,6 +68,23 @@ Offline validation may use synthetic publishable-key fixtures; those establish
 compilation/guard behavior only and must not be deployed as real configuration.
 No test should submit real credentials, create users or mutate the backend.
 
+### Local Merchant and Sales accessibility
+
+With Playwright and Chromium installed, run the harness from `apps/platform`.
+
+```sh
+node --import tsx scripts/phase8a-merchant-accessibility.mjs
+```
+
+Set `BOSS_TEST_PLAYWRIGHT_MODULE` and `BOSS_TEST_BROWSER_EXECUTABLE` for an
+external Playwright installation or system Chromium. The harness serves the
+Merchant and Sales components with synthetic data and simulated receipts on
+loopback. For actual screen-reader scenarios, use an isolated X11 display with
+`xdotool` and working speech output. In Orca, disable automatic Say All on web
+page load so speech follows the test interactions. Capture speech as it occurs with
+`script -qefc 'orca --debug-file /dev/tty' /tmp/boss-orca.log` and rerun the
+harness in the same session with `BOSS_TEST_ORCA_LOG=/tmp/boss-orca.log`.
+
 ## Deployment and assets
 
 The `thebossplatform` site's base is `apps/platform`; its nested config builds
