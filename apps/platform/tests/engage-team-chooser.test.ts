@@ -23,3 +23,13 @@ test("the Engage chooser links projected team spaces and distinguishes shared te
   assert.ok(html.includes(`href="/app/teams/${otherOwls.id}/engage">Owls (3)</a>`));
   assert.equal((html.match(/<a /g) ?? []).length, 3);
 });
+
+test("the Engage chooser shows operational sports alongside existing authorized team links", () => {
+  const html = renderToStaticMarkup(createElement(EngageTeamChooser, { teams: [
+    { ...owls, operational_sport: "track_and_field" }, { ...hawks, operational_sport: "swimming" },
+    { ...otherOwls, operational_sport: "cheerleading" },
+  ] }));
+  assert.match(html, new RegExp(`href="/app/teams/${owls.id}/engage">Owls \\(1\\)</a> · Track and Field`));
+  assert.match(html, new RegExp(`href="/app/teams/${hawks.id}/engage">Hawks &lt;Blue&gt;</a> · Swimming`));
+  assert.match(html, new RegExp(`href="/app/teams/${otherOwls.id}/engage">Owls \\(3\\)</a> · Cheerleading`));
+});

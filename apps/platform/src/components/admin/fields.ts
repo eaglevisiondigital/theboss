@@ -1,4 +1,5 @@
 import type { AdminField, AdminRecord, AdminViewData, FormOption } from "./types";
+import { operationalSports } from "@/lib/teams/operational-sports";
 
 export const lifecycle: FormOption[] = ["active", "inactive", "pending", "suspended", "archived"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 
@@ -55,6 +56,7 @@ export function seasonFields(data: AdminViewData, edit = false): AdminField[] {
 
 export function teamFields(data: AdminViewData, edit = false): AdminField[] {
   return [text("name", "Team name", true), text("short_name", "Short name"), text("slug", "Slug", true),
+    { name: "operational_sport", label: "Operational sport", type: "select", options: Object.entries(operationalSports).map(([value, label]) => ({ value, label })), hint: "Classifies the team for scheduling and communications." },
     ...(edit ? [] : [select("parent_unit_id", "Organization unit", data.records.units, false), select("season_id", "Season", data.records.seasons, false)]),
     { name: "visibility", label: "Visibility", type: "select", required: true, value: "private", options: ["private", "restricted", "member", "authenticated", "public"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })), hint: "Visibility is a foundation setting. It does not publish a team or grant access." }, status()];
 }

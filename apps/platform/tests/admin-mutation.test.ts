@@ -57,6 +57,21 @@ test("guardian attendance capability is an explicit boolean independent of prior
   for (const value of ["true", 1, null, { enabled: true }]) assert.equal(parseAdminInput({ request_id: id, commands: [{ operation: "guardian.update", input: { ...input, can_respond_attendance: value } }] }), null);
   assert.equal(parseAdminInput({ request_id: id, commands: [{ operation: "household_membership.update", input: { id, can_respond_attendance: true } }] }), null);
 });
+test("team create and update accept only the cleared operational sports or a null classification", () => {
+  const team = { name: "Independent team name", slug: "independent-team" };
+  const command = (operation: string, input: Record<string, unknown>) =>
+    parseAdminInput({ request_id: id, commands: [{ operation, input }] });
+  for (const operational_sport of ["track_and_field", "swimming", "cheerleading", null]) {
+    const input = { ...team, organization_id: id, operational_sport };
+    assert.deepEqual(command("team.create", input)?.commands[0].input, input);
+    assert.deepEqual(command("team.update", { id, operational_sport })?.commands[0].input, { id, operational_sport });
+  }
+  assert.deepEqual(command("team.update", { id, ...team })?.commands[0].input, { id, ...team });
+  for (const operational_sport of ["basketball", "band", "", "constructor", 1, { $ref: "team" }]) {
+    assert.equal(command("team.update", { id, operational_sport }), null);
+  }
+  assert.equal(command("unit.update", { id, operational_sport: "swimming" }), null);
+});
 test("current Auth user and verified identity must agree", async () => {
   const m = mock();
   m.client.auth.getUser = async () => ({ data: { user: { id: other } }, error: null });

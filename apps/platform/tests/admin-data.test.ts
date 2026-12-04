@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { AdminConsole } from "../src/components/admin/console";
+import { editFields, teamFields } from "../src/components/admin/fields";
 import { emptyAdminView } from "../src/lib/admin/contracts";
 import { readAdminView } from "../src/lib/admin/read";
 
@@ -61,4 +63,23 @@ test("other restricted workspaces render denial without advertising identity pro
   const html = renderToStaticMarkup(createElement(AdminConsole, { view: "teams", data }));
   assert.match(html, /You do not have access to this workspace in the selected context/);
   assert.doesNotMatch(html, /temporarily unavailable|Connect your Boss identity/);
+});
+
+test("team records show explicit sport labels and leave existing teams unclassified", () => {
+  const classified = { id: org, label: "Owls", fields: { operational_sport: "swimming" }, operations: ["team.update"] };
+  const legacy = { id: "00000000-0000-4000-8000-000000000002", label: "Track and Field Bears", fields: {} };
+  const data = { ...emptyAdminView, provisioned: true, organizationId: org, operations: ["team.create"], records: { teams: [classified, legacy] } };
+  const router: AppRouterInstance = { bfcacheId: "team-sports", back() {}, forward() {}, push() {}, replace() {}, refresh() {}, prefetch() {} };
+  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(AdminConsole, { view: "teams", data })));
+  assert.match(html, /<h3>Owls<\/h3>.*<dt>Operational sport<\/dt><dd>Swimming<\/dd>/);
+  assert.match(html, /<h3>Track and Field Bears<\/h3>/);
+  assert.equal([...html.matchAll(/<dt>Operational sport<\/dt>/g)].length, 1);
+  assert.match(html, /<option value="swimming" selected="">Swimming<\/option>/);
+  const field = teamFields(data).find(field => field.name === "operational_sport");
+  assert.deepEqual(field?.options, [
+    { value: "track_and_field", label: "Track and Field" }, { value: "swimming", label: "Swimming" },
+    { value: "cheerleading", label: "Cheerleading" },
+  ]);
+  assert.equal(editFields(teamFields(data, true), classified).find(field => field.name === "operational_sport")?.value, "swimming");
+  assert.equal(editFields(teamFields(data, true), legacy).find(field => field.name === "operational_sport")?.value, undefined);
 });

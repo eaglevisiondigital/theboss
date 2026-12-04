@@ -1,5 +1,6 @@
 import type { AdminCommand, AdminMutationResult } from "./contracts";
 import { guardianCapabilityKeys } from "./contracts";
+import { isOperationalSport } from "../teams/operational-sports";
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const statusValues = ["active", "inactive", "pending", "suspended", "archived"];
@@ -7,7 +8,7 @@ const person = ["first_name", "middle_name", "last_name", "preferred_name", "dis
 const organization = ["name", "legal_name", "slug", "organization_type", "status", "timezone", "country", "default_currency"];
 const unit = ["parent_unit_id", "unit_type", "name", "slug", "status", "sort_order"];
 const season = ["name", "starts_on", "ends_on", "status"];
-const team = ["name", "short_name", "slug", "status", "visibility"];
+const team = ["name", "short_name", "slug", "status", "visibility", "operational_sport"];
 const household = ["name", "status"];
 const flags: readonly string[] = guardianCapabilityKeys;
 const guardian = ["authority_status", "ends_at", ...flags];
@@ -60,6 +61,7 @@ export function parseAdminInput(value: unknown): { commands: AdminCommand[]; req
       if (key === "sort_order") { if (typeof field !== "number" || !Number.isInteger(field) || Math.abs(field) > 1_000_000) return null; continue; }
       if (field === null) continue;
       if (typeof field !== "string" || field.length > 200 || Array.from(field).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
+      if (key === "operational_sport" && !isOperationalSport(field)) return null;
       if (["status", "authority_status"].includes(key) && !statusValues.includes(field)) return null;
       if (key === "slug" && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(field)) return null;
       if (key === "visibility" && !["public", "authenticated", "member", "restricted", "private"].includes(field)) return null;

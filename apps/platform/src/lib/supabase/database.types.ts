@@ -18233,6 +18233,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          operational_sport: string | null
           organization_id: string
           parent_unit_id: string | null
           season_id: string | null
@@ -18246,6 +18247,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          operational_sport?: string | null
           organization_id: string
           parent_unit_id?: string | null
           season_id?: string | null
@@ -18259,6 +18261,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          operational_sport?: string | null
           organization_id?: string
           parent_unit_id?: string | null
           season_id?: string | null

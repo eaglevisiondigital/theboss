@@ -9,6 +9,7 @@ import { parseStatQuery } from "@/lib/stat-intelligence/input";
 import Link from "next/link";
 import { loadEngageTeams } from "@/lib/engage-parity/data";
 import { followTeamsPath } from "@/lib/engage-family/contracts";
+import { operationalSportLabel } from "@/lib/teams/operational-sports";
 
 export const metadata: Metadata = { title: "Teams" };
 
@@ -27,7 +28,10 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
     {data.operations.includes("organization_membership.add") && <Link className="button button-outline button-small" href={`/app/teams/roster${data.organizationId ? `?org=${data.organizationId}` : ""}`}>Roster review</Link>}
     {engageTeams.length > 0 && <section className="coordination-card" aria-labelledby="engage-team-spaces">
       <h2 id="engage-team-spaces">Engage team spaces</h2>
-      <ul>{engageTeams.map(team => <li key={team.id}><Link href={"/app/teams/" + team.id + "/engage"}>{team.name}</Link></li>)}</ul>
+      <ul>{engageTeams.map(team => {
+        const sport = operationalSportLabel(team.operational_sport);
+        return <li key={team.id}><Link href={`/app/teams/${team.id}/engage`}>{team.name}</Link>{sport && <> · {sport}</>}</li>;
+      })}</ul>
     </section>}
     {stats && <StatIntelligenceHub data={stats} title="Team season" />}
     <AdminConsole view="teams" data={data} />

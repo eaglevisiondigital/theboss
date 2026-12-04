@@ -1,6 +1,7 @@
 import "server-only";
 import { isRecord, uuid } from "../communications/input";
 import { createClient } from "../supabase/server";
+import { isOperationalSport } from "../teams/operational-sports";
 import { teamFileLabel, teamFileTypes, teamFilesBucket, type EngageRpc, type TeamFile, type TeamRoom } from "./contracts";
 
 export async function loadEngageTeams() {
@@ -9,7 +10,7 @@ export async function loadEngageTeams() {
     const result = await client.rpc("boss_engage_team_read", { p_team: null });
     if (result.error || !isRecord(result.data) || !Array.isArray(result.data.teams)) return [];
     return result.data.teams.flatMap(row => isRecord(row) && uuid(row.id) && typeof row.name === "string"
-      ? [{ id: row.id, name: row.name }] : []);
+      ? [{ id: row.id, name: row.name, operational_sport: isOperationalSport(row.operational_sport) ? row.operational_sport : null }] : []);
   } catch { return []; }
 }
 
