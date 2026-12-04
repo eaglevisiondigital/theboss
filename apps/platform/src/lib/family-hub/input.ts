@@ -31,21 +31,23 @@ export const emptyFamilyHub: FamilyHubData = {
   limited: false,
 };
 
+export function parseFamilyHouseholdId(value: string | string[] | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  return typeof value === "string" && uuidPattern.test(value) ? value.toLowerCase() : null;
+}
+
 export function familyCalendarSelection(
   params: Record<string, string | string[] | undefined>,
   now = new Date(),
 ) {
   const selection = parseSelection({ date: params.date, view: "week" }, now);
-  const rawHousehold = params.household;
-  const householdId = typeof rawHousehold === "string" && uuidPattern.test(rawHousehold)
-    ? rawHousehold.toLowerCase()
-    : undefined;
+  const householdId = parseFamilyHouseholdId(params.household);
   return {
     date: selection.date,
     from: selection.query.from,
     to: selection.query.to,
-    householdId,
-    invalid: !!selection.invalid || (rawHousehold !== undefined && !householdId),
+    householdId: householdId ?? undefined,
+    invalid: !!selection.invalid || householdId === null,
   };
 }
 

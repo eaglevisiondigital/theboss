@@ -32,6 +32,7 @@ import { HouseholdCalendar } from "@/components/family-hub/household-calendar";
 import { loadFamilyHub, loadHouseholdWallet } from "@/lib/family-hub/data";
 import { familyCalendarSelection } from "@/lib/family-hub/input";
 import { familyViewersPath } from "@/lib/engage-family/contracts";
+import { familyMoneyStatusHref } from "@/lib/family-hub/money-status";
 
 export const metadata: Metadata = { title: "Family Hub" };
 export const dynamic = "force-dynamic";
@@ -61,8 +62,13 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
   const walletFilters = Object.fromEntries(
     Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
+  const moneyStatusHousehold = calendarSelection.householdId === family.household_id ? calendarSelection.householdId : undefined;
   return <>
-    <div className="page-heading"><h1>Family Hub</h1><Link href={familyViewersPath}>Family viewer access</Link></div>
+    <div className="page-heading">
+      <h1>Family Hub</h1>
+      <Link href={familyMoneyStatusHref(moneyStatusHousehold)}>Boss Bucks money status</Link>
+      <Link href={familyViewersPath}>Family viewer access</Link>
+    </div>
     <HouseholdCalendar data={family} date={calendarSelection.date} org={organization} />
     {family.household_id && <BucksConsole
       key={family.household_id}

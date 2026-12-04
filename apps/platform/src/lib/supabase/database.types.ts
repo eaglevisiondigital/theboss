@@ -19522,6 +19522,7 @@ export type Database = {
         Args: { p_from: string; p_household_id?: string; p_to: string }
         Returns: Json
       }
+      boss_family_money_status: { Args: { p_household_id?: string }; Returns: Json }
       boss_fundraising_allocation_mutate: {
         Args: { command: Json }
         Returns: Json
