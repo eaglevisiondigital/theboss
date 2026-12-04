@@ -91,7 +91,7 @@ The Round 3 application execution record custodian still owes the attributable o
 
 **DT'S RECOMMENDATION** Route the Round 3 application scope request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/c675b69e425c36abe618b7e05dae7a8995c4c1a9/docs/NEXT20_2_BLOCKER_ENGAGEMENT.md#ac1) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac1)
 
-**Unsupported substitute.** The aggregate 756 alone and the predecessor candidate’s reported 754-app-test total cannot identify the original selection. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac1) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac1)
+**Unsupported substitute.** The aggregate 756 alone and the predecessor candidate’s reported 754-app-test total cannot identify the original selection. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac1) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac1)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/10ab603d0936ebb44cb01c03b3857d224b16d0ec/docs/NEXT21_2_RESIDUE_RECORD.md#ac1)
 
@@ -124,7 +124,7 @@ The Round 3 database replay record custodian still owes the original replay evid
 
 **DT'S RECOMMENDATION** Route the original database replay request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/3c6e2d99ec641bcc68690ecb09773b4dac363636/docs/NEXT20_3_PASS_B_INTAKE.md#ac2) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac2)
 
-**Unsupported substitute.** Later SQL audits and the historical total cannot stand in for the original chosen assertions, invocation or synthetic fixtures. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac2) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac2)
+**Unsupported substitute.** Later SQL audits and the historical total cannot stand in for the original chosen assertions, invocation or synthetic fixtures. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac2) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac2)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/73b4dd402f8dbb043138328bed50d4fc3af15653/docs/NEXT21_3_RESIDUE.md#ac2)
 
@@ -157,7 +157,7 @@ The Round 3 preview guard suite record custodian still owes the attributable ori
 
 **DT'S RECOMMENDATION** Route the original four preview guard cases request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/3c6e2d99ec641bcc68690ecb09773b4dac363636/docs/NEXT20_3_PASS_B_INTAKE.md#ac3) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac3)
 
-**Unsupported substitute.** A reconstructed contemporary suite cannot supply the four original case definitions or expectations. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac3) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac3)
+**Unsupported substitute.** A reconstructed contemporary suite cannot supply the four original case definitions or expectations. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac3) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac3)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/73b4dd402f8dbb043138328bed50d4fc3af15653/docs/NEXT21_3_RESIDUE.md#ac3)
 
@@ -190,7 +190,7 @@ The historical preview route execution record custodian still owes the original 
 
 **DT'S RECOMMENDATION** Route the original route and redirect evidence request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/3c6e2d99ec641bcc68690ecb09773b4dac363636/docs/NEXT20_3_PASS_B_INTAKE.md#ac4) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac4)
 
-**Unsupported substitute.** Later selected loopback routes cannot supply the historical manifest, invocation or original redirect emitter. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac4) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac4)
+**Unsupported substitute.** Later selected loopback routes cannot supply the historical manifest, invocation or original redirect emitter. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac4) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac4)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/73b4dd402f8dbb043138328bed50d4fc3af15653/docs/NEXT21_3_RESIDUE.md#ac4)
 
@@ -223,7 +223,7 @@ The Round 3 signed hosted integration record custodian still owes the original n
 
 **DT'S RECOMMENDATION** Route the original nine-case signed suite request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/3c6e2d99ec641bcc68690ecb09773b4dac363636/docs/NEXT20_3_PASS_B_INTAKE.md#ac5) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac5)
 
-**Unsupported substitute.** The three described workflows or the current two signed checks cannot substitute for the original definitions and fixtures of the nine cases. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac5) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac5)
+**Unsupported substitute.** The three described workflows or the current two signed checks cannot substitute for the original definitions and fixtures of the nine cases. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac5) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac5)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/73b4dd402f8dbb043138328bed50d4fc3af15653/docs/NEXT21_3_RESIDUE.md#ac5)
 
@@ -256,7 +256,7 @@ The Round 7 opening-brief source-record owner still owes the original run eviden
 
 **DT'S RECOMMENDATION** Route the Round 7 partial-run records request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/c675b69e425c36abe618b7e05dae7a8995c4c1a9/docs/NEXT20_2_BLOCKER_ENGAGEMENT.md#ac6) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac6)
 
-**Unsupported substitute.** A new partial run or the opening brief’s aggregate cannot supply the original native outputs. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac6) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac6)
+**Unsupported substitute.** A new partial run or the opening brief’s aggregate cannot supply the original native outputs. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac6) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac6)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/10ab603d0936ebb44cb01c03b3857d224b16d0ec/docs/NEXT21_2_RESIDUE_RECORD.md#ac6)
 
@@ -289,7 +289,7 @@ The Round 3 application execution record custodian still owes the attributable s
 
 **DT'S RECOMMENDATION** Route the first unmatched test evidence request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/c675b69e425c36abe618b7e05dae7a8995c4c1a9/docs/NEXT20_2_BLOCKER_ENGAGEMENT.md#ac13) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac13)
 
-**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac13) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac13)
+**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac13) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac13)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/10ab603d0936ebb44cb01c03b3857d224b16d0ec/docs/NEXT21_2_RESIDUE_RECORD.md#ac13)
 
@@ -322,7 +322,7 @@ The Round 3 application execution record custodian still owes the attributable s
 
 **DT'S RECOMMENDATION** Route the second unmatched test evidence request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/c675b69e425c36abe618b7e05dae7a8995c4c1a9/docs/NEXT20_2_BLOCKER_ENGAGEMENT.md#ac14) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac14)
 
-**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac14) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac14)
+**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac14) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac14)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/10ab603d0936ebb44cb01c03b3857d224b16d0ec/docs/NEXT21_2_RESIDUE_RECORD.md#ac14)
 
@@ -355,7 +355,7 @@ The Round 3 application execution record custodian still owes the attributable s
 
 **DT'S RECOMMENDATION** Route the third unmatched test evidence request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/c675b69e425c36abe618b7e05dae7a8995c4c1a9/docs/NEXT20_2_BLOCKER_ENGAGEMENT.md#ac15) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac15)
 
-**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac15) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac15)
+**Unsupported substitute.** The aggregate difference and synthetic rehearsal cannot establish this original ordinal or name. Each individual position needs attributable original evidence. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac15) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac15)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/10ab603d0936ebb44cb01c03b3857d224b16d0ec/docs/NEXT21_2_RESIDUE_RECORD.md#ac15)
 
@@ -388,7 +388,7 @@ The return remains with the bossplus Netlify notification and QA evidence custod
 
 **DT'S RECOMMENDATION** Route the existing November 29 notification evidence request. The private receipt, exact forwarding copy and action-specific evidence checks stand ready behind that option. [Committed private receiving and forwarding procedure](https://github.com/eaglevisiondigital/theboss/blob/3c6e2d99ec641bcc68690ecb09773b4dac363636/docs/NEXT20_3_PASS_B_INTAKE.md#ac17) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac17)
 
-**Unsupported substitute.** A new submission, pinned source alone or proof of a different same-day capture cannot prove the existing November 29 event’s notification delivery. [Quoted blocker](NEXT21_1_BLOCKER_TABLE.md#ac17) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac17)
+**Unsupported substitute.** A new submission, pinned source alone or proof of a different same-day capture cannot prove the existing November 29 event’s notification delivery. [Quoted blocker](https://github.com/eaglevisiondigital/theboss/blob/2221253eac2e618be5e6d120cdeb1473a79b43bd/docs/NEXT21_1_BLOCKER_TABLE.md#ac17) · [N20-5 governing outstanding disposition](https://github.com/eaglevisiondigital/theboss/blob/71bf0a47d2c0efacb1d639dd632c89f9d390acc2/docs/NEXT20_5_CLOSING_STATEMENT.md#ac17)
 
 **THE ENGINEER-SIDE STATE** ENGINEER SIDE COMPLETE. [Committed residue and preparation evidence](https://github.com/eaglevisiondigital/theboss/blob/73b4dd402f8dbb043138328bed50d4fc3af15653/docs/NEXT21_3_RESIDUE.md#ac17)
 
