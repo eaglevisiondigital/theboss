@@ -18233,6 +18233,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          operational_sport: string | null
           organization_id: string
           parent_unit_id: string | null
           season_id: string | null
@@ -18246,6 +18247,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          operational_sport?: string | null
           organization_id: string
           parent_unit_id?: string | null
           season_id?: string | null
@@ -18259,6 +18261,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          operational_sport?: string | null
           organization_id?: string
           parent_unit_id?: string | null
           season_id?: string | null
@@ -19519,6 +19522,7 @@ export type Database = {
         Args: { p_from: string; p_household_id?: string; p_to: string }
         Returns: Json
       }
+      boss_family_money_status: { Args: { p_household_id?: string }; Returns: Json }
       boss_fundraising_allocation_mutate: {
         Args: { command: Json }
         Returns: Json

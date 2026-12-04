@@ -1,10 +1,11 @@
 import type { Json } from "../supabase/database.types";
+import type { OperationalSport } from "../teams/operational-sports";
 
 export const teamFilesBucket = "boss-engage-team-files";
 export const teamFileTypes = ["image/jpeg", "image/png", "application/pdf", "text/plain", "text/csv"] as const;
 
 export type TeamRoom = {
-  team: { id: string; name: string; organization_id: string };
+  team: { id: string; name: string; organization_id: string; operational_sport?: OperationalSport | null };
   can_manage: boolean;
   has_subscription: boolean;
   events: TeamEvent[];

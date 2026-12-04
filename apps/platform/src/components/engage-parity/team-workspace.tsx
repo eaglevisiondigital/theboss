@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { localDateTime } from "@/lib/calendar/temporal";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
+import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
 import "./workspace.css";
 
@@ -113,11 +114,15 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
   const calendarHref = "/app/calendar?" + new URLSearchParams({
     scope: "team", org: room.team.organization_id, team: room.team.id,
   }).toString();
-  const communicationsHref = "/app/communications?org=" + room.team.organization_id;
+  const sport = operationalSportLabel(room.team.operational_sport);
+  const communicationsHref = sport ? "/app/messages?" + new URLSearchParams({
+    org: room.team.organization_id, team: room.team.id,
+  }) : "/app/communications?org=" + room.team.organization_id;
   return <div className="engage-workspace">
     <header className="engage-banner">
       <Link href="/app/teams">← Teams</Link>
       <h1>{room.team.name}</h1>
+      {sport && <p>{sport}</p>}
       <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
         {gearHref && <Link href={gearHref}>Team gear</Link>}
         <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a>{watchLive}</div>

@@ -11,7 +11,7 @@ import { minorAmount } from "@/lib/fundraising/contracts";
 import { MerchantRedemptionSettings } from "./redemption-method";
 import { CategoryChoice, MarketChoice, MerchantState, TermsSummary, formText, optionalText, optionalDate, useMerchantAction, type Act } from "./shared";
 export function MerchantPortal({ data, merchantId, locationId, diagnosticCorrelation, coordinatesAction }: { data: MerchantData; merchantId?: string; locationId?: string; diagnosticCorrelation?: string; coordinatesAction?: CoordinatesAction }) {
- const router = useRouter(), { act, busy, status } = useMerchantAction();
+ const router = useRouter(), { act, busy, status } = useMerchantAction({ redemptionConsoleAnnounces: true });
  useEffect(()=>{if(diagnosticCorrelation)merchantClientRendered(diagnosticCorrelation);},[diagnosticCorrelation]);
  if (data.unavailable || data.restricted) return <MerchantState data={data} />;
  const m = data.merchant, scope = { merchant_id: merchantId ?? "" };

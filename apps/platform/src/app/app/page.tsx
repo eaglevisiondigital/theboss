@@ -14,6 +14,7 @@ import { GameHub } from "@/components/games/hub";
 import { loadEngageTeams } from "@/lib/engage-parity/data";
 import { EngageTeamChooser } from "@/components/engage-parity/team-chooser";
 import { followTeamsPath } from "@/lib/engage-family/contracts";
+import { familyMoneyStatusPath } from "@/lib/family-hub/money-status";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -35,6 +36,7 @@ export default async function AppHomePage({ searchParams }: { searchParams: Prom
     <AdminConsole view="home" data={data} />
     <EngageTeamChooser teams={engageTeams} />
     <Link className="button button-outline button-small" href={followTeamsPath}>Follow teams</Link>
+    <Link className="button button-outline button-small" href={familyMoneyStatusPath}>Boss Bucks money status</Link>
     <CoordinationHub attendance={attendance} volunteers={volunteers} staff={staff} attendanceQuery={attendanceQuery} volunteerQuery={volunteerQuery} />
     <GameHub data={games} query={gameQuery} />
   </>;

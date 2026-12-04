@@ -8,6 +8,7 @@ import { editFields, guardianFlags, organizationFields, personFields, seasonFiel
 import { MutationForm } from "./mutation-form";
 import { OrganizationContext } from "./context-switcher";
 import { RecordList } from "./record-list";
+import { operationalSportLabel } from "@/lib/teams/operational-sports";
 
 const viewCopy: Record<AdminView, { title: string; description: string }> = {
   home: { title: "Your Boss workspace.", description: "Build the connections that make your organization work." },
@@ -23,6 +24,7 @@ const viewCopy: Record<AdminView, { title: string; description: string }> = {
 function rows(data: AdminViewData, collection: string): AdminRecord[] {
   return (data.records[collection] ?? []).map((record) => {
     const fields = { ...record.fields };
+    if (collection === "teams") fields.operational_sport_label = operationalSportLabel(fields.operational_sport);
     const relationships: [string, string, string][] = [["parent_unit_id", "units", "parent_label"], ["season_id", "seasons", "season_label"], ["person_id", "people", "person_label"], ["guardian_person_id", "people", "guardian_label"], ["dependent_person_id", "people", "dependent_label"], ["household_id", "households", "household_label"], ["team_id", "teams", "team_label"], ["role_id", "roles", "role_label"]];
     for (const [idKey, source, labelKey] of relationships) {
       const related = data.records[source]?.find((row) => row.id === fields[idKey]);
@@ -213,7 +215,7 @@ function Teams({ data }: { data: AdminViewData }) {
   return <>
     <Section title="Team records">
       <TeamCreate data={data} />
-      <RecordList records={rows(data, "teams")} empty="No teams are available in this organization.">{(record) => <><SummaryFields record={record} fields={[["parent_label", "Unit"], ["season_label", "Season"], ["visibility", "Visibility"]]} />{ownTeams.has(record.id) && <Link className="button button-outline button-small" href={"/app/teams/" + record.id + "/watch"}>Team video</Link>}<Edit data={data} record={record} operation="team.update" title="Edit team" fields={teamFields(data, true)} /></>}</RecordList>
+      <RecordList records={rows(data, "teams")} empty="No teams are available in this organization.">{(record) => <><SummaryFields record={record} fields={[["operational_sport_label", "Operational sport"], ["parent_label", "Unit"], ["season_label", "Season"], ["visibility", "Visibility"]]} />{ownTeams.has(record.id) && <Link className="button button-outline button-small" href={"/app/teams/" + record.id + "/watch"}>Team video</Link>}<Edit data={data} record={record} operation="team.update" title="Edit team" fields={teamFields(data, true)} /></>}</RecordList>
     </Section>
     <Section title="Team memberships" description="Membership labels organize the roster. Administrative authority comes from an explicit role.">
       {(can(data, "team_membership.add") || manageableTeams.length > 0) && <TeamMemberCreate data={data} manageableTeams={manageableTeams} />}
