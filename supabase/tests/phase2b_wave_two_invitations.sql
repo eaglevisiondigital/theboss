@@ -145,6 +145,9 @@ select pg_temp.proof('invite audit contains no raw email or imported data',
   (select count(*) from public.audit_events where resource_type = 'invitation') = 4
   and not exists (select 1 from public.audit_events where resource_type = 'invitation'
     and after_data is distinct from '{"kind":"org_contact"}'::jsonb));
+select pg_temp.proof('issued and reissued organization invitations each last 15 minutes',
+  (select count(*) = 2 and bool_and(expires_at = issued_at + interval '15 minutes')
+   from boss_private.wave2_invitations where id in (select id from wave_values)));
 
 set local role authenticated;
 select pg_temp.proof('recipient can resume eligible optional communication',
@@ -158,6 +161,43 @@ select pg_temp.sign_in('recipient');
 select pg_temp.denied('revoked code cannot redeem',
   $$select public.boss_wave2_invitations('accept', p_invitation =>
     (select id from wave_values where name = 'revoked'))$$, 'PT403');
+select pg_temp.sign_in('owner');
+insert into wave_values values ('expired',
+  (public.boss_wave2_invitations('issue', pg_temp.id('org'), 'recipient@wave.example.invalid')->>'invitation_id')::uuid);
+reset role;
+update boss_private.wave2_invitations
+set issued_at = issued_at - interval '15 minutes', expires_at = issued_at
+where id = (select id from wave_values where name = 'expired');
+
+set local role authenticated;
+select pg_temp.sign_in('recipient');
+select pg_temp.denied('matching verified account cannot redeem an expired organization code',
+  $$select public.boss_wave2_invitations('accept', p_invitation =>
+    (select id from wave_values where name = 'expired'))$$, 'PT403');
+select pg_temp.sign_in('owner');
+insert into wave_values values ('reissued_expired',
+  (public.boss_wave2_invitations('reissue', p_invitation =>
+    (select id from wave_values where name = 'expired'))->>'invitation_id')::uuid);
+reset role;
+select pg_temp.proof('expiry preserves the record and reissue invalidates the old code', exists (
+  select 1 from boss_private.wave2_invitations where id = (select id from wave_values where name = 'expired')
+    and consumed_at is null and revoked_at is not null and expires_at <= clock_timestamp()
+));
+select pg_temp.proof('reissue after expiry starts a fresh 15-minute window', exists (
+  select 1 from boss_private.wave2_invitations where id = (select id from wave_values where name = 'reissued_expired')
+    and expires_at = issued_at + interval '15 minutes' and expires_at > clock_timestamp()
+));
+set local role authenticated;
+select pg_temp.sign_in('owner');
+select pg_temp.proof('signed issue and reissue receipts expose an expiration timestamp',
+  (public.boss_wave2_invitations('issue', pg_temp.id('org'), 'other@wave.example.invalid')->>'expires_at')::timestamptz > clock_timestamp()
+  and (public.boss_wave2_invitations('reissue', p_invitation =>
+    (select id from wave_values where name = 'reissued_expired'))->>'expires_at')::timestamptz > clock_timestamp());
+insert into wave_values values ('fresh', (public.boss_wave2_invitations('reissue', p_invitation =>
+  (select id from wave_values where name = 'reissued_expired'))->>'invitation_id')::uuid);
+select pg_temp.sign_in('recipient');
+select pg_temp.proof('matching verified account can redeem the fresh reissue', public.boss_wave2_invitations('accept',
+  p_invitation => (select id from wave_values where name = 'fresh')) = '{"accepted":true}'::jsonb);
 set local role anon;
 select pg_temp.denied('anonymous cannot redeem a code',
   $$select public.boss_wave2_invitations('accept', p_invitation => pg_temp.id('invite'))$$, '42501');

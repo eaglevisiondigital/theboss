@@ -1,5 +1,33 @@
 # Current build state
 
+## Processing branch and funds gates (December 5, 2026)
+
+`build/next-1` is the single integration line for future BOSS processing
+rounds. Verify its remote head, branch from it for proposed changes, and target
+it for round PRs. [Decision 33](BOSS_APPROVED_22_FINISH_20261205.md#decision-record)
+
+BOSS is not live and is not processing funds. A certified provider, configured
+agreements, and operational payment rails are not in place. Every funds
+capability stays gated under decision 34. [Funds gate record](BOSS_APPROVED_22_FINISH_20261205.md#funds-activation)
+
+## Boss Engage YouTube channel access (December 5, 2026)
+
+Decision 18 approves access to an organization's own YouTube account for the
+limited purpose of verifying ownership of its selected channel. YouTube-first
+viewing and archives remain included with no ongoing charge. The candidate
+already supports channel selection, organization rights review, and linking
+recent channel uploads to completed games. [Wave 2 build evidence](https://github.com/eaglevisiondigital/theboss/pull/59)
+
+Provider ownership verification is pending. It requires the organization and
+its selected channel to be identified and an authorized channel account holder
+to supply provider-side access to verify that exact channel. The public channel
+feed establishes which uploads belong to the channel. The rights review records
+the organization's broadcast-rights attestation. Provider ownership still
+requires account-level evidence.
+
+Native streaming remains gated pending the owner's ruling on pricing, any setup
+fee, and per-organization rights terms. [YouTube-first decision record](https://github.com/eaglevisiondigital/theboss/blob/b3c35b19a583573538d2284f7e4a6e8e4f25e38e/docs/NEXT12_4_DAVID_PACKAGE.md#L114-L121)
+
 ## Boss Engage Fundraising and Family Hub (November 30, 2026)
 
 The Digital Money Board belongs exclusively to Boss Engage Fundraising. The

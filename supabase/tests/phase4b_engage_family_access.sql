@@ -136,6 +136,25 @@ select pg_temp.expect('viewer can withdraw their own access',
 select pg_temp.denied('withdrawn viewer access cannot retrieve an event',
   $test$select public.boss_engage_family_viewers('schedule', pg_temp.invite('family'))$test$);
 
+select pg_temp.actor('guardian');
+insert into pg_temp.e5_invites values ('expired', (public.boss_engage_family_viewers('issue', null,
+  pg_temp.e5('member-child'), pg_temp.e5('member-family'))->>'id')::uuid);
+reset role;
+select pg_temp.expect('household viewer invitations last 15 minutes',
+  (select count(*) = 4 and bool_and(expires_at = issued_at + interval '15 minutes')
+   from boss_private.wave2_invitations where kind = 'household_viewer'));
+update boss_private.wave2_invitations
+set issued_at = issued_at - interval '15 minutes', expires_at = issued_at
+where id = pg_temp.invite('expired');
+set local role authenticated;
+select pg_temp.actor('guardian');
+select pg_temp.expect('issuer sees the expired status for the unredeemed invitation',
+  public.boss_engage_family_viewers('read')->'invitations' @> jsonb_build_array(
+    jsonb_build_object('id', pg_temp.invite('expired'), 'status', 'expired')));
+select pg_temp.actor('family');
+select pg_temp.denied('verified family member cannot accept an expired viewer invitation',
+  $test$select public.boss_engage_family_viewers('accept', pg_temp.invite('expired'))$test$);
+
 select pg_temp.actor('grandparent');
 select pg_temp.denied('reissue invalidates the prior code',
   $test$select public.boss_engage_family_viewers('accept', pg_temp.invite('old'))$test$);
@@ -143,6 +162,14 @@ select pg_temp.expect('verified grandparent accepts their own invitation',
   public.boss_engage_family_viewers('accept', pg_temp.invite('grandparent'))->>'id' = pg_temp.invite('grandparent')::text);
 select pg_temp.denied('accepted code cannot be replayed',
   $test$select public.boss_engage_family_viewers('accept', pg_temp.invite('grandparent'))$test$);
+reset role;
+update boss_private.wave2_invitations
+set issued_at = issued_at - interval '15 minutes', expires_at = issued_at
+where id = pg_temp.invite('grandparent');
+set local role authenticated;
+select pg_temp.expect('viewer sees accepted access after the invitation expiration',
+  public.boss_engage_family_viewers('read')->'invitations' @> jsonb_build_array(
+    jsonb_build_object('id', pg_temp.invite('grandparent'), 'status', 'accepted')));
 select pg_temp.expect('viewer sees only published events on the exact dependent teams',
   jsonb_array_length(public.boss_engage_family_viewers('schedule', pg_temp.invite('grandparent'))->'events') = 2
   and public.boss_engage_family_viewers('schedule', pg_temp.invite('grandparent'))->'events'

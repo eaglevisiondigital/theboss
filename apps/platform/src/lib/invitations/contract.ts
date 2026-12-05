@@ -14,7 +14,7 @@ export type InvitationClient = {
 
 export type InvitationState = {
   message?: string;
-  invitationId?: string;
+  invitation?: { id: string; expiresAt: string };
   optedOut?: boolean;
 };
 
@@ -47,7 +47,8 @@ export function projectInvitationResult(action: InvitationCommand["p_action"], v
       return typeof value.opted_out === "boolean" ? { optedOut: value.opted_out } : null;
     case "issue":
     case "reissue":
-      return uuid(value.invitation_id) ? { invitationId: value.invitation_id } : null;
+      return uuid(value.invitation_id) && typeof value.expires_at === "string" && Number.isFinite(Date.parse(value.expires_at))
+        ? { invitation: { id: value.invitation_id, expiresAt: value.expires_at } } : null;
     case "accept":
       return value.accepted === true ? { message: "Invitation accepted." } : null;
     case "revoke":

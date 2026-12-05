@@ -31,9 +31,12 @@ test("invitation controls accept only finite actions and identifier-bound resour
 });
 
 test("invitation receipts omit contacts, actor identifiers and unrelated authority", () => {
+  const expiresAt = "2026-12-05T15:15:00Z";
   assert.deepEqual(projectInvitationResult("issue", {
-    invitation_id: invitation, recipient_email: "family@example.invalid", consent_state: "unknown", actor: contact,
-  }), { invitationId: invitation });
+    invitation_id: invitation, expires_at: expiresAt,
+    recipient_email: "family@example.invalid", consent_state: "unknown", actor: contact,
+  }), { invitation: { id: invitation, expiresAt } });
+  assert.equal(projectInvitationResult("reissue", { invitation_id: invitation, expires_at: "invalid" }), null);
   assert.deepEqual(projectInvitationResult("accept", { accepted: true, household: contact }), { message: "Invitation accepted." });
   assert.equal(projectInvitationResult("accept", { accepted: false, invitation_id: invitation }), null);
 });

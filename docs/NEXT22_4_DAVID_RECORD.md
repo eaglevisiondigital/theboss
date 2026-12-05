@@ -2,6 +2,8 @@
 
 BOSS is not live and is not processing funds.
 
+The December 5, 2026 approval and issued requests for the ten evidence-routing actions are recorded in the [evidence request register](BOSS_EVIDENCE_REQUESTS_20261205.md). The decision package below preserves the state recorded during the twenty-second processing round.
+
 This record supersedes draft PR #55 as the standing David record. Six inherited entries are **DECISION STANDING, DAVID'S**. AC16 and AC18 remain **CLOSED** on their execution record. All ten package items are **AWAITING DAVID, NOT EXECUTED**. The current inputs contain no new ruling. [Draft PR #55](https://github.com/eaglevisiondigital/theboss/pull/55) · [N22-1 David table](https://github.com/eaglevisiondigital/theboss/blob/029e64f3872753f0e630eba61c25644821a5e728/docs/NEXT22_1_DAVID_TABLE.md)
 
 ## Inherited David decisions
@@ -54,9 +56,7 @@ The wording correction for Engage item 12 landed on `build/next-1` in the same m
 
 ### Future round branch structure
 
-Consolidate future processing rounds onto the line the work already merges toward, or continue the parallel next lines.
-
-**DT'S RECOMMENDATION** Consolidate future rounds onto the one line everything merges toward and stop spawning parallel next lines. [DT's standing recommendation][branch]
+**APPROVED, DECISION 33.** Future processing rounds use `build/next-1` as their single integration line. Round change branches start at its verified remote head and target it for review. [DT's standing recommendation][branch] · [Current build state](CURRENT_BUILD_STATE.md#processing-branch-and-funds-gates-december-5-2026)
 
 ### Discounts app name review
 

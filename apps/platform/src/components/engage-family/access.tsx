@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InvitationCode } from "@/components/invitations/code";
 import { familyAccessActionPath, familyViewersPath, type FollowTeam, type HouseholdViewers, type ViewerEvent } from "@/lib/engage-family/contracts";
 
 const dateTime = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
@@ -25,6 +26,7 @@ export function HouseholdViewerPanel({ access, events, notice }: {
     </section>}
     <section className="admin-section" aria-labelledby="redeem-family-viewer">
       <h2 id="redeem-family-viewer">Accept a viewer invitation</h2>
+      <p>Viewer invitation codes expire 15 minutes after issuance.</p>
       <form action={familyAccessActionPath} method="post" className="admin-form">
         <input type="hidden" name="action" value="accept" />
         <label>Invitation code<input name="invitation" type="text" required maxLength={36} autoComplete="off" /></label>
@@ -53,10 +55,13 @@ export function HouseholdViewerPanel({ access, events, notice }: {
       {!access.invitations.length && <p>No viewer invitations or shared schedules.</p>}
       {access.invitations.map(invite => <article className="coordination-card" key={invite.id}>
         <h3>{invite.subject} · {invite.household}</h3>
-        <p>{invite.issuedByMe ? `${invite.recipient} · ` : ""}{invite.kind === "grandparent" ? "Grandparent" : "Family"} viewer · {invite.status}</p>
-        {invite.issuedByMe && invite.status === "pending" && <p>Share this code with the invited viewer. <code>{invite.id}</code></p>}
+        <p>{invite.issuedByMe ? `${invite.recipient} · ` : ""}{invite.kind === "grandparent" ? "Grandparent" : "Family"} viewer
+          {invite.status !== "pending" && ` · ${invite.status}`}</p>
+        {invite.issuedByMe && invite.status === "pending" && invite.expiresAt && <p role="status">
+          <InvitationCode code={invite.id} expiresAt={invite.expiresAt} label="Share this code with the invited viewer." />
+        </p>}
         {!invite.issuedByMe && invite.status === "accepted" && <Link href={`${familyViewersPath}?schedule=${invite.id}`}>View shared schedule</Link>}
-        {invite.status !== "revoked" && <form action={familyAccessActionPath} method="post">
+        {(invite.status === "pending" || invite.status === "accepted") && <form action={familyAccessActionPath} method="post">
           <input type="hidden" name="action" value="revoke" />
           <input type="hidden" name="invitation" value={invite.id} />
           <button type="submit" className="button button-outline">{invite.issuedByMe ? "Revoke access" : "Remove my viewer access"}</button>

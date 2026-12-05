@@ -41,14 +41,22 @@ test("E5 projections discard contact, management and private event fields", () =
   assert.equal(decodeViewerSchedule({ events: [{ ...event, starts: "invalid" }] }), null);
 });
 
-test("E5 shows the code to the pending invite issuer and the schedule to the accepted viewer", () => {
+test("E5 shows active codes to the issuer and schedules to the accepted viewer", () => {
   const invitation = { id, household: "Household A", recipient: "Recipient", subject: "Dependent", kind: "grandparent" as const };
   const page = (current: HouseholdViewers["invitations"][number]) => renderToStaticMarkup(createElement(HouseholdViewerPanel,
     { access: { subjects: [], invitations: [current] } }));
-  const pending = page({ ...invitation, issuedByMe: true, status: "pending" });
+  const expiresAt = "2026-12-05T15:15:00Z";
+  const pending = page({ ...invitation, issuedByMe: true, status: "pending", expiresAt });
   assert.ok(pending.includes(`<code>${id}</code>`));
   assert.match(pending, /Revoke access/);
   assert.doesNotMatch(pending, /View shared schedule/);
+  const expired = decodeHouseholdViewers({ subjects: [], invitations: [
+    { ...invitation, issued_by_me: true, status: "expired", expires_at: expiresAt },
+  ] });
+  assert.ok(expired);
+  const expiredPage = page(expired.invitations[0]);
+  assert.match(expiredPage, /viewer · expired/);
+  assert.doesNotMatch(expiredPage, /Share this code|Revoke access|<code/);
   const accepted = page({ ...invitation, issuedByMe: false, status: "accepted" });
   assert.doesNotMatch(accepted, /<code/);
   assert.match(accepted, /View shared schedule/);
