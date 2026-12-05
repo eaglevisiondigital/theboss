@@ -4,8 +4,7 @@
 
 `build/next-1` is the single integration line for future BOSS processing
 rounds. Verify its remote head, branch from it for proposed changes, and target
-it for round PRs. Keep in-progress work on that path instead of starting
-parallel `next` integration lines. [Decision 33](BOSS_APPROVED_22_FINISH_20261205.md#decision-record)
+it for round PRs. [Decision 33](BOSS_APPROVED_22_FINISH_20261205.md#decision-record)
 
 BOSS is not live and is not processing funds. A certified provider, configured
 agreements, and operational payment rails are not in place. Every funds
