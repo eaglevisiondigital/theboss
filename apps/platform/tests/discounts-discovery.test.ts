@@ -4,12 +4,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import { NearMeCitySearch } from "../src/components/discounts/discovery";
+import { DiscountHomeAddressProfile } from "../src/components/discounts/home-address";
 import { DiscountsNavigation } from "../src/components/discounts/navigation";
 import {
   browseRange, browseRanges, coordinatePair, dealLocationLink, discountsDealsPath, discountsNearMePath,
   discountsPath, discountsSurface, localDiscountQuery, safeDirectoryHits,
 } from "../src/lib/discounts/discovery";
 import { merchantQuery } from "../src/lib/merchants/input";
+import { censusAddressCoordinates, parseDiscountsHomeAddress } from "../src/lib/discounts/home-address";
 
 const merchant = "10000000-0000-4000-8000-000000000001";
 const location = "10000000-0000-4000-8000-000000000002";
@@ -46,6 +48,41 @@ test("Near Me coordinate validation rejects partial, forged and out-of-range loc
   assert.deepEqual(coordinatePair(-90, 180), { latitude: -90, longitude: 180 });
   for (const invalid of ["40", NaN, Infinity, 90.01]) assert.equal(coordinatePair(invalid, -80), null);
   assert.equal(coordinatePair(0, -181), null);
+});
+
+test("home address profile normalizes an address and rejects malformed fields", () => {
+  const address = { street: "4 Example Lane", city: "Synthetic City", state: "FL", zip: "00000" };
+  assert.deepEqual(parseDiscountsHomeAddress({ ...address, city: "  Synthetic City  ", state: "fl" }), address);
+  assert.equal(parseDiscountsHomeAddress({ ...address, zip: "0" }), null);
+  assert.equal(parseDiscountsHomeAddress({ ...address, street: [address.street] }), null);
+  assert.equal(parseDiscountsHomeAddress({ ...address, city: "Synthetic\nCity" }), null);
+  assert.equal(parseDiscountsHomeAddress({ ...address, state: "Florida" }), null);
+});
+
+test("home address geocoder accepts a single match with valid longitude and latitude", () => {
+  const match = { coordinates: { x: -86, y: 30.5 } };
+  const response = (addressMatches: unknown[]) => ({ result: { addressMatches } });
+  assert.deepEqual(censusAddressCoordinates(response([match])), { latitude: 30.5, longitude: -86 });
+  assert.equal(censusAddressCoordinates(response([])), null);
+  assert.equal(censusAddressCoordinates(response([match, match])), null);
+  assert.equal(censusAddressCoordinates(response([{ coordinates: { x: -181, y: 10 } }])), null);
+  assert.equal(censusAddressCoordinates(response([{ coordinates: { x: "-86", y: 30.5 } }])), null);
+});
+
+test("home address profile explains explicit geocoding and allows removal separately", () => {
+  const props = {
+    address: { street: "4 Example Lane", city: "Synthetic City", state: "FL", zip: "00000" },
+    onChange: async () => {},
+  };
+  const available = renderToStaticMarkup(createElement(DiscountHomeAddressProfile, { ...props, canSave: true }));
+  assert.match(available, /When you choose to search from home/);
+  assert.match(available, /U\.S\. Census Geocoder/);
+  assert.match(available, /4 Example Lane/);
+  assert.match(available, /Save home address/);
+  assert.match(available, /Remove home address/);
+  const incomplete = renderToStaticMarkup(createElement(DiscountHomeAddressProfile, { ...props, canSave: false }));
+  assert.doesNotMatch(incomplete, /Save home address|4 Example Lane/);
+  assert.match(incomplete, /Remove home address/);
 });
 
 test("Near Me manual search accepts only a local market and city", () => {

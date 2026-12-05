@@ -99,3 +99,22 @@ asset was copied. Security coverage and remaining requirements are documented
 in `../../docs/SECURITY_MODEL.md`; current evidence is in
 `../../docs/CURRENT_BUILD_STATE.md`. Private source handoffs remain outside this
 public repository as described in `../../docs/SOURCE_PROVENANCE.md`.
+
+### Discounts expiry push configuration
+
+On a delivery deployment with the Discounts expiry migration applied, set the
+server-only variables in `.env.example` in the Netlify Functions scope. Use a
+Discounts VAPID key pair and an unexpired JWT issued for the exact configured
+Supabase project with role `boss_discounts_push_worker`. The worker role can
+claim, authorize and finish expiry push deliveries. The working app does not require a
+service-role credential for this feature.
+
+Netlify schedules `discount-expiry-push` every five minutes UTC on published
+deploys. Delivery requires the account preference and an enrolled browser. It
+uses the existing 30-day and final-week reminder cadence, and the worker exits
+before contacting Supabase or a push provider when configuration is absent.
+Expiry messages link to membership information in the signed Discounts account.
+Removing a device or turning the preference off clears its delivery credentials.
+The worker rechecks authorization before each push. A provider request that has
+already started can still finish. Delivery receipts prevent the same endpoint
+from receiving the same reminder slot again after re-enrollment.

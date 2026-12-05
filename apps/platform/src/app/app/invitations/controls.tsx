@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { InvitationCode } from "@/components/invitations/code";
 import { submitInvitation } from "./actions";
 
 export function InvitationControls({ optedOut, staffOrganizations, importedContact }: {
@@ -26,7 +27,7 @@ export function InvitationControls({ optedOut, staffOrganizations, importedConta
       </section>
       <section aria-labelledby="accept-invitation">
         <h2 id="accept-invitation">Accept an organization invitation</h2>
-        <p>Use the verified account email address the invitation was issued for.</p>
+        <p>Use the verified account email address the invitation was issued for. Codes expire 15 minutes after issuance.</p>
         <form action={accept} className="fundraising-form">
           <label>Invitation code<input name="invitation" maxLength={36} required /></label>
           <button className="button button-primary" name="action" value="accept" disabled={accepting}>Accept invitation</button>
@@ -50,7 +51,9 @@ export function InvitationControls({ optedOut, staffOrganizations, importedConta
             <button className="button button-outline" name="action" value="reissue" disabled={managing}>Reissue code</button>
             <button className="button button-outline" name="action" value="revoke" disabled={managing}>Revoke code</button>
           </form>
-          <p role="status">{staff.invitationId ? <>Invitation code <code>{staff.invitationId}</code></> : staff.message}</p>
+          <p role="status">{staff.invitation
+            ? <InvitationCode code={staff.invitation.id} expiresAt={staff.invitation.expiresAt} label="Invitation code" />
+            : staff.message}</p>
         </section>
       )}
     </>

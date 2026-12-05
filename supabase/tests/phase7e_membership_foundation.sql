@@ -9,25 +9,34 @@ do $$declare t text;role text;begin for t in select tablename from pg_tables whe
  foreach role in array array['anon','authenticated','service_role','boss_payment_worker']loop perform pg_temp.check(t||' denies raw '||role,'ACL',not has_table_privilege(role,'public.'||t,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'));end loop;end loop;
  for t in select tablename from pg_tables where schemaname='boss_private'and tablename like'discount_%'loop
  foreach role in array array['anon','authenticated','service_role','boss_payment_worker']loop perform pg_temp.check('private '||t||' denies '||role,'ACL',not has_table_privilege(role,'boss_private.'||t,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'));end loop;end loop;end$$;
--- Check the signed Discounts inventory, including Wave 2 discovery and reminder entry points.
--- Exact signatures keep all other routines and overloads subject to denial for all four roles.
+-- Check the signed Discounts inventory and the scoped expiry delivery worker.
+-- Exact signatures keep all other routines and overloads subject to denial.
 select pg_temp.check('private discount routine grants match signed contracts', 'ACL', not exists (
   select 1
   from pg_catalog.pg_proc as routine
-  cross join (values ('anon'::name), ('authenticated'), ('service_role'), ('boss_payment_worker')) as checked(role_name)
+  cross join (values ('anon'::name), ('authenticated'), ('service_role'), ('boss_payment_worker'),
+    ('boss_discounts_push_worker')) as checked(role_name)
   where routine.pronamespace = 'boss_private'::regnamespace
     and routine.proname like 'discount_%'
-    and pg_catalog.has_function_privilege(checked.role_name, routine.oid, 'EXECUTE') <> (
-      checked.role_name = 'authenticated' and routine.oid in (
+    and pg_catalog.has_function_privilege(checked.role_name, routine.oid, 'EXECUTE') <> case checked.role_name
+      when 'authenticated' then routine.oid in (
         'boss_private.discount_read(jsonb)'::regprocedure,
         'boss_private.discount_mutate(jsonb)'::regprocedure,
         'boss_private.discounts_save_location(uuid,uuid,double precision,double precision)'::regprocedure,
         'boss_private.discounts_discover(text,uuid,text,double precision,double precision)'::regprocedure,
         'boss_private.discounts_member_offers(jsonb,uuid)'::regprocedure,
         'boss_private.discounts_discover_member(text,uuid,text,double precision,double precision,uuid)'::regprocedure,
-        'boss_private.discounts_reminder_preference(boolean)'::regprocedure
+        'boss_private.discounts_reminder_preference(boolean)'::regprocedure,
+        'boss_private.discounts_home_address(text,jsonb)'::regprocedure,
+        'boss_private.discounts_expiry_push_subscription(text,text,text)'::regprocedure
       )
-    )
+      when 'boss_discounts_push_worker' then routine.oid in (
+        'boss_private.discounts_expiry_push_claim(integer)'::regprocedure,
+        'boss_private.discounts_expiry_push_authorize(uuid,uuid)'::regprocedure,
+        'boss_private.discounts_expiry_push_finish(uuid,uuid,text)'::regprocedure
+      )
+      else false
+    end
 ));
 select pg_temp.check('all product helpers pin search path','SEARCH_PATH',not exists(select 1 from pg_proc where pronamespace='boss_private'::regnamespace and proname like'discount_%'and not coalesce(proconfig,'{}')@>array['search_path=""']));
 select pg_temp.check('membership does not require a wallet','SEPARATION',not exists(select 1 from information_schema.columns where table_name='discount_memberships'and column_name in('wallet_id','balance_minor')));

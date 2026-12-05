@@ -12,7 +12,8 @@ import { DiscountMerchants } from "@/components/discounts/discovery";
 import { DiscountsFrame } from "@/components/discounts/frame";
 import { DiscountExpiryReminders } from "@/components/discounts/expiry-reminders";
 import { discountReminderPreference } from "@/lib/discounts/reminders";
-import { updateDiscountReminderPreference } from "./reminder-actions";
+import { expiryPushConfig } from "@/lib/discounts/expiry-push";
+import { updateDiscountReminderPreference, updateExpiryPushSubscription } from "./reminder-actions";
 import { DiscountsHome } from "@/components/discounts/home";
 import { loadEngageTeams } from "@/lib/engage-parity/data";
 import { deletionRequestPath } from "@/lib/account/deletion-request";
@@ -95,6 +96,7 @@ export default async function DiscountsPage({ searchParams }: {
         </section>}
       {data.mode === "consumer" && !data.restricted && !data.unavailable &&
         <DiscountExpiryReminders enabled={reminderPreference} onChange={updateDiscountReminderPreference}
+          pushPublicKey={expiryPushConfig()?.vapid.publicKey} onDeviceChange={updateExpiryPushSubscription}
           notice={input.reminders === "saved" || input.reminders === "unavailable" ? input.reminders : undefined} />}
       <DiscountsConsole data={data} organizationId={accountOrg} path={typeof input.path === "string" ? input.path : undefined} />
     </DiscountsFrame>

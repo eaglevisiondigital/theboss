@@ -50,9 +50,10 @@ export function DiscountMerchants({ hits, empty, teamId, documentNavigation = fa
   );
 }
 
-export function NearbyDiscounts({ findNearby, teamId }: {
+export function NearbyDiscounts({ findNearby, findFromHome, teamId }: {
   teamId?: string;
   findNearby: (latitude: number, longitude: number) => Promise<DirectoryHit[] | null>;
+  findFromHome?: () => Promise<DirectoryHit[] | null>;
 }) {
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState("");
@@ -81,11 +82,32 @@ export function NearbyDiscounts({ findNearby, teamId }: {
     }, { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 });
   }
 
+  async function locateFromHome() {
+    if (!findFromHome) return;
+    setWorking(true);
+    setStatus("Finding merchants near your home address…");
+    setHits(undefined);
+    try {
+      const rows = await findFromHome();
+      if (rows === null) {
+        setStatus("Your home address search is unavailable. Check your address or search by city.");
+        return;
+      }
+      setHits(rows);
+      setStatus(rows.length ? `Showing ${rows.length} merchants near your home address.` : "");
+    } catch {
+      setStatus("Your home address search is unavailable. Search by city below.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
   return (
     <section aria-labelledby="nearby-heading">
       <h2 id="nearby-heading">Near Me</h2>
       <p>Use your approximate location to find up to 30 nearby participating merchants.</p>
       <button type="button" className="button button-primary" onClick={locate} disabled={working}>Use my location</button>
+      {findFromHome && <button type="button" className="button button-outline" onClick={locateFromHome} disabled={working}>Use my home address</button>}
       <p role="status">{status}</p>
       {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating locations have been mapped yet." documentNavigation />}
     </section>

@@ -42,11 +42,11 @@ export function parseFamilyAccessMutation(form: URLSearchParams | null): AccessM
 }
 
 type ViewerKind = "family" | "grandparent";
-type ViewerStatus = "pending" | "accepted" | "revoked";
+type ViewerStatus = "pending" | "accepted" | "revoked" | "expired";
 export type HouseholdViewers = {
   subjects: { id: string; name: string; household: string; recipients: { id: string; name: string; kind: ViewerKind }[] }[];
   invitations: { id: string; household: string; subject: string; recipient: string; kind: ViewerKind;
-    status: ViewerStatus; issuedByMe: boolean }[];
+    status: ViewerStatus; issuedByMe: boolean; expiresAt?: string }[];
 };
 export type ViewerEvent = { title: string; team: string; starts: string; ends: string; status: string };
 export type FollowTeam = { id: string; name: string; followed: boolean };
@@ -71,9 +71,12 @@ export function decodeHouseholdViewers(value: unknown): HouseholdViewers | null 
   for (const row of value.invitations) {
     if (!isRecord(row) || !uuid(row.id) || typeof row.issued_by_me !== "boolean" ||
       (row.kind !== "family" && row.kind !== "grandparent") ||
-      (row.status !== "pending" && row.status !== "accepted" && row.status !== "revoked")) return null;
+      (row.status !== "pending" && row.status !== "accepted" && row.status !== "revoked" && row.status !== "expired")) return null;
+    const expiresAt = typeof row.expires_at === "string" && Number.isFinite(Date.parse(row.expires_at)) ? row.expires_at : undefined;
+    if (row.status === "pending" && !expiresAt) return null;
     invitations.push({ id: row.id, household: label(row.household, "Household"), subject: label(row.subject, "Dependent"),
-      recipient: label(row.recipient, "Household member"), issuedByMe: row.issued_by_me, kind: row.kind, status: row.status });
+      recipient: label(row.recipient, "Household member"), issuedByMe: row.issued_by_me, kind: row.kind, status: row.status,
+      ...(row.status === "pending" && expiresAt ? { expiresAt } : {}) });
   }
   return { subjects, invitations };
 }
