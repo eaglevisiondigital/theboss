@@ -12,6 +12,7 @@
     "build": "node --import tsx scripts/check-env.ts && next build",
     "start": "node --import tsx scripts/check-env.ts && next start",
     "check:env": "node --import tsx scripts/check-env.ts",
+    "preview:staging": "node --import tsx scripts/verify-preview-hosted.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "node --import tsx --test tests/*.test.ts",
