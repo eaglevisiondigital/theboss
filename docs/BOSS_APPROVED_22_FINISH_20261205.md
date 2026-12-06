@@ -74,3 +74,18 @@ Each part needs a separate future owner ruling once its provider and agreement p
 ## Open decisions
 
 The 12 unapproved decisions are untouched and open. They are 16, 17, 21, 22, 24, 25, 26, 27, 28, 29, 30, and 31.
+
+## Post-PR #61 local completion evidence
+
+The focused application run passed 31 tests. The focused database runs used the pinned PostgreSQL 17.11 image, no network, and a disposable cluster that applied all 160 migrations before each test file. Each cluster was removed after its run.
+
+| Decision | Local work completed and evidence | Outstanding input |
+| --- | --- | --- |
+| 18 · E7 | Verified the existing channel selection, upload provenance and archive provider request with four synthetic tests. [YouTube archive tests](../apps/platform/tests/engage-youtube-archive.test.ts) | Organization, selected channel and account-holder access for provider ownership verification. |
+| 19 · D08 | The adapter explicitly sends four address fields to the fixed Census endpoint. Eleven Discounts discovery tests passed, including a mocked request for allowlisted fields and failure handling. Eleven SQL assertions passed across home address and market setup, covering signed ownership, coverage and removal. [Application tests](../apps/platform/tests/discounts-discovery.test.ts) · [SQL assertions](../supabase/tests/phase8a_discounts_home_address.sql) | Designated instance with the server setting and provider connectivity. |
+| 20 | Six app tests passed, including mocked transient, expired-subscription and permanent provider failures. Fourteen SQL assertions passed, covering consent and deduplication, delayed retry on the same receipt, lease rotation, retry exhaustion and removal of an expired device. [Application tests](../apps/platform/tests/discounts-expiry-push.test.ts) · [SQL assertions](../supabase/tests/phase8a_discounts_expiry_push.sql) | Scoped project credential, VAPID configuration and hosted delivery evidence. |
+| 23 · #72 | Reverified 15-minute invitation expiration in 10 app tests and 77 SQL assertions. The database replay covers 32 organization-contact and 45 Engage-family assertions, including denial after expiry and the organization reissue window. [Organization app tests](../apps/platform/tests/wave-two-invitations.test.ts) · [Household app tests](../apps/platform/tests/engage-family-access.test.ts) · [Organization SQL](../supabase/tests/phase2b_wave_two_invitations.sql) · [Household SQL](../supabase/tests/phase4b_engage_family_access.sql) | Local work complete. |
+| 32 · D10 | Replayed the market seed and verified one inactive `US / FL / Emerald Coast` anchor with zero merchant locations within the 11 home-address and market assertions. [SQL assertions](../supabase/tests/phase8a_discounts_home_address.sql) | Owner-approved city names, merchant locations, offer terms and reviewer access. |
+| 33 | Verified `build/next-1` at `559a8d7817d6775551cf915562109dce2c1417e7` and confirmed it is the upstream base of PR #61 at `4fd57bcd18f004aa3090d4f882f7f668cb467522`. The follow-on draft starts from that PR head. [Branch record](NEXT22_4_DAVID_RECORD.md#future-round-branch-structure) | PR #61 merge remains David's decision. |
+
+Decisions 1–10 have lodged request copies and await private forwarding and attributable returns from their custodians. Decisions 11–15 advance through [staging preparation](../apps/platform/scripts/verify-preview-hosted.ts) and require the designated preview infrastructure and the associated hosted proof runs. Decision 34 records the existing [funds activation gates](#funds-activation).

@@ -11,7 +11,7 @@ import {
   discountsPath, discountsSurface, localDiscountQuery, safeDirectoryHits,
 } from "../src/lib/discounts/discovery";
 import { merchantQuery } from "../src/lib/merchants/input";
-import { censusAddressCoordinates, parseDiscountsHomeAddress } from "../src/lib/discounts/home-address";
+import { censusAddressCoordinates, fetchCensusAddressCoordinates, parseDiscountsHomeAddress } from "../src/lib/discounts/home-address";
 
 const merchant = "10000000-0000-4000-8000-000000000001";
 const location = "10000000-0000-4000-8000-000000000002";
@@ -67,6 +67,31 @@ test("home address geocoder accepts a single match with valid longitude and lati
   assert.equal(censusAddressCoordinates(response([match, match])), null);
   assert.equal(censusAddressCoordinates(response([{ coordinates: { x: -181, y: 10 } }])), null);
   assert.equal(censusAddressCoordinates(response([{ coordinates: { x: "-86", y: 30.5 } }])), null);
+});
+
+test("home address geocoder sends only the address fields to the fixed Census endpoint", async () => {
+  const address = { street: "4 Example Lane", city: "Synthetic City", state: "FL", zip: "00000", personId: merchant };
+  const calls: { url: URL; options: RequestInit | undefined }[] = [];
+  const coordinates = await fetchCensusAddressCoordinates(address, async (input, options) => {
+    calls.push({ url: new URL(String(input)), options });
+    return Response.json({ result: { addressMatches: [{ coordinates: { x: -86, y: 30.5 } }] } });
+  });
+  assert.deepEqual(coordinates, { latitude: 30.5, longitude: -86 });
+  assert.equal(calls.length, 1);
+  const [{ url, options }] = calls;
+  assert.equal(`${url.origin}${url.pathname}`, "https://geocoding.geo.census.gov/geocoder/locations/address");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    street: address.street, city: address.city, state: address.state, zip: address.zip,
+    benchmark: "Public_AR_Current", format: "json",
+  });
+  assert.equal(options?.cache, "no-store");
+  assert.equal(options?.redirect, "error");
+  assert.ok(options?.signal instanceof AbortSignal);
+
+  for (const response of [new Response(null, { status: 503 }), new Response("invalid JSON")]) {
+    assert.equal(await fetchCensusAddressCoordinates(address, async () => response), null);
+  }
+  assert.equal(await fetchCensusAddressCoordinates(address, async () => { throw new TypeError("Synthetic failure"); }), null);
 });
 
 test("home address profile explains explicit geocoding and allows removal separately", () => {

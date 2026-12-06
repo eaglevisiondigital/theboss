@@ -26,3 +26,15 @@ export function censusAddressCoordinates(value: unknown) {
   const { x, y } = matches[0].coordinates;
   return coordinatePair(y, x);
 }
+
+export async function fetchCensusAddressCoordinates(address: DiscountsHomeAddress, fetchAddress: typeof fetch = fetch) {
+  const { street, city, state, zip } = address;
+  const endpoint = new URL("https://geocoding.geo.census.gov/geocoder/locations/address");
+  endpoint.search = new URLSearchParams({ street, city, state, zip, benchmark: "Public_AR_Current", format: "json" }).toString();
+  try {
+    const response = await fetchAddress(endpoint, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5_000) });
+    return response.ok ? censusAddressCoordinates(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}

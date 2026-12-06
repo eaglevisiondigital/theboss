@@ -1,7 +1,7 @@
 import "server-only";
 import { isRecord } from "../communications/input";
 import { createClient } from "../supabase/server";
-import { censusAddressCoordinates, parseDiscountsHomeAddress, type DiscountsHomeAddress } from "./home-address";
+import { fetchCensusAddressCoordinates, parseDiscountsHomeAddress, type DiscountsHomeAddress } from "./home-address";
 
 type AddressClient = {
   rpc(name: "boss_discounts_home_address", args: {
@@ -28,13 +28,5 @@ export function discountsGeocoderAvailable() {
 }
 
 export async function geocodeDiscountsHomeAddress(address: DiscountsHomeAddress) {
-  if (!discountsGeocoderAvailable()) return null;
-  const endpoint = new URL("https://geocoding.geo.census.gov/geocoder/locations/address");
-  endpoint.search = new URLSearchParams({ ...address, benchmark: "Public_AR_Current", format: "json" }).toString();
-  try {
-    const response = await fetch(endpoint, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5_000) });
-    return response.ok ? censusAddressCoordinates(await response.json()) : null;
-  } catch {
-    return null;
-  }
+  return discountsGeocoderAvailable() ? fetchCensusAddressCoordinates(address) : null;
 }

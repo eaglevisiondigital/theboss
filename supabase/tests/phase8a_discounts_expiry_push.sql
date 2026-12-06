@@ -113,5 +113,60 @@ select pg_temp.check('account opt-out suppresses post-claim and future work and 
     select 1 from boss_private.discounts_expiry_subscriptions
     where person_id = pg_temp.f('parent') and (endpoint is not null or public_key is not null or auth_secret is not null)
   )) from expiry_job;
+
+set local role authenticated;
+select pg_temp.actor('parent');
+select public.boss_discounts_reminder_preference(true);
+select public.boss_discounts_expiry_push_subscription('https://fcm.googleapis.com/retry-device',repeat('a',87),repeat('b',22));
+reset role;
+set local role boss_discounts_push_worker;
+update expiry_job set jobs = public.boss_discounts_expiry_push_claim(10);
+update expiry_job set jobs = jobs || to_jsonb(public.boss_discounts_expiry_push_finish(
+  (jobs->0->>'id')::uuid, (jobs->0->>'lease_id')::uuid, 'retry'));
+update expiry_job set jobs = jobs || public.boss_discounts_expiry_push_claim(10);
+reset role;
+select pg_temp.check('transient delivery failures retain one receipt and wait for the retry delay','REMINDERS',
+  jsonb_array_length(jobs) = 2 and jobs->1 = 'true'::jsonb and exists (
+    select 1 from boss_private.discounts_expiry_deliveries
+    where id = (jobs->0->>'id')::uuid and status = 'retry' and attempts = 1 and lease_id is null
+      and due_at = now() + interval '1 minute')
+) from expiry_job;
+
+-- Advance the synthetic receipt to the retry limit without waiting for the schedule.
+update boss_private.discounts_expiry_deliveries d set attempts = 4, due_at = now() - interval '1 second'
+from expiry_job j where d.id = (j.jobs->0->>'id')::uuid;
+set local role boss_discounts_push_worker;
+update expiry_job set jobs = (jobs - 1) || public.boss_discounts_expiry_push_claim(10);
+update expiry_job set jobs = jobs || to_jsonb(public.boss_discounts_expiry_push_finish(
+  (jobs->0->>'id')::uuid, (jobs->0->>'lease_id')::uuid, 'sent'));
+update expiry_job set jobs = jobs || to_jsonb(public.boss_discounts_expiry_push_finish(
+  (jobs->1->>'id')::uuid, (jobs->1->>'lease_id')::uuid, 'retry'));
+update expiry_job set jobs = jobs || public.boss_discounts_expiry_push_claim(10);
+reset role;
+select pg_temp.check('the final retry rotates the lease and exhausts the existing receipt','REMINDERS',
+  jsonb_array_length(jobs) = 4 and jobs->0->>'id' = jobs->1->>'id'
+  and jobs->0->>'lease_id' <> jobs->1->>'lease_id' and jobs->2 = 'false'::jsonb and jobs->3 = 'true'::jsonb
+  and exists (select 1 from boss_private.discounts_expiry_deliveries
+    where id = (jobs->1->>'id')::uuid and status = 'failed' and attempts = 5 and lease_id is null)
+) from expiry_job;
+
+set local role authenticated;
+select pg_temp.actor('parent');
+select public.boss_discounts_expiry_push_subscription('https://fcm.googleapis.com/expired-device',repeat('a',87),repeat('b',22));
+reset role;
+set local role boss_discounts_push_worker;
+update expiry_job set jobs = public.boss_discounts_expiry_push_claim(10);
+update expiry_job set jobs = jobs || to_jsonb(public.boss_discounts_expiry_push_finish(
+  (jobs->0->>'id')::uuid, (jobs->0->>'lease_id')::uuid, 'expired_subscription'));
+reset role;
+select pg_temp.check('provider expiration clears that device and keeps the other subscription active','REMINDERS',
+  jsonb_array_length(jobs) = 2 and jobs->1 = 'true'::jsonb and exists (
+    select 1 from boss_private.discounts_expiry_deliveries d
+    join boss_private.discounts_expiry_subscriptions s on s.id = d.subscription_id
+    where d.id = (jobs->0->>'id')::uuid and d.status = 'failed'
+      and s.endpoint is null and s.public_key is null and s.auth_secret is null)
+  and exists (select 1 from boss_private.discounts_expiry_subscriptions
+    where person_id = pg_temp.f('parent') and endpoint = 'https://fcm.googleapis.com/retry-device')
+) from expiry_job;
 select count(*) as passed_assertions from pg_temp.phase5a_assertions;
 rollback;
