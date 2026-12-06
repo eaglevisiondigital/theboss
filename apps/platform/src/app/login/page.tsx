@@ -32,7 +32,7 @@ export default async function LoginPage({
 
   return (
     <div className="public-page">
-      <PublicHeader showSignIn={false} />
+      <PublicHeader showSignIn={false} previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} />
       <main id="main-content" className="login-main container">
         <div className="login-shell">
           <section className="login-intro" aria-labelledby="login-intro-title">

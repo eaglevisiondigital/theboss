@@ -4,7 +4,7 @@ import { PublicHeader } from "@/components/public-header";
 export default function PlatformLandingPage() {
   return (
     <div className="public-page">
-      <PublicHeader />
+      <PublicHeader previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} />
       <main id="main-content" className="landing-main container">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="hero-copy">
