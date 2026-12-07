@@ -26,7 +26,7 @@ export default async function AppLayout({
     <div className="authenticated-page admin-shell">
       <header className="app-header">
         <div className="app-header-inner container">
-          <Brand href="/app" />
+          <Brand href="/app" previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} />
           <span className="workspace-label">Your Boss workspace</span>
           <NotificationDrawer data={notifications} />
           <form action="/auth/logout" method="post" className="logout-form">

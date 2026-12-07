@@ -83,3 +83,26 @@ test("a job whose authorization changes after claim never reaches the provider",
   assert.equal(await runExpiryPush(source()), 1);
   assert.equal(push.mock.callCount(), 0);
 });
+
+test("expiry delivery records transient, expired and permanent provider failures distinctly", async t => {
+  const outcomes: unknown[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string | URL, init: RequestInit) => {
+    const path = new URL(input).pathname;
+    if (path.endsWith("_claim")) return Response.json([{ id, lease_id: lease }]);
+    if (path.endsWith("_authorize")) return Response.json({ endpoint, public_key: keys.publicKey, auth_secret: authSecret });
+    if (path.endsWith("_finish")) {
+      outcomes.push(JSON.parse(String(init.body)).p_result);
+      return Response.json(true);
+    }
+    assert.fail("Unexpected RPC " + path);
+  });
+  const failures = [429, 503, 404, 410, 400];
+  const push = t.mock.method(webPush, "sendNotification", async () => {
+    const status = failures.shift();
+    if (status === undefined) throw new Error("Synthetic network failure");
+    throw new webPush.WebPushError("Synthetic provider failure", status, {}, "", endpoint);
+  });
+  for (let attempt = 0; attempt < 6; attempt++) assert.equal(await runExpiryPush(source()), 1);
+  assert.equal(push.mock.callCount(), 6);
+  assert.deepEqual(outcomes, ["retry", "retry", "expired_subscription", "expired_subscription", "failed", "retry"]);
+});
