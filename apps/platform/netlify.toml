@@ -1,0 +1,20 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = 'if [ -n "${NEXT_PUBLIC_BOSS_PREVIEW_SURFACE:-}" ]; then ./scripts/build-protected-preview.sh; else npm run build; fi'
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24.20.0"
+  NPM_FLAGS = "--ignore-scripts"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# This configuration is selected by the platform site's apps/platform base.
+# The protected build command requires a preview-only project-scoped selector.
+# No preview selectors, tokens or root base overrides are set here.
+# Next.js's Netlify adapter is installed automatically by framework detection.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
