@@ -2,9 +2,9 @@
 
 BOSS is not live and is not processing funds.
 
-David Fowler approved the 22 decisions with clear DT recommendations at 8:36 a.m. CST. The implementation branch was created from verified `build/next-1` at `559a8d7817d6775551cf915562109dce2c1417e7`. The verified `main` head was `47eb2f94a86737bae0a0dc5ecb0a083dac9a0aa4`. Both matched the execution bundle. The draft targets `build/next-1`.
+David Fowler approved the 22 decisions with clear DT recommendations at 8:36 a.m. CST. The implementation branch was created from verified `build/next-1` at `559a8d7817d6775551cf915562109dce2c1417e7`. The verified `main` head was `47eb2f94a86737bae0a0dc5ecb0a083dac9a0aa4`. Both matched the execution bundle. Draft PR #61 originally targeted `build/next-1`. [PR #61](https://github.com/eaglevisiondigital/theboss/pull/61)
 
-On December 8, the draft base was still `559a8d7`. The remote `main` had advanced to `e209475`. The preview candidate remains on the draft branch based on `build/next-1`.
+On December 8, `build/next-1` was still at `559a8d7`. PR #61 had been merged into `main` at `7470540`, and PR #62 had advanced `main` to `e209475` with additional offline preview tooling. This follow-up record is on the original round branch. Selecting and verifying the exact deployed candidate remains part of AC7 and AC8. [PR #62 staging handoff](https://github.com/eaglevisiondigital/theboss/blob/e209475afc149926d1ab5a095063d3819ebf87d9/docs/BOSS_POST61_SYNTHETIC_STAGING.md)
 
 ## Decision record
 
@@ -40,6 +40,7 @@ Eight forwarding copies cover decisions 1–10. Private delivery and receipt rem
 - Platform `npm run validate` passed type checking, zero-warning lint, all 847 application tests, and the Next.js build using format-only Supabase fixtures.
 - The full `supabase/tests/run-local.sh` run passed on pinned PostgreSQL 17.11 with networking disabled. It applied all 160 migrations and passed the authorization, bootstrap, SQL, and concurrency suites. The disposable cluster was removed at completion.
 - Focused PostgreSQL 17.11 checks passed 77 invitation assertions, 11 home-address and launch-market assertions, and 11 expiry delivery assertions. The existing membership foundation suite passed 156 assertions with the exact scoped routine grants checked.
+- On December 8, `npm run preview:staging -- plan` and all three focused hosted-staging tests passed on `main` at `e209475`. Those tests validate the local plan and safeguards for supplying proof inputs.
 
 ## Hosted preview checks
 
