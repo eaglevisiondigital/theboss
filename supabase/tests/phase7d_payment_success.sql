@@ -16,9 +16,11 @@ select pg_temp.checkout('ach-pending','ach',1,true);select boss_private.rails_di
 select pg_sleep(0.08);
 select pg_temp.check('ACH pending after checkout expiry retains hold','ACH',boss_private.rails_hold(pg_temp.f('checkout-ach-pending')));
 select pg_temp.check('ACH pending holds tile unavailable','ACH',boss_private.rails_tile_pending((select tile_id from public.fundraising_intents where request_id=pg_temp.f('intent-ach-pending'))));
+select pg_temp.check('direct pending ACH protects board generation','ACH',boss_private.money_board_has_pending_checkout(pg_temp.fid('board')));
 select pg_temp.check('pending ACH creates no money, reward or earning','ACH',(select count(*)=0 from public.payments where method='ach')and(select count(*)=2 from public.boss_bucks_grants));
 select pg_temp.conflict('pending tile cannot be released',format('update public.money_board_reservations set released_at=clock_timestamp(),release_reason=''expired''where id=(select reservation_id from public.fundraising_intents where request_id=%L)',pg_temp.f('intent-ach-pending')));
 select pg_temp.receive('ach-pending','settled');select pg_temp.receive('ach-pending','settled');
+select pg_temp.check('settled ACH is no longer pending on the board','ACH',not boss_private.money_board_has_pending_checkout(pg_temp.fid('board')));
 select pg_temp.check('delayed final ACH creates one canonical success','ACH',(select count(*)=1 from public.payments where method='ach')and(select count(*)=3 from public.fundraising_success_evidence));
 select pg_temp.check('delayed ACH permanently claims original tile','ACH',exists(select 1 from public.fundraising_success_evidence e join public.fundraising_intents i on i.id=e.intent_id where i.request_id=pg_temp.f('intent-ach-pending')and e.tile_id=i.tile_id));
 select pg_temp.checkout('ach-failure','ach',2,true);select boss_private.rails_dispatch(pg_temp.f('checkout-ach-failure'));select pg_temp.receive('ach-failure','ach_pending');select pg_sleep(0.08);select pg_temp.receive('ach-failure','failed');
