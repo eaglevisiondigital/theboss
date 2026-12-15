@@ -12,10 +12,15 @@ test("health reports configuration readiness without credentials or backend call
   assert.deepEqual(getHealthStatus({ ...PUBLIC_ENVIRONMENT_FIXTURE, NODE_ENV: "unknown" }), { status: "unconfigured", httpStatus: 503 });
 });
 
-test("actual health route validates the full hosted production configuration", async () => {
-  const names = ["NODE_ENV", "NETLIFY", "BOSS_PLATFORM_ORIGIN", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
+test("health route validates the hosted origin and pinned preview project", async () => {
+  const names = [
+    "NODE_ENV", "NETLIFY", "BOSS_PLATFORM_ORIGIN", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_BOSS_PREVIEW_SURFACE", "NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF",
+  ];
   const original = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   try {
+    delete process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
+    delete process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF;
     Object.assign(process.env, PUBLIC_ENVIRONMENT_FIXTURE, {
       NODE_ENV: "production", NETLIFY: "true", BOSS_PLATFORM_ORIGIN: "https://platform.boss.invalid",
     });
@@ -26,6 +31,19 @@ test("actual health route validates the full hosted production configuration", a
     delete process.env.BOSS_PLATFORM_ORIGIN;
     assert.equal((await getHealthRoute()).status, 503);
     Object.assign(process.env, { BOSS_PLATFORM_ORIGIN: "http://localhost:3000" });
+    assert.equal((await getHealthRoute()).status, 503);
+
+    const project = "a".repeat(20);
+    Object.assign(process.env, {
+      BOSS_PLATFORM_ORIGIN: "https://preview.boss.invalid",
+      NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "platform",
+      NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: project,
+      NEXT_PUBLIC_SUPABASE_URL: `https://${project}.supabase.co`,
+    });
+    const preview = await getHealthRoute();
+    assert.equal(preview.status, 200);
+    assert.deepEqual(await preview.json(), { status: "ok" });
+    process.env.NEXT_PUBLIC_SUPABASE_URL = PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL;
     assert.equal((await getHealthRoute()).status, 503);
   } finally {
     for (const name of names) {
