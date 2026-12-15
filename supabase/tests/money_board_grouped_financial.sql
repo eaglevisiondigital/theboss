@@ -3,6 +3,7 @@ begin;set local statement_timeout='8s';
 \ir grouped/fixture.sql
 select pg_temp.group_checkout('pending','ach',array[5,10,15],true);
 select pg_temp.check('all lines awaiting single root','PREPARE',(select count(*)=3 from public.money_board_group_items where group_id=pg_temp.group_id('pending')));
+select pg_temp.check('ready group is not a pending provider hold','PREPARE',not boss_private.money_board_has_pending_checkout(pg_temp.fid('board')));
 select boss_private.rails_dispatch(pg_temp.f('checkout-pending'));
 select pg_temp.receive('pending','ach_pending');
 select pg_sleep(1.05);
@@ -11,6 +12,12 @@ select pg_temp.check('every expired line held','PENDING',(select bool_and(not bo
 select pg_temp.conflict('pending cannot ordinary cancel',format('select pg_temp.cart(%L,%L)','cancel',md5('pending')||md5('grouppending')));
 select pg_temp.conflict('pending cannot ordinary expire',format('select pg_temp.cart(%L,%L)','expire',md5('pending')||md5('grouppending')));
 select pg_temp.conflict('pending board cannot archive',format('update public.money_boards set status=%L where id=%L','archived',pg_temp.fid('board')));
+select pg_temp.actor('admin');
+select pg_temp.denied('pending group blocks board generation after reservation expiry',
+  format('select pg_temp.fm(%L,%L::jsonb)','board.generate',jsonb_build_object(
+    'campaign_id',pg_temp.fid('campaign'),'board_id',pg_temp.fid('board'),
+    'expected_version',(select version from public.money_boards where id=pg_temp.fid('board')))), 'PT409');
+select pg_temp.actor('parent');
 select pg_temp.check('ACH pending raises nothing','PROGRESS',public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'verified_gross_minor'='0');
 select pg_temp.check('pending amount exactly group principal','PROGRESS',public.boss_money_board_public(pg_temp.fpath('share'))->'progress'->>'pending_checkout_minor'='3000');
 select pg_temp.receive('pending','unknown');

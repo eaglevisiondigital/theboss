@@ -290,6 +290,39 @@ select pg_temp.performance_check('canceled requested source remains hidden','SOU
 select pg_temp.performance_check('mismatched source fingerprint remains hidden','SOURCE_VISIBILITY',
  not boss_private.attendance_notification_visible(pg_temp.performance_id('mismatched-request'),pg_temp.performance_id('actor'),now()));
 
+-- The exact-name index is a snapshot. A tzdata upgrade can add or retire
+-- names. Simulate both directions without changing the host's zone files.
+select pg_temp.performance_check('installed timezone resolves by exact name','TIMEZONE',
+ boss_private.calendar_valid_timezone('America/New_York'));
+select pg_temp.performance_check('invalid, null and case-folded zone names remain invalid','TIMEZONE',
+ not boss_private.calendar_valid_timezone('america/new_york')
+ and not boss_private.calendar_valid_timezone(null)
+ and not boss_private.calendar_valid_timezone(repeat('a',101)));
+delete from boss_private.merchant_timezones where name='America/New_York';
+select pg_temp.performance_check('new timezone resolves from the live catalog','TIMEZONE',
+ boss_private.calendar_valid_timezone('America/New_York'));
+insert into boss_private.merchant_timezones values ('Synthetic/Retired');
+select pg_temp.performance_check('retired timezone fails closed','TIMEZONE',
+ not boss_private.calendar_valid_timezone('Synthetic/Retired'));
+
+-- Exercise real organization discovery. For an unrelated actor the roster is
+-- nonempty, but nobody qualifies for a full subject authorization check.
+insert into public.people(id,display_name)
+values(pg_temp.performance_id('outsider'),'Synthetic unrelated actor');
+do $$
+declare
+ authority regprocedure := 'boss_private.attendance_subject_authority(uuid,uuid,uuid,uuid,text,text,timestamptz)'::regprocedure;
+ before_calls bigint;
+begin
+ perform pg_temp.performance_check('current staff can discover their attendance organization','SCOPE',
+  boss_private.attendance_organization_known(pg_temp.performance_id('actor'),pg_temp.performance_id('organization')));
+ select coalesce(sum(calls),0) into before_calls from pg_stat_xact_user_functions where funcid=authority;
+ perform pg_temp.performance_check('unrelated person cannot discover attendance organization','SCOPE',
+  not boss_private.attendance_organization_known(pg_temp.performance_id('outsider'),pg_temp.performance_id('organization')));
+ perform pg_temp.performance_check('unrelated roster rows skip full subject authorization','STRUCTURAL',
+  (select coalesce(sum(calls),0) from pg_stat_xact_user_functions where funcid=authority)=before_calls);
+end$$;
+
 select (select count(*) from phase4b_performance_assertions) as passed_assertions,
  jsonb_object_agg(category,total order by category) as coverage
 from (select category,count(*) total from phase4b_performance_assertions group by category) summary;
