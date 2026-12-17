@@ -184,7 +184,7 @@ try {
           const clearance = await summary.evaluate(element => {
             const next = element.closest("details[open]")?.querySelector("label");
             if (!next) throw new Error("Expected the first label in the expanded section");
-            const style = getComputedStyle(element);
+            const style = element.ownerDocument.defaultView.getComputedStyle(element);
             const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
             return next.getBoundingClientRect().top - element.getBoundingClientRect().bottom - outline;
           });
