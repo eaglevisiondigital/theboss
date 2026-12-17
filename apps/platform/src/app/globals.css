@@ -1044,6 +1044,7 @@ html:has(.merchant-sales-workspace) { min-width: 0; }
 .merchant-panel img { max-width: 100%; height: auto; }
 .merchant-terms p { margin: .35rem 0; }
 .merchant-panel :focus-visible, .merchant-form :focus-visible { outline: 3px solid #095dcc; outline-offset: 3px; }
+.merchant-panel details[open] > summary, details.merchant-panel[open] > summary { margin-bottom: .75rem; }
 
 /* Provider-neutral administration; native merchant styles remain independent. */
 .partner-workspace { min-width: 0; }

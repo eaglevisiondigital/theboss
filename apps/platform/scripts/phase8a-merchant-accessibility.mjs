@@ -175,6 +175,23 @@ try {
     }
 
     for (const width of widths) {
+      await t.test(`expanded Sales controls leave room for the focus outline at ${width}px`, async context => {
+        const page = await open(context, salesPath, width);
+        for (const label of ["Reassign opportunity", "Platform sales assignments"]) {
+          const summary = page.getByText(label, { exact: true });
+          await summary.press("Enter");
+          await expectFocus(summary);
+          const clearance = await summary.evaluate(element => {
+            const next = element.closest("details[open]")?.querySelector("label");
+            if (!next) throw new Error("Expected the first label in the expanded section");
+            const style = getComputedStyle(element);
+            const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+            return next.getBoundingClientRect().top - element.getBoundingClientRect().bottom - outline;
+          });
+          assert.ok(clearance >= 0, `${label} overlaps its first field at ${width}px`);
+        }
+      });
+
       await t.test(`populated Sales fits the measured ${width}px viewport`, async context => {
         const page = await open(context, salesPath, width);
         await page.getByText("Reassign opportunity", { exact: true }).press("Enter");
