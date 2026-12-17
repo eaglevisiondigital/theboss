@@ -69,7 +69,8 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
       <Link href={familyMoneyStatusHref(moneyStatusHousehold)}>Boss Bucks money status</Link>
       <Link href={familyViewersPath}>Family viewer access</Link>
     </div>
-    <HouseholdCalendar data={family} date={calendarSelection.date} org={organization} />
+    <HouseholdCalendar data={family} date={calendarSelection.date} org={organization}
+      child={attendanceQuery.child_person_id} previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} />
     {family.household_id && <BucksConsole
       key={family.household_id}
       data={householdWallet}

@@ -1064,3 +1064,6 @@ html:has(.merchant-sales-workspace) { min-width: 0; }
 .partner-discovery { display: grid; gap: 1.5rem; min-width: 0; }
 .partner-discovery .admin-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 1rem; }
 .partner-discovery .admin-panel { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--line); background: var(--surface); }
+
+.pilot-links nav { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }
+.pilot-links nav a { padding-block: .6rem; font-weight: 650; text-underline-offset: .25em; }

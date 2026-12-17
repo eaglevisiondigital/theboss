@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -12,7 +13,7 @@ const command = { action: "ranking.rebuild", request_id: id, input: { edition_id
 function request(body: unknown = command, headers = {}) { return new Request(`${origin}/app/competitions/mutate`, { method: "POST", headers: { origin, host: "platform.boss.invalid", "content-type": "application/json", ...headers }, body: JSON.stringify(body) }); }
 function mock() {
   const calls: unknown[] = [];
-  const client: RankingClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id, iss: "https://ilykgwgmxtrrikreacrz.supabase.co/auth/v1", role: "authenticated", exp: Math.floor(Date.now() / 1000) + 60 } }, error: null }), getUser: async () => ({ data: { user: { id } }, error: null }) }, rpc: async (name, args) => { calls.push([name, args]); return { data: { contract: "rankings-v1", id: other, action: "ranking.rebuild", complete: false, replayed: false, ignored: "UNNEEDED_PRIVATE_PAYLOAD" }, error: null }; } };
+  const client: RankingClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 60 } }, error: null }), getUser: async () => ({ data: { user: { id } }, error: null }) }, rpc: async (name, args) => { calls.push([name, args]); return { data: { contract: "rankings-v1", id: other, action: "ranking.rebuild", complete: false, replayed: false, ignored: "UNNEEDED_PRIVATE_PAYLOAD" }, error: null }; } };
   return { client, calls };
 }
 test("ranking filters reject forged scope and absent comparative definition", () => {

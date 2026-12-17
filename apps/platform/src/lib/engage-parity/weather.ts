@@ -19,7 +19,8 @@ const headers = { Accept: "application/geo+json", "User-Agent": "BOSS Engage tea
 
 export async function getOutdoorForecasts(latitude: number, longitude: number, starts: string[]) {
   const fallback = () => new Map(starts.map(start => [start, null] as const));
-  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || !starts.length) return fallback();
+  if (process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+    latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || !starts.length) return fallback();
   try {
     const request = { headers, signal: AbortSignal.timeout(3_500), next: { revalidate: 1_800 }, redirect: "error" as const };
     const point = await fetch(forecastOrigin + "/points/" + latitude.toFixed(4) + "," + longitude.toFixed(4), request);

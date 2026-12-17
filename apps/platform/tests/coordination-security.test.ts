@@ -1,6 +1,6 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { parseAttendanceCommand, parseAttendanceQuery, projectAttendanceData } from "../src/lib/attendance/input";
 import { parseVolunteerCommand, parseVolunteerQuery, projectVolunteerData } from "../src/lib/volunteers/input";
 import { performCoordinationMutation, type CoordinationClient } from "../src/lib/coordination/mutation";
@@ -10,7 +10,7 @@ const response = { operation: "response.set", input: { event_id: event, occurren
 function request(command: unknown = response, extra: Record<string, string> = {}, body?: string) { return new Request(`${origin}/app/attendance/mutate`, { method: "POST", headers: { origin, host: "coordination.boss.invalid", "sec-fetch-site": "same-origin", "content-type": "application/json", ...extra }, body: body ?? JSON.stringify({ command, request_id: requestId }) }); }
 function mock() {
   const calls: unknown[] = []; let verifications = 0;
-  const client: CoordinationClient = { auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => { verifications++; return { data: { user: { id: actor, is_anonymous: false } }, error: null }; } }, rpc: async (name, args) => { calls.push({ name, args }); return { data: { request_id: args.p_request_id, operation: (args.p_command as { operation: string }).operation, resource_id: event, version: 1, token: "PRIVATE_TOKEN", note: "PRIVATE_NOTE" }, error: null }; } };
+  const client: CoordinationClient = { auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => { verifications++; return { data: { user: { id: actor, is_anonymous: false } }, error: null }; } }, rpc: async (name, args) => { calls.push({ name, args }); return { data: { request_id: args.p_request_id, operation: (args.p_command as { operation: string }).operation, resource_id: event, version: 1, token: "PRIVATE_TOKEN", note: "PRIVATE_NOTE" }, error: null }; } };
   return { client, calls, verifications: () => verifications };
 }
 test("attendance finite input rejects injected authority, unrelated operation and forged occurrence syntax", () => {

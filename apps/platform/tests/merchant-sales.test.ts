@@ -1,13 +1,13 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validMerchantReceipt } from "../src/lib/merchants/contracts";
 import { performMerchantMutation, type MerchantClient } from "../src/lib/merchants/mutation";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 const id="80000000-0000-4000-8000-000000000001", other="80000000-0000-4000-8000-000000000002", origin="https://platform.boss.invalid";
 const command={action:"lead.create",request_id:id,input:{market_id:other,name:"Synthetic lead",category:"automotive",source:"Synthetic referral"}};
 const receipt={action:"lead.create",lead_id:id,merchant_id:null,version:1,replayed:false};
 const request=()=>new Request(`${origin}/app/merchants/mutate`,{method:"POST",headers:{host:"platform.boss.invalid",origin,"content-type":"application/json"},body:JSON.stringify(command)});
-const client=(rpc:MerchantClient["rpc"])=>({auth:{getClaims:async()=>({data:{claims:{sub:id,iss:`${BOSS_SUPABASE_URL}/auth/v1`,role:"authenticated",exp:Math.floor(Date.now()/1000)+3600}},error:null}),getUser:async()=>({data:{user:{id}},error:null})},rpc}) as MerchantClient;
+const client=(rpc:MerchantClient["rpc"])=>({auth:{getClaims:async()=>({data:{claims:{sub:id,iss: TEST_AUTH_ISSUER,role:"authenticated",exp:Math.floor(Date.now()/1000)+3600}},error:null}),getUser:async()=>({data:{user:{id}},error:null})},rpc}) as MerchantClient;
 test("canonical unconverted lead receipt is accepted after RPC commit",async()=>{
  let commits=0;
  const result=await performMerchantMutation(request(),client(async()=>{commits++;return {data:receipt,error:null};}),origin);

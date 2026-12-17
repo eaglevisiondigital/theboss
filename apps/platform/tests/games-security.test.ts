@@ -1,6 +1,6 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { parseGameCommand, parseGameQuery, projectGameData, projectGameResult } from "../src/lib/games/input";
 import { performGameMutation, type GameClient } from "../src/lib/games/mutation";
 import { gameFormFailureMessage } from "../src/lib/games/feedback";
@@ -26,7 +26,7 @@ test("a known game-create validation rejection is not presented as an unknown ou
 });
 function request(command: unknown = score, headers: Record<string, string> = {}, body?: string) { return new Request(`${origin}/app/games/mutate`, { method: "POST", headers: { origin, host: "games.boss.invalid", "sec-fetch-site": "same-origin", "content-type": "application/json", ...headers }, body: body ?? JSON.stringify({ request_id: requestId, command }) }); }
 function mock() { const calls: unknown[] = []; let checks = 0;
-  const client: GameClient = { auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => { checks++; return { data: { user: { id: actor, is_anonymous: false } }, error: null }; } }, rpc: async (name, args) => { calls.push({ name, args }); return { data: { game_id: game, version: 4, replayed: false, message: "Saved.", internal_note: "OMIT_PRIVATE_FIELD" }, error: null }; } };
+  const client: GameClient = { auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => { checks++; return { data: { user: { id: actor, is_anonymous: false } }, error: null }; } }, rpc: async (name, args) => { calls.push({ name, args }); return { data: { game_id: game, version: 4, replayed: false, message: "Saved.", internal_note: "OMIT_PRIVATE_FIELD" }, error: null }; } };
   return { client, calls, checks: () => checks };
 }
 export const rawGame = { id: game, organization_id: actor, event_id: event, occurrence_key: "2026-10-04T18:00:00", occurrence_mode: "single", version: 3, status: "live", start_at: "2026-10-04T23:00:00Z", end_at: "2026-10-05T00:00:00Z", timezone: "America/Chicago", title: "Controlled Falcons game", sport_key: "basketball", sport_label: "Basketball", primary: { team_id: team, label: "Falcons", score: 10, final_score: null }, opponent: { team_id: null, label: "External opponent", score: 8, final_score: null }, home_away: "home", capabilities: { view_roster: true, manage: true, operate: true, finalize: true, correct: true, publish: true }, roster: [{ id: requestId, person_id: actor, participant_id: participant, team_id: team, display_name: "Controlled athlete", active: true, availability: "unknown", revision: 1, date_of_birth: "OMIT_PRIVATE_FIELD", absence_reason: "OMIT_PRIVATE_FIELD" }], operators: [{ id: requestId, person_id: actor, role_assignment_id: event, function_key: "scorekeeper", team_id: team, display_name: "Controlled operator", status: "active" }], history: [{ id: requestId, sequence: 3, version: 3, operation: "game.score.set", created_at: "2026-10-04T23:05:00Z", summary: "Score 10 to 8", actor_contact: "OMIT_PRIVATE_FIELD" }], finalizations: [] };

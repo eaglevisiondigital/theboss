@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PreviewAmounts } from "./preview-amounts";
 import { money, sharePath, type Board, type Campaign, type FundraisingData, type Tile } from "@/lib/fundraising/contracts";
 
 const tileLabels: Record<Tile["state"], string> = {
@@ -26,10 +27,11 @@ function campaignBoards(campaign: Campaign, family: boolean) {
   return [...campaign.boards.map(board => ({ board, path: board.public_path })), ...participantBoards];
 }
 
-export function MoneyBoardWorkspace({ data, selectedBoard, href }: {
+export function MoneyBoardWorkspace({ data, selectedBoard, href, amountOffset }: {
   data: FundraisingData;
   selectedBoard?: string;
-  href: (board?: string) => string;
+  href: (board?: string, offset?: number) => string;
+  amountOffset?: number;
 }) {
   if (data.restricted) return <p role="status">This fundraising scope is restricted.</p>;
   if (data.unavailable) return <p role="status">Money Boards are temporarily unavailable.</p>;
@@ -52,8 +54,10 @@ export function MoneyBoardWorkspace({ data, selectedBoard, href }: {
         <h2>{board.title}</h2>
         <p>{campaign.name}</p>
         <BoardSummary board={board} currency={campaign.currency} />
-        {pending > 0 && <p>{money(pending, campaign.currency)} pending checkout. Pending amounts do not count toward confirmed progress.</p>}
-        {board.tiles.length > 0 ? <>
+        {(pending > 0 || (amountOffset !== undefined && board.progress_v2)) && <p>{money(pending, campaign.currency)} pending checkout. Pending amounts do not count toward confirmed progress.</p>}
+        {amountOffset !== undefined ? <PreviewAmounts signed count={board.generated_count}
+          offset={amountOffset} currency={campaign.currency} start={board.start_minor} increment={board.increment_minor}
+          tiles={board.tiles} href={offset => href(selectedBoard, offset)} /> : board.tiles.length > 0 ? <>
           <h3>Amount preview</h3>
           {board.tiles.length < board.generated_count && <p>Showing the first {board.tiles.length} generated amounts.</p>}
           <ul className="money-board-tiles money-board-preview">

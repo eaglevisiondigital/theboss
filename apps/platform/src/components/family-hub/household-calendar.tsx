@@ -12,13 +12,18 @@ function eventHref(event: FamilyOccurrence) {
   return `/app/calendar?${params}`;
 }
 
-export function HouseholdCalendar({ data, date, org }: { data: FamilyHubData; date: string; org?: string }) {
+export function HouseholdCalendar({ data, date, org, child, previewSurface }: {
+  data: FamilyHubData; date: string; org?: string; child?: string; previewSurface?: string;
+}) {
+  const preview = previewSurface === "platform";
   const household = data.households.find(item => item.id === data.household_id);
   const days = displayDays(date, "week");
   const firstDay = days[0];
   const lastDay = days[days.length - 1];
   const weekHref = (day: string) => {
     const params = new URLSearchParams({ date: day, ...(household ? { household: household.id } : {}), ...(org ? { org } : {}) });
+    // Keep the selected dependent across weeks, but never across a household change.
+    if (preview && child) params.set("child", child);
     return `/app/families?${params}`;
   };
 
@@ -35,6 +40,11 @@ export function HouseholdCalendar({ data, date, org }: { data: FamilyHubData; da
       <p>No active household is linked to your account.</p>
     </section>
   );
+
+  // Multiple audience paths can refer to one event occurrence. Keep recurrences distinct.
+  const occurrences = preview
+    ? Array.from(new Map(data.occurrences.map(row => [`${row.event_id}:${row.occurrence_key}`, row])).values())
+    : data.occurrences;
 
   return (
     <section className="admin-section" aria-labelledby="household-calendar-heading">
@@ -58,11 +68,11 @@ export function HouseholdCalendar({ data, date, org }: { data: FamilyHubData; da
         <Link href={weekHref(addDays(date, 7))}>Next week</Link>
       </nav>
       <h3>{formatDate(firstDay)} to {formatDate(lastDay)}</h3>
-      {data.occurrences.length === 0 ? <p>No scheduled events this week.</p> : (
+      {occurrences.length === 0 ? <p>No scheduled events this week.</p> : (
         <>
           <p>Times shown in UTC.</p>
           <ul className="bucks-activity">
-            {data.occurrences.map(event => (
+            {occurrences.map(event => (
               <li key={`${event.event_id}:${event.occurrence_key}`}>
                 <Link href={eventHref(event)}>{event.title}</Link>
                 <div><time dateTime={event.start_at}>{formatDate(event.start_at.slice(0, 10))}{event.all_day ? " · All day" : ` · ${formatTime(event.start_at, "UTC")}`}</time>

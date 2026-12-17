@@ -7,7 +7,6 @@ import { localDateTime } from "@/lib/calendar/temporal";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
 import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
-import "./workspace.css";
 
 type Props = {
   room: TeamRoom;
@@ -16,6 +15,7 @@ type Props = {
   pushPublicKey: string | null;
   gearHref?: string | null;
   watchLive: ReactNode;
+  now: number;
 };
 
 const read = (fields: FormData, key: string) => String(fields.get(key) ?? "").trim();
@@ -23,16 +23,24 @@ const number = (fields: FormData, key: string) => read(fields, key) ? Number(rea
 const timestamp = (value: string) => new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 export const eventForecastKey = (event: TeamEvent) => event.event_id + "/" + event.start_at;
 
-function EventCard({ room, event, forecast }: { room: TeamRoom; event: TeamEvent; forecast: string | null }) {
+function EventCard({ room, event, forecast, now, recurring }: {
+  room: TeamRoom; event: TeamEvent; forecast: string | null; now: number; recurring: boolean;
+}) {
   const date = localDateTime(event.start_at, event.timezone).slice(0, 10);
+  // A moved single event may carry its original attendance key. Calendar then
+  // uses the current date and event ID, while repeated events need the key too.
   const calendar = "/app/calendar?" + new URLSearchParams({
-    scope: "team", org: room.team.organization_id, team: room.team.id, event: event.event_id, date, tz: event.timezone,
+    scope: "team", org: room.team.organization_id, team: room.team.id, event: event.event_id,
+    ...(recurring ? { occurrence: event.occurrence_key } : {}), date, tz: event.timezone,
   }).toString();
   const rsvp = "/app/attendance?" + new URLSearchParams({
+    view: event.can_manage_attendance ? "staff" : "family",
     org: room.team.organization_id, team: room.team.id, event: event.event_id, occurrence: event.occurrence_key,
     from: new Date(Date.parse(event.start_at) - 86_400_000).toISOString(),
     to: new Date(Date.parse(event.end_at) + 86_400_000).toISOString(),
   }).toString();
+  const scheduled = ["scheduled", "confirmed"].includes(event.status);
+  const acceptingResponses = scheduled && Date.parse(event.end_at) > now;
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: event.timezone, dateStyle: "medium", ...(!event.all_day ? { timeStyle: "short" } : {}),
   }).format(new Date(event.start_at));
@@ -40,9 +48,11 @@ function EventCard({ room, event, forecast }: { room: TeamRoom; event: TeamEvent
     <header><div><h3>{event.title}</h3><p><time dateTime={event.start_at}>{time}</time> · {event.timezone}</p></div>
       <span className="status-pill">{event.status}</span></header>
     {event.latitude !== null && <p className="engage-weather">{forecast || "Outdoor event · forecast unavailable"}</p>}
-    {event.capacity !== null && <p>{event.capacity} RSVP spots{event.waitlisted !== null ? " · " + event.waitlisted + " waitlisted" : ""}</p>}
-    <div className="engage-actions"><Link href={calendar}>Event details</Link><Link href={rsvp}>RSVP and attendance</Link></div>
-    {event.can_manage_attendance && ["scheduled", "confirmed"].includes(event.status) && <details className="coordination-editor">
+    {scheduled && event.capacity !== null && <p>{event.capacity} RSVP {event.capacity === 1 ? "spot" : "spots"}{event.waitlisted !== null ? " · " + event.waitlisted + " waitlisted" : ""}</p>}
+    <div className="engage-actions"><Link href={calendar}>Event details</Link>
+      {(scheduled || event.status === "completed") && <Link href={rsvp}>{acceptingResponses ? "RSVP and attendance" : "Attendance"}</Link>}
+    </div>
+    {event.can_manage_attendance && acceptingResponses && <details className="coordination-editor">
       <summary>RSVP capacity</summary>
       <TeamForm teamId={room.team.id} label="Save capacity" build={fields => ({
         operation: "rsvp.capacity", event_id: event.event_id, occurrence_key: event.occurrence_key, capacity: number(fields, "capacity"),
@@ -51,7 +61,7 @@ function EventCard({ room, event, forecast }: { room: TeamRoom; event: TeamEvent
           <input name="capacity" type="number" min="1" max="1000" defaultValue={event.capacity ?? ""} placeholder="Unlimited" /></label>
       </TeamForm>
     </details>}
-    {event.can_manage_event && <details className="coordination-editor">
+    {event.can_manage_event && acceptingResponses && <details className="coordination-editor">
       <summary>Outdoor weather</summary>
       <TeamForm teamId={room.team.id} label="Save venue coordinates" build={fields => ({
         operation: "event.weather", event_id: event.event_id, latitude: number(fields, "latitude"), longitude: number(fields, "longitude"),
@@ -110,17 +120,25 @@ function TeamFiles({ teamId, files }: { teamId: string; files: TeamFile[] | null
   </>;
 }
 
-export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive }: Props) {
+export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive, now }: Props) {
+  const seen = new Set<string>();
+  const repeating = new Set<string>();
+  for (const event of room.events) {
+    if (seen.has(event.event_id)) repeating.add(event.event_id);
+    seen.add(event.event_id);
+  }
   const calendarHref = "/app/calendar?" + new URLSearchParams({
     scope: "team", org: room.team.organization_id, team: room.team.id,
   }).toString();
   const sport = operationalSportLabel(room.team.operational_sport);
-  const communicationsHref = sport ? "/app/messages?" + new URLSearchParams({
+  const communicationsHref = "/app/messages?" + new URLSearchParams({
     org: room.team.organization_id, team: room.team.id,
-  }) : "/app/communications?org=" + room.team.organization_id;
+  }).toString();
   return <div className="engage-workspace">
     <header className="engage-banner">
-      <Link href="/app/teams">← Teams</Link>
+      {process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform"
+        ? <Link href="/app/engage">← Boss Engage</Link>
+        : <Link href={"/app/teams?org=" + room.team.organization_id}>← Teams</Link>}
       <h1>{room.team.name}</h1>
       {sport && <p>{sport}</p>}
       <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
@@ -132,8 +150,8 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
         <div className="engage-actions"><h2 id="team-schedule">Team schedule</h2>
           <Link className="button button-outline button-small" href={calendarHref}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
         {room.events.length === 0 && <p>No team events in the schedule window.</p>}
-        {room.events.map(event => <EventCard key={event.event_id + "/" + event.occurrence_key} room={room} event={event}
-          forecast={forecasts[eventForecastKey(event)] ?? null} />)}
+        {room.events.map(event => <EventCard key={event.event_id + "/" + event.occurrence_key} room={room} event={event} now={now}
+          recurring={repeating.has(event.event_id)} forecast={forecasts[eventForecastKey(event)] ?? null} />)}
       </section>
       <aside className="engage-stack">
         <section className="coordination-card"><h2>Calendar subscription</h2><CalendarSubscription teamId={room.team.id} subscribed={room.has_subscription} /></section>

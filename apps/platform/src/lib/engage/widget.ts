@@ -15,6 +15,10 @@ function escape(value: string | number) {
   })[character]!);
 }
 
+function standing(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : "Unavailable";
+}
+
 function date(value: unknown) {
   if (typeof value !== "string") return "";
   const instant = new Date(value);
@@ -40,7 +44,7 @@ export function renderWidget(data: unknown): Response {
     case "standings":
       heading = "Standings";
       body = items.length ? `<table><caption>${label} standings</caption><thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Tied</th></tr></thead><tbody>${items.map(item =>
-        `<tr><td>${Number(item.rank)}</td><th scope="row">${escape(item.label)}</th><td>${Number(item.wins)}</td><td>${Number(item.losses)}</td><td>${Number(item.ties)}</td></tr>`).join("")}</tbody></table>` : "<p>No published standings rows.</p>";
+        `<tr><td>${standing(item.rank)}</td><th scope="row">${escape(item.label)}</th><td>${standing(item.wins)}</td><td>${standing(item.losses)}</td><td>${standing(item.ties)}</td></tr>`).join("")}</tbody></table>` : "<p>No published standings rows.</p>";
       break;
     case "registration": {
       heading = "Registration";
@@ -56,10 +60,11 @@ export function renderWidget(data: unknown): Response {
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${heading} · ${label}</title>
 <style>
-:root{color-scheme:dark}body{margin:0;padding:1rem;background:#111;color:#fff;font:1rem system-ui}
+:root{color-scheme:dark}body{margin:0;padding:1rem;background:#111;color:#fff;font:1rem system-ui;overflow-wrap:anywhere}
 h1{font-size:1.25rem;margin:0}h2{color:#ff8a33;font-size:1rem}ul{padding-left:1.25rem}li{padding:.4rem 0}
 table{width:100%;border-collapse:collapse}caption{text-align:left;padding:.25rem 0}
 td,th{text-align:left;padding:.35rem;border-bottom:1px solid #444}a{color:#ff9c50;font-weight:700}
+@media(max-width:420px){body{padding:.65rem}td,th{padding:.35rem .2rem;font-size:.875rem}}
 </style><main><h1>${label}</h1><h2>${heading}</h2>${body}</main></html>`, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",

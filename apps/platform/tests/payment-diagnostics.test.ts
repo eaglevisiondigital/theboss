@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -5,7 +6,6 @@ import { chmodSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from "nod
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { performPaymentMutation, type PaymentClient } from "../src/lib/payments/mutation";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { fundraisingDiagnosticRoute, parseFundraisingDiagnostic, FUNDRAISING_DIAGNOSTIC_PREFIX, FUNDRAISING_CORRELATION_HEADER, type FundraisingTrace } from "../src/lib/fundraising/diagnostics";
 import { fundraisingRequestTrace, fundraisingResponse } from "../src/lib/fundraising/diagnostics-server";
 import { fundraisingFetch, clearFundraisingClientTrace } from "../src/lib/fundraising/diagnostics-client";
@@ -16,7 +16,7 @@ const policy = { action: "policy.create", request_id: id, input: { organization_
 const request = (body: unknown = policy, suppliedOrigin = origin) => new Request(`${origin}/app/payments/mutate`, { method: "POST", headers: { host: "payments.boss.invalid", origin: suppliedOrigin, "content-type": "application/json" }, body: JSON.stringify(body) });
 function client(code?: string, value: unknown = { id, action: "policy.create", state: "saved" }) {
  let calls = 0;
- const guarded = { auth: { async getClaims() { return { data: { claims: { sub: id, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 60 } }, error: null }; }, async getUser() { return { data: { user: { id } }, error: null }; } }, async rpc() { calls++;return { data: value, error: code ? { code } : null }; } } as PaymentClient;
+ const guarded = { auth: { async getClaims() { return { data: { claims: { sub: id, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 60 } }, error: null }; }, async getUser() { return { data: { user: { id } }, error: null }; } }, async rpc() { calls++;return { data: value, error: code ? { code } : null }; } } as PaymentClient;
  return { guarded, calls: () => calls };
 }
 async function capture(work: () => Promise<unknown>) {

@@ -17,6 +17,6 @@ export default async function TeamGearPage({ params }: { params: Promise<{ teamI
   if (!team) notFound();
   return <>
     <Link href={teamPath}>Team space</Link>
-    <TeamGearCatalog team={team} />
+    <TeamGearCatalog team={team} previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} />
   </>;
 }

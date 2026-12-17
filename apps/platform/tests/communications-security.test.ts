@@ -1,7 +1,7 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Json } from "../src/lib/supabase/database.types";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { parseCommunicationCommand, parseCommunicationQuery, projectCommunicationData, readBoundedJson } from "../src/lib/communications/input";
 import { performCommunicationMutation } from "../src/lib/communications/mutation";
 import { COMMUNICATION_ATTACHMENT_BUCKET, performCommunicationDownload, performCommunicationUpload, safeCommunicationPath, type CommunicationAttachmentClient } from "../src/lib/communications/attachments";
@@ -18,7 +18,7 @@ function upload(extra: Record<string, string> = {}, body = pdf) { return new Req
 function mock() {
   const calls: { name: string; args: { p_request_id: string; p_command: Json } }[] = [], storage: { action: string; path: string }[] = [];
   const client: CommunicationAttachmentClient = {
-    auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => ({ data: { user: { id: actor, is_anonymous: false } }, error: null }) },
+    auth: { getClaims: async () => ({ data: { claims: { sub: actor, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }), getUser: async () => ({ data: { user: { id: actor, is_anonymous: false } }, error: null }) },
     rpc: async (name, args) => { calls.push({ name, args }); const input = args.p_command as { operation: string }; return { data: { request_id: args.p_request_id, operation: input.operation, resource_id: input.operation.startsWith("attachment.") ? attachment : thread, version: 1, attachment_id: attachment, bucket: COMMUNICATION_ATTACHMENT_BUCKET, object_name: path, mime_type: "application/pdf", token: "PRIVATE_TOKEN", sql: "PRIVATE_SQL" }, error: null }; },
     storage: { from: bucket => { assert.equal(bucket, COMMUNICATION_ATTACHMENT_BUCKET); return { upload: async (objectPath, _bytes, options) => { storage.push({ action: "upload", path: objectPath }); assert.equal(options.upsert, false); assert.equal(options.cacheControl, "0"); return { error: null }; }, download: async objectPath => { storage.push({ action: "download", path: objectPath }); return { data: new Blob([pdf], { type: "application/pdf" }), error: null }; } }; } },
   };

@@ -11,7 +11,16 @@ export const emptyFundraising: FundraisingData = { campaigns: [], mode: "organiz
 export function record(v: unknown): v is Record<string, Json> { return !!v && typeof v === "object" && !Array.isArray(v); }
 export function sharePath(v: unknown): v is string { return typeof v === "string" && /^[a-f0-9]{48}$/.test(v); }
 export function currencyDigits(currency: string): number { return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; }
-export function money(amount: number, currency = "USD") { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 10 ** currencyDigits(currency)); }
+export function exactMoney(amount: number, currency = "USD") {
+ if (!Number.isSafeInteger(amount)) return "Amount unavailable";
+ // ECMA-402 accepts a decimal string without converting large totals through a binary float.
+ return new Intl.NumberFormat("en-US", { style: "currency", currency })
+   .format(`${amount}e-${currencyDigits(currency)}` as Intl.StringNumericLiteral);
+}
+export function money(amount: number, currency = "USD") {
+ if (process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform") return exactMoney(amount, currency);
+ return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 10 ** currencyDigits(currency));
+}
 export function minorAmount(value: string, currency = "USD"): number | null {
  const digits = currencyDigits(currency), pattern = new RegExp(`^\\d+(?:\\.\\d{1,${Math.max(1, digits)}})?$`);
  if (!pattern.test(value) || digits === 0 && value.includes(".")) return null;

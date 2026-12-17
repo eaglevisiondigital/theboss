@@ -71,15 +71,20 @@ export function HouseholdViewerPanel({ access, events, notice }: {
   </>;
 }
 
-export function TeamFollowingPanel({ teams, notice }: { teams: FollowTeam[] | null; notice?: string }) {
+export function TeamFollowingPanel({ teams, notice, previewSurface }: {
+  teams: FollowTeam[] | null; notice?: string; previewSurface?: string;
+}) {
+  const preview = previewSurface === "platform";
   return <section className="admin-section" aria-labelledby="team-follow-heading">
     <h1 id="team-follow-heading">Follow teams</h1>
+    {preview && <p className="form-description">Follow a public team schedule. Private team spaces and gear require separate access.</p>}
+    {preview && notice === "invalid" && <p role="status">Select an available team and try again.</p>}
     {notice === "denied" && <p role="status">This team is no longer available to follow.</p>}
     {notice === "unavailable" && <p role="status">The change could not be confirmed. Try again.</p>}
     {teams === null ? <p role="status">Team following is temporarily unavailable.</p> : teams.length === 0 ?
-      <p>No teams have a public schedule available to follow.</p> : <ul>
+      <p>No teams have a public schedule available to follow.</p> : <ul className={preview ? "bucks-activity" : undefined}>
         {teams.map(team => <li key={team.id}>
-          <form action={familyAccessActionPath} method="post" className="engage-actions">
+          <form action={familyAccessActionPath} method="post" className={preview ? "game-filter-actions" : "engage-actions"}>
             <input type="hidden" name="action" value={team.followed ? "unfollow" : "follow"} />
             <input type="hidden" name="team" value={team.id} />
             {team.name}

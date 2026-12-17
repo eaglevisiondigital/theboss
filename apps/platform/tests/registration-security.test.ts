@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createServerClient } from "@supabase/ssr";
@@ -5,7 +6,6 @@ import { parseRegistrationCommand, parseRegistrationQuery, projectRegistrationDa
 import { performRegistrationMutation } from "../src/lib/registration/mutation";
 import { MAX_DOCUMENT_BYTES, PRIVATE_DOCUMENT_BUCKET, performDocumentDownload, performDocumentUpload, readDocumentBytes, validDocumentBytes, type DocumentClient } from "../src/lib/registration/documents";
 import { performSensitiveAccess } from "../src/lib/registration/sensitive";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import type { Json } from "../src/lib/supabase/database.types";
 
 const actor = "00000000-0000-4000-8000-000000000001";
@@ -33,7 +33,7 @@ function mock() {
   let authCalls = 0;
   const client: DocumentClient = {
     auth: {
-      getClaims: async () => { authCalls++; return { data: { claims: { sub: actor, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }; },
+      getClaims: async () => { authCalls++; return { data: { claims: { sub: actor, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120 } }, error: null }; },
       getUser: async () => { authCalls++; return { data: { user: { id: actor, is_anonymous: false } }, error: null }; },
     },
     rpc: async (name, args) => { calls.push({ name, args }); return { data: { request_id: args.p_request_id, resource_type: "registration", resource_id: registration, version: 2, sql_detail: "PRIVATE_SQL" }, error: null }; },

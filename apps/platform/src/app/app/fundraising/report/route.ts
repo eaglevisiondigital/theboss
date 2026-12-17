@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { getVerifiedIdentity } from "@/lib/auth/verified-identity";
 import { createRouteClient } from "@/lib/supabase/route-client";
 import { preventAuthCaching } from "@/lib/supabase/response";
 import {
@@ -14,6 +15,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { client, finish } = createRouteClient(request);
+    if (process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" && !await getVerifiedIdentity(client)) {
+      return finish(new NextResponse("Sign in to access the campaign report.", { status: 401 }));
+    }
     const { data, error } = await client.rpc("boss_fundraising_report", { query: fundraisingReportQuery(filters) });
     if (error) {
       const status = error.code === "PT404" ? 404 : error.code === "PT403" || error.code === "42501" ? 403 : 503;

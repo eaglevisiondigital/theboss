@@ -72,3 +72,11 @@ test("authentication fails closed on missing, expired, foreign, anonymous, privi
   assert.equal(await getVerifiedIdentity({ auth: { getClaims: async () => ({ data: { claims: VERIFIED_CLAIMS_FIXTURE }, error: new Error("private failure") }) } }), null);
   assert.equal(await getVerifiedIdentity({ auth: { getClaims: async () => { throw new Error("upstream unavailable"); } } }), null);
 });
+
+test("the other surface's issuer cannot establish a session", async () => {
+  const issuer = process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE
+    ? "https://ilykgwgmxtrrikreacrz.supabase.co/auth/v1"
+    : "https://previewfixture000001.supabase.co/auth/v1";
+  const claims = { ...VERIFIED_CLAIMS_FIXTURE, iss: issuer };
+  assert.equal(await getVerifiedIdentity({ auth: { getClaims: async () => ({ data: { claims }, error: null }) } }), null);
+});

@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import test from "node:test";import assert from "node:assert/strict";import {createElement}from"react";import{renderToStaticMarkup}from"react-dom/server";import{AppRouterContext,type AppRouterInstance}from"next/dist/shared/lib/app-router-context.shared-runtime";
 import{PARTNER_CAPABILITIES,PARTNER_METHODS,currentPartnerAccess,validAdminData,type PartnerAccess}from"../src/lib/partners/contracts";
 import{disabledAdapter,syntheticAdapter,inspectTravel,recheckQuote,inspectGiftCard,commissionEstimate,type TravelQuote,type GiftCard,type CommissionPolicy,type CommissionSource}from"../src/lib/partners/adapters";
@@ -35,7 +36,7 @@ test("real-shaped policy projection renders and malformed field types are reject
  const html=renderToStaticMarkup(createElement(AppRouterContext.Provider,{value:router},createElement(PartnerWorkspace,{data:d})));assert.match(html,/Contract revision 1/);assert.match(html,/Record approved territory/);assert.doesNotMatch(html,/Activate integration/);
 });
 const partnerRequest=()=>new Request(origin+"/app/partners/mutate",{method:"POST",headers:{host:"platform.boss.invalid",origin,"content-type":"application/json"},body:JSON.stringify({request_id:id,action:"provider.create",input:{key:"synthetic",name:"Synthetic"}})});
-const syntheticPartnerClient=(data:unknown,error:{code?:string}|null=null,user=id):PartnerClient=>({auth:{getClaims:async()=>({data:{claims:{sub:id,iss:"https://ilykgwgmxtrrikreacrz.supabase.co/auth/v1",role:"authenticated",exp:Math.floor(Date.now()/1000)+60,is_anonymous:false}},error:null}),getUser:async()=>({data:{user:{id:user,is_anonymous:false}},error:null})},rpc:async()=>({data,error})});
+const syntheticPartnerClient=(data:unknown,error:{code?:string}|null=null,user=id):PartnerClient=>({auth:{getClaims:async()=>({data:{claims:{sub:id,iss: TEST_AUTH_ISSUER,role:"authenticated",exp:Math.floor(Date.now()/1000)+60,is_anonymous:false}},error:null}),getUser:async()=>({data:{user:{id:user,is_anonymous:false}},error:null})},rpc:async()=>({data,error})});
 test("verified partner response confirms only a safe committed receipt",async()=>{
  const receipt={resource_id:id,provider_id:id,version:1};assert.deepEqual(await performPartnerMutation(partnerRequest(),syntheticPartnerClient(receipt),origin),{status:200,body:{ok:true,...receipt}});
 });
