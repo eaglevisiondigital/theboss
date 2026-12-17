@@ -1,3 +1,4 @@
+import { signInOptions } from "@/lib/auth/preview";
 import { type NextRequest, NextResponse } from "next/server";
 import { getRequestOrigin } from "@/lib/auth/request-origin";
 import { isSameOriginPost, readLoginForm } from "@/lib/auth/request-security";
@@ -9,6 +10,9 @@ import { createRouteClient } from "@/lib/supabase/route-client";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  if (!signInOptions(process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE).guardianEmail) {
+    return preventAuthCaching(new NextResponse(null, { status: 403 }));
+  }
   const origin = getRequestOrigin(request, getServerEnvironment().platformOrigin);
   if (!isSameOriginPost(request, origin)) {
     return preventAuthCaching(NextResponse.json({ error: "Request not permitted." }, { status: 403 }));

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { signInOptions } from "@/lib/auth/preview";
 import { PublicHeader } from "@/components/public-header";
 import { getSafeNextPath } from "@/lib/auth/redirects";
 
@@ -23,6 +25,8 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<LoginSearchParams>;
 }) {
+  const surface = process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
+  const options = signInOptions(surface);
   const params = await searchParams;
   const nextPath = getSafeNextPath(params.next);
   const errorCode = typeof params.error === "string" ? params.error : undefined;
@@ -42,9 +46,17 @@ export default async function LoginPage({
             <div className="login-accent" aria-hidden="true" />
           </section>
           <section className="login-form-panel" aria-labelledby="login-title">
-            <p className="eyebrow muted">Welcome back</p>
+            {!options.password ? <>
+              <p className="eyebrow muted">Protected preview</p>
+              <h2 id="login-title">Boss Plus</h2>
+              <p className="form-description">Sign-in is disabled on this preview. You can explore the Boss Bucks Account page without an account.</p>
+              <Link className="button button-outline" href="/boss-bucks-account">View Boss Bucks Account</Link>
+            </> : <>
+            <p className="eyebrow muted">{surface === "platform" ? "Platform preview" : "Welcome back"}</p>
             <h2 id="login-title">Sign in</h2>
-            <p className="form-description">Enter your Boss account details to continue.</p>
+            <p className="form-description">{surface === "platform"
+              ? "Use your assigned synthetic account. Email enrollment and recovery are off."
+              : "Enter your Boss account details to continue."}</p>
             {errorMessage && (
               <p className="form-notice" role="alert" id="login-error">
                 {errorMessage}
@@ -83,10 +95,12 @@ export default async function LoginPage({
               </div>
               <button className="button button-primary" type="submit">
                 Sign in
-                <span aria-hidden="true">↗</span>
+                {surface === "platform" ? <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path d="M3 9h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                </svg> : <span aria-hidden="true">↗</span>}
               </button>
             </form>
-            <section id="guardian-email" aria-labelledby="guardian-email-title">
+            {options.guardianEmail && <section id="guardian-email" aria-labelledby="guardian-email-title">
               <h3 id="guardian-email-title">Guardian enrollment and recovery</h3>
               {guardianMessage && <p className="form-notice" role="status">{guardianMessage}</p>}
               <form action="/auth/guardian-email" method="post" className="login-form">
@@ -101,7 +115,8 @@ export default async function LoginPage({
                   Recover your account
                 </button>
               </form>
-            </section>
+            </section>}
+            </>}
           </section>
         </div>
       </main>
