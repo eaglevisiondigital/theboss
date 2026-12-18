@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { isPreviewSurface, PREVIEW_HOSTS } from "./preview-surfaces";
+import { isPreviewSurface, PLATFORM_BRANCH, PREVIEW_HOSTS } from "./preview-surfaces";
 
 export const previewNoStore = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -20,7 +20,9 @@ export function previewDenial(headers: Headers, environment = {
 
   const configuredOrigin = environment.BOSS_PLATFORM_ORIGIN;
   const token = environment.BOSS_PREVIEW_OWNER_TOKEN;
-  const hosted = configuredOrigin === `https://${PREVIEW_HOSTS[surface]}`;
+  const hosted = configuredOrigin === `https://${PREVIEW_HOSTS[surface]}` ||
+    (surface === "platform" && configuredOrigin === PLATFORM_BRANCH.BOSS_PLATFORM_ORIGIN &&
+      process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF === PLATFORM_BRANCH.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF);
   const local = environment.NETLIFY !== "true" &&
     /^http:\/\/(?:localhost|127\.0\.0\.1):[0-9]+$/.test(configuredOrigin ?? "");
   if ((!hosted && !local) || !token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {

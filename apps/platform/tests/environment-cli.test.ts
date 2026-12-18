@@ -20,7 +20,8 @@ function runCheck(files: Record<string, string>, extraEnvironment: Record<string
     for (const [name, contents] of Object.entries(files)) writeFileSync(join(directory, name), contents);
     const environment = { ...process.env };
     for (const name of Object.keys(environment)) {
-      if (name.startsWith("NEXT_PUBLIC_") || name.startsWith("__NEXT_") || name === "BOSS_PLATFORM_ORIGIN" || name === "NODE_ENV" || name === "npm_lifecycle_event") {
+      if (name.startsWith("NEXT_PUBLIC_") || name.startsWith("__NEXT_") ||
+        ["BOSS_PLATFORM_ORIGIN", "NODE_ENV", "npm_lifecycle_event", "NETLIFY", "SITE_ID", "BRANCH", "CONTEXT", "DEPLOY_PRIME_URL"].includes(name)) {
         delete environment[name];
       }
     }
@@ -34,6 +35,58 @@ function runCheck(files: Record<string, string>, extraEnvironment: Record<string
     rmSync(directory, { recursive: true, force: true });
   }
 }
+
+const candidate = {
+  ...PUBLIC_ENVIRONMENT_FIXTURE,
+  NODE_ENV: "production",
+  NETLIFY: "true",
+  SITE_ID: "cf09c44d-f28b-45aa-8a18-e4fa81e2008f",
+  CONTEXT: "branch-deploy",
+  BRANCH: "codex/boss-round3-candidate",
+  DEPLOY_PRIME_URL: "https://codex-boss-round3-candidate--thebossplatform.netlify.app",
+  NEXT_PUBLIC_SUPABASE_URL: "https://cfgezlchrknnmpluipjj.supabase.co",
+};
+
+test("only the identified Round 3 branch can select Platform Synthetic without explicit preview settings", () => {
+  const result = runCheck({}, candidate);
+  assert.equal(result.status, 0, result.stderr);
+  for (const [name, value] of Object.entries({
+    NETLIFY: "false",
+    SITE_ID: "other-site",
+    CONTEXT: "production",
+    BRANCH: "main",
+    DEPLOY_PRIME_URL: "https://thebossplatform.netlify.app",
+    NEXT_PUBLIC_SUPABASE_URL: PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "bossplus",
+    NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "aaaaaaaaaaaaaaaaaaaa",
+  })) {
+    const invalid = runCheck({}, { ...candidate, BOSS_PLATFORM_ORIGIN: candidate.DEPLOY_PRIME_URL, [name]: value });
+    assert.equal(invalid.status, 1, name);
+    assert.match(invalid.stderr, /Platform configuration is invalid/);
+  }
+});
+
+test("Platform production requires the canonical project even with staging selectors", () => {
+  const production = {
+    ...candidate,
+    CONTEXT: "production",
+    BRANCH: "main",
+    DEPLOY_PRIME_URL: "https://thebossplatform.netlify.app",
+    BOSS_PLATFORM_ORIGIN: "https://thebossplatform.netlify.app",
+  };
+  const canonical = runCheck({}, { ...production, NEXT_PUBLIC_SUPABASE_URL: PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL });
+  assert.equal(canonical.status, 0, canonical.stderr);
+  const staging = runCheck({}, production);
+  assert.equal(staging.status, 1);
+  assert.match(staging.stderr, /canonical Boss project/);
+  const override = runCheck({}, {
+    ...production,
+    NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "platform",
+    NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "cfgezlchrknnmpluipjj",
+  });
+  assert.equal(override.status, 1);
+  assert.match(override.stderr, /canonical Boss project/);
+});
 
 test("exact environment CLI selects development files for dev when NODE_ENV is unset", () => {
   const result = runCheck({ ".env.development": validConfiguration, ".env.production": invalidConfiguration }, { npm_lifecycle_event: "dev" });
