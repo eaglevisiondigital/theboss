@@ -5,7 +5,7 @@ import { uuidPattern } from "@/lib/admin/input";
 import { requireSession } from "@/lib/auth/session";
 import { readTeamVideo } from "@/lib/engage-video/data";
 import { readTeamYouTubeArchive } from "@/lib/engage-video/youtube-data";
-import { fetchYouTubeFeedVideoIds } from "@/lib/engage-video/youtube-archive";
+import { archiveCandidates, previewFeedId } from "@/lib/engage-video/preview";
 import styles from "./watch.module.css";
 
 export const metadata: Metadata = { title: "Watch Live" };
@@ -35,7 +35,8 @@ export default async function WatchPage({ params, searchParams }: {
   const { teamName, organizationId, canManage, revision, source } = data;
   const archive = await readTeamYouTubeArchive(teamId);
   const preview = !!process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
-  const verifiedVideos = !preview && archive?.games.length ? await fetchYouTubeFeedVideoIds(archive.channelId) : null;
+  const verifiedVideos = archive?.games.length ? await archiveCandidates(archive.channelId) : null;
+  const feedId = previewFeedId(source?.sourceUrl);
   const message = canManage ? notice((await searchParams).status) : null;
 
   return <>
@@ -46,6 +47,7 @@ export default async function WatchPage({ params, searchParams }: {
       {preview && <p>External video playback and channel verification are off in preview.</p>}
     </header>
     <section className="admin-section" aria-label="Team broadcast">
+      {feedId && <p>Synthetic team feed <strong>{feedId}</strong> · Revision {revision}</p>}
       {!source && <p className="empty-state">This team has no video source configured.</p>}
       {!preview && source?.embedUrl && <iframe
         className={styles.player}
@@ -66,7 +68,9 @@ export default async function WatchPage({ params, searchParams }: {
       {!preview && <p><a href={`https://www.youtube.com/channel/${archive.channelId}/videos`} rel="noopener noreferrer" target="_blank">Browse organization uploads on YouTube</a></p>}
       {archive.games.length > 0 && <ul>{archive.games.map(game => <li key={game.videoId}>
         {game.videoId && verifiedVideos?.includes(game.videoId)
-          ? <a href={`https://www.youtube.com/watch?v=${game.videoId}`} rel="noopener noreferrer" target="_blank">{game.title}</a>
+          ? preview
+            ? <>{game.title} · Synthetic archive {game.videoId} · Approved channel {archive.channelId}</>
+            : <a href={`https://www.youtube.com/watch?v=${game.videoId}`} rel="noopener noreferrer" target="_blank">{game.title}</a>
           : <>{game.title} {preview ? "(preview only)" : "(open the channel to find this recording)"}</>}
       </li>)}</ul>}
     </section>}

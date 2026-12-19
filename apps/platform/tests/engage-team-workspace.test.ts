@@ -24,12 +24,12 @@ const event: TeamEvent = {
   timezone: "America/Chicago", all_day: false, status: "scheduled", capacity: 1, waitlisted: 1,
   can_manage_attendance: true, can_manage_event: false, latitude: null, longitude: null,
 };
-function room(overrides: Partial<TeamRoom> = {}, now = Date.parse("2026-12-18T15:00:00Z")) {
+function room(overrides: Partial<TeamRoom> = {}, now = Date.parse("2026-12-18T15:00:00Z"), showMissingWeather = false) {
   const data: TeamRoom = {
     team, events: [], can_manage: false, polls: [], push_records: [], has_subscription: false, ...overrides,
   };
   return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(TeamWorkspace, {
-    room: data, files: null, pushPublicKey: null, watchLive: null, forecasts: {}, now,
+    room: data, showMissingWeather, files: null, pushPublicKey: null, watchLive: null, forecasts: {}, now,
   })));
 }
 function links(html: string, path: string) {
@@ -130,4 +130,14 @@ test("only authorized viewers see an archive after live coverage ends", () => {
   assert.equal(teamVideoLabel(viewer, { games: [{ videoId: null }] }), null);
   assert.equal(teamVideoLabel(viewer, archive), "Game archives");
   assert.equal(teamVideoLabel({ ...viewer, source: {} }, archive), "Watch Live");
+});
+
+test("staging distinguishes absent venue coordinates from a failed forecast", () => {
+  const missing = room({ events: [event] }, undefined, true);
+  assert.match(missing, /No forecast available. Venue coordinates are missing/);
+  assert.doesNotMatch(missing, /Outdoor event · forecast unavailable/);
+  const unavailable = room({ events: [{ ...event, latitude: 20, longitude: -75 }] }, undefined, true);
+  assert.match(unavailable, /Outdoor event · forecast unavailable/);
+  assert.doesNotMatch(unavailable, /Venue coordinates are missing/);
+  assert.doesNotMatch(room({ events: [event] }), /Venue coordinates are missing/);
 });

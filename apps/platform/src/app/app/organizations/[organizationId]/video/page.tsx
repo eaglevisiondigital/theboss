@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { uuidPattern } from "@/lib/admin/input";
 import { requireSession } from "@/lib/auth/session";
-import { fetchYouTubeFeedVideoIds } from "@/lib/engage-video/youtube-archive";
+import { archiveCandidates } from "@/lib/engage-video/preview";
+import { isSyntheticEngage } from "@/lib/engage-parity/synthetic";
 import { readYouTubeSettings } from "@/lib/engage-video/youtube-data";
 
 export const metadata = { title: "Organization YouTube archive" };
@@ -30,7 +31,7 @@ export default async function OrganizationVideoPage({ params, searchParams }: {
   const notice = typeof status === "string" && Object.hasOwn(statusMessages, status)
     ? statusMessages[status as keyof typeof statusMessages] : null;
   const pathChange = path + "/change";
-  const videoIds = data.channelId && data.rights === "confirmed" ? await fetchYouTubeFeedVideoIds(data.channelId) : null;
+  const videoIds = data.channelId && data.rights === "confirmed" ? await archiveCandidates(data.channelId) : null;
   const games = data.games.filter(game => game.id);
 
   return <>
@@ -59,7 +60,8 @@ export default async function OrganizationVideoPage({ params, searchParams }: {
     </section>}
     {data.channelId && data.rights === "confirmed" && <section className="admin-section" aria-labelledby="archive-heading">
       <h2 id="archive-heading">Game archives</h2>
-      <p><a href={`https://www.youtube.com/channel/${data.channelId}/videos`} rel="noopener noreferrer" target="_blank">Browse organization uploads</a></p>
+      {isSyntheticEngage() && videoIds && <p>Synthetic channel feed. Provider playback and verification are disabled.</p>}
+      {!process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE && <p><a href={`https://www.youtube.com/channel/${data.channelId}/videos`} rel="noopener noreferrer" target="_blank">Browse organization uploads</a></p>}
       {videoIds === null && <p>Recent organization uploads are unavailable.</p>}
       {videoIds?.length === 0 && <p>The feed has no recent uploads.</p>}
       {games.length === 0 && <p>No completed games are available for archiving.</p>}

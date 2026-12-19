@@ -15,6 +15,7 @@ type Props = {
   pushPublicKey: string | null;
   gearHref?: string | null;
   watchLive: ReactNode;
+  showMissingWeather?: boolean;
   now: number;
 };
 
@@ -23,8 +24,8 @@ const number = (fields: FormData, key: string) => read(fields, key) ? Number(rea
 const timestamp = (value: string) => new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 export const eventForecastKey = (event: TeamEvent) => event.event_id + "/" + event.start_at;
 
-function EventCard({ room, event, forecast, now, recurring }: {
-  room: TeamRoom; event: TeamEvent; forecast: string | null; now: number; recurring: boolean;
+function EventCard({ room, event, forecast, now, recurring, showMissingWeather }: {
+  room: TeamRoom; event: TeamEvent; forecast: string | null; now: number; recurring: boolean; showMissingWeather?: boolean;
 }) {
   const date = localDateTime(event.start_at, event.timezone).slice(0, 10);
   // A moved single event may carry its original attendance key. Calendar then
@@ -47,7 +48,9 @@ function EventCard({ room, event, forecast, now, recurring }: {
   return <article className="coordination-card">
     <header><div><h3>{event.title}</h3><p><time dateTime={event.start_at}>{time}</time> · {event.timezone}</p></div>
       <span className="status-pill">{event.status}</span></header>
-    {event.latitude !== null && <p className="engage-weather">{forecast || "Outdoor event · forecast unavailable"}</p>}
+    {event.latitude !== null && event.longitude !== null
+      ? <p className="engage-weather">{forecast || "Outdoor event · forecast unavailable"}</p>
+      : showMissingWeather && <p className="coordination-hint">No forecast available. Venue coordinates are missing.</p>}
     {scheduled && event.capacity !== null && <p>{event.capacity} RSVP {event.capacity === 1 ? "spot" : "spots"}{event.waitlisted !== null ? " · " + event.waitlisted + " waitlisted" : ""}</p>}
     <div className="engage-actions"><Link href={calendar}>Event details</Link>
       {(scheduled || event.status === "completed") && <Link href={rsvp}>{acceptingResponses ? "RSVP and attendance" : "Attendance"}</Link>}
@@ -120,7 +123,7 @@ function TeamFiles({ teamId, files }: { teamId: string; files: TeamFile[] | null
   </>;
 }
 
-export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive, now }: Props) {
+export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive, now, showMissingWeather }: Props) {
   const seen = new Set<string>();
   const repeating = new Set<string>();
   for (const event of room.events) {
@@ -151,7 +154,7 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
           <Link className="button button-outline button-small" href={calendarHref}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
         {room.events.length === 0 && <p>No team events in the schedule window.</p>}
         {room.events.map(event => <EventCard key={event.event_id + "/" + event.occurrence_key} room={room} event={event} now={now}
-          recurring={repeating.has(event.event_id)} forecast={forecasts[eventForecastKey(event)] ?? null} />)}
+          showMissingWeather={showMissingWeather} recurring={repeating.has(event.event_id)} forecast={forecasts[eventForecastKey(event)] ?? null} />)}
       </section>
       <aside className="engage-stack">
         <section className="coordination-card"><h2>Calendar subscription</h2><CalendarSubscription teamId={room.team.id} subscribed={room.has_subscription} /></section>

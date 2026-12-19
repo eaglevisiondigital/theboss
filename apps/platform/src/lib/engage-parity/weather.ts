@@ -1,3 +1,4 @@
+import { isSyntheticEngage, syntheticHourlyForecast } from "./synthetic";
 import { isRecord } from "../communications/input";
 
 export function forecastPeriod(data: unknown, start: string) {
@@ -19,8 +20,13 @@ const headers = { Accept: "application/geo+json", "User-Agent": "BOSS Engage tea
 
 export async function getOutdoorForecasts(latitude: number, longitude: number, starts: string[]) {
   const fallback = () => new Map(starts.map(start => [start, null] as const));
-  if (process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
     latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || !starts.length) return fallback();
+  if (process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE) {
+    if (!isSyntheticEngage() || latitude !== 35.4844 || longitude !== -97.5038) return fallback();
+    const response = syntheticHourlyForecast(Date.now());
+    return new Map(starts.map(start => [start, forecastPeriod(response, start)] as const));
+  }
   try {
     const request = { headers, signal: AbortSignal.timeout(3_500), next: { revalidate: 1_800 }, redirect: "error" as const };
     const point = await fetch(forecastOrigin + "/points/" + latitude.toFixed(4) + "," + longitude.toFixed(4), request);
