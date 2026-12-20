@@ -34,7 +34,7 @@ function verifyVapid(header: string, publicKey: string, origin: string) {
   assert.ok(payload.exp > Date.now() / 1000);
 }
 
-test("W1-L239 local subscriber receives and decrypts a signed HTTPS push and opens Discounts once", async t => {
+test("W1-L239 loopback receives each of eight signed reminders once and opens the Discounts account", async t => {
   const device = createECDH("prime256v1");
   const authSecret = randomBytes(16);
   const endpoint = new URL("https://updates.push.services.mozilla.com/synthetic-device");
@@ -63,13 +63,20 @@ test("W1-L239 local subscriber receives and decrypts a signed HTTPS push and ope
 
   // The membership queue stays in memory. No database, project or provider is contacted.
   const job = { id: randomUUID(), lease_id: randomUUID() };
-  const completed: string[] = [];
+  const completed = new Map<number, string>();
   const day = 86_400_000;
   const membership = { optedIn: false, expires: Date.UTC(2027, 0, 31) };
-  let now = membership.expires - 8 * day;
+  let now = membership.expires - 31 * day;
+  const slot = () => Math.ceil((membership.expires - now) / day);
+  // Read the current schedule as text. The database remains offline.
+  const source = readFileSync(new URL(
+    "../../../supabase/migrations/20261205142000_discounts_expiry_push_delivery.sql", import.meta.url,
+  ), "utf8");
+  const schedule = /where e\.days_before in \(([0-9, ]+)\)/i.exec(source);
+  assert.ok(schedule);
+  const daysBefore = schedule[1].split(",").map(Number);
   function due() {
-    const days = Math.ceil((membership.expires - now) / day);
-    return membership.optedIn && (days === 30 || (days >= 1 && days <= 7));
+    return membership.optedIn && daysBefore.includes(slot());
   }
   t.mock.method(globalThis, "fetch", async (input: string | URL, init: RequestInit) => {
     const url = new URL(input);
@@ -79,7 +86,7 @@ test("W1-L239 local subscriber receives and decrypts a signed HTTPS push and ope
     const body = JSON.parse(String(init.body));
     if (url.pathname.endsWith("_claim")) {
       assert.deepEqual(body, { p_limit: 32 });
-      return Response.json(due() && !completed.length ? [job] : []);
+      return Response.json(due() && !completed.has(slot()) ? [job] : []);
     }
     assert.equal(body.p_id, job.id);
     assert.equal(body.p_lease, job.lease_id);
@@ -87,7 +94,7 @@ test("W1-L239 local subscriber receives and decrypts a signed HTTPS push and ope
       endpoint: subscription.p_endpoint, public_key: subscription.p_public_key, auth_secret: subscription.p_auth_secret,
     });
     assert.ok(url.pathname.endsWith("_finish"));
-    completed.push(body.p_result);
+    completed.set(slot(), body.p_result);
     return Response.json(true);
   });
 
@@ -117,23 +124,28 @@ test("W1-L239 local subscriber receives and decrypts a signed HTTPS push and ope
     return request({ ...options, hostname: "127.0.0.1", port: address.port, ca: cert, agent: false }, callback);
   });
 
-  membership.optedIn = true;
-  assert.equal(await runExpiryPush(name => settings[name]), 0);
-  now += day;
-  membership.optedIn = false;
-  assert.equal(await runExpiryPush(name => settings[name]), 0);
-  membership.optedIn = true;
-  assert.equal(await runExpiryPush(name => settings[name]), 1);
-  assert.equal(await runExpiryPush(name => settings[name]), 0);
-  assert.deepEqual(completed, ["sent"]);
-  assert.equal(received.length, 1);
-  const { body, headers } = received[0];
-  verifyVapid(headers.authorization ?? "", vapid.publicKey, endpoint.origin);
-  assert.equal(headers["content-encoding"], "aes128gcm");
-  assert.equal(headers.topic, job.id.replaceAll("-", ""));
-  assert.equal(headers.ttl, "300");
-  const plaintext = ece.decrypt(body, { version: "aes128gcm", privateKey: device, authSecret });
-  assert.equal(plaintext.toString(), "Discounts membership expiry reminder");
+  const expected = [30, 7, 6, 5, 4, 3, 2, 1];
+  for (let days = 31; days >= 0; days--) {
+    now = membership.expires - days * day;
+    membership.optedIn = false;
+    assert.equal(await runExpiryPush(name => settings[name]), 0);
+    membership.optedIn = true;
+    assert.equal(await runExpiryPush(name => settings[name]), expected.includes(days) ? 1 : 0);
+    assert.equal(await runExpiryPush(name => settings[name]), 0);
+  }
+  assert.deepEqual([...completed.keys()], expected);
+  assert.ok([...completed.values()].every(status => status === "sent"));
+  assert.equal(received.length, expected.length);
+  const messages = received.map(({ body, headers }) => {
+    verifyVapid(headers.authorization ?? "", vapid.publicKey, endpoint.origin);
+    assert.equal(headers["content-encoding"], "aes128gcm");
+    assert.equal(headers.topic, job.id.replaceAll("-", ""));
+    assert.equal(headers.ttl, "300");
+    const plaintext = ece.decrypt(body, { version: "aes128gcm", privateKey: device, authSecret });
+    assert.equal(plaintext.toString(), "Discounts membership expiry reminder");
+    return plaintext;
+  });
+  const plaintext = messages[0];
 
   // Exercise the shipped service worker with a simulated Notification API.
   const notices: string[] = [];
