@@ -7,6 +7,7 @@ import { localDateTime } from "@/lib/calendar/temporal";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
 import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
+import { EngageTabs, type EngageTabReference } from "./engage-tabs";
 import "./workspace.css";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   forecasts: Record<string, string | null>;
   pushPublicKey: string | null;
   gearHref?: string | null;
+  tabReference?: EngageTabReference;
   watchLive: ReactNode;
 };
 
@@ -110,7 +112,7 @@ function TeamFiles({ teamId, files }: { teamId: string; files: TeamFile[] | null
   </>;
 }
 
-export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive }: Props) {
+export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, tabReference, watchLive }: Props) {
   const calendarHref = "/app/calendar?" + new URLSearchParams({
     scope: "team", org: room.team.organization_id, team: room.team.id,
   }).toString();
@@ -123,6 +125,10 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
       <Link href="/app/teams">← Teams</Link>
       <h1>{room.team.name}</h1>
       {sport && <p>{sport}</p>}
+      <EngageTabs config={tabReference} current="team" links={{
+        team: `/app/teams/${room.team.id}/engage`, calendar: calendarHref, messages: communicationsHref,
+        gear: gearHref, polls: "#team-polls", files: "#team-files",
+      }} />
       <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
         {gearHref && <Link href={gearHref}>Team gear</Link>}
         <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a>{watchLive}</div>
