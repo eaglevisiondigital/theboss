@@ -8,6 +8,8 @@ import { performSensitiveAccess } from "../src/lib/registration/sensitive";
 import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import type { Json } from "../src/lib/supabase/database.types";
 
+import { fixtureScanner } from "./scanner-fixture";
+
 const actor = "00000000-0000-4000-8000-000000000001";
 const registration = "00000000-0000-4000-8000-000000000002";
 const requestId = "00000000-0000-4000-8000-000000000003";
@@ -18,6 +20,8 @@ const form = "00000000-0000-4000-8000-000000000007";
 const origin = "https://registration.boss.invalid";
 const path = `${actor}/${registration}/${document}/${intentId}.pdf`;
 const pdfText = "%PDF-1.4\nSynthetic acceptance fixture\n%%EOF";
+const pdfBytes = new TextEncoder().encode(pdfText);
+const cleanScan = async () => ({ ...await fixtureScanner(pdfBytes), record: async () => true });
 const command = { operation: "registration.save", input: { registration_id: registration, expected_version: 1, context: { grade: 7 } } };
 const envelope = { request_id: requestId, command };
 const baseHeaders = { origin, host: "registration.boss.invalid", "sec-fetch-site": "same-origin" };
@@ -175,7 +179,7 @@ test("private byte reader enforces real stream size when Content-Length is absen
   assert.equal(await readDocumentBytes(uploadRequest({ "content-length": String(MAX_DOCUMENT_BYTES + 1) })), null);
 });
 test("upload uses immutable private object intent then transactional completion without returning a URL", async () => {
-  const m = mock(); documentRpc(m); const response = await performDocumentUpload(uploadRequest(), m.client, origin);
+  const m = mock(); documentRpc(m); const response = await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan());
   assert.equal(response.status, 200); assert.deepEqual(m.storageCalls, [{ action: "upload", bucket: PRIVATE_DOCUMENT_BUCKET, path }]);
   assert.equal(m.calls.length, 2); assert.equal((m.calls[0].args.p_command as { operation: string }).operation, "document.intent");
   assert.equal(m.calls[0].args.p_request_id, requestId); assert.equal(m.calls[1].args.p_request_id, completionId);
@@ -183,7 +187,7 @@ test("upload uses immutable private object intent then transactional completion 
 });
 test("duplicate immutable upload still delegates retry authorization to authoritative completion", async () => {
   const m = mock(); documentRpc(m); m.client.storage.from = bucket => ({ upload: async objectPath => { m.storageCalls.push({ action: "upload", bucket, path: objectPath }); return { error: { message: "Synthetic object already exists" } }; }, download: async () => ({ data: null, error: null }) });
-  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 200); assert.equal(m.calls.length, 2);
+  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan())).status, 200); assert.equal(m.calls.length, 2);
 });
 test("same-size file changes produce distinct server-computed retry digests", async () => {
   const m = mock(); documentRpc(m);
@@ -197,7 +201,7 @@ test("same-size file changes produce distinct server-computed retry digests", as
 });
 test("upload refuses a stale or unsafe intent before any Storage operation", async () => {
   const m = mock();
-  for (const badPath of ["../private.pdf", "https://external.invalid/private.pdf", "private.html"]) {
+  for (const badPath of ["../private.pdf", "https://external.invalid/private.pdf", "private.html", path.replace(document, form), path.replace(intentId, form)]) {
     m.client.rpc = async () => ({ data: { request_id: requestId, intent_id: intentId, object_name: badPath }, error: null });
     assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503);
   }
@@ -205,14 +209,14 @@ test("upload refuses a stale or unsafe intent before any Storage operation", asy
   assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503); assert.equal(m.storageCalls.length, 0);
 });
 test("failed completion cannot be reported as a successful private document submission", async () => {
-  const m = mock(); documentRpc(m, "PT403"); assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 403);
+  const m = mock(); documentRpc(m, "PT403"); assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan())).status, 403);
   m.client.rpc = async (_name, args) => (args.p_command as { operation: string }).operation === "document.intent" ? { data: { request_id: requestId, intent_id: intentId, object_name: path }, error: null } : { data: { request_id: completionId, resource_id: actor }, error: null };
-  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503);
+  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan())).status, 503);
 });
 test("download audits the requested ordinary or exact-team emergency access before Storage", async () => {
   const m = mock(); documentRpc(m);
   const request = jsonRequest({ document_id: document, request_id: requestId, purpose: "emergency", team_id: form });
-  const result = await performDocumentDownload(request, m.client, origin);
+  const result = await performDocumentDownload(request, m.client, origin, await cleanScan());
   assert.equal(result.status, 200); assert.deepEqual(m.calls[0].args.p_command, { operation: "document.access", input: { document_id: document, purpose: "emergency", team_id: form } });
   assert.deepEqual(m.storageCalls, [{ action: "download", bucket: PRIVATE_DOCUMENT_BUCKET, path }]);
   assert.ok("file" in result); if ("file" in result) { assert.equal(result.filename, "private-document.pdf"); assert.equal(await result.file.text(), pdfText); }
@@ -230,7 +234,7 @@ test("pinned SSR Storage SDK downloads actual bytes with a single object GET and
     } },
   });
   m.client.storage = sdk.storage;
-  const result = await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin);
+  const result = await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin, await cleanScan());
   assert.equal(result.status, 200);
   assert.deepEqual(requests, [{ method: "GET", pathname: `/storage/v1/object/${PRIVATE_DOCUMENT_BUCKET}/${path}`, cache: "no-store", hasAuthorization: true }]);
   assert.ok("file" in result);
@@ -248,7 +252,7 @@ test("download refuses metadata JSON, wrong MIME, empty and malformed bytes", as
   for (const data of bodies) {
     const m = mock(); documentRpc(m);
     m.client.storage.from = () => ({ upload: async () => ({ error: null }), download: async () => ({ data, error: null }) });
-    const result = await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin);
+    const result = await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin, await cleanScan());
     assert.equal(result.status, 403);
     assert.equal("file" in result, false);
     assert.doesNotMatch(JSON.stringify(result), /PRIVATE_PATH|mimetype|private-document\.pdf/);
@@ -265,7 +269,7 @@ test("download requires document identity echoed by the audited access result", 
 });
 test("Storage denial remains fail-closed after an access lease was issued", async () => {
   const m = mock(); documentRpc(m); m.client.storage.from = () => ({ upload: async () => ({ error: null }), download: async () => ({ data: null, error: { message: "PRIVATE_STORAGE" } }) });
-  assert.equal((await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin)).status, 403);
+  assert.equal((await performDocumentDownload(jsonRequest({ document_id: document, request_id: requestId, purpose: "ordinary" }), m.client, origin, await cleanScan())).status, 403);
 });
 test("sensitive access rejects generic mutations, forged fields and cross-origin input", async () => {
   const m = mock();
@@ -297,4 +301,83 @@ test("sensitive access rejects denied, malformed or stale responses without medi
   assert.equal((await performSensitiveAccess(jsonRequest(input), m.client, origin)).status, 503);
   m.client.rpc = async () => ({ data: { request_id: requestId, resource_id: document, contacts: new Array(11).fill({}), medical: {}, physician: {} }, error: null });
   assert.equal((await performSensitiveAccess(jsonRequest(input), m.client, origin)).status, 503);
+});
+
+test("no missing, failed, unsigned or mismatched scan can complete a registration upload", async () => {
+  const scanner = await cleanScan();
+  const wrongKey = await cleanScan();
+  for (const candidate of [
+    undefined,
+    { ...scanner, inspect: async () => null },
+    { ...scanner, inspect: async () => { throw new Error("PRIVATE_PATH"); } },
+    { ...scanner, inspect: wrongKey.inspect },
+    await fixtureScanner(new TextEncoder().encode(pdfText.replace("Synthetic", "SynthEtic"))),
+  ]) {
+    const m = mock(); documentRpc(m);
+    const result = await performDocumentUpload(uploadRequest({ "x-scan": "clean" }), m.client, origin, candidate);
+    assert.equal(result.status, 202);
+    assert.deepEqual(result.body, { ok: true, result: { document_id: document, status: "quarantined" } });
+    assert.equal(m.calls.length, 1);
+    assert.equal(m.storageCalls.length, 1);
+  }
+});
+
+test("the scanner checks the stored path after upload, and a blocked result leaves it out of review", async () => {
+  const m = mock(); documentRpc(m);
+  const scanner = await fixtureScanner(pdfBytes, "blocked");
+  const scans: string[] = [];
+  const result = await performDocumentUpload(uploadRequest(), m.client, origin, {
+    ...scanner, async inspect(request) {
+      assert.equal(m.storageCalls.length, 1);
+      assert.equal(request.bucket, PRIVATE_DOCUMENT_BUCKET);
+      scans.push(request.path);
+      return scanner.inspect(request);
+    },
+  });
+  assert.deepEqual(scans, [path]);
+  assert.equal(result.status, 422);
+  assert.equal(m.calls.length, 1);
+});
+
+test("an audited document access lease alone never releases unscanned or changed bytes", async () => {
+  for (const purpose of ["ordinary", "emergency"]) {
+    for (const scanner of [undefined, await fixtureScanner(pdfBytes, "blocked"), await fixtureScanner(pdfBytes.slice(1))]) {
+      const m = mock(); documentRpc(m);
+      const request = jsonRequest({ document_id: document, request_id: requestId, purpose, team_id: form });
+      const result = await performDocumentDownload(request, m.client, origin, scanner);
+      assert.equal(result.status, 403);
+      assert.equal("file" in result, false);
+    }
+  }
+});
+
+test("the proposed migration covers direct completion and reads and does not grant scanner access", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../../../supabase/migrations/20261220120000_registration_scan_quarantine.sql", import.meta.url), "utf8");
+  assert.match(sql, /before insert or update of status, object_name, upload_sha256 on public\.registration_documents/);
+  assert.match(sql, /s\.object_name = new\.object_name\s+and s\.sha256 = new\.upload_sha256 and s\.verdict = 'clean'/);
+  assert.match(sql, /s\.object_name = d\.object_name and s\.sha256 = d\.upload_sha256 and s\.verdict = 'clean'/);
+  assert.match(sql, /l\.scanned_object_name = d\.object_name/);
+  assert.doesNotMatch(sql, /^\s*(grant|drop|delete|truncate|update)\b/im);
+});
+
+test("registration completion waits for an accepted private scan record on the exact document", async () => {
+  const scanner = await fixtureScanner(pdfBytes);
+  for (const accepted of [false, true]) {
+    const m = mock(); documentRpc(m);
+    const receipts: unknown[] = [];
+    const result = await performDocumentUpload(uploadRequest(), m.client, origin, {
+      ...scanner, async record(receipt) {
+        receipts.push(receipt);
+        return accepted;
+      },
+    });
+    const sha256 = (m.calls[0].args.p_command as { input: { sha256: string } }).input.sha256;
+    assert.deepEqual(receipts, [{ document_id: document, object_name: path, sha256, verdict: "clean" }]);
+    assert.equal(result.status, accepted ? 200 : 202);
+    assert.equal(m.calls.length, accepted ? 2 : 1);
+  }
+  const m = mock(); documentRpc(m);
+  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, scanner)).status, 202);
+  assert.equal(m.calls.length, 1);
 });

@@ -199,7 +199,7 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.act('guardian');
 SELECT pg_temp.deny('unsafe physical MIME rejected','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','text/html','size_bytes',100)),ARRAY['PT422']);
 SELECT pg_temp.deny('requirement file size maximum enforced','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100001)),ARRAY['PT422']);
-SELECT pg_temp.ok('physical upload intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100)));
+SELECT pg_temp.ok('physical upload intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100,'sha256',repeat('a',64))));
 -- Match the managed uploader's preflight metadata and INSERT RETURNING.
 -- PL/pgSQL's exception block is a savepoint-backed subtransaction: deliberately
 -- roll it back while retaining local returned values for assertions afterward.
@@ -330,6 +330,13 @@ DO $$DECLARE attempted_operation text;BEGIN
 END $$;
 SELECT set_config('storage.operation','',true);
 SELECT pg_temp.check('uploaded bytes metadata hidden before audited lease','H',NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='boss-registration-documents'));
+SELECT pg_temp.deny('physical upload complete requires a clean scan','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='physical upload intent'))));
+-- Synthetic attestation for the exact object, outside the guardian role.
+RESET ROLE;
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('a',64),'clean'
+FROM public.document_upload_intents WHERE id=pg_temp.result_id('physical upload intent');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.ok('physical upload complete','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='physical upload intent'))));
 SELECT set_config('storage.operation','storage.object.upload',true);
 SELECT pg_temp.check('consumed upload intent grants no completed-object read','H',NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='boss-registration-documents'));
@@ -718,11 +725,18 @@ RESET ROLE;
 INSERT INTO pg_temp.phase3b_results SELECT 'mixed authority identity document',jsonb_build_object('resource_id',id) FROM public.registration_documents WHERE registration_id=pg_temp.result_id('medical form child draft');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.act('guardian');
-SELECT pg_temp.ok('mixed authority identity upload intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('mixed authority identity document'),'mime_type','application/pdf','size_bytes',100)));
+SELECT pg_temp.ok('mixed authority identity upload intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('mixed authority identity document'),'mime_type','application/pdf','size_bytes',100,'sha256',repeat('b',64))));
 SELECT set_config('storage.operation','storage.object.upload',true);
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 SELECT 'boss-registration-documents',result->>'object_name',pg_temp.f('auth-guardian')::text,'{"mimetype":"application/pdf","size":100}' FROM pg_temp.phase3b_results WHERE label='mixed authority identity upload intent';
 SELECT set_config('storage.operation','storage.object.get_authenticated',true);
+SELECT pg_temp.deny('mixed authority identity upload complete requires a clean scan','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('mixed authority identity document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='mixed authority identity upload intent'))));
+-- Synthetic attestation for the exact object, outside the guardian role.
+RESET ROLE;
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('b',64),'clean'
+FROM public.document_upload_intents WHERE id=pg_temp.result_id('mixed authority identity upload intent');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.ok('mixed authority identity upload complete','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('mixed authority identity document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='mixed authority identity upload intent'))));
 RESET ROLE;
 UPDATE public.guardian_relationships SET can_register=false,can_view_documents=true WHERE id=pg_temp.f('limited-guardian');
@@ -870,7 +884,7 @@ SELECT pg_temp.check('naturally expired required physical is current in list pro
 SELECT pg_temp.act('outsider');
 SELECT pg_temp.deny('natural expiry creates no unrelated guardian renewal authority','X',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100)));
 SELECT pg_temp.act('guardian');
-SELECT pg_temp.ok('naturally expired physical renewal intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100)));
+SELECT pg_temp.ok('naturally expired physical renewal intent','H',pg_temp.command('document.intent',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'mime_type','application/pdf','size_bytes',100,'sha256',repeat('c',64))));
 DO $$DECLARE download_operation text;BEGIN
  FOREACH download_operation IN ARRAY ARRAY['object.get_authenticated','storage.object.get_authenticated_info'] LOOP
   PERFORM set_config('storage.operation',download_operation,true);
@@ -887,6 +901,13 @@ SELECT set_config('storage.operation','storage.object.upload',true);
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 SELECT 'boss-registration-documents',result->>'object_name',pg_temp.f('auth-guardian')::text,'{"mimetype":"application/pdf","size":100}' FROM pg_temp.phase3b_results WHERE label='naturally expired physical renewal intent';
 SELECT set_config('storage.operation','storage.object.get_authenticated',true);
+SELECT pg_temp.deny('naturally expired physical renewal complete requires a clean scan','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='naturally expired physical renewal intent'))));
+-- Synthetic attestation for the exact object, outside the guardian role.
+RESET ROLE;
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('c',64),'clean'
+FROM public.document_upload_intents WHERE id=pg_temp.result_id('naturally expired physical renewal intent');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.ok('naturally expired physical renewal complete','H',pg_temp.command('document.complete',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'intent_id',(SELECT result->>'intent_id' FROM pg_temp.phase3b_results WHERE label='naturally expired physical renewal intent'))));
 SELECT pg_temp.deny('guardian renewal does not create reviewer authority','Y',pg_temp.command('document.review',jsonb_build_object('document_id',pg_temp.result_id('physical document'),'expected_version',(SELECT (result->>'version')::bigint FROM pg_temp.phase3b_results WHERE label='naturally expired physical renewal complete'),'status','approved','reason','Synthetic denied self approval')));
 SELECT pg_temp.act('admin-a');

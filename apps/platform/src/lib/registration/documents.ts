@@ -1,3 +1,4 @@
+import { fileHash, inspectFile, type Scanner } from "../privacy/scanner";
 import { isSameOriginPost } from "../auth/request-security";
 import type { RegistrationMutationClient } from "./mutation";
 import { registrationFailure, verifiedRegistrationCaller } from "./mutation";
@@ -25,8 +26,22 @@ export type DocumentClient = RegistrationMutationClient & { storage: { from(buck
   upload(path: string, body: Uint8Array, options: { contentType: string; upsert: false; cacheControl: string }): Promise<{ error: unknown }>;
   download(path: string): Promise<{ data: Blob | null; error: unknown }>;
 } } };
-const safePath = (value: unknown): value is string => typeof value === "string" && value.length < 400 && /^[a-zA-Z0-9_/-]+\.(pdf|png|jpg|jpeg)$/.test(value) && !value.includes("..");
-export async function performDocumentUpload(request: Request, client: DocumentClient, origin: string) {
+function documentPath(value: unknown, document: string, mime: DocumentMimeType, intent?: string): value is string {
+  if (typeof value !== "string") return false;
+  const [org, registration, resource, file, ...rest] = value.split("/");
+  if (!org || !registration || !file || rest.length || !uuidPattern.test(org) ||
+      !uuidPattern.test(registration) || resource !== document) return false;
+  const [id, ext, ...extra] = file.split(".");
+  return !extra.length && uuidPattern.test(id) && (!intent || id === intent) &&
+    ext === ({ "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" })[mime];
+}
+
+// Only an independent worker may persist this receipt in the private scan
+// table. A rejected write (including stale identity) must not release the file.
+type DocumentScanner = Scanner & {
+  record?(receipt: Readonly<{ document_id: string; object_name: string; sha256: string; verdict: "clean" | "blocked" }>): Promise<boolean>;
+};
+export async function performDocumentUpload(request: Request, client: DocumentClient, origin: string, scanner?: DocumentScanner) {
   if (!isSameOriginPost(request, origin)) return registrationFailure("PT403");
   const documentId = request.headers.get("x-document-id"); const requestId = request.headers.get("x-upload-request-id"); const completionId = request.headers.get("x-completion-request-id");
   const mime = request.headers.get("content-type")?.split(";")[0].trim();
@@ -36,21 +51,30 @@ export async function performDocumentUpload(request: Request, client: DocumentCl
     const bytes = await readDocumentBytes(request); if (!bytes || !validDocumentBytes(bytes, mime)) return registrationFailure("PT422");
     // Bind retries to the actual request bytes, including files of equal length.
     // This digest is not a malware scan or independent Storage-content proof.
-    const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes).buffer);
-    const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const sha256 = await fileHash(bytes);
     const { data: intent, error: intentError } = await client.rpc("boss_registration_mutate", { p_request_id: requestId!, p_command: { operation: "document.intent", input: { document_id: documentId!, mime_type: mime, size_bytes: bytes.length, sha256 } } });
     if (intentError) return registrationFailure(intentError.code);
-    if (!isRecord(intent) || intent.request_id !== requestId || typeof intent.intent_id !== "string" || !uuidPattern.test(intent.intent_id) || !safePath(intent.object_name)) return registrationFailure();
+    if (!isRecord(intent) || intent.request_id !== requestId || typeof intent.intent_id !== "string" || !uuidPattern.test(intent.intent_id) ||
+        !documentPath(intent.object_name, documentId!, mime, intent.intent_id)) return registrationFailure();
     const upload = await client.storage.from(PRIVATE_DOCUMENT_BUCKET).upload(intent.object_name, bytes, { contentType: mime, upsert: false, cacheControl: "0" });
-    // A retry may find the immutable object already uploaded. Completion checks
-    // authoritative Storage metadata and intent ownership rather than this error.
+    // On retry only the independently scanned stored object can prove a match.
+    // With no attestation, leave the document in upload_pending, outside review.
+    const scan = await inspectFile(scanner, PRIVATE_DOCUMENT_BUCKET, intent.object_name);
+    const recorded = scan?.sha256 === sha256 && await scanner?.record?.({
+      document_id: documentId!, object_name: intent.object_name, sha256, verdict: scan.verdict,
+    });
+    if (scan?.verdict === "blocked") return registrationFailure("PT422");
+    if (recorded !== true || scan?.verdict !== "clean") {
+      if (upload.error) return registrationFailure();
+      return { status: 202, body: { ok: true as const, result: { document_id: documentId, status: "quarantined" } } };
+    }
     const complete = await client.rpc("boss_registration_mutate", { p_request_id: completionId!, p_command: { operation: "document.complete", input: { document_id: documentId!, intent_id: intent.intent_id } } });
     if (complete.error) return registrationFailure(complete.error.code);
     if (!isRecord(complete.data) || complete.data.request_id !== completionId || complete.data.resource_id !== documentId) return registrationFailure();
-    void upload; return { status: 200, body: { ok: true as const, result: { document_id: documentId } } };
+    return { status: 200, body: { ok: true as const, result: { document_id: documentId } } };
   } catch { return registrationFailure(); }
 }
-export async function performDocumentDownload(request: Request, client: DocumentClient, origin: string) {
+export async function performDocumentDownload(request: Request, client: DocumentClient, origin: string, scanner?: Scanner) {
   if (!isSameOriginPost(request, origin)) return registrationFailure("PT403");
   const input = await readBoundedJson(request, 4096);
   if (!isRecord(input) || Object.keys(input).some(key => !["document_id", "request_id", "purpose", "team_id"].includes(key)) || typeof input.document_id !== "string" || !uuidPattern.test(input.document_id) || typeof input.request_id !== "string" || !uuidPattern.test(input.request_id) || !["ordinary", "emergency"].includes(String(input.purpose)) || input.team_id !== undefined && (typeof input.team_id !== "string" || !uuidPattern.test(input.team_id))) return registrationFailure("PT422");
@@ -58,11 +82,17 @@ export async function performDocumentDownload(request: Request, client: Document
     if (!await verifiedRegistrationCaller(client)) return registrationFailure("PT401");
     const { data, error } = await client.rpc("boss_registration_mutate", { p_request_id: input.request_id, p_command: { operation: "document.access", input: { document_id: input.document_id, purpose: String(input.purpose), ...(typeof input.team_id === "string" ? { team_id: input.team_id } : {}) } } });
     if (error) return registrationFailure(error.code);
-    if (!isRecord(data) || data.request_id !== input.request_id || data.resource_id !== input.document_id || !safePath(data.object_name) || !documentMimeTypes.includes(data.mime_type as DocumentMimeType)) return registrationFailure();
+    if (!isRecord(data) || data.request_id !== input.request_id || data.resource_id !== input.document_id ||
+        !documentMimeTypes.includes(data.mime_type as DocumentMimeType) ||
+        !documentPath(data.object_name, input.document_id, data.mime_type as DocumentMimeType)) return registrationFailure();
+    const scan = await inspectFile(scanner, PRIVATE_DOCUMENT_BUCKET, data.object_name);
+    if (scan?.verdict !== "clean") return registrationFailure("PT403");
     const downloaded = await client.storage.from(PRIVATE_DOCUMENT_BUCKET).download(data.object_name);
     if (downloaded.error || !downloaded.data || downloaded.data.size > MAX_DOCUMENT_BYTES) return registrationFailure("PT403");
     const downloadedMime = downloaded.data.type.split(";")[0].trim().toLowerCase();
-    if (downloadedMime !== data.mime_type || !validDocumentBytes(new Uint8Array(await downloaded.data.arrayBuffer()), data.mime_type)) return registrationFailure("PT403");
+    const bytes = new Uint8Array(await downloaded.data.arrayBuffer());
+    if (downloadedMime !== data.mime_type || !validDocumentBytes(bytes, data.mime_type) ||
+        await fileHash(bytes) !== scan.sha256) return registrationFailure("PT403");
     const extension = data.mime_type === "application/pdf" ? "pdf" : data.mime_type === "image/png" ? "png" : "jpg";
     return { status: 200, file: downloaded.data, mime: data.mime_type as DocumentMimeType, filename: "private-document." + extension };
   } catch { return registrationFailure(); }

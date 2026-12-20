@@ -259,7 +259,7 @@ IF NOT coalesce((v_safe),false) THEN RAISE EXCEPTION 'Live assertion failed: %',
 v_failed:=false;v_safe:=false;BEGIN PERFORM public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('requirement file size maximum enforced'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100001))); EXCEPTION WHEN OTHERS THEN IF SQLSTATE=ANY(ARRAY['PT422']) THEN v_failed:=true;v_safe:=length(SQLERRM)<160 AND SQLERRM !~* '(constraint|relation|column|password|token|stack|SELECT|INSERT|UPDATE|DELETE)';ELSE RAISE EXCEPTION 'Live denial failed: %; unexpected state %','requirement file size maximum enforced',SQLSTATE;END IF;END;
 IF NOT coalesce((v_failed),false) THEN RAISE EXCEPTION 'Live assertion failed: %','requirement file size maximum enforced';END IF;v_passed:=v_passed+1;
 IF NOT coalesce((v_safe),false) THEN RAISE EXCEPTION 'Live assertion failed: %','requirement file size maximum enforced'||' safe error';END IF;v_passed:=v_passed+1;
-v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('physical upload intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100)));
+v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('physical upload intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100,'sha256',repeat('a',64))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','physical upload intent';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('physical upload intent',v_result);
 -- Match the managed uploader's preflight metadata and INSERT RETURNING.
@@ -411,6 +411,12 @@ DECLARE attempted_operation text;BEGIN
 END;
 PERFORM set_config('storage.operation','',true);
 IF NOT coalesce((NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='boss-registration-documents')),false) THEN RAISE EXCEPTION 'Live assertion failed: %','uploaded bytes metadata hidden before audited lease';END IF;v_passed:=v_passed+1;
+-- Synthetic attestation for this rollback fixture only.
+EXECUTE 'RESET ROLE';
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('a',64),'clean'
+FROM public.document_upload_intents WHERE id=(v_results->'physical upload intent'->>'intent_id')::uuid;
+EXECUTE 'SET LOCAL ROLE authenticated';
 v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('physical upload complete'))::uuid,jsonb_build_object('operation','document.complete','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'intent_id',(SELECT result->>'intent_id' FROM (SELECT key AS label,value AS result FROM jsonb_each(v_results)) stored WHERE label='physical upload intent'))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','physical upload complete';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('physical upload complete',v_result);
@@ -1037,13 +1043,19 @@ v_results:=v_results||jsonb_build_object('mixed authority identity document',v_r
 EXECUTE 'SET LOCAL ROLE authenticated';
 PERFORM set_config('request.jwt.claim.sub','',true);PERFORM set_config('request.jwt.claim','',true);
 PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',md5('boss-phase3b-live:auth-'||('guardian'))::uuid,'role','authenticated','is_anonymous',false,'session_id',md5('boss-phase3b-live:session-'||('guardian'))::uuid,'user_metadata',jsonb_build_object('is_admin',true,'role','super_administrator'))::text,true);
-v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('mixed authority identity upload intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('mixed authority identity document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100)));
+v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('mixed authority identity upload intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('mixed authority identity document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100,'sha256',repeat('b',64))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','mixed authority identity upload intent';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('mixed authority identity upload intent',v_result);
 PERFORM set_config('storage.operation','storage.object.upload',true);
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 SELECT 'boss-registration-documents',result->>'object_name',(md5('boss-phase3b-live:'||('auth-guardian'))::uuid)::text,'{"mimetype":"application/pdf","size":100}' FROM (SELECT key AS label,value AS result FROM jsonb_each(v_results)) stored WHERE label='mixed authority identity upload intent';
 PERFORM set_config('storage.operation','storage.object.get_authenticated',true);
+-- Synthetic attestation for this rollback fixture only.
+EXECUTE 'RESET ROLE';
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('b',64),'clean'
+FROM public.document_upload_intents WHERE id=(v_results->'mixed authority identity upload intent'->>'intent_id')::uuid;
+EXECUTE 'SET LOCAL ROLE authenticated';
 v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('mixed authority identity upload complete'))::uuid,jsonb_build_object('operation','document.complete','input',jsonb_build_object('document_id',((v_results->('mixed authority identity document'))->>'resource_id')::uuid,'intent_id',(SELECT result->>'intent_id' FROM (SELECT key AS label,value AS result FROM jsonb_each(v_results)) stored WHERE label='mixed authority identity upload intent'))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','mixed authority identity upload complete';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('mixed authority identity upload complete',v_result);
@@ -1275,7 +1287,7 @@ IF NOT coalesce((v_failed),false) THEN RAISE EXCEPTION 'Live assertion failed: %
 IF NOT coalesce((v_safe),false) THEN RAISE EXCEPTION 'Live assertion failed: %','natural expiry creates no unrelated guardian renewal authority'||' safe error';END IF;v_passed:=v_passed+1;
 PERFORM set_config('request.jwt.claim.sub','',true);PERFORM set_config('request.jwt.claim','',true);
 PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',md5('boss-phase3b-live:auth-'||('guardian'))::uuid,'role','authenticated','is_anonymous',false,'session_id',md5('boss-phase3b-live:session-'||('guardian'))::uuid,'user_metadata',jsonb_build_object('is_admin',true,'role','super_administrator'))::text,true);
-v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('naturally expired physical renewal intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100)));
+v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('naturally expired physical renewal intent'))::uuid,jsonb_build_object('operation','document.intent','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'mime_type','application/pdf','size_bytes',100,'sha256',repeat('c',64))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','naturally expired physical renewal intent';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('naturally expired physical renewal intent',v_result);
 DECLARE download_operation text;BEGIN
@@ -1295,6 +1307,12 @@ PERFORM set_config('storage.operation','storage.object.upload',true);
 INSERT INTO storage.objects(bucket_id,name,owner_id,metadata)
 SELECT 'boss-registration-documents',result->>'object_name',(md5('boss-phase3b-live:'||('auth-guardian'))::uuid)::text,'{"mimetype":"application/pdf","size":100}' FROM (SELECT key AS label,value AS result FROM jsonb_each(v_results)) stored WHERE label='naturally expired physical renewal intent';
 PERFORM set_config('storage.operation','storage.object.get_authenticated',true);
+-- Synthetic attestation for this rollback fixture only.
+EXECUTE 'RESET ROLE';
+INSERT INTO boss_private.registration_file_scans (object_name,document_id,sha256,verdict)
+SELECT object_name,document_id,repeat('c',64),'clean'
+FROM public.document_upload_intents WHERE id=(v_results->'naturally expired physical renewal intent'->>'intent_id')::uuid;
+EXECUTE 'SET LOCAL ROLE authenticated';
 v_result:=public.boss_registration_mutate(md5('boss-phase3b-live:request-'||('naturally expired physical renewal complete'))::uuid,jsonb_build_object('operation','document.complete','input',jsonb_build_object('document_id',((v_results->('physical document'))->>'resource_id')::uuid,'intent_id',(SELECT result->>'intent_id' FROM (SELECT key AS label,value AS result FROM jsonb_each(v_results)) stored WHERE label='naturally expired physical renewal intent'))));
 IF NOT coalesce((jsonb_typeof(v_result)='object'),false) THEN RAISE EXCEPTION 'Live assertion failed: %','naturally expired physical renewal complete';END IF;v_passed:=v_passed+1;
 v_results:=v_results||jsonb_build_object('naturally expired physical renewal complete',v_result);
