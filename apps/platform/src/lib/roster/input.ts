@@ -1,3 +1,4 @@
+import { enrollmentAgeYears } from "../enrollment/age";
 import { isRecord, uuid } from "../communications/input";
 
 export const rosterMaxBytes = 48_000;
@@ -35,10 +36,7 @@ function optionalText(value: unknown, max: number): value is string | null {
 }
 
 function validBirthDate(value: unknown): value is string | null {
-  if (value === null) return true;
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) && new Date(parsed).toISOString().startsWith(value);
+  return value === null || (typeof value === "string" && enrollmentAgeYears(value) !== undefined);
 }
 
 function validEmail(value: unknown): value is string | null {
