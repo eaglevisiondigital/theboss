@@ -40,3 +40,12 @@ test("self review, missing evidence, denial, expiry and revocation fail closed",
   assert.equal(hasCurrentGearReview(scope, review, 99), false);
   assert.equal(hasCurrentGearReview(scope, review, 200), false);
 });
+
+test("W1-L117 changing UUID case cannot create an independent reviewer or a different participant", () => {
+  const adultId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const current = { ...scope, adultId };
+  const evidence = { ...review, adultId };
+  assert.equal(hasCurrentGearReview(current, { ...evidence, reviewerId: adultId.toUpperCase() }, 150), false);
+  const samePerson = { ...current, participantId: adultId.toUpperCase() };
+  assert.equal(hasCurrentGearReview(samePerson, { ...evidence, ...samePerson }, 150), false);
+});

@@ -26,8 +26,7 @@ export function hasCurrentGearReview(scope: GearScope, review: GearAuthorityRevi
       review.relationshipId, review.evidenceRef, review.reviewerId].every(uuid)
     && review.adultId === scope.adultId && review.householdId === scope.householdId
     && review.participantId === scope.participantId && review.teamId === scope.teamId
-    && review.reviewerId !== scope.adultId && review.reviewerId !== scope.participantId
-    && scope.adultId !== scope.participantId
+    && new Set([review.reviewerId, scope.adultId, scope.participantId].map(id => id.toLowerCase())).size === 3
     && [now, review.reviewedAt, review.expiresAt].every(Number.isSafeInteger)
     && review.reviewedAt <= now && now < review.expiresAt;
 }
