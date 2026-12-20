@@ -33,12 +33,14 @@ export function GearShop({ team, shop, scope }: Props) {
   }
 
   return <section className="engage-stack" aria-labelledby="team-gear-title">
-    <h1 id="team-gear-title">Team gear for {team}</h1>
-    <p>Orders stay in this tab until you close it. No payment or shipment starts here.</p>
+    <header className="engage-banner">
+      <h1 id="team-gear-title">Team gear for {team}</h1>
+      <p>Orders stay in this tab until you close it. No payment or shipment starts here.</p>
+    </header>
     <div className="discount-grid">
       {shop.items.map(item => {
         const quantity = cart.lines.find(line => line.sku === item.sku)?.quantity ?? 0;
-        return <article className="coordination-card" key={item.sku}>
+        return <article className="coordination-card engage-stack" key={item.sku}>
           <h2>{item.name}</h2>
           <p>{item.variant} · {formatPrice(item.priceMinor)}</p>
           <label className="form-field">Quantity in cart
@@ -53,17 +55,17 @@ export function GearShop({ team, shop, scope }: Props) {
         </article>;
       })}
     </div>
-    <section className="coordination-card" aria-labelledby="gear-cart">
+    <section className="coordination-card engage-stack" aria-labelledby="gear-cart">
       <h2 id="gear-cart">Your cart</h2>
       {quote ? <OrderSummary order={quote} /> : <p>{cart.lines.length ? "Check your selections." : "Choose a quantity to add gear."}</p>}
-      <button type="button" className="button" disabled={!quote} onClick={save}>Save unpaid order</button>
-      <p role="status">{notice}</p>
+      <button type="button" className={quote ? "button button-primary" : "button button-outline"} disabled={!quote} onClick={save}>Save unpaid order</button>
+      <p role="status" hidden={!notice}>{notice}</p>
     </section>
-    {orders.length > 0 && <section className="coordination-card">
+    {orders.length > 0 && <section className="coordination-card engage-stack">
       <h2>Saved orders</h2>
       {orders.map(order => <details key={order.id}>
         <summary>Unpaid · {order.recordedAt.slice(0, 16).replace("T", " ")} UTC · {formatPrice(order.subtotalMinor)}</summary>
-        <p>Order {order.id}</p>
+        <p className="coordination-hint">Order {order.id}</p>
         <OrderSummary order={order} />
       </details>)}
     </section>}

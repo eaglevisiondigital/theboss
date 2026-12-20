@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GearShop } from "@/components/engage-family/gear-shop";
-import { teamAssortment } from "@/lib/engage-family/gear-orders";
 import { TeamGearCatalog } from "@/components/engage-family/team-gear";
 import { requireSession } from "@/lib/auth/session";
 import { uuid } from "@/lib/communications/input";
+import { teamAssortment } from "@/lib/engage-family/gear-orders";
 import { loadTeamGearName } from "@/lib/engage-family/team-gear";
+import "@/components/engage-parity/workspace.css";
 
 export const metadata: Metadata = { title: "Team gear" };
 
