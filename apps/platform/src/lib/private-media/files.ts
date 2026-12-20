@@ -1,3 +1,4 @@
+import { fileHash, inspectFile, type Scanner } from "../privacy/scanner";
 import { isSameOriginPost } from "../auth/request-security";
 import { getVerifiedIdentity } from "../auth/verified-identity";
 import { isRecord, uuid } from "../communications/input";
@@ -33,7 +34,7 @@ function databaseFailure(code?: string) {
   return unavailable(503);
 }
 
-export async function performPrivateMediaFile(request: Request, client: FileClient, origin: string) {
+export async function performPrivateMediaFile(request: Request, client: FileClient, origin: string, scanner?: Scanner) {
   if (!isSameOriginPost(request, origin)) return unavailable(403);
   const person = request.headers.get("x-media-person");
   const media = request.headers.get("x-media-id");
@@ -47,9 +48,14 @@ export async function performPrivateMediaFile(request: Request, client: FileClie
       if (!isRecord(access.data) || access.data.media_id !== media || !isMediaMime(access.data.mime) ||
           access.data.object_name !== expectedMediaPath(person, media, access.data.mime)) return unavailable(503);
       const { mime, object_name: path } = access.data;
+      // Storage rechecks the actor, lease and current consent after the scan.
+      const result = await inspectFile(scanner, MEDIA_BUCKET, path);
+      if (result?.verdict !== "clean") return unavailable(403);
       const downloaded = await client.storage.from(MEDIA_BUCKET).download(path);
       if (downloaded.error || !downloaded.data || downloaded.data.size > MAX_DOCUMENT_BYTES ||
-          downloaded.data.type !== mime || !validMediaBytes(new Uint8Array(await downloaded.data.arrayBuffer()), mime)) {
+          downloaded.data.type !== mime) return unavailable(403);
+      const bytes = new Uint8Array(await downloaded.data.arrayBuffer());
+      if (!validMediaBytes(bytes, mime) || await fileHash(bytes) !== result.sha256) {
         return unavailable(403);
       }
       return { status: 200, file: downloaded.data, mime, name: `private-media.${mediaExtension(mime)}` };
@@ -59,8 +65,7 @@ export async function performPrivateMediaFile(request: Request, client: FileClie
     if (!isMediaMime(mime)) return unavailable(422);
     const bytes = await readDocumentBytes(request);
     if (!bytes || !validMediaBytes(bytes, mime)) return unavailable(422);
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes).buffer));
-    const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+    const hash = await fileHash(bytes);
     const path = expectedMediaPath(person, media, mime);
     const intent = await client.rpc("boss_wave2_media", {
       p_action: "upload_intent", p_person: person, p_media: media,

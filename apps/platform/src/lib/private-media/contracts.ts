@@ -43,19 +43,38 @@ export function expectedMediaPath(person: string, media: string, mime: MediaMime
   return `${person}/${media}.${mediaExtension(mime)}`;
 }
 
+// Both policy references stay unset. "remove" only hides a file from BOSS
+// views. Redaction and erasure require separate implementations and review.
+export const mediaPolicy = Object.freeze({ redaction: null, permanentRemoval: null });
+
 export function mediaControl(form: FormData): MediaCommand | null {
+  for (const key of ["action", "person", "purpose", "media"]) {
+    if (form.getAll(key).length > 1) return null;
+  }
   const action = form.get("action");
   const person = form.get("person");
   if (!uuid(person)) return null;
-  if (action === "remove") {
+  if (action === "remove" && !form.has("purpose")) {
     const media = form.get("media");
     return uuid(media) ? { p_action: action, p_person: person, p_media: media } : null;
   }
-  if (action === "opt_in" || action === "withdraw") {
+  if ((action === "opt_in" || action === "withdraw") && !form.has("media")) {
     const purpose = form.get("purpose");
     return mediaPurpose(purpose) ? { p_action: action, p_person: person, p_purpose: purpose } : null;
   }
   return null;
+}
+
+// The same subject-locked RPC checks current authority, audits each change,
+// and withdraws all private files. Never report success on an opposite receipt.
+export async function applyMediaControl(client: MediaClient, command: MediaCommand) {
+  const action = command.p_action;
+  if (action !== "remove" && action !== "opt_in" && action !== "withdraw") return false;
+  const { data, error } = await client.rpc("boss_wave2_media", command);
+  if (error || !isRecord(data)) return false;
+  return action === "remove"
+    ? data.media_id === command.p_media && data.status === "removed"
+    : data.authorized === (action === "opt_in");
 }
 
 export function projectMediaRead(value: unknown): MediaListing[] | null {
@@ -69,6 +88,7 @@ export function projectMediaRead(value: unknown): MediaListing[] | null {
           (item.status !== "awaiting_scan" && item.status !== "available" && item.status !== "blocked")) return [];
       return [{ id: item.id, mime: item.mime, status: item.status, createdAt: item.created_at }];
     });
-    return [{ id: subject.id, name: subject.name, consents: subject.consents.filter(mediaPurpose), items }];
+    const consents = subject.consents.filter(mediaPurpose);
+    return [{ id: subject.id, name: subject.name, consents, items: consents.includes("photos_videos") ? items : [] }];
   });
 }

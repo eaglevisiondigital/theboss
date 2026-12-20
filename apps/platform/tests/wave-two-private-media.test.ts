@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
-import { expectedMediaPath, mediaControl, projectMediaRead, MEDIA_BUCKET, type MediaCommand } from "../src/lib/private-media/contracts";
+import { applyMediaControl, mediaPolicy, mediaPurposes, expectedMediaPath, mediaControl, projectMediaRead, MEDIA_BUCKET, type MediaCommand } from "../src/lib/private-media/contracts";
 import { performPrivateMediaFile, validMediaBytes } from "../src/lib/private-media/files";
+
+import { processMediaScan } from "../src/lib/private-media/release";
+import { fileHash, type Scanner } from "../src/lib/privacy/scanner";
+import { fixtureScanner } from "./scanner-fixture";
 
 const person = "00000000-0000-4000-8000-000000000401";
 const media = "00000000-0000-4000-8000-000000000402";
@@ -82,7 +86,7 @@ test("upload binds actual bytes to the exact intent and private Storage path", a
 
 test("download requires an exact audited lease and safe bytes", async () => {
   const model = mock();
-  const result = await performPrivateMediaFile(request("download"), model.client, origin);
+  const result = await performPrivateMediaFile(request("download"), model.client, origin, await fixtureScanner(imageBytes));
   assert.equal(result.status, 200);
   assert.equal("name" in result && result.name, "private-media.png");
   assert.deepEqual(model.commands[0], { p_action: "access", p_person: person, p_media: media });
@@ -115,4 +119,93 @@ test("signed listing omits internal object paths, digests and unauthorized media
     id: person, name: "Synthetic dependent", consents: ["photos_videos"],
     items: [{ id: media, mime: "image/png", createdAt: "2026-12-02T00:00:00Z", status: "awaiting_scan" }],
   }]);
+});
+
+test("each category has its own opt-in and withdrawal, and a receipt must confirm the requested change", async () => {
+  for (const purpose of mediaPurposes) {
+    for (const action of ["opt_in", "withdraw"]) {
+      const payload = new FormData();
+      for (const [key, value] of Object.entries({ action, person, purpose })) payload.set(key, value);
+      const command = mediaControl(payload);
+      assert.ok(command);
+      assert.deepEqual(command, { p_action: action, p_person: person, p_purpose: purpose });
+      const { client } = mock();
+      const receipt = (authorized: boolean) => async () => ({ error: null, data: { authorized } });
+      client.rpc = receipt(action === "opt_in");
+      assert.equal(await applyMediaControl(client, command), true);
+      client.rpc = receipt(action !== "opt_in");
+      assert.equal(await applyMediaControl(client, command), false);
+      payload.append("purpose", "photos_videos");
+      assert.equal(mediaControl(payload), null);
+    }
+  }
+});
+
+test("withdrawn media is absent even from a stale listing, including after a new opt-in", () => {
+  const fields = { id: media, mime: "image/png", created_at: "2026-12-02T00:00:00Z" };
+  const visible = (consents: string[], status: string) => projectMediaRead({ subjects: [{
+    id: person, name: "Dependent", consents, items: [{ ...fields, status }],
+  }] })?.[0].items.length;
+  assert.equal(visible(["public_profile", "promotional_media"], "available"), 0);
+  assert.equal(visible(["photos_videos"], "withdrawn"), 0);
+  assert.equal(visible(["photos_videos"], "available"), 1);
+});
+
+test("redaction and permanent removal have no policy or control route", () => {
+  assert.deepEqual(mediaPolicy, { redaction: null, permanentRemoval: null });
+  assert.ok(Object.isFrozen(mediaPolicy));
+  const payload = new FormData();
+  payload.set("media", media);
+  payload.set("person", person);
+  for (const action of ["redact", "permanent_removal", "purge"]) {
+    payload.set("action", action);
+    assert.equal(mediaControl(payload), null);
+  }
+});
+
+test("the scan worker requires a signed result on the exact pending media before recording a verdict", async () => {
+  const scanner = await fixtureScanner(imageBytes);
+  const sha256 = await fileHash(imageBytes);
+  const item = { personId: person, mediaId: media, sha256, status: "awaiting_scan", mime: "image/png" } as const;
+  const receipts: unknown[][] = [];
+  const record = async (...values: unknown[]) => { receipts.push(values); return true; };
+  assert.equal(await processMediaScan(item, record), false);
+  assert.equal(await processMediaScan({ ...item, sha256: await fileHash(videoBytes) }, record, scanner), false);
+  assert.equal(await processMediaScan(item, record, { ...scanner, inspect: req => scanner.inspect({ ...req, path: "sibling" }) }), false);
+  assert.deepEqual(receipts, []);
+  assert.equal(await processMediaScan(item, record, scanner), true);
+  assert.equal(await processMediaScan(item, record, await fixtureScanner(imageBytes, "blocked")), true);
+  assert.deepEqual(receipts, [[media, sha256, "clean"], [media, sha256, "blocked"]]);
+  // A withdrawal during the scan invalidates the conditional result write.
+  assert.equal(await processMediaScan(item, async () => false, scanner), false);
+});
+
+test("unapproved keys, replay, changed bytes and missing or blocked results never release private media", async () => {
+  const { client } = mock();
+  const scanner = await fixtureScanner(imageBytes);
+  const replay = await scanner.inspect({ bucket: MEDIA_BUCKET, path, nonce: "stale" });
+  const other = await fixtureScanner(imageBytes);
+  const inputs: (Scanner | undefined)[] = [
+    undefined,
+    { ...scanner, inspect: other.inspect },
+    { ...scanner, inspect: async () => replay },
+    { ...scanner, inspect: async () => null },
+    { ...scanner, inspect: async () => { throw new Error("unavailable"); } },
+    await fixtureScanner(imageBytes, "blocked"),
+    await fixtureScanner(imageBytes.map((b, i) => i === 20 ? 1 : b)),
+  ];
+  for (const input of inputs) {
+    const result = await performPrivateMediaFile(request("download", { "x-scan": "clean" }), client, origin, input);
+    assert.equal(result.status, 403);
+    assert.equal("file" in result, false);
+  }
+});
+
+test("the existing media RPC source keeps consent, withdrawal and scan audits in the state transition", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../../supabase/migrations/20261202154010_wave2_private_media.sql", import.meta.url), "utf8");
+  assert.ok(source.includes("perform boss_private.wave2_media_audit(p_person, p_person, 'media.' || p_action, p_purpose)"));
+  assert.match(source, /status = 'withdrawn'\s+where person_id = p_person[^;]+returning id\s+loop\s+perform boss_private\.wave2_media_audit\(affected, p_person, 'media\.withdraw_item'/);
+  assert.match(source, /status = 'awaiting_scan' and content_sha256 = p_sha256;\s+if found then\s+insert into public\.audit_events/);
+  assert.ok(source.includes("perform boss_private.wave2_media_audit(p_media, p_person, 'media.access'"));
 });
