@@ -1,3 +1,4 @@
+import { createECDH } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import webPush from "web-push";
 import { isRecord, uuid } from "../communications/input";
@@ -19,6 +20,10 @@ export function expiryPushConfig(read: Environment = name => process.env[name]) 
   if (!publicKey || !publicKeyFormat.test(publicKey) || !privateKey || !privateKeyFormat.test(privateKey) ||
     !token || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) return null;
   try {
+    // Reject a rotated or mistyped key pair before claiming any work.
+    const signingKey = createECDH("prime256v1");
+    signingKey.setPrivateKey(Buffer.from(privateKey, "base64url"));
+    if (signingKey.getPublicKey().toString("base64url") !== publicKey) return null;
     const environment = parsePublicEnvironment({
       NEXT_PUBLIC_SUPABASE_URL: read("NEXT_PUBLIC_SUPABASE_URL"),
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: read("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
@@ -27,10 +32,14 @@ export function expiryPushConfig(read: Environment = name => process.env[name]) 
     });
     const projectRef = read("BOSS_DISCOUNTS_EXPIRY_SUPABASE_PROJECT_REF");
     if (environment.supabaseUrl !== `https://${projectRef}.supabase.co`) return null;
+    // Local scope and time checks are a preflight. The RPC server authenticates
+    // the signature and grants only claim, authorize and finish to this worker.
+    const now = Date.now() / 1000;
     const claims: unknown = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
     if (!isRecord(claims) || claims.role !== "boss_discounts_push_worker" ||
       claims.iss !== environment.supabaseUrl + "/auth/v1" ||
-      typeof claims.exp !== "number" || claims.exp <= Date.now() / 1000) return null;
+      typeof claims.exp !== "number" || !Number.isSafeInteger(claims.exp) || claims.exp <= now ||
+      (claims.nbf !== undefined && (typeof claims.nbf !== "number" || !Number.isSafeInteger(claims.nbf) || claims.nbf > now))) return null;
     return { environment, token, vapid: { publicKey, privateKey, subject: "https://theboss.biz" } };
   } catch {
     return null;
@@ -50,12 +59,20 @@ export async function runExpiryPush(read: Environment = name => process.env[name
   if (!config) return null;
   const client = createClient(config.environment.supabaseUrl, config.environment.supabasePublishableKey, {
     accessToken: async () => config.token,
-    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }) },
+    global: { fetch: (input, init) => fetch(input, { ...init, redirect: "error", signal: AbortSignal.timeout(5_000) }) },
   }) as unknown as EngageRpc;
   const claim = await client.rpc("boss_discounts_expiry_push_claim", { p_limit: 32 });
-  if (claim.error || !Array.isArray(claim.data)) throw new Error("Expiry push work could not be claimed.");
-  const results = await Promise.all(claim.data.map(async (job: unknown) => {
-    if (!isRecord(job) || !uuid(job.id) || !uuid(job.lease_id)) return false;
+  if (claim.error || !Array.isArray(claim.data) || claim.data.length > 32) throw new Error("Expiry push work could not be claimed.");
+  // A malformed batch must never fan out duplicate notifications.
+  const ids = new Set<string>();
+  const jobs = claim.data.map((job: unknown) => {
+    if (!isRecord(job) || !uuid(job.id) || !uuid(job.lease_id) || ids.has(job.id.toLowerCase())) {
+      throw new Error("Invalid expiry push lease.");
+    }
+    ids.add(job.id.toLowerCase());
+    return { id: job.id, lease_id: job.lease_id };
+  });
+  const results = await Promise.all(jobs.map(async job => {
     const lease = { p_id: job.id, p_lease: job.lease_id };
     const authorization = await client.rpc("boss_discounts_expiry_push_authorize", lease);
     if (authorization.error) return false;

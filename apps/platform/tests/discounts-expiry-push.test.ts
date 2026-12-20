@@ -106,3 +106,22 @@ test("expiry delivery records transient, expired and permanent provider failures
   assert.equal(push.mock.callCount(), 6);
   assert.deepEqual(outcomes, ["retry", "retry", "expired_subscription", "expired_subscription", "failed", "retry"]);
 });
+
+test("W1-L239 a mismatched VAPID key pair or future worker credential cannot claim work", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("Unexpected request"));
+  const mismatched = webPush.generateVAPIDKeys();
+  assert.equal(await runExpiryPush(source({ BOSS_DISCOUNTS_EXPIRY_VAPID_PUBLIC_KEY: mismatched.publicKey })), null);
+  const future = token({ nbf: Math.floor(Date.now() / 1000) + 300 });
+  assert.equal(await runExpiryPush(source({ BOSS_DISCOUNTS_EXPIRY_WORKER_JWT: future })), null);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("W1-L239 failed worker authentication, duplicate claims and oversized batches stop before delivery", async t => {
+  const job = { id, lease_id: lease };
+  const replies = [new Response(null, { status: 401 }), Response.json([job, job]), Response.json(Array(33).fill(job))];
+  const fetch = t.mock.method(globalThis, "fetch", async () => replies.shift());
+  const push = t.mock.method(webPush, "sendNotification", () => assert.fail("Unexpected push"));
+  for (let i = 0; i < 3; i++) await assert.rejects(runExpiryPush(source()), /[Ee]xpiry push/);
+  assert.equal(fetch.mock.callCount(), 3);
+  assert.equal(push.mock.callCount(), 0);
+});
