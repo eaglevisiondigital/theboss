@@ -9,10 +9,12 @@ import { Discounts } from "./discounts";
 import { Funds, Balance, FundRows } from "./funds";
 import { Board } from "./board";
 import { familyDrives, kidStats, teamDirectory, type TeamTools } from "../../lib/portal/team-tools";
+import type { MerchantPage } from "../../lib/portal/merchant";
+import { Merchant } from "./merchant";
 import { Registrations } from "./registrations";
 import { Staff, Team } from "./team";
 
-type Screen = { tools: TeamTools; origin: string; access: PortalAccess; query: URLSearchParams; book: Book; responses: PortalRsvp[]; favorites: string[] };
+type Screen = { merchant?: MerchantPage | null; tools: TeamTools; origin: string; access: PortalAccess; query: URLSearchParams; book: Book; responses: PortalRsvp[]; favorites: string[] };
 const routes = {
   "My BOSS": "home", "Family Hub": "family", "My Teams": "teams", Kids: "kids",
   "Boss Bucks Discounts": "discounts", "My Funds": "funds", Fundraising: "fundraising",
@@ -185,6 +187,7 @@ function content(view: string, props: Screen) {
     case "home": return Home(props);
     case "family": case "kids": return Family(props);
     case "teams": return Team({ access, directory, query, responses, tools, ledger: book.ledger });
+    case "merchant": return props.merchant && <Merchant page={props.merchant} />;
     case "staff": return Staff({ access, query, tools });
     case "registrations": return Registrations(props);
     case "funds": case "fundraising": return Funds({ access, book, query, tools, origin, ledger: book.ledger });
@@ -210,11 +213,11 @@ export function portalScreen(props: Screen) {
     const board = Board({ query, campaign, hasDiscounts: access.sections.includes("Boss Bucks Discounts") });
     return board && <main id="content" className="boardPage">{board}</main>;
   }
-  if (!items.some(link => link.view === view)) return null;
+  if (view !== "merchant" && !items.some(link => link.view === view)) return null;
   const screen = content(view, props);
   if (!screen) return null;
   if (view === "discounts") return <main id="content" className="dealsPage">{screen}</main>;
-  const staff = view === "staff";
+  const staff = view === "staff" || view === "merchant";
   return <div className={staff ? "shell staff-shell" : "shell"}>
     <a href="#content" className="skip">Skip to content</a>
     <header><Brand /><span>{staff && "Staff · "}{access.name}</span>

@@ -2,7 +2,8 @@
 import {
   canManageTeam, teamDashboard, type PortalAccess, type PortalDirectory, type PortalRsvp,
 } from "../../lib/portal/access";
-import { merchantDesign, teamFunds, type BucksLedger } from "../../lib/portal/bucks";
+import { merchantLink } from "../../lib/portal/merchant";
+import { teamFunds, type BucksLedger } from "../../lib/portal/bucks";
 import { portalFixtures, portalPreviewTime } from "../../lib/portal/fixtures";
 import { categories, offers } from "../../lib/portal/catalog";
 import { complianceOptions, initialTools, pilotOptions, scorebook, sources, type TeamTools } from "../../lib/portal/team-tools";
@@ -233,6 +234,7 @@ function TeamMoney({ team, tools, balance, transfers }: {
       <div className="row"><span>Fundraising total</span><strong>{totalRaised(drives)}</strong></div>
       <div className="row"><span>Boss Bucks balance</span><strong>{currency.format(balance / 100)}</strong></div>
       <div className="row"><span>Registration transfers</span><strong>{transfers}</strong></div>
+      {team.role === "team-admin" && <MerchantEntry owner={"team-" + team.id} name={team.name} />}
     </section>
     <div className="split">
       <section className="panel"><h2>Fundraisers</h2><DriveProgress drives={drives} edit={team.role === "coach"} /></section>
@@ -336,7 +338,6 @@ function CoachTools({ scope, access, tools }: { scope: Scope; access: PortalAcce
 
 function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
   const school = scope.role === "school-admin";
-  const merchant = !school && merchantDesign(scope.scopeId);
   const teams = portalFixtures.teams.filter(t => scope.teams.some(link => link.id === t.id));
   const schools = portalFixtures.schools.filter(s => teams.some(team => team.schoolId === s.id));
   const drives = tools.drives.filter(drive => teams.some(team => team.id === drive.teamId));
@@ -351,6 +352,7 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
         <p>Compliance · {reviewed} of {teams.length} reviewed</p>
       </div>
     </section>
+    {!school && <MerchantEntry owner={"org-" + scope.scopeId} name={scope.name} />}
     {schools.length > 1 && <nav className="tabs" aria-label="Schools">
       {schools.map(s => <a key={s.id} href={"#school-" + s.id}>{s.name}</a>)}
     </nav>}
@@ -389,16 +391,18 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
         })}
       </section>)}
     </div>
-    {merchant && <section className="panel">
-      <h2>Merchant account</h2>
-      <p>{scope.name} would have its own merchant account under {merchant.partner}’s {merchant.gateway} partnership.
-        Funds would settle directly to {scope.name}.</p>
-      <p className="muted">Payments are off. No gateway is connected.</p>
-      <h3 className="team-subtitle">Chargebacks</h3>
-      <p>0 card disputes · $0.00 outstanding</p>
-      <p className="muted">Card disputes would belong to {scope.name}. Internal Boss Bucks transfers have no card disputes.</p>
-    </section>}
+
   </>;
+}
+
+function MerchantEntry({ owner, name }: { owner: string; name: string }) {
+  return <section className="merchant-entry">
+    <div><h2>Merchant account</h2>
+      <p>Deposits would go directly to {name}. Chargebacks would stay on its merchant account.</p>
+      <p className="muted">Payments are off. No gateway is connected.</p>
+    </div>
+    <a className="secondary" href={merchantLink(owner)}>View settlements <span aria-hidden="true">›</span></a>
+  </section>;
 }
 
 function PlatformTools({ tools }: { tools: TeamTools }) {

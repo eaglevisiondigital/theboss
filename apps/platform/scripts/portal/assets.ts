@@ -16,7 +16,7 @@ export function portalAssets() {
     const path = "/assets/" + file;
     add(path, "scripts/portal" + path, "image/" + file.split(".").pop());
   }
-  const css = ["portal", "discounts", "funds", "team", "board"].map(name => readFileSync("scripts/portal/" + name + ".css", "utf8")).join("\n");
+  const css = ["portal", "discounts", "funds", "team", "board", "merchant"].map(name => readFileSync("scripts/portal/" + name + ".css", "utf8")).join("\n");
   assets.set("/portal.css", { type: "text/css", body: new TextEncoder().encode(css) });
   return assets;
 }

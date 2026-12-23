@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { portalAccess, recordRsvp, type PortalRsvp } from "../../src/lib/portal/access";
+import { advanceMerchant, merchantPage, type MerchantPreviews } from "../../src/lib/portal/merchant";
 import { setFamilyGoal } from "../../src/lib/portal/bucks";
 import { portalPreviewTime } from "../../src/lib/portal/fixtures";
 import { changeTeamTools, getStatsCsv, initialTools, teamDirectory } from "../../src/lib/portal/team-tools";
@@ -14,7 +15,7 @@ import { validOffer } from "../../src/components/portal/discounts";
 
 export function initialSnapshot() {
   return {
-    book: initialBook(), tools: initialTools(), responses: [] as PortalRsvp[],
+    merchants: {} as MerchantPreviews, book: initialBook(), tools: initialTools(), responses: [] as PortalRsvp[],
     favorites: {} as Record<string, string[]>, sessions: {} as Record<string, { person: string; expires: number }>,
   };
 }
@@ -128,7 +129,9 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   const saved = state.favorites[access.personId] ?? [];
   const query = url.searchParams;
   const view = query.get("view");
-  const screen = portalScreen({ access, query, book, tools, origin, responses: state.responses, favorites: saved });
+  const merchant = view === "merchant" ? merchantPage(access, state.merchants, query) : null;
+  if (view === "merchant" && !merchant) return stop();
+  const screen = portalScreen({ access, query, merchant, book, tools, origin, responses: state.responses, favorites: saved });
   if (!screen) return stop();
   if (query.has("download")) {
     if (post || view !== "teams" || query.get("tab") !== "Boss Stats" || query.get("download") !== "csv") return stop();
@@ -138,6 +141,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     return send(csv, "text/csv; charset=utf-8");
   }
   if (!data) return html(screen);
+  if (merchant) {
+    const location = advanceMerchant(merchant, state.merchants, data);
+    return location ? commit(location) : stop(409);
+  }
   if (action.startsWith("tool-")) {
     if ((view !== "staff" && view !== "teams") ||
         (view === "teams" && (query.get("team") ?? access.teams[0]?.id) !== value(data, "teamId")) ||
