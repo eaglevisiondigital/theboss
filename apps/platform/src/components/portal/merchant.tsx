@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- This preview has no Next router. */
 import { merchantLink, setupSteps, totals, type MerchantPage, type SetupStep } from "../../lib/portal/merchant";
 import { portalPreviewTime } from "../../lib/portal/fixtures";
 

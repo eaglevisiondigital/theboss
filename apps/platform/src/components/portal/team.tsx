@@ -391,7 +391,6 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
         })}
       </section>)}
     </div>
-
   </>;
 }
 
