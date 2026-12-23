@@ -7,7 +7,7 @@ import { Discounts, validOffer } from "../src/components/portal/discounts";
 import { portalScreen } from "../src/components/portal/shell";
 import { portalAccess } from "../src/lib/portal/access";
 import { discountGrant } from "../src/lib/portal/bucks";
-import { categories, offers } from "../src/lib/portal/catalog";
+import { categories, ownDealSamples, vendorOffers } from "../src/lib/portal/catalog";
 import { portalPreviewTime } from "../src/lib/portal/fixtures";
 import { initialBook } from "../src/lib/portal/registrations";
 import { initialTools, teamDirectory } from "../src/lib/portal/team-tools";
@@ -29,6 +29,7 @@ function screen(person: string, params: string, tools = initialTools()) {
 }
 
 test("catalog has local, national, travel, cash back and gift card filters without mixing nearby and online offers", () => {
+  const offers = [...ownDealSamples, ...vendorOffers];
   const local = wallet("tab=near");
   const online = wallet("tab=deals&mode=online");
   for (const offer of offers) {
@@ -48,19 +49,60 @@ test("catalog has local, national, travel, cash back and gift card filters witho
   assert.doesNotMatch(local + online, /Vendor configuration|Partner sample|BOSS catalog|https?:\/\//);
 });
 
-test("catalog additions respect category visibility, direct offers and favorite authorization", () => {
+test("vendor visibility cannot hide BOSS offers, details or favorites in the same category", () => {
   const tools = initialTools();
-  tools.catalog.push({ id: "camp", category: "Travel", city: "", online: true, name: "Team stay", saving: "10% off" });
+  tools.ownDeals.push({ active: true, version: 1, id: "camp", category: "Travel", city: "", online: true, name: "Team stay", saving: "10% off" });
   assert.ok(validOffer("camp", tools));
   assert.match(wallet("tab=deals&category=Travel&mode=online", tools), /Team stay/);
   assert.match(wallet("tab=deals&offer=camp", tools), /Save to favorites/);
   assert.match(wallet("tab=deals&offer=camp", tools, ["camp"]), /Remove from favorites/);
   tools.vendors.find(s => s.category === "Travel")!.source = "Hidden";
+  assert.equal(validOffer("away", tools), false);
+  assert.equal(wallet("tab=deals&offer=away", tools), "");
+  assert.ok(validOffer("camp", tools));
+  const saved = wallet("tab=favorites", tools, ["camp", "away"]);
+  assert.match(saved, /Team stay/);
+  assert.doesNotMatch(saved, /Away games/);
+  tools.ownDeals.find(d => d.id === "camp")!.active = false;
   assert.equal(validOffer("camp", tools), false);
   assert.equal(wallet("tab=deals&offer=camp", tools), "");
   assert.doesNotMatch(wallet("tab=favorites", tools, ["camp"]), /Team stay/);
   assert.equal(validOffer("cox", tools), true);
   assert.equal(validOffer("__proto__", tools), false);
+});
+
+test("source labels and the one-year rule follow both grants and both collections", () => {
+  for (const [person, day] of [["parent", "15"], ["supporter-bucks", "1"]]) {
+    const listing = screen(person, "view=discounts&tab=deals")!;
+    assert.match(listing, /One year of access.*purchase or \$25\+ in support/);
+    assert.ok(listing.includes("December " + day + ", 2027"));
+    const own = listing.split('aria-label="BOSS deals"')[1].split("</section>")[0];
+    const vendor = listing.split('aria-label="Vendor catalog"')[1].split("</section>")[0];
+    assert.match(own, /Cox Bros/);
+    assert.doesNotMatch(own, /Away games/);
+    assert.match(vendor, /Away games/);
+    assert.doesNotMatch(vendor, /Cox Bros/);
+    assert.doesNotMatch(listing, /tool-offer|tool-vendor|method="post"/);
+  }
+  assert.match(wallet("offer=cox"), /BOSS deals/);
+  assert.match(wallet("offer=away"), /Vendor catalog/);
+  assert.equal(wallet("offer=cox&offer=away"), "");
+});
+
+test("edited or paused featured offers cannot leak stale artwork or links", () => {
+  const tools = initialTools();
+  const offer = tools.ownDeals.find(o => o.id === "cox")!;
+  offer.saving = "New special";
+  offer.version++;
+  for (const page of ["", "offer=cox", "tab=near", "tab=favorites"]) {
+    const markup = wallet(page, tools, ["cox"]);
+    assert.match(markup, /New special/);
+    assert.doesNotMatch(markup, /240 25[01] 614|\$5 off any purchase/);
+  }
+  offer.active = false;
+  assert.doesNotMatch(wallet("", tools), /Cox Bros|offer=cox|New special|240 25[01] 614/);
+  assert.equal(wallet("offer=cox", tools), "");
+  assert.equal(validOffer("cox", tools), false);
 });
 
 test("Discounts and Money Board use distinct routes, full-screen layouts and independent authorization", () => {

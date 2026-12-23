@@ -56,3 +56,52 @@
 .offers .deal-art a:nth-of-type(3) { grid-column: 3; }
 .offers .deal-art a:nth-of-type(4) { grid-column: 4; }
 .offers .deal-art a:nth-of-type(5) { grid-column: 5; }
+
+.offers .deal-access, .offers .deal-intro {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .3rem 1rem; font-size: .875rem; padding: .8rem 5%;
+}
+.offers .deal-access { background: #fff2e8; color: #492514; }
+.offers .deal-intro { font-size: 1rem; }
+.offers :is(.deal-intro, .deal-access) a { color: #9f3600; font-weight: 800; }
+.offers :is(.deal-intro, .deal-access) a:hover { text-decoration: underline; }
+.offers .deal-collections { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+.offers .deal-collections section {
+  --accent: #a63900;
+  background: #fff1e7; border-top: 4px solid #f65a07; border-radius: 12px;
+  display: grid; align-content: start; gap: .65rem; padding: .9rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.offers .deal-collections section[aria-label="Vendor catalog"] {
+  --accent: #294a6a;
+  background: #eaf1f7; border-color: #395673;
+}
+.offers .deal-collections h3 {
+  display: flex; align-items: center; gap: .6rem; color: var(--accent);
+  font-size: 1.25rem; padding: .2rem 0 .4rem;
+}
+.offers .deal-collections .icon { width: 1.45rem; }
+.offers .deal-collections h3 span {
+  margin-left: auto; background: #fff; border-radius: 1rem; font-size: .875rem; padding: .2rem .65rem;
+}
+.offers .deal-collections .deal-row {
+  padding: .9rem 1rem; border-radius: 9px; gap: .15rem; box-shadow: 0 1px 4px #14141412;
+}
+.offers .deal-collections .deal-row:hover { outline-color: var(--accent); }
+.offers .deal-collections strong { color: var(--accent); font-size: 1.05rem; }
+.offers .deal-row span, .offers .deal-preview, .offers .deal-collections p { color: #515963; font-size: .875rem; }
+.offers .deal-listings { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) {
+  .offers:has(.deal-listings) { width: min(100%, 1060px); }
+  .offers:has(.deal-listings) :is(.offer-head, .deal-nav) {
+    padding-inline: max(0px, (100% - 390px) / 2);
+    padding-top: 0;
+  }
+  .offers:has(.deal-listings) .deal-access { padding-inline: 2rem; }
+  .offers .deal-listings { padding: 1.5rem 2rem; gap: .9rem; font-size: 1rem; }
+  .offers .deal-listings h2 { font-size: 2rem; }
+  .offers .deal-listings form { gap: .65rem; }
+  .offers .deal-listings input[type="search"] { padding: .65rem 1rem; }
+  .offers .deal-listings button { padding: .65rem 1.5rem; }
+  .offers .deal-collections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

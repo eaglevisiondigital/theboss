@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Staff, Team } from "../src/components/portal/team";
 import { portalAccess, recordRsvp, teamDashboard } from "../src/lib/portal/access";
 import { previewLedger } from "../src/lib/portal/bucks";
+import { ownDealSamples, vendorOffers, visibleVendorOffers } from "../src/lib/portal/catalog";
 import { portalPreviewTime } from "../src/lib/portal/fixtures";
 import {
   changeTeamTools, familyDrives, getStatsCsv, initialTools, kidStats, scorebook, teamDirectory, type TeamTools,
@@ -176,8 +177,78 @@ test("platform pilots, vendor plans and the internal discount catalog use separa
   const before = structuredClone(tools.vendors);
   assert.equal(write("platform-admin", tools, "offer", deal), true);
   assert.deepEqual(tools.vendors, before);
-  assert.equal(tools.catalog[0].online, false);
-  assert.match(staff("platform-admin", tools), /Example Sports · In review.*Travel · Partner sample.*Bakery/);
+  assert.equal(tools.ownDeals[0].online, false);
+  const admin = staff("platform-admin", tools);
+  assert.match(admin, /Example Sports · In review/);
+  assert.match(admin, /Travel · Partner sample/);
+  assert.match(admin, /Bakery/);
   for (const id of ["coach", "school-admin", "org-admin"]) assert.doesNotMatch(staff(id, tools), /Partner sample|Bakery/);
   assert.deepEqual(JSON.parse(JSON.stringify(tools)), tools);
+});
+
+test("BOSS inventory can share a category with hidden vendor samples without crossing sources", () => {
+  const tools = initialTools();
+  const change = (action: string, fields: Record<string, string>) => write("platform-admin", tools, action, fields);
+  const vendorSnapshot = structuredClone(vendorOffers);
+  const fields = { name: "Team rooms", saving: "10% off", category: "Travel" };
+  assert.equal(change("offer", fields), true);
+  const deal = tools.ownDeals[0];
+  assert.deepEqual(deal, { ...fields, id: deal.id, active: true, version: 1, online: true, city: "" });
+  const ownSnapshot = structuredClone(tools.ownDeals);
+  assert.equal(change("vendor", { category: "Travel", source: "Hidden" }), true);
+  assert.deepEqual(tools.ownDeals, ownSnapshot);
+  assert.ok(!visibleVendorOffers(tools.vendors).some(v => v.category === "Travel"));
+  const settings = structuredClone(tools.vendors);
+  const target = { dealId: deal.id, version: "1" };
+  const edit = { ...target, ...fields, category: "Local deals", city: "Manhattan, KS", saving: "$20 off" };
+  const pause = { ...target, next: "pause" };
+  for (const id of ["coach", "kid", "school-admin", "team-admin", "parent", "org-admin", "supporter-bucks"]) {
+    assert.equal(write(id, tools, "offer-edit", edit), false);
+    assert.equal(write(id, tools, "offer-status", pause), false);
+  }
+  assert.equal(change("offer-status", pause), true);
+  assert.equal(change("offer-status", pause), false);
+  assert.equal(change("offer-edit", edit), false);
+  assert.equal(change("offer-edit", { ...edit, version: "2" }), true);
+  assert.deepEqual(tools.ownDeals[0], { ...fields, id: target.dealId, version: 3, active: false,
+    online: false, city: edit.city, category: edit.category, saving: edit.saving });
+  assert.equal(change("offer-status", { ...pause, version: "3" }), false);
+  assert.equal(change("offer-status", { ...target, version: "3", next: "resume" }), true);
+  assert.equal(tools.ownDeals[0].active, true);
+  assert.equal(tools.ownDeals[0].version, 4);
+  assert.deepEqual(tools.vendors, settings);
+  assert.deepEqual(vendorOffers, vendorSnapshot);
+});
+
+test("deal and vendor forms reject invalid fields, reassignment and cross-source IDs without changing state", () => {
+  const tools = initialTools();
+  const before = structuredClone(tools);
+  const change = (action: string, fields: Record<string, string>) => write("platform-admin", tools, action, fields);
+  const deal = { name: "Bakery", category: "Local deals", saving: "$1 off cake", city: "Manhattan, KS" };
+  const target = { dealId: "cox", version: "1" };
+  const vendor = { category: "Travel", source: "Partner sample" };
+  const invalidFields: Record<string, string>[] = [
+    { name: " " }, { name: "a".repeat(61) }, { saving: "" }, { saving: "a".repeat(121) },
+    { city: " " }, { city: "a".repeat(61) }, { category: "unknown" }, { active: "true" }, { source: "Partner sample" },
+  ];
+  for (const invalid of invalidFields) {
+    assert.equal(change("offer", { ...deal, ...invalid }), false);
+    assert.equal(change("offer-edit", { ...deal, ...target, ...invalid }), false);
+  }
+  assert.equal(change("offer", { ...deal, ...target }), false);
+  assert.equal(change("offer-edit", { ...deal, ...target, dealId: "away" }), false);
+  assert.equal(change("offer-status", { ...target, next: "pause", dealId: "away" }), false);
+  assert.equal(change("offer-status", { ...target, next: "pause", source: "Hidden" }), false);
+  assert.equal(change("offer-status", { ...target, next: "delete" }), false);
+  assert.equal(change("vendor", { ...vendor, dealId: target.dealId }), false);
+  assert.equal(change("vendor", { ...vendor, source: "BOSS catalog" }), false);
+  const duplicate = new FormData();
+  for (const [k, v] of Object.entries({ action: "tool-offer", ...deal, category: "Travel" })) duplicate.set(k, v);
+  duplicate.append("city", "");
+  assert.equal(changeTeamTools(actor("platform-admin", tools), tools, duplicate), false);
+  assert.deepEqual(tools, before);
+  assert.equal(change("offer-status", { ...target, next: "pause" }), true);
+  assert.equal(tools.ownDeals[0].active, false);
+  assert.equal(ownDealSamples[0].active, true);
+  assert.deepEqual(initialTools(), before);
 });

@@ -4,7 +4,7 @@ import {
 } from "../../lib/portal/access";
 import { merchantDesign, teamFunds, type BucksLedger } from "../../lib/portal/bucks";
 import { portalFixtures, portalPreviewTime } from "../../lib/portal/fixtures";
-import { categories, offers } from "../../lib/portal/catalog";
+import { categories, nearbyCity, vendorOffers, type OwnDeal } from "../../lib/portal/catalog";
 import { complianceOptions, initialTools, pilotOptions, scorebook, sources, type TeamTools } from "../../lib/portal/team-tools";
 import { Icon, Sport } from "./art";
 
@@ -401,6 +401,85 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
   </>;
 }
 
+function DealTarget({ deal }: { deal: OwnDeal }) {
+  return <>
+    <input type="hidden" name="dealId" value={deal.id} />
+    <input type="hidden" name="version" value={deal.version} />
+  </>;
+}
+
+function DealEditor({ deal }: { deal?: OwnDeal }) {
+  return <details className="deal-editor">
+    <summary className={deal ? "secondary" : "primary"} aria-label={deal ? "Edit " + deal.name : undefined}>
+      {deal ? "Edit" : "New deal"}
+    </summary>
+    <form method="post" action={deal ? "#deal-" + deal.id : "#catalog"} className="stack">
+      <Target action={deal ? "offer-edit" : "offer"} />
+      {deal && <DealTarget deal={deal} />}
+      <label>Merchant name<input name="name" defaultValue={deal?.name} required maxLength={60} /></label>
+      <label>Savings<input name="saving" defaultValue={deal?.saving} required maxLength={120} /></label>
+      <label>Category<select name="category" defaultValue={deal?.category}>
+        {categories.map(category => <option key={category}>{category}</option>)}
+      </select></label>
+      <label>City for local deals<input name="city" defaultValue={deal?.city ?? nearbyCity} maxLength={60} />
+        <small>Required for local deals. Other categories appear online.</small>
+      </label>
+      <button className="primary">{deal ? "Save changes" : "Create deal"}</button>
+    </form>
+  </details>;
+}
+
+function OwnDeals({ deals }: { deals: OwnDeal[] }) {
+  return <section className="panel" id="own-deals" aria-labelledby="own-title">
+    <h2 id="own-title"><Icon name="Boss Bucks Discounts" />BOSS deals</h2>
+    <p className="muted">Merchant discounts stay in BOSS. Only active deals appear in the member preview.</p>
+    <DealEditor />
+    {deals.map(deal => <article id={"deal-" + deal.id} key={deal.id}>
+      <div className="deal-title">
+        <h3>{deal.name}</h3>
+        <span className={deal.active ? "active" : "paused"}>{deal.active ? "Active" : "Paused"}</span>
+      </div>
+      <p>{deal.saving}</p>
+      <small>{deal.category} · {deal.online ? "Online" : deal.city}</small>
+      <div className="deal-actions">
+        <DealEditor deal={deal} />
+        <form method="post" action={"#deal-" + deal.id}>
+          <Target action="offer-status" />
+          <DealTarget deal={deal} />
+          <button className="secondary" name="next" value={deal.active ? "pause" : "resume"}
+            aria-label={(deal.active ? "Pause " : "Resume ") + deal.name}>
+            {deal.active ? "Pause" : "Resume"}
+          </button>
+        </form>
+      </div>
+    </article>)}
+  </section>;
+}
+
+function VendorCatalog({ vendors }: { vendors: TeamTools["vendors"] }) {
+  return <section className="panel" id="vendors" aria-labelledby="vendor-title">
+    <h2 id="vendor-title"><Icon name="Registrations" />Vendor catalog</h2>
+    <p className="muted">Read-only samples. No vendors are connected. Source settings apply only to this catalog.</p>
+    {vendors.map(vendor => <article key={vendor.category}>
+      {vendorOffers.filter(offer => offer.category === vendor.category).map(offer => <div key={offer.id}>
+        <h3>{offer.name}</h3>
+        <p>{offer.saving}</p>
+      </div>)}
+      <details>
+        <summary>{vendor.category} · {vendor.source}</summary>
+        <form method="post" action="#vendors" className="stack">
+          <Target action="vendor" />
+          <input type="hidden" name="category" value={vendor.category} />
+          <label>Planned source<select name="source" defaultValue={vendor.source}>
+            {sources.map(source => <option key={source}>{source}</option>)}
+          </select></label>
+          <button className="primary">Save source</button>
+        </form>
+      </details>
+    </article>)}
+  </section>;
+}
+
 function PlatformTools({ tools }: { tools: TeamTools }) {
   return <>
     <nav aria-label="Platform tools" className="tabs">
@@ -408,68 +487,35 @@ function PlatformTools({ tools }: { tools: TeamTools }) {
       <a href="#vendors">Vendor configuration</a>
       <a href="#catalog">Discount catalog</a>
     </nav>
-    <div className="split">
-      <section className="panel" id="pilots">
-        <h2>Organizations and pilots</h2>
-        {tools.organizations.map(org => <details className="staff-edit" key={org.id}>
-          <summary>{org.name} · {org.pilot}</summary>
-          <form method="post" className="stack">
-            <Target action="pilot" />
-            <input type="hidden" name="orgId" value={org.id} />
-            <label>Pilot status<select name="pilot" defaultValue={org.pilot}>
-              {pilotOptions.map(option => <option key={option}>{option}</option>)}
-            </select></label>
-            <button className="primary">Update pilot</button>
-          </form>
-        </details>)}
-        <details className="staff-edit">
-          <summary>Add an organization</summary>
-          <form method="post" className="stack">
-            <Target action="org" />
-            <label>Organization name<input name="name" required maxLength={72} /></label>
-            <button className="primary">Add organization</button>
-          </form>
-        </details>
-      </section>
-      <section className="panel" id="vendors">
-        <h2>Vendor configuration</h2>
-        <p className="muted">These sample settings stay here. No vendors are connected. Local offers stay in BOSS.</p>
-        {tools.vendors.map(vendor => <details className="staff-edit" key={vendor.category}>
-          <summary>{vendor.category} · {vendor.source}</summary>
-          <form method="post" className="stack">
-            <Target action="vendor" />
-            <input type="hidden" name="category" value={vendor.category} />
-            <label>Planned source<select name="source" defaultValue={vendor.source}>
-              {sources.map(source => <option key={source}>{source}</option>)}
-            </select></label>
-            <button className="primary">Save source</button>
-          </form>
-        </details>)}
-      </section>
-    </div>
-    <section className="panel" id="catalog">
-      <h2>Discount catalog</h2>
+    <section id="catalog" aria-label="Boss Bucks Discounts">
+      <p className="eyebrow">Boss Bucks Discounts</p>
+      <p>Members get one year of access to both collections when they purchase Discounts or give $25 or more in support.</p>
+      <div className="split">
+        <OwnDeals deals={tools.ownDeals} />
+        <VendorCatalog vendors={tools.vendors} />
+      </div>
+    </section>
+    <section className="panel" id="pilots">
+      <h2>Organizations and pilots</h2>
+      {tools.organizations.map(org => <details className="staff-edit" key={org.id}>
+        <summary>{org.name} · {org.pilot}</summary>
+        <form method="post" action="#pilots" className="stack">
+          <Target action="pilot" />
+          <input type="hidden" name="orgId" value={org.id} />
+          <label>Pilot status<select name="pilot" defaultValue={org.pilot}>
+            {pilotOptions.map(option => <option key={option}>{option}</option>)}
+          </select></label>
+          <button className="primary">Update pilot</button>
+        </form>
+      </details>)}
       <details className="staff-edit">
-        <summary>Add a sample offer</summary>
-        <form method="post" className="stack">
-          <Target action="offer" />
-          <div className="split">
-            <label>Offer name<input name="name" required maxLength={60} /></label>
-            <label>Savings<input name="saving" required maxLength={120} /></label>
-            <label>Category<select name="category">
-              {categories.map(category => <option key={category}>{category}</option>)}
-            </select></label>
-            <label>City for local deals<input name="city" maxLength={60} />
-              <small>Use a sample city for local offers. Other categories appear online.</small>
-            </label>
-          </div>
-          <button className="primary">Add to catalog</button>
+        <summary>Add an organization</summary>
+        <form method="post" action="#pilots" className="stack">
+          <Target action="org" />
+          <label>Organization name<input name="name" required maxLength={72} /></label>
+          <button className="primary">Add organization</button>
         </form>
       </details>
-      {[...tools.catalog, ...offers].map(offer => <div className="row" key={offer.id}>
-        <div><strong>{offer.name}</strong><p className="muted">{offer.category} · {offer.online ? "Online" : offer.city}</p></div>
-        <span>{offer.saving}</span>
-      </div>)}
     </section>
   </>;
 }

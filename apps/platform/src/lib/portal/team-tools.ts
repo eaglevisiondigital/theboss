@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { canManageKid, type PortalAccess, type PortalDirectory } from "./access";
-import { categories, type CatalogOffer } from "./catalog";
+import { categories, ownDealSamples, type OwnDeal } from "./catalog";
 import { portalFixtures } from "./fixtures";
 import { value } from "./registrations";
 
@@ -14,7 +14,7 @@ type Drive = {
 };
 export const complianceOptions = ["Needs review", "Follow-up required", "Reviewed"] as const;
 export const pilotOptions = ["Planning", "In review", "Pilot", "Paused"] as const;
-export const sources = ["BOSS catalog", "Partner sample", "Hidden"] as const;
+export const sources = ["Sample catalog", "Partner sample", "Hidden"] as const;
 type TeamReview = {
   teamId: string; season: string; assistant: string; compliance: typeof complianceOptions[number];
 };
@@ -27,13 +27,13 @@ export type TeamTools = {
   reviews: TeamReview[];
   organizations: Organization[];
   vendors: { category: string; source: typeof sources[number] }[];
-  catalog: CatalogOffer[];
+  ownDeals: OwnDeal[];
 };
 
 // All state is disposable. A coach name in a season plan never grants an account or a role.
 export function initialTools(): TeamTools {
   return {
-    events: [], posts: [], catalog: [],
+    events: [], posts: [], ownDeals: ownDealSamples.map(deal => ({ ...deal })),
     games: [
       { teamId: "owls", played: "2026-12-12", opponent: "Lynx", against: 18, lines: [
         { kidId: "mia", score: 12, second: 5, third: 3 },
@@ -58,7 +58,7 @@ export function initialTools(): TeamTools {
     })),
     organizations: portalFixtures.organizations.map(org => ({ id: org.id, name: org.name, pilot: "Pilot" })),
     vendors: categories.filter(category => category !== "Local deals")
-      .map(category => ({ category, source: "BOSS catalog" })),
+      .map(category => ({ category, source: "Sample catalog" })),
   };
 }
 
@@ -188,6 +188,51 @@ function saveGame(tools: TeamTools, team: PortalDirectory["teams"][number], data
   return true;
 }
 
+function onlyFields(data: FormData, fields: string[]) {
+  for (const [key, item] of data) {
+    if ((key !== "action" && !fields.includes(key)) || typeof item !== "string" || data.getAll(key).length !== 1) return false;
+  }
+  return true;
+}
+
+function dealFields(data: FormData) {
+  const name = value(data, "name");
+  const saving = value(data, "saving");
+  const category = categories.find(c => c === value(data, "category"));
+  const city = value(data, "city");
+  const local = category === "Local deals";
+  if (!name || name.length > 60 || !saving || saving.length > 120 ||
+      !category || (local && !city) || city.length > 60) return null;
+  return { name, saving, category, online: !local, city: local ? city : "" };
+}
+
+// Only BOSS inventory is available here. A form can neither choose a source
+// nor overwrite changes saved since the admin opened the editor.
+function changeOwnDeal(deals: OwnDeal[], action: "tool-offer" | "tool-offer-edit" | "tool-offer-status", data: FormData) {
+  const fields = ["name", "saving", "category", "city"];
+  if (action === "tool-offer") {
+    if (deals.length >= ownDealSamples.length + 50 || !onlyFields(data, fields)) return false;
+    const details = dealFields(data);
+    if (!details) return false;
+    deals.unshift({ ...details, id: "own-" + randomUUID(), active: true, version: 1 });
+    return true;
+  }
+  const deal = deals.find(d => d.id === value(data, "dealId"));
+  if (!deal || String(deal.version) !== value(data, "version")) return false;
+  if (action === "tool-offer-edit") {
+    if (!onlyFields(data, ["dealId", "version", ...fields])) return false;
+    const details = dealFields(data);
+    if (!details) return false;
+    Object.assign(deal, details);
+  } else {
+    if (!onlyFields(data, ["dealId", "version", "next"]) ||
+        value(data, "next") !== (deal.active ? "pause" : "resume")) return false;
+    deal.active = !deal.active;
+  }
+  deal.version++;
+  return true;
+}
+
 function platformChange(tools: TeamTools, action: string, data: FormData) {
   const name = value(data, "name");
   switch (action) {
@@ -205,22 +250,17 @@ function platformChange(tools: TeamTools, action: string, data: FormData) {
       return true;
     }
     case "tool-vendor": {
+      if (!onlyFields(data, ["category", "source"])) return false;
       const vendor = tools.vendors.find(v => v.category === value(data, "category"));
       const source = sources.find(s => s === value(data, "source"));
       if (!vendor || !source || vendor.category === "Local deals") return false;
       vendor.source = source;
       return true;
     }
-    case "tool-offer": {
-      const category = categories.find(c => c === value(data, "category"));
-      const saving = value(data, "saving");
-      const local = category === "Local deals";
-      const city = local ? value(data, "city") : "";
-      if (!name || name.length > 60 || !category || (local && !city) || city.length > 60 ||
-          !saving || saving.length > 120 || tools.catalog.length >= 50) return false;
-      tools.catalog.push({ id: randomUUID(), name, saving, category, online: !local, city });
-      return true;
-    }
+    case "tool-offer":
+    case "tool-offer-edit":
+    case "tool-offer-status":
+      return changeOwnDeal(tools.ownDeals, action, data);
     default: return false;
   }
 }

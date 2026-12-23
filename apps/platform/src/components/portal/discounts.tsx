@@ -1,19 +1,31 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- The standalone preview uses native navigation without a Next router. */
 import type { DiscountGrant } from "../../lib/portal/bucks";
-import { categories, nearbyCity, offers, type CatalogOffer } from "../../lib/portal/catalog";
+import { categories, nearbyCity, ownDealSamples, visibleVendorOffers, type CatalogOffer } from "../../lib/portal/catalog";
+import type { TeamTools } from "../../lib/portal/team-tools";
+import { Icon } from "./art";
 
-type Additions = {
-  catalog: readonly CatalogOffer[];
-  vendors?: readonly { category: string; source: string }[];
-};
+type Inventory = Pick<TeamTools, "ownDeals" | "vendors">;
 
-function visibleCatalog(tools?: Additions) {
-  const hidden = new Set(tools?.vendors?.filter(v => v.source === "Hidden").map(v => v.category));
-  return [...offers, ...(tools?.catalog ?? [])].filter(o => o.category === "Local deals" || !hidden.has(o.category));
+// Resolve the source from server data independently of category and location.
+// Details, listings and favorite writes share the same visibility rules.
+function collections(tools?: Inventory) {
+  return [
+    { title: "BOSS deals", items: (tools?.ownDeals ?? ownDealSamples).filter(deal => deal.active) },
+    { title: "Vendor catalog", items: visibleVendorOffers(tools?.vendors ?? []) },
+  ] as const;
 }
 
-export function validOffer(id: string, tools?: Additions) {
-  return visibleCatalog(tools).some(o => o.id === id);
+type Collections = ReturnType<typeof collections>;
+
+function findOffer(groups: Collections, id: string | null) {
+  for (const group of groups) {
+    const offer = group.items.find(item => item.id === id);
+    if (offer) return { offer, source: group.title };
+  }
+}
+
+export function validOffer(id: string, tools?: Inventory) {
+  return !!findOffer(collections(tools), id);
 }
 
 const base = "/?view=discounts";
@@ -46,8 +58,9 @@ function Navigation({ tab }: { tab: string }) {
 }
 
 function Home() {
-  const [featured, ...local] = offers.filter(o => Object.hasOwn(art, o.id));
+  const [featured, ...local] = ownDealSamples;
   return <>
+    <div className="deal-intro"><b>BOSS deals</b><a href={browse}>View all deals ›</a></div>
     <a className="featured" href={browse + "&offer=" + featured.id}
       aria-label={`Featured deal, ${featured.name}, ${nearbyCity}, ${featured.saving}, unlimited use`}>
       <Artwork crop="240 250 614 461" />
@@ -76,10 +89,11 @@ function place(offer: CatalogOffer) {
   return offer.online ? "Online" : offer.city;
 }
 
-function Details({ offer, saved, back }: { offer: CatalogOffer; saved: boolean; back: string }) {
-  const crop = Object.hasOwn(art, offer.id) && art[offer.id];
+function Details({ offer, source, saved, back }: { offer: CatalogOffer; source: string; saved: boolean; back: string }) {
+  const crop = "version" in offer && offer.version === 1 && Object.hasOwn(art, offer.id) && art[offer.id];
   return <div className="deal-page">
     <a href={back}>‹ Back to deals</a>
+    <p className="eyebrow">{source}</p>
     <h2>{offer.name}</h2>
     {crop && <div className={offer.id === "cox" ? "" : "deal"}><Artwork crop={crop} /></div>}
     <strong>{offer.saving}</strong>
@@ -95,6 +109,13 @@ function Details({ offer, saved, back }: { offer: CatalogOffer; saved: boolean; 
 }
 
 const formatDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+function AccessNote({ grant }: { grant: DiscountGrant }) {
+  return <div className="deal-access">
+    <span><b>One year of access</b> with a Discounts purchase or $25+ in support.</span>
+    <a href={base + "&tab=account"}>Expires <time dateTime={grant.expiry}>{formatDate.format(new Date(grant.expiry))}</time> ›</a>
+  </div>;
+}
 
 function Account({ grant }: { grant: DiscountGrant }) {
   return <div className="deal-page">
@@ -137,21 +158,23 @@ function listingLink({ tab, search, mode, category }: Filters) {
   return "/?" + params;
 }
 
-function Listings({ filters, favorites, catalog }: {
+function Listings({ filters, favorites, groups }: {
   filters: Filters;
   favorites: string[];
-  catalog: readonly CatalogOffer[];
+  groups: Collections;
 }) {
   const { tab, search, mode, category } = filters;
   const saved = tab === "favorites";
   const near = tab === "near";
-  const results = catalog.filter(o =>
+  const matches = (o: CatalogOffer) =>
     (!saved || favorites.includes(o.id)) &&
     (!near || (!o.online && o.city.toLowerCase() === nearbyCity.toLowerCase())) &&
     (!mode || (mode === "online" ? o.online : !o.online)) &&
     (!category || o.category === category) &&
-    [o.name, o.saving, place(o), o.category].join(" ").toLowerCase().includes(search.toLowerCase()));
-  return <div className="deal-page">
+    [o.name, o.saving, place(o), o.category].join(" ").toLowerCase().includes(search.toLowerCase());
+  const results = groups.map(group => ({ title: group.title, items: group.items.filter(matches) }));
+  const empty = results.every(group => !group.items.length);
+  return <div className="deal-page deal-listings">
     <h2>{saved ? "Favorites" : near ? "Near Me" : "Deals"}</h2>
     {near && <p>Preview location · {nearbyCity}</p>}
     <form method="get" action="/" role="search">
@@ -167,19 +190,26 @@ function Listings({ filters, favorites, catalog }: {
         href={listingLink({ ...filters, mode: m, category: "" })}>{m === "" ? "All offers" : m === "online" ? "Online" : "In person"}</a>)}
     </nav>}
     {!near && <nav aria-label="Categories" className="deal-filter">
-      {["", ...categories.filter(c => catalog.some(o => o.category === c))].map(c => <a key={c} aria-current={category === c ? "true" : undefined}
+      {["", ...categories.filter(c => groups.some(group => group.items.some(o => o.category === c)))].map(c => <a key={c} aria-current={category === c ? "true" : undefined}
         href={listingLink({ ...filters, category: c })}>{c || "All categories"}</a>)}
     </nav>}
-    {!results.length && <>
+    {empty ? <>
       <p>{saved && !favorites.length ? "Save a deal to see it here." : "No deals match your search."}</p>
       <a href={browse}>Browse all deals ›</a>
-    </>}
-    {results.map(o => <a className="deal-row" key={o.id} href={listingLink(filters) + "&offer=" + encodeURIComponent(o.id)}>
-      <b>{o.name}</b>
-      <strong>{o.saving}</strong>
-      <span>{place(o)} · {o.category}</span>
-    </a>)}
-    <p>Sample deals only. Redemption is off.</p>
+    </> : <div className="deal-collections">
+      {results.map(({ title, items }) => <section key={title} aria-label={title}>
+        <h3><Icon name={title === "BOSS deals" ? "Boss Bucks Discounts" : "Registrations"} />
+          {title}<span>{items.length}</span>
+        </h3>
+        {!items.length && <p>{saved ? "No favorites here yet." : "No matching deals here."}</p>}
+        {items.map(o => <a className="deal-row" key={o.id} href={listingLink(filters) + "&offer=" + encodeURIComponent(o.id)}>
+          <b>{o.name}</b>
+          <strong>{o.saving}</strong>
+          <span>{place(o)} · {o.category}</span>
+        </a>)}
+      </section>)}
+    </div>}
+    <p className="deal-preview">Preview only. Payments and redemption are off.</p>
   </div>;
 }
 
@@ -187,11 +217,15 @@ export function Discounts({ grant, query, favorites, tools }: {
   grant: DiscountGrant;
   query: URLSearchParams;
   favorites: string[];
-  tools?: Additions;
+  tools?: Inventory;
 }) {
-  const catalog = visibleCatalog(tools);
-  const offer = catalog.find(o => o.id === query.get("offer"));
-  if (query.has("offer") && !offer) return null;
+  const groups = collections(tools);
+  const detail = findOffer(groups, query.get("offer"));
+  if (query.has("offer") && (!detail || query.getAll("offer").length !== 1)) return null;
+  // The home artwork contains names and savings for the original four offers.
+  // Switch to current listings if an admin changes any of them.
+  const originalHome = groups[0].items.length === ownDealSamples.length &&
+    ownDealSamples.every(sample => groups[0].items.some(o => o.id === sample.id && o.version === sample.version));
   const requested = query.get("tab");
   const tab = requested === "menu" ? "menu" : links.find(link => link.id === requested)?.id ?? "home";
   const filters = {
@@ -208,10 +242,11 @@ export function Discounts({ grant, query, favorites, tools }: {
       <a href={base} aria-label="Boss Bucks Discounts home" />
       <a href={browse} aria-label="Search deals" />
     </div>
-    {offer ? <Details offer={offer} saved={favorites.includes(offer.id)} back={listingLink(filters)} /> :
-      tab === "home" ? <Home /> : tab === "menu" ? <Menu /> :
+    <AccessNote grant={grant} />
+    {detail ? <Details {...detail} saved={favorites.includes(detail.offer.id)} back={listingLink(filters)} /> :
+      tab === "home" && originalHome ? <Home /> : tab === "menu" ? <Menu /> :
       tab === "account" ? <Account grant={grant} /> :
-      <Listings filters={filters} catalog={catalog} favorites={favorites} />}
-    <Navigation tab={offer ? filters.tab : tab} />
+      <Listings filters={filters} groups={groups} favorites={favorites} />}
+    <Navigation tab={detail ? filters.tab : tab} />
   </section>;
 }
