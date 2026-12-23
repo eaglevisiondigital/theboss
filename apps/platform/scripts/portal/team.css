@@ -1,0 +1,83 @@
+.team-subtitle { margin-top: 1.4rem }
+.team-channel,.admin-schools { display:grid; align-content:start; gap:1.2rem; min-width:0 }
+.team-tabs { padding-top:.9rem; border-top:1px solid var(--line) }
+.team-record,.staff-summary {
+  background:var(--ink); color:white; font-variant-numeric:tabular-nums;
+  border-radius:12px; padding:var(--pad)
+}
+.team-record .secondary,.team-drives+.secondary { margin-top:1.1rem }
+.season-line { display:flex; flex-wrap:wrap; gap:1.5rem; margin:.8rem 0 1rem }
+.season-line strong,.staff-summary strong {
+  display:block; color:var(--orange); font-size:2rem; letter-spacing:-.05em; line-height:1.05
+}
+.season-line strong { margin-bottom:.2rem }
+.team-game,.staff-edit { border-block-start:1px solid var(--line); padding:.8rem 0 }
+.team-game summary,.staff-edit summary { font-size:1rem }
+.team-game summary strong { margin-left:.7rem; color:#b43b00 }
+.team-game time,.player-line dt,.staff-list dt { font-size:.86rem; font-weight:500; color:var(--grey) }
+.game-fields { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)) }
+.player-line dl { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.35rem; margin:.45rem 0 0 }
+.player-line dd,.staff-list dd { margin:0; font-weight:800; font-variant-numeric:tabular-nums }
+.player-line+.player-line,.team-drives .fund-child+.fund-child {
+  border-top:1px solid var(--line); padding-top:1rem; margin-top:1rem
+}
+.team-drives .fund-child .row { padding:.8rem 0 .2rem }
+.team-drives .fund-child progress { margin:.45rem 0; height:.55rem }
+.staff-top,.staff-top span,.staff-name,.coach-actions a,.staff-workspace .staff-summary {
+  display:flex; gap:.7rem; align-items:center; flex-wrap:wrap
+}
+.staff-name { flex-wrap:nowrap }
+.staff-name .icon { width:2rem; height:2rem }
+.staff-top,.staff-workspace .staff-summary { justify-content:space-between }
+.staff-top { border-bottom:1px solid var(--line); margin:-.7rem 0 1.25rem; padding-bottom:.35rem }
+.staff-top span { font-weight:800; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em }
+.staff-top .icon,.coach-actions .icon { color:var(--orange); width:1.3rem; height:1.3rem }
+.staff-workspace > :is(.tabs,.admin-schools,.staff-summary,.split) { margin-bottom:1.25rem }
+.staff-workspace .coach-actions { margin-bottom:1rem; border-block:1px solid var(--line) }
+.coach-actions a { min-height:45px; padding:.55rem 0; font-weight:500 }
+.coach-actions a:hover,.staff-edit summary { color:#ad3500 }
+.coach-actions a::after { content:"›"; color:#ad3500; margin-left:auto; font-size:1.3rem }
+.coach-actions a+a { border-top:1px solid var(--line) }
+.admin-schools { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)) }
+.admin-schools .staff-edit { margin:.4rem 0 1rem; border-bottom:1px solid var(--line) }
+.admin-schools article+article { border-top:1px solid var(--line); margin-top:1.4rem; padding-top:1.4rem }
+.staff-list { margin:.5rem 0 }
+.staff-list div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.6rem; padding-block:.4rem }
+.staff-summary h2 { margin-bottom:.5rem }
+.staff-summary p+p { margin-top:.25rem }
+.staff-edit form.stack { margin-top:.8rem }
+.staff-workspace [id] { scroll-margin-top:1rem }
+#catalog .split { align-items:start; margin:1rem 0 1.25rem }
+#catalog .eyebrow+p { margin-top:0 }
+#catalog h2,#own-deals .deal-title,#own-deals .deal-actions { display:flex; align-items:center; gap:.6rem }
+#catalog h2 { margin-bottom:.45rem }
+#catalog .panel { border-top:4px solid var(--orange) }
+#catalog .icon { color:#c43d00 }
+#catalog #vendors { border-top-color:#395673; background:#f6f9fc }
+#vendors .icon,#vendors summary { color:#294a6a }
+#vendors summary { font-size:.94rem; padding:.7rem 0; min-height:44px }
+#vendors summary:hover { text-decoration:underline }
+#catalog article { border-top:1px solid var(--line); margin-top:1rem; padding-top:1rem }
+#catalog article p { margin:.22rem 0 }
+#catalog summary.primary,#catalog summary.secondary { font-size:.95rem }
+#catalog .primary { background:#bd3d00 }
+#catalog .primary:hover { background:#9f3400 }
+#own-deals>.deal-editor,#own-deals .deal-actions { margin-top:.75rem }
+#own-deals .deal-title { justify-content:space-between }
+#own-deals .deal-title span { padding:.23rem .6rem; border-radius:1rem; font-size:.8rem; font-weight:800 }
+#own-deals .active { background:#e4f6ed; color:#146043 }
+#own-deals .paused { background:#f0f1f4; color:#494f57 }
+#catalog .deal-actions>form { margin:0 }
+.deal-editor[open] { width:100% }
+.deal-editor[open]+form { display:none }
+.deal-editor summary.primary::before { content:"+" / ""; font-size:1.2rem; line-height:1 }
+.deal-editor[open] summary::before { content:"−" / "" }
+.deal-editor .stack { padding:1rem; border-radius:.6rem; background:#f7f8f9 }
+@media(min-width:761px) {
+  #catalog .split { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:760px) {
+  .team-record,.staff-summary { padding:1rem }
+  .staff-summary strong { font-size:1.9rem }
+  .staff-workspace h1 { font-size:clamp(1.65rem,7.5vw,2.3rem) }
+}
