@@ -1,0 +1,65 @@
+name: Discounts draft preview
+on:
+  pull_request:
+    branches: ["codex/boss-portal-structure"]
+    paths:
+      - "apps/platform/**"
+      - ".github/workflows/discounts-preview.yml"
+permissions:
+  contents: read
+jobs:
+  discounts:
+    if: >-
+      github.event.pull_request.number == 66 &&
+      github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'codex/boss-discounts-own-deals'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: apps/platform
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: apps/platform/.nvmrc
+      - name: Install test dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Test the portal and walk the loopback preview in Chrome
+        run: |
+          node --import tsx --test tests/portal-*.test.ts
+          export BOSS_TEST_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core"
+          export BOSS_TEST_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          export PORTAL_KEYS_DIR="$RUNNER_TEMP/portal-accounts"
+          export BOSS_TEST_OUTPUT="$RUNNER_TEMP/discounts-loopback"
+          node --import tsx scripts/portal/server.ts &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3000/
+          node scripts/portal/discounts-walkthrough.mjs
+      - name: Attach only synthetic loopback screenshots and checks
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: discounts-loopback
+          path: |
+            ${{ runner.temp }}/discounts-loopback/*.png
+            ${{ runner.temp }}/discounts-loopback/checks.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Check the hosted preview revision without signing in
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          const head = execFileSync("git", ["rev-parse", "HEAD"], {encoding: "utf8"}).trim();
+          const url = "https://deploy-preview-66--thebossplatform.netlify.app/";
+          const response = await fetch(url, {redirect:"manual", signal:AbortSignal.timeout(20000)});
+          const revision = response.headers.get("x-portal-revision");
+          console.log("Hosted preview HTTP", response.status, "revision", /^[a-f0-9]{40}$/.test(revision ?? "") ? revision : "unavailable");
+          if (response.status !== 200 || revision !== head) console.log("::warning::Hosted revision unverified. Loopback checks are separate.");
+          NODE

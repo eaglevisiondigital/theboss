@@ -24,7 +24,7 @@ Use a test account ID and its one-time-generated code from `.next/portal-preview
 | team-admin | Owls only. Record an offline method and note after the parent signs. |
 | school-admin | North High and its teams. |
 | org-admin | Lake District, its teams and the disconnected merchant design. |
-| platform-admin | Eagle Vision catalog and vendor shells. |
+| platform-admin | Eagle Vision merchant deals and separate vendor samples. |
 | supporter | No Discounts tag. |
 | supporter-bucks | Discounts from a qualifying sample gift. |
 | kid | Mia’s two teams, schedules and Engage. |
@@ -38,6 +38,14 @@ Only the designated platform project's deploy-preview context can build this bra
 The function serves the same role checks, forms, original art and HTML as the local adapter. Preview codes are independently generated random values. Only one-way verifiers are in source control. Keep the corresponding code file private. A deploy-specific store holds the disposable sample state and attachments. Concurrent edits against a stale snapshot fail with a conflict. A new deployment starts clean. This is a demonstration with simulated fees. It does not provide financial storage or processing.
 
 Open Fundraising as a parent and select the Owls Fall drive to see the Money Board. The board is separate from the discount wallet. It displays the unchanged website artwork with accessible links for the amount grid and menus. Donate and Spin show a selection only. No one can claim a tile, pay a fee by card, start a payout or redeem an offer.
+
+## Boss Bucks Discounts
+
+Open the platform admin dashboard and choose **Discount catalog**. Create a sample merchant deal, edit its savings, then pause and resume it. Each update checks the deal version. If a previous form is refused, reload to see the current record. The four sample merchants from the wallet artwork start in the editable BOSS list. When those offers change, Home uses current listings to avoid showing obsolete artwork.
+
+The vendor catalog contains separate read-only samples. Changing vendor visibility only affects those samples. For example, a BOSS lodging discount stays available when Travel is hidden in vendor settings. No merchant data is sent to a vendor. In Deals and Favorites the two sources appear side by side on desktop and stack on narrow screens. Both use the existing one-year access grant from a Discounts purchase or at least $25 in support.
+
+Run `node scripts/portal/discounts-walkthrough.mjs` against a fresh portal with the browser settings below. Use its own empty output directory. The walk requires platform-admin, supporter-bucks, parent and supporter test codes. It checks desktop and mobile layout, creates and updates a sample, exercises status and visibility independently, and saves screenshots and a revision report. The script accepts loopback or the exact PR #66 preview host. For a hosted walk supply the full expected head SHA and the private codes for that preview. Never publish the code file.
 
 ## Test
 
