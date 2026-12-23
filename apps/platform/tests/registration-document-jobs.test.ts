@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { documentReminder, planDocumentCleanup, runDocumentReminder } from "../src/lib/registration/document-jobs";
+import { documentReminder, documentReminderQueue, planDocumentCleanup, runDocumentReminder } from "../src/lib/registration/document-jobs";
+import type { EmailRequest } from "../src/lib/notifications/email";
+import type { SmsRequest } from "../src/lib/notifications/providers";
 
 const organizationId = "00000000-0000-4000-8100-000000000001";
 const participantId = "00000000-0000-4000-8100-000000000002";
@@ -63,4 +65,60 @@ test("document cleanup uses the shared hold and dry-run rules and never selects 
   });
   assert.deepEqual(plan.records.map(entry => entry.outcome), ["would_remove", "held"]);
   assert.equal(plan.destructiveProcessing, false);
+});
+
+test("W1-L88 each authorized reminder slot reaches only the local adapter once, including concurrent retries", async () => {
+  const sends: (EmailRequest | SmsRequest)[] = [];
+  const provider = {
+    id: "fixture", configurationId: "local",
+    adapter: {
+      supportsIdempotency: true,
+      async send(request: EmailRequest | SmsRequest) {
+        sends.push(request);
+        return { accepted: true as const, providerReference: "synthetic-private" };
+      },
+    },
+  };
+  const approval = {
+    providerId: provider.id, configurationId: provider.configurationId,
+    policyId: "fixture", releaseId: "fixture", consentPolicyId: "fixture",
+  };
+  let granted = true;
+  const queue = documentReminderQueue({
+    enabled: { email: true, sms: true },
+    providers: {
+      email: { enabled: true, provider, approval: { ...approval, channel: "email" } },
+      sms: { enabled: true, provider, approval: { ...approval, channel: "sms" } },
+    },
+    platformOrigin: "https://club.invalid",
+    resolve: async scope => ({
+      ...scope, sourceAuthorized: true, preferenceEnabled: true,
+      consent: granted ? "granted" : "withdrawn", consentPolicyId: approval.consentPolicyId,
+      verifiedDestination: scope.channel === "sms" ? "+12025550141" : "guardian@club.invalid",
+    }),
+  });
+  const renewal = {
+    ...source, id: "ab000000-0000-4000-8100-000000000004", status: "approved" as const,
+    classification: "medical" as const, title: "Private diagnosis",
+  };
+  const reviewed = { ...policy, clinicalApproval: "fixture", daysBeforeDue: [1, 0] };
+  for (const channel of ["email", "sms"] as const) {
+    const [first, replay] = await Promise.all([
+      queue.run(renewal, authority, today, channel, reviewed),
+      queue.run({ ...renewal, id: renewal.id.toUpperCase() }, authority, today, channel, reviewed),
+    ]);
+    assert.equal(first?.status, "sent");
+    assert.equal(first, replay);
+    assert.equal(await queue.run(renewal, { ...authority, current: false }, today, channel, reviewed), null);
+  }
+  granted = false;
+  for (const channel of ["email", "sms"] as const) {
+    assert.equal((await queue.run(renewal, authority, renewal.dueOn, channel, reviewed))?.status, "suppressed");
+  }
+  assert.equal(sends.length, 2);
+  assert.ok("template" in sends[0] && sends[0].template.text.includes(renewal.dueOn));
+  assert.ok("text" in sends[1] && sends[1].text.includes(renewal.dueOn));
+  assert.doesNotMatch(JSON.stringify(sends), /Private diagnosis|medical|ab000000|8100-000000000002/);
+  assert.deepEqual(queue.history().map(row => row.status), ["sent", "sent", "suppressed", "suppressed"]);
+  assert.doesNotMatch(JSON.stringify(queue.history()), /guardian|club\.invalid|1202555|2028-|synthetic-private|8100-/);
 });

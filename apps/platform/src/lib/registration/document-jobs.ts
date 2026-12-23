@@ -1,5 +1,5 @@
 import { uuid } from "../communications/input";
-import { dispatchOperational, type OperationalMessage } from "../notifications/operational";
+import { operationalDispatcher, type OperationalConfig, type OperationalMessage } from "../notifications/operational";
 import { calendarDay, planRetention, type RetentionPolicy, type RetentionRecord } from "../privacy/retention";
 
 type ReminderSource = Readonly<{
@@ -37,10 +37,14 @@ export function documentReminder(
 ): OperationalMessage | null {
   const { id, organizationId, participantId, dueOn, status, classification } = source;
   const { recipientId } = authority;
-  if (!policy?.approval.trim() || !policy.categories.includes(classification) ||
-      (classification === "medical" && !policy.clinicalApproval?.trim()) ||
-      ![id, organizationId, participantId, recipientId].every(uuid) ||
-      authority.organizationId !== organizationId || authority.participantId !== participantId ||
+  if (!policy || typeof policy.approval !== "string" || !policy.approval.trim() ||
+      !Array.isArray(policy.categories) || !policy.categories.includes(classification) ||
+      !Array.isArray(policy.daysBeforeDue) || !["standard", "identity", "medical"].includes(classification) ||
+      (classification === "medical" && (typeof policy.clinicalApproval !== "string" || !policy.clinicalApproval.trim())) ||
+      !["email", "sms"].includes(channel) ||
+      ![id, organizationId, participantId, recipientId, authority.organizationId, authority.participantId].every(uuid) ||
+      authority.organizationId.toLowerCase() !== organizationId.toLowerCase() ||
+      authority.participantId.toLowerCase() !== participantId.toLowerCase() ||
       authority.current !== true || authority.canViewDocuments !== true || authority.canReceiveCommunications !== true ||
       source.registrationActive !== true || !["missing", "rejected", "approved", "expired"].includes(status)) return null;
   const now = calendarDay(today);
@@ -49,14 +53,27 @@ export function documentReminder(
   const days = (deadline - now) / 86_400_000;
   if (!policy.daysBeforeDue.includes(days)) return null;
   return {
-    requestId: [id, dueOn, today].join(":"), template: "registration-document",
-    channel, organizationId, recipientId, dueOn,
+    requestId: [id.toLowerCase(), dueOn, today].join(":"), template: "registration-document",
+    channel, organizationId: organizationId.toLowerCase(), recipientId: recipientId.toLowerCase(), dueOn,
   };
 }
 
-export async function runDocumentReminder(...input: Parameters<typeof documentReminder>) {
-  const message = documentReminder(...input);
-  return message ? dispatchOperational(message) : null;
+// Keep one queue per job across documents, recipients and concurrent retries.
+// The shared dispatcher rechecks consent before calling either adapter. Its
+// default configuration never sends and there is no process-wide recipient log.
+export function documentReminderQueue(config?: OperationalConfig) {
+  const queue = operationalDispatcher(config);
+  return {
+    async run(...input: Parameters<typeof documentReminder>) {
+      const message = documentReminder(...input);
+      return message ? queue.dispatch(message) : null;
+    },
+    history: queue.history,
+  };
+}
+
+export function runDocumentReminder(...input: Parameters<typeof documentReminder>) {
+  return documentReminderQueue().run(...input);
 }
 
 export function planDocumentCleanup(records: readonly RetentionRecord[], on: string, policy: RetentionPolicy | null = null) {

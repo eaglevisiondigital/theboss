@@ -3,12 +3,16 @@ import test from "node:test";
 import { createServerClient } from "@supabase/ssr";
 import { parseRegistrationCommand, parseRegistrationQuery, projectRegistrationData, projectRegistrationResult, readBoundedJson } from "../src/lib/registration/input";
 import { performRegistrationMutation } from "../src/lib/registration/mutation";
-import { MAX_DOCUMENT_BYTES, PRIVATE_DOCUMENT_BUCKET, performDocumentDownload, performDocumentUpload, readDocumentBytes, validDocumentBytes, type DocumentClient } from "../src/lib/registration/documents";
+import { MAX_DOCUMENT_BYTES, PRIVATE_DOCUMENT_BUCKET, performDocumentDownload, performDocumentUpload, processDocumentScan, readDocumentBytes, validDocumentBytes, type DocumentClient } from "../src/lib/registration/documents";
+import { createSyntheticDocumentCopy } from "../src/lib/registration/local-document";
+import { planDocumentCleanup } from "../src/lib/registration/document-jobs";
+import { fileHash } from "../src/lib/privacy/scanner";
 import { performSensitiveAccess } from "../src/lib/registration/sensitive";
 import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import type { Json } from "../src/lib/supabase/database.types";
 
 import { fixtureScanner } from "./scanner-fixture";
+import { BLOCKED_MARKER, localScanner } from "./local-scanner";
 
 const actor = "00000000-0000-4000-8000-000000000001";
 const registration = "00000000-0000-4000-8000-000000000002";
@@ -19,6 +23,10 @@ const completionId = "00000000-0000-4000-8000-000000000006";
 const form = "00000000-0000-4000-8000-000000000007";
 const origin = "https://registration.boss.invalid";
 const path = `${actor}/${registration}/${document}/${intentId}.pdf`;
+const intent = {
+  resource_type: "document_upload_intent", resource_id: intentId, intent_id: intentId,
+  document_id: document, bucket: PRIVATE_DOCUMENT_BUCKET, object_name: path,
+};
 const pdfText = "%PDF-1.4\nSynthetic acceptance fixture\n%%EOF";
 const pdfBytes = new TextEncoder().encode(pdfText);
 const cleanScan = async () => ({ ...await fixtureScanner(pdfBytes), record: async () => true });
@@ -51,10 +59,10 @@ function mock() {
 function documentRpc(m: ReturnType<typeof mock>, uploadError: string | null = null) {
   m.client.rpc = async (name, args) => {
     m.calls.push({ name, args });
-    const input = args.p_command as { operation: string };
-    if (input.operation === "document.intent") return { data: { request_id: args.p_request_id, resource_type: "document_upload_intent", resource_id: intentId, intent_id: intentId, document_id: document, object_name: path }, error: null };
+    const input = args.p_command as { operation: string; input: { purpose: string } };
+    if (input.operation === "document.intent") return { data: { request_id: args.p_request_id, ...intent }, error: null };
     if (input.operation === "document.complete") return uploadError ? { data: null, error: { code: uploadError } } : { data: { request_id: args.p_request_id, resource_type: "registration_document", resource_id: document, version: 3 }, error: null };
-    return { data: { request_id: args.p_request_id, resource_type: "registration_document", resource_id: document, object_name: path, mime_type: "application/pdf" }, error: null };
+    return { data: { request_id: args.p_request_id, resource_type: "registration_document", resource_id: document, object_name: path, mime_type: "application/pdf", bucket: PRIVATE_DOCUMENT_BUCKET, purpose: input.input.purpose }, error: null };
   };
 }
 
@@ -202,15 +210,18 @@ test("same-size file changes produce distinct server-computed retry digests", as
 test("upload refuses a stale or unsafe intent before any Storage operation", async () => {
   const m = mock();
   for (const badPath of ["../private.pdf", "https://external.invalid/private.pdf", "private.html", path.replace(document, form), path.replace(intentId, form)]) {
-    m.client.rpc = async () => ({ data: { request_id: requestId, intent_id: intentId, object_name: badPath }, error: null });
+    m.client.rpc = async () => ({ data: { request_id: requestId, ...intent, object_name: badPath }, error: null });
     assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503);
   }
-  m.client.rpc = async () => ({ data: { request_id: actor, intent_id: intentId, object_name: path }, error: null });
-  assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503); assert.equal(m.storageCalls.length, 0);
+  for (const wrong of [{ request_id: actor }, { document_id: actor }, { resource_id: form }, { bucket: "other" }]) {
+    m.client.rpc = async () => ({ data: { request_id: requestId, ...intent, ...wrong }, error: null });
+    assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin)).status, 503);
+  }
+  assert.equal(m.storageCalls.length, 0);
 });
 test("failed completion cannot be reported as a successful private document submission", async () => {
   const m = mock(); documentRpc(m, "PT403"); assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan())).status, 403);
-  m.client.rpc = async (_name, args) => (args.p_command as { operation: string }).operation === "document.intent" ? { data: { request_id: requestId, intent_id: intentId, object_name: path }, error: null } : { data: { request_id: completionId, resource_id: actor }, error: null };
+  m.client.rpc = async (_name, args) => (args.p_command as { operation: string }).operation === "document.intent" ? { data: { request_id: requestId, ...intent }, error: null } : { data: { request_id: completionId, resource_type: "registration_document", resource_id: actor }, error: null };
   assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, await cleanScan())).status, 503);
 });
 test("download audits the requested ordinary or exact-team emergency access before Storage", async () => {
@@ -380,4 +391,105 @@ test("registration completion waits for an accepted private scan record on the e
   const m = mock(); documentRpc(m);
   assert.equal((await performDocumentUpload(uploadRequest(), m.client, origin, scanner)).status, 202);
   assert.equal(m.calls.length, 1);
+});
+
+async function quarantineLocalUpload(content = pdfText) {
+  const m = mock();
+  documentRpc(m);
+  const pending = {
+    document_id: document, intent_id: intentId, object_name: path, mime_type: "application/pdf" as const,
+    sha256: await fileHash(new TextEncoder().encode(content)),
+  };
+  const store: { copy: Awaited<ReturnType<typeof createSyntheticDocumentCopy>> } = { copy: null };
+  m.client.storage.from = bucket => ({
+    async upload(name, body) {
+      if (store.copy || bucket !== PRIVATE_DOCUMENT_BUCKET || name !== path) return { error: "unavailable" };
+      store.copy = await createSyntheticDocumentCopy(pending, body);
+      return { error: store.copy ? null : "invalid" };
+    },
+    async download(name) {
+      const bytes = await store.copy?.read(bucket, name);
+      return bytes && store.copy?.receipt?.verdict === "clean"
+        ? { data: new Blob([bytes], { type: pending.mime_type }), error: null }
+        : { data: null, error: "unavailable" };
+    },
+  });
+  const response = await performDocumentUpload(uploadRequest({}, content), m.client, origin);
+  assert.equal(response.status, 202);
+  assert.equal(m.calls.length, 1);
+  const copy = store.copy;
+  assert.ok(copy);
+  const worker = { ...await localScanner(copy.read), record: copy.record };
+  return { m, pending, copy, worker };
+}
+
+test("W1-L88 signed stored-byte scan, exact retry, authenticated completion and fresh audited download", async () => {
+  const { m, pending, copy, worker } = await quarantineLocalUpload();
+  assert.equal(copy.receipt, null);
+  for (const mismatch of [{ intent_id: form }, { document_id: form }, { sha256: "a".repeat(64) },
+    { object_name: path.replace(actor, form) }, { object_name: path.replace(registration, form) }]) {
+    assert.equal(await processDocumentScan({ ...pending, ...mismatch }, worker), "quarantined");
+  }
+  assert.equal(await processDocumentScan(pending, { ...worker, record: async () => { throw Error("PRIVATE"); } }), "quarantined");
+  assert.equal(copy.receipt, null);
+  assert.equal(await processDocumentScan(pending, worker), "clean");
+  const first = copy.receipt;
+  assert.deepEqual(first, { document_id: document, object_name: path, sha256: pending.sha256, verdict: "clean" });
+  assert.equal(m.calls.length, 1, "the scanner cannot complete on behalf of a guardian");
+  const retry = await performDocumentUpload(uploadRequest(), m.client, origin, worker);
+  assert.equal(retry.status, 200);
+  assert.equal(copy.receipt, first);
+  assert.deepEqual(m.calls.map(call => call.args.p_request_id), [requestId, requestId, completionId]);
+  const access = () => jsonRequest({ document_id: document, request_id: form, purpose: "ordinary" });
+  assert.equal((await performDocumentDownload(access(), m.client, origin)).status, 403);
+  const received = await performDocumentDownload(access(), m.client, origin, worker);
+  assert.equal(received.status, 200);
+  assert.ok("file" in received);
+  assert.equal(await received.file.text(), pdfText);
+  assert.deepEqual(m.calls.at(-1)?.args.p_command, {
+    operation: "document.access", input: { document_id: document, purpose: "ordinary" },
+  });
+});
+
+test("W1-L88 a blocked stored object stays in quarantine and cannot be relabeled or downloaded", async () => {
+  const content = pdfText.replace("Synthetic", BLOCKED_MARKER);
+  const { m, pending, copy, worker } = await quarantineLocalUpload(content);
+  const retry = await performDocumentUpload(uploadRequest({}, content), m.client, origin, worker);
+  assert.equal(retry.status, 422);
+  assert.equal(m.calls.length, 2);
+  assert.equal(copy.receipt?.verdict, "blocked");
+  const conflicting = { ...await localScanner(copy.read, async () => "clean"), record: copy.record };
+  assert.equal(await processDocumentScan(pending, conflicting), "quarantined");
+  assert.equal(copy.receipt?.verdict, "blocked");
+  const access = jsonRequest({ document_id: document, request_id: form, purpose: "ordinary" });
+  assert.equal((await performDocumentDownload(access, m.client, origin, worker)).status, 403);
+  assert.doesNotMatch(JSON.stringify(retry.body), /BOSS-SYNTHETIC|\.pdf|sha256|object_name/);
+});
+
+test("W1-L88 cleanup rechecks holds and only erases the due synthetic object version", async () => {
+  const { pending, copy, worker } = await quarantineLocalUpload();
+  assert.equal(await processDocumentScan(pending, worker), "clean");
+  const policy = {
+    ownerReview: "fixture", legalReview: "fixture", holdCriteria: {},
+    rules: { registration_document: { disposition: "expire", days: 1 } },
+  } as const;
+  const record = {
+    id: intentId, recordClass: "registration_document" as const, retentionStartsOn: "2028-02-29",
+    legalHold: false, openHolds: [], deletionConditionsMet: true,
+  };
+  const day = "2028-03-01";
+  assert.equal(planDocumentCleanup([record], day, policy).records[0].outcome, "would_remove");
+  assert.equal(copy.cleanup(record, day), false);
+  assert.equal(copy.cleanup(record, "2028-02-29", policy), false);
+  for (const changed of [{ id: document }, { id: form }, { legalHold: true }, { recordClass: "private_media" },
+    { openHolds: [{ criterion: "unresolved", since: "2028-02-01" }] }, { deletionConditionsMet: false }] as const) {
+    assert.equal(copy.cleanup({ ...record, ...changed }, day, policy), false);
+  }
+  assert.deepEqual(await copy.read(PRIVATE_DOCUMENT_BUCKET, path), pdfBytes);
+  assert.equal(copy.cleanup(record, day, policy), true);
+  assert.equal(await copy.read(PRIVATE_DOCUMENT_BUCKET, path), null);
+  assert.equal(copy.cleanup(record, day, policy), false);
+  assert.equal(await processDocumentScan(pending, worker), "quarantined");
+  assert.equal(copy.receipt?.verdict, "clean", "the synthetic audit receipt survives cleanup");
+  assert.equal(new TextDecoder().decode(pdfBytes), pdfText);
 });

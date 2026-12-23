@@ -36,11 +36,39 @@ function documentPath(value: unknown, document: string, mime: DocumentMimeType, 
     ext === ({ "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" })[mime];
 }
 
-// Only an independent worker may persist this receipt in the private scan
-// table. A rejected write (including stale identity) must not release the file.
+export type DocumentScanReceipt = Readonly<{
+  document_id: string; object_name: string; sha256: string; verdict: "clean" | "blocked";
+}>;
+export type PendingDocument = Readonly<{
+  document_id: string; intent_id: string; object_name: string; sha256: string; mime_type: DocumentMimeType;
+}>;
 type DocumentScanner = Scanner & {
-  record?(receipt: Readonly<{ document_id: string; object_name: string; sha256: string; verdict: "clean" | "blocked" }>): Promise<boolean>;
+  record?(receipt: DocumentScanReceipt): Promise<boolean>;
 };
+
+export function validPendingDocument(item: PendingDocument) {
+  return uuidPattern.test(item.document_id) && uuidPattern.test(item.intent_id) &&
+    /^[a-f0-9]{64}$/.test(item.sha256) && documentMimeTypes.includes(item.mime_type) &&
+    documentPath(item.object_name, item.document_id, item.mime_type, item.intent_id);
+}
+
+// A worker can retry a quarantined object without acquiring a user's session.
+// The private record_registration_scan handoff checks the current intent again.
+// Only an authenticated completion can move the file into review.
+export async function processDocumentScan(item: PendingDocument, scanner?: DocumentScanner) {
+  if (!validPendingDocument(item)) return "quarantined";
+  const { document_id, object_name, sha256 } = item;
+  const scan = await inspectFile(scanner, PRIVATE_DOCUMENT_BUCKET, object_name);
+  if (!scan || scan.sha256 !== sha256) return "quarantined";
+  const receipt = Object.freeze({ document_id, object_name, sha256, verdict: scan.verdict });
+  try {
+    if (await scanner?.record?.(receipt) === true) return scan.verdict;
+  } catch {
+    // Never return private persistence errors. Leave the upload on hold.
+  }
+  return scan.verdict === "blocked" ? "blocked" : "quarantined";
+}
+
 export async function performDocumentUpload(request: Request, client: DocumentClient, origin: string, scanner?: DocumentScanner) {
   if (!isSameOriginPost(request, origin)) return registrationFailure("PT403");
   const documentId = request.headers.get("x-document-id"); const requestId = request.headers.get("x-upload-request-id"); const completionId = request.headers.get("x-completion-request-id");
@@ -54,23 +82,25 @@ export async function performDocumentUpload(request: Request, client: DocumentCl
     const sha256 = await fileHash(bytes);
     const { data: intent, error: intentError } = await client.rpc("boss_registration_mutate", { p_request_id: requestId!, p_command: { operation: "document.intent", input: { document_id: documentId!, mime_type: mime, size_bytes: bytes.length, sha256 } } });
     if (intentError) return registrationFailure(intentError.code);
-    if (!isRecord(intent) || intent.request_id !== requestId || typeof intent.intent_id !== "string" || !uuidPattern.test(intent.intent_id) ||
+    if (!isRecord(intent) || intent.request_id !== requestId || intent.resource_type !== "document_upload_intent" ||
+        intent.resource_id !== intent.intent_id || intent.document_id !== documentId || intent.bucket !== PRIVATE_DOCUMENT_BUCKET ||
+        typeof intent.intent_id !== "string" || !uuidPattern.test(intent.intent_id) ||
         !documentPath(intent.object_name, documentId!, mime, intent.intent_id)) return registrationFailure();
     const upload = await client.storage.from(PRIVATE_DOCUMENT_BUCKET).upload(intent.object_name, bytes, { contentType: mime, upsert: false, cacheControl: "0" });
     // On retry only the independently scanned stored object can prove a match.
     // With no attestation, leave the document in upload_pending, outside review.
-    const scan = await inspectFile(scanner, PRIVATE_DOCUMENT_BUCKET, intent.object_name);
-    const recorded = scan?.sha256 === sha256 && await scanner?.record?.({
-      document_id: documentId!, object_name: intent.object_name, sha256, verdict: scan.verdict,
-    });
-    if (scan?.verdict === "blocked") return registrationFailure("PT422");
-    if (recorded !== true || scan?.verdict !== "clean") {
+    const status = await processDocumentScan({
+      document_id: documentId!, intent_id: intent.intent_id, object_name: intent.object_name, sha256, mime_type: mime,
+    }, scanner);
+    if (status === "blocked") return registrationFailure("PT422");
+    if (status !== "clean") {
       if (upload.error) return registrationFailure();
       return { status: 202, body: { ok: true as const, result: { document_id: documentId, status: "quarantined" } } };
     }
     const complete = await client.rpc("boss_registration_mutate", { p_request_id: completionId!, p_command: { operation: "document.complete", input: { document_id: documentId!, intent_id: intent.intent_id } } });
     if (complete.error) return registrationFailure(complete.error.code);
-    if (!isRecord(complete.data) || complete.data.request_id !== completionId || complete.data.resource_id !== documentId) return registrationFailure();
+    if (!isRecord(complete.data) || complete.data.request_id !== completionId ||
+        complete.data.resource_type !== "registration_document" || complete.data.resource_id !== documentId) return registrationFailure();
     return { status: 200, body: { ok: true as const, result: { document_id: documentId } } };
   } catch { return registrationFailure(); }
 }
@@ -83,6 +113,7 @@ export async function performDocumentDownload(request: Request, client: Document
     const { data, error } = await client.rpc("boss_registration_mutate", { p_request_id: input.request_id, p_command: { operation: "document.access", input: { document_id: input.document_id, purpose: String(input.purpose), ...(typeof input.team_id === "string" ? { team_id: input.team_id } : {}) } } });
     if (error) return registrationFailure(error.code);
     if (!isRecord(data) || data.request_id !== input.request_id || data.resource_id !== input.document_id ||
+        data.resource_type !== "registration_document" || data.bucket !== PRIVATE_DOCUMENT_BUCKET || data.purpose !== input.purpose ||
         !documentMimeTypes.includes(data.mime_type as DocumentMimeType) ||
         !documentPath(data.object_name, input.document_id, data.mime_type as DocumentMimeType)) return registrationFailure();
     const scan = await inspectFile(scanner, PRIVATE_DOCUMENT_BUCKET, data.object_name);
