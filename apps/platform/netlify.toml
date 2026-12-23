@@ -18,3 +18,13 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# This draft carries a standalone synthetic PR build. It has its own publish
+# and functions directories. Production and branch builds retain the settings above.
+[context.deploy-preview]
+  command = "node --import tsx scripts/portal/build-preview.ts"
+  publish = "portal-output/site"
+  functions = "portal-output/functions"
+
+[context.deploy-preview.environment]
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"

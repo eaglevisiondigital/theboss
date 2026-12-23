@@ -68,3 +68,14 @@
 @media (max-width: 360px) {
   .fund-tabs > a { padding-inline: .45rem; }
 }
+.drive{border-top:1px solid var(--line);padding:1.1rem 0}
+.drive input[readonly]{user-select:all}
+.fund-balance + section{margin-top:1.2rem}
+.fund-entry{flex-wrap:wrap}
+.fund-entry dl{max-width:100%;flex-wrap:wrap}
+.fund-child{min-width:0}
+.stack>.panel{container-type:inline-size}
+@container (max-width:460px){
+  .fund-entry dl{width:100%;justify-content:space-between;text-align:left}
+  .fund-entry dl div{min-width:0}
+}

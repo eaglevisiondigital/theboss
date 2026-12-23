@@ -106,8 +106,6 @@ details summary{font-size:1.15rem}
   .more a{display:flex;gap:.8rem;align-items:center;padding:.8rem;font-weight:500}
   .more a[aria-current],.more:has([aria-current]) summary,.more[open] summary{color:#bf3900}
   .rail:has(.more) a:not(.extra){font-size:clamp(.73rem,3.4vw,.86rem);padding-inline:.2rem}
-  .shell:has(.dealsPage) .rail{display:none}
-  .shell:has(.dealsPage) .mark::after{content:"‹ My BOSS";color:#fff;font-size:.83rem;font-weight:500;letter-spacing:normal;margin-left:.45rem}
   .rail>a:only-child{width:100%}
   .rail>a,.rail>[aria-current]{flex:0 0 auto;min-height:68px;flex-direction:column;gap:.32rem;padding:.73rem .55rem .55rem;font-size:.85rem;border:0;border-bottom:3px solid transparent;background:white;color:#363d44}
   .rail .icon{width:1.35rem;height:1.35rem}
@@ -122,8 +120,6 @@ details summary{font-size:1.15rem}
   .tabs{gap:.4rem}
   .tabs>a,.tabs button{font-size:.85rem;padding:.6rem .7rem}
   .entry main{background-position:65% center;background-image:linear-gradient(0deg,#080c0d 2%,#080c0dca 53%,#080c0d22),url("/assets/hero-team-single-b.webp");align-items:end;padding:2.2rem 1.3rem;min-height:calc(100dvh - 62px)}
-  .shell>main.dealsPage{padding:0 0 1rem}
-  .dealsPage footer{margin:1rem}
 }
 @media(max-width:360px){
   .agenda .ball{display:none}
@@ -131,6 +127,11 @@ details summary{font-size:1.15rem}
   .tabs{gap:.32rem}
 }
 @media(max-width:370px) {
-  .shell:has(.dealsPage) .mark::after {content:none}
   .shell>header{gap:.25rem;padding-inline:.8rem}
 }
+.staff-shell{grid-template-columns:1fr}
+.staff-shell>main{justify-self:center}
+.family-intro{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:1.2rem;margin-bottom:1.2rem}
+.family-intro .players{margin-bottom:0}
+.family-intro .fund-balance{height:100%}
+@media(max-width:1020px){.family-intro{grid-template-columns:1fr}}

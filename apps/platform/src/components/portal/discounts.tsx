@@ -1,88 +1,96 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- The standalone preview uses native navigation without a Next router. */
 import type { DiscountGrant } from "../../lib/portal/bucks";
+import { categories, nearbyCity, offers, type CatalogOffer } from "../../lib/portal/catalog";
 
-// These samples belong to the approved artwork. No live offer or vendor API.
-const offers = [
-  { id: "cox", name: "Cox Bros. BBQ", saving: "$5 off any purchase", crop: "240 252 613 457" },
-  { id: "starbucks", name: "Starbucks", saving: "$1 off any drink", crop: "258 804 188 290" },
-  { id: "taco-bell", name: "Taco Bell", saving: "$2 off any combo", crop: "457 804 186 290" },
-  { id: "burger-king", name: "Burger King", saving: "$2 off any purchase", crop: "654 804 185 290" },
-];
-export const offerIds = offers.map(offer => offer.id);
-type Offer = (typeof offers)[number];
+type Additions = {
+  catalog: readonly CatalogOffer[];
+  vendors?: readonly { category: string; source: string }[];
+};
+
+function visibleCatalog(tools?: Additions) {
+  const hidden = new Set(tools?.vendors?.filter(v => v.source === "Hidden").map(v => v.category));
+  return [...offers, ...(tools?.catalog ?? [])].filter(o => o.category === "Local deals" || !hidden.has(o.category));
+}
+
+export function validOffer(id: string, tools?: Additions) {
+  return visibleCatalog(tools).some(o => o.id === id);
+}
+
 const base = "/?view=discounts";
 const browse = base + "&tab=deals";
-const city = "Manhattan, KS";
+const links = [
+  { id: "home", label: "Home" }, { id: "deals", label: "Deals" }, { id: "near", label: "Near Me" },
+  { id: "favorites", label: "Favorites" }, { id: "account", label: "Account" },
+];
+const art: Record<string, string> = {
+  cox: "240 251 614 457",
+  starbucks: "258 804 188 290",
+  "taco-bell": "457 804 186 290",
+  "burger-king": "654 804 185 290",
+};
 
-// Keep the pixels and aspect ratio of the supplied art, excluding the phone frame.
+// Viewports reference the unmodified artwork, from the masthead to the five tab icons.
+// Each control is a native link with an independent target and accessible name.
 function Artwork({ crop }: { crop: string }) {
   return <svg viewBox={crop} aria-hidden="true" focusable="false">
     <image href="/assets/boss-bucks-discounts.jpeg" width="1122" height="1402" />
   </svg>;
 }
 
-const links = [
-  { id: "home", label: "Home", icon: "M2 11 12 2l10 9h-2v10h-6v-6h-4v6H4V11Z" },
-  { id: "deals", label: "Deals", icon: "M3 13 13 3h8v8L11 21Z M16 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0" },
-  { id: "near", label: "Near Me", icon: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0" },
-  { id: "favorites", label: "Favorites", icon: "M12 21C8 17 2 13 2 8c0-5 6-8 10-3 4-5 10-2 10 3 0 5-6 9-10 13Z" },
-  { id: "account", label: "Account", icon: "M4 21a8 7 0 0 1 16 0Z M7.5 7a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0" },
-];
-
 function Navigation({ tab }: { tab: string }) {
-  return <nav aria-label="Discounts" id="offers-nav">
+  return <nav aria-label="Discounts" className="deal-nav deal-art">
+    <Artwork crop="252 1215 590 86" />
     {links.map(link => <a key={link.id} href={base + "&tab=" + link.id}
-      aria-current={tab === link.id ? "page" : undefined}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d={link.icon} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"
-          fill={link.id === "home" && tab === "home" ? "currentColor" : "none"} />
-      </svg>
-      {link.label}
-    </a>)}
+      aria-label={link.label} aria-current={tab === link.id ? "page" : undefined} />)}
   </nav>;
 }
 
-function OfferLink({ offer }: { offer: Offer }) {
-  return <a className={offer.id === "cox" ? "featured" : "deal"}
-    href={browse + "&offer=" + offer.id}
-    aria-label={`${offer.name}, ${city}, ${offer.saving}, unlimited use`}>
-    <Artwork crop={offer.crop} />
-  </a>;
-}
-
 function Home() {
+  const [featured, ...local] = offers.filter(o => Object.hasOwn(art, o.id));
   return <>
-    <OfferLink offer={offers[0]} />
-    <div className="deal-dots">
-      {offers.map(o => <a key={o.id} href={browse + "&offer=" + o.id} aria-label={"View " + o.name} />)}
+    <a className="featured" href={browse + "&offer=" + featured.id}
+      aria-label={`Featured deal, ${featured.name}, ${nearbyCity}, ${featured.saving}, unlimited use`}>
+      <Artwork crop="240 250 614 461" />
+    </a>
+    <div className="deal-dots deal-art">
+      <Artwork crop="240 711 614 38" />
+      {[featured, ...local].map(o => <a key={o.id} href={browse + "&offer=" + o.id} aria-label={"View " + o.name} />)}
     </div>
-    <div className="nearby">
-      <h2>More Great Deals Near You</h2>
-      <a href={browse}>See All <span aria-hidden="true">›</span></a>
+    <div className="deal-heading deal-art">
+      <Artwork crop="240 749 614 52" />
+      <h2 className="deal-description">More Great Deals Near You</h2>
+      <a href={browse} aria-label="See All" />
     </div>
-    <div className="deal-grid">
-      {offers.slice(1).map(o => <OfferLink key={o.id} offer={o} />)}
+    <div className="deal-grid deal-art">
+      <Artwork crop="240 801 614 302" />
+      {local.map(o => <a key={o.id} href={browse + "&offer=" + o.id}
+        aria-label={`${o.name}, ${o.city}, ${o.saving}, unlimited use`} />)}
     </div>
     <a className="deal-cta" href={browse} aria-label="Browse deals">
-      <Artwork crop="258 1111 581 90" />
+      <Artwork crop="240 1103 614 112" />
     </a>
   </>;
 }
 
-function Details({ offer, saved }: { offer: Offer; saved: boolean }) {
+function place(offer: CatalogOffer) {
+  return offer.online ? "Online" : offer.city;
+}
+
+function Details({ offer, saved, back }: { offer: CatalogOffer; saved: boolean; back: string }) {
+  const crop = Object.hasOwn(art, offer.id) && art[offer.id];
   return <div className="deal-page">
-    <a href={browse}>‹ All deals</a>
+    <a href={back}>‹ Back to deals</a>
     <h2>{offer.name}</h2>
-    <div className={offer.id === "cox" ? "" : "deal"}>
-      <Artwork crop={offer.crop} />
-    </div>
+    {crop && <div className={offer.id === "cox" ? "" : "deal"}><Artwork crop={crop} /></div>}
     <strong>{offer.saving}</strong>
-    <p>{city} · Unlimited use</p>
-    <p>Preview only. This offer can’t be redeemed.</p>
-    <form action={base} method="post">
+    <p>{offer.category} · {place(offer)}{crop ? " · Unlimited use" : ""}</p>
+    <p>Preview only. This sample offer can’t be redeemed.</p>
+    <form action={back + "&offer=" + encodeURIComponent(offer.id)} method="post">
       <input type="hidden" name="action" value="favorite" />
       <input type="hidden" name="offer" value={offer.id} />
       <button type="submit">{saved ? "Remove from favorites" : "Save to favorites"}</button>
     </form>
+    <a href={base + "&tab=favorites"}>View favorites ›</a>
   </div>;
 }
 
@@ -99,53 +107,111 @@ function Account({ grant }: { grant: DiscountGrant }) {
       <dd><time dateTime={grant.expiry}>{formatDate.format(new Date(grant.expiry))}</time></dd>
     </dl>
     <a href={browse}>Browse deals ›</a>
+    <a href="/?view=home">My BOSS ›</a>
+    <form action="/" method="post"><button name="action" value="logout">Sign out</button></form>
   </div>;
 }
 
-function Listings({ tab, search, favorites }: { tab: string; search: string; favorites: string[] }) {
-  const saved = tab === "favorites";
-  const results = offers.filter(o => saved ? favorites.includes(o.id) :
-    tab === "near" || [o.name, o.saving, city].join(" ").toLowerCase().includes(search.toLowerCase()));
+function Menu() {
   return <div className="deal-page">
-    <h2>{saved ? "Favorites" : tab === "near" ? "Near Me" : "Deals"}</h2>
-    {tab === "near" && <p>Preview location · {city}</p>}
-    {tab === "deals" && <form method="get" action="/" role="search">
+    <h2>Discounts menu</h2>
+    <a href="/?view=home">My BOSS</a>
+    {links.map(l => <a key={l.id} href={base + "&tab=" + l.id}>{l.label}</a>)}
+    <a href={browse + "&mode=online"}>Online offers</a>
+    <p>These sample deals are for preview only.</p>
+  </div>;
+}
+
+type Filters = {
+  tab: string;
+  search: string;
+  mode: string;
+  category: string;
+};
+
+function listingLink({ tab, search, mode, category }: Filters) {
+  const params = new URLSearchParams({ view: "discounts", tab });
+  if (search) params.set("q", search);
+  if (mode) params.set("mode", mode);
+  if (category) params.set("category", category);
+  return "/?" + params;
+}
+
+function Listings({ filters, favorites, catalog }: {
+  filters: Filters;
+  favorites: string[];
+  catalog: readonly CatalogOffer[];
+}) {
+  const { tab, search, mode, category } = filters;
+  const saved = tab === "favorites";
+  const near = tab === "near";
+  const results = catalog.filter(o =>
+    (!saved || favorites.includes(o.id)) &&
+    (!near || (!o.online && o.city.toLowerCase() === nearbyCity.toLowerCase())) &&
+    (!mode || (mode === "online" ? o.online : !o.online)) &&
+    (!category || o.category === category) &&
+    [o.name, o.saving, place(o), o.category].join(" ").toLowerCase().includes(search.toLowerCase()));
+  return <div className="deal-page">
+    <h2>{saved ? "Favorites" : near ? "Near Me" : "Deals"}</h2>
+    {near && <p>Preview location · {nearbyCity}</p>}
+    <form method="get" action="/" role="search">
       <input type="hidden" name="view" value="discounts" />
-      <input type="hidden" name="tab" value="deals" />
+      <input type="hidden" name="tab" value={tab} />
+      {mode && <input type="hidden" name="mode" value={mode} />}
+      {category && <input type="hidden" name="category" value={category} />}
       <input type="search" aria-label="Search discounts" placeholder="Find a deal" name="q" defaultValue={search} maxLength={80} />
       <button type="submit">Search</button>
-    </form>}
+    </form>
+    {!near && <nav aria-label="Offer availability" className="deal-filter">
+      {["", "local", "online"].map(m => <a key={m} aria-current={mode === m ? "true" : undefined}
+        href={listingLink({ ...filters, mode: m, category: "" })}>{m === "" ? "All offers" : m === "online" ? "Online" : "In person"}</a>)}
+    </nav>}
+    {!near && <nav aria-label="Categories" className="deal-filter">
+      {["", ...categories.filter(c => catalog.some(o => o.category === c))].map(c => <a key={c} aria-current={category === c ? "true" : undefined}
+        href={listingLink({ ...filters, category: c })}>{c || "All categories"}</a>)}
+    </nav>}
     {!results.length && <>
-      <p>{saved ? "Save a deal to see it here." : "No deals match your search."}</p>
+      <p>{saved && !favorites.length ? "Save a deal to see it here." : "No deals match your search."}</p>
       <a href={browse}>Browse all deals ›</a>
     </>}
-    {results.map(o => <a className="deal-row" key={o.id} href={browse + "&offer=" + o.id}>
+    {results.map(o => <a className="deal-row" key={o.id} href={listingLink(filters) + "&offer=" + encodeURIComponent(o.id)}>
       <b>{o.name}</b>
       <strong>{o.saving}</strong>
-      <span>{city} · Unlimited use</span>
+      <span>{place(o)} · {o.category}</span>
     </a>)}
+    <p>Sample deals only. Redemption is off.</p>
   </div>;
 }
 
-export function Discounts({ grant, query, favorites }: {
+export function Discounts({ grant, query, favorites, tools }: {
   grant: DiscountGrant;
   query: URLSearchParams;
   favorites: string[];
+  tools?: Additions;
 }) {
-  const offer = offers.find(o => o.id === query.get("offer"));
-  const tab = offer ? "deals" : links.find(link => link.id === query.get("tab"))?.id ?? "home";
-  const search = (query.get("q") ?? "").trim().slice(0, 80);
+  const catalog = visibleCatalog(tools);
+  const offer = catalog.find(o => o.id === query.get("offer"));
+  if (query.has("offer") && !offer) return null;
+  const requested = query.get("tab");
+  const tab = requested === "menu" ? "menu" : links.find(link => link.id === requested)?.id ?? "home";
+  const filters = {
+    tab: ["favorites", "near"].includes(tab) ? tab : "deals",
+    search: (query.get("q") ?? "").trim().slice(0, 80),
+    mode: tab === "near" ? "" : ["online", "local"].find(m => m === query.get("mode")) ?? "",
+    category: tab === "near" ? "" : categories.find(c => c === query.get("category")) ?? "",
+  };
   return <section aria-label="Boss Bucks Discounts" className="offers">
-    <div className="offer-head">
-      <Artwork crop="240 112 613 140" />
-      <a href="#offers-nav" aria-label="Discounts menu" />
+    <h1 className="deal-description">Boss Bucks Discounts</h1>
+    <div className="offer-head deal-art">
+      <Artwork crop="243 112 608 138" />
+      <a href={base + "&tab=menu"} aria-label="Discounts menu" />
       <a href={base} aria-label="Boss Bucks Discounts home" />
       <a href={browse} aria-label="Search deals" />
     </div>
-    {offer ? <Details offer={offer} saved={favorites.includes(offer.id)} /> :
-      tab === "home" ? <Home /> :
+    {offer ? <Details offer={offer} saved={favorites.includes(offer.id)} back={listingLink(filters)} /> :
+      tab === "home" ? <Home /> : tab === "menu" ? <Menu /> :
       tab === "account" ? <Account grant={grant} /> :
-      <Listings tab={tab} search={search} favorites={favorites} />}
-    <Navigation tab={tab} />
+      <Listings filters={filters} catalog={catalog} favorites={favorites} />}
+    <Navigation tab={offer ? filters.tab : tab} />
   </section>;
 }

@@ -41,7 +41,7 @@ export const portalFixtures: PortalDirectory = {
   organizations: [{ id: "district", name: "Lake District", admins: ["org-admin"] }],
   teams: [
     {
-      id: "owls", name: "Owls Basketball", schoolId: "north", organizationId: "district", stats: true,
+      id: "owls", activeDrives: ["owls-fall"], name: "Owls Basketball", schoolId: "north", organizationId: "district", stats: true,
       staff: [
         { personId: "coach", role: "coach", actions: ["registration", "release"] },
         { personId: "team-admin", role: "team-admin", actions: ["registration", "release", "documents", "offline"] },
@@ -59,7 +59,7 @@ export const portalFixtures: PortalDirectory = {
       ],
     },
     {
-      id: "hawks", name: "Hawks Soccer", schoolId: "south", organizationId: "district", stats: false,
+      id: "hawks", activeDrives: ["hawks-winter"], name: "Hawks Soccer", schoolId: "south", organizationId: "district", stats: false,
       staff: [{ personId: "coach", role: "coach", actions: ["registration", "release"] }],
       contactRoles: ["team-admin"],
       roster: [{ kidId: "mia", number: "7", contact: "lane@example.invalid" }],
@@ -68,7 +68,7 @@ export const portalFixtures: PortalDirectory = {
       schedule: [{ id: "hawks-scrimmage", title: "Winter scrimmage", starts: "2026-12-29T16:00:00.000Z", location: "South field" }],
     },
     {
-      id: "bears", name: "Bears Baseball", schoolId: "west", organizationId: "district", stats: false,
+      id: "bears", activeDrives: ["bears-winter"], name: "Bears Baseball", schoolId: "west", organizationId: "district", stats: false,
       staff: [], contactRoles: ["team-admin"],
       roster: [{ kidId: "leo", number: "3", contact: "lane@example.invalid" }],
       feed: ["Coach posted a new drill for fielding ground balls."],

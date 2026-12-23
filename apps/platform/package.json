@@ -20,6 +20,7 @@
     "validate": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.15",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.2",
     "@zip.js/zip.js": "2.27.0",
@@ -40,6 +41,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "3.6.4",
+    "esbuild": "0.28.2",
     "eslint": "10.11.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",

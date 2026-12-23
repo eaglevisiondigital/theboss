@@ -1,4 +1,4 @@
-/* global document, console */
+/* global document, console, URL */
 // Run against a fresh, isolated portal preview. Writes screenshots and an assertion
 // record outside the application. No session cookies or credentials are captured.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -18,16 +18,32 @@ const results = [];
 const pages = {};
 const failures = [];
 const denials = [];
+const ledger = [];
+const expected = process.env.EXPECTED_PORTAL_REVISION;
+if (process.env.CODEX_PREVIEW_HOST && !/^[a-f0-9]{40}$/.test(expected ?? "")) {
+  throw Error("Supply EXPECTED_PORTAL_REVISION before testing a hosted deployment.");
+}
+let revision;
+function save(passed = false) {
+  writeFileSync(resolve(out, "checks.json"), JSON.stringify({origin, revision, shots:results, denials, ledger, passed}, null, 2));
+}
+const verify = res => {
+  assert.equal(new URL(res.url()).origin, origin);
+  if (!revision) revision = res.headers()["x-portal-revision"];
+  assert.equal(res.headers()["x-portal-revision"], expected ?? revision, "wrong preview revision");
+};
+
 const login = async id => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   pages[id] = page;
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(process.env.CODEX_PREVIEW_HOST ? 35000 : 12000);
   page.on("pageerror", err => failures.push(err.message));
   page.on("response", r => {
     if (r.status() >= 400 && !r.request().isNavigationRequest()) failures.push([r.status(),r.url()]);
   });
   const loginPage = await page.goto(origin);
   assert.equal(loginPage.status(),200);
+  verify(loginPage);
   await page.fill("input[name=account]",id);
   await page.fill("input[name=passcode]",accounts[id]);
   await page.getByRole("button",{name:/Sign in/}).click();
@@ -37,7 +53,11 @@ const login = async id => {
 async function shot(id, name, path = null, width = 390) {
   const page = pages[id];
   await page.setViewportSize({width,height:width > 800 ? 920 : 844});
-  if (path !== null) assert.equal((await page.goto(origin + "/" + path)).status(),200,name);
+  if (path !== null) {
+    const res = await page.goto(origin + "/" + path);
+    assert.equal(res.status(),200,name);
+    verify(res);
+  }
   await page.mouse.move(1,1); await page.evaluate(() => document.fonts.ready);
   const rect = await page.evaluate(() => ({
     width:document.documentElement.scrollWidth,
@@ -53,6 +73,7 @@ async function shot(id, name, path = null, width = 390) {
   await page.screenshot({path:resolve(out,file)});
   await page.setViewportSize(initial);
   results.push({id,file,path:page.url().slice(origin.length),...rect});
+  save();
   console.log(id,name,width,rect.heading);
 }
 const denied = async (id,path) => {
@@ -89,6 +110,20 @@ try {
   await shot("parent","purchase","?view=discounts&tab=account");
   await shot("parent","school-stats","?view=teams&team=bears&tab=Boss+Stats");
   await shot("parent","fundraising","?view=fundraising");
+  const boardPath = await parent.locator(".drive a").first().getAttribute("href");
+  assert.match(boardPath,/drive=owls-fall&kid=mia/);
+  await shot("parent","money-board",boardPath.slice(1));
+  assert.equal(await parent.locator(".mb-tiles a").count(),15);
+  assert.equal(await parent.locator(".mb-tiles button:disabled").count(),3);
+  await parent.getByRole("link",{name:/Spin, let us pick/}).click();
+  await parent.getByRole("heading",{name:"Your spin"}).waitFor();
+  await shot("parent","board-spin");
+  await parent.goto(origin+boardPath);
+  await parent.locator(".mb-tiles a").first().click();
+  await parent.getByText("Your amount",{exact:true}).waitFor();
+  await shot("parent","board-choose");
+  await denied("parent","/?view=board&drive=owls-fall&kid=leo");
+  await parent.goto(origin+"/?view=fundraising");
   const goal = parent.locator(".fund-child").first();
   await goal.locator("summary").click();
   await goal.locator("input[name=goal]").fill("325");
@@ -98,6 +133,25 @@ try {
   await shot("parent","funds","?view=funds");
   assert.match(await parent.innerText("main"),/260\.00/);
   for (const by of ["team","fundraiser"]) await shot("parent","by-"+by,"?view=funds&by="+by);
+  const readBalances = async () => parent.locator(".fund-child .fund-remaining .muted").allTextContents();
+  await shot("parent","clinic-before","?view=fundraising");
+  const before = await readBalances();
+  assert.deepEqual(before,["$95.00 left","$85.00 left","$80.00 left"]);
+  await shot("parent","clinic","?view=registrations&team=bears&kid=leo&form=clinic");
+  await sign(parent);
+  await shot("parent","clinic-signed");
+  await parent.getByRole("button",{name:/Use Boss Bucks/}).click();
+  await parent.getByText("Paid from Boss Bucks",{exact:true}).waitFor();
+  await shot("parent","clinic-receipt");
+  await shot("parent","clinic-after","?view=fundraising");
+  const after = await readBalances();
+  const target = ["$95.00 left","$85.00 left","$62.00 left"];
+  for (const [i,fund] of ["Mia / Owls","Mia / Hawks","Leo / Bears"].entries()) {
+    ledger.push({fund,before:before[i],expected:target[i],actual:after[i]});
+  }
+  assert.deepEqual(after,target);
+  await shot("parent","clinic-balance","?view=funds&by=team");
+  assert.match(await parent.innerText(".fund-balance"),/242\.00/);
   await shot("parent","team-stats","?view=teams&team=owls");
   await parent.getByRole("button",{name:"Yes"}).click();
   await parent.getByText("You chose Yes.").waitFor();
@@ -116,6 +170,9 @@ try {
   await denied("supporter","/?view=discounts");
   await denied("parent-empty","/?view=family");
   await shot("spouse","serving-spouse","?view=family");
+  await shot("supporter-bucks","online","?view=discounts&tab=deals&mode=online");
+  assert.match(await pages["supporter-bucks"].innerText("main"),/Movie night/);
+  await shot("supporter-bucks","nearby","?view=discounts&tab=near");
   await shot("supporter-bucks","deals","?view=discounts");
   await shot("supporter-bucks","access-dates","?view=discounts&tab=account");
   const deals = pages["supporter-bucks"];
@@ -133,6 +190,8 @@ try {
   for (const view of ["home","family","staff","funds","discounts","fundraising","kids","registrations","teams&tab=Roster","teams&tab=Boss+Stats","teams&tab=Team+funds","teams&team=bears"]) {
     await denied("kid","/?view="+view);
   }
+  await denied("kid","/?view=board");
+  await denied("kid","/assets/money-board.jpeg");
   await shot("kid","kid-schedule","?view=teams&tab=Schedule");
   await shot("kid","kid-engage","?view=teams&tab=Boss+Engage");
   const coach = pages.coach;
@@ -173,7 +232,7 @@ try {
   await parent.getByText("Paid from Boss Bucks",{exact:true}).waitFor();
   await shot("parent","bucks-transfer");
   await shot("parent","balance-after","?view=funds");
-  assert.match(await parent.innerText("main"),/215\.00/);
+  assert.match(await parent.innerText("main"),/197\.00/);
   await shot("coach","team-credit","?view=teams&team=owls&tab=Team+funds");
   assert.match(await coach.innerText("main"),/70\.00/);
   await parent.goto(origin + "/" + registration("camp"));
@@ -192,6 +251,7 @@ try {
   await parent.goto(origin + "/?view=registrations&team=hawks&kid=mia&form=soccer");
   await upload(parent,"Birth certificate");
   await shot("parent","birth-certificate");
+  await shot("parent","fees-itemized","?view=funds");
   for (const path of ["","?view=family","?view=teams","?view=discounts","?view=funds","?view=fundraising",registration()]) {
     await parent.goto(origin+"/"+path);
     for (const width of [320,390,768,1024,1280]) {
@@ -206,5 +266,5 @@ try {
   await minor.getByRole("button",{name:"Sign out"}).click();
   assert.equal((await minor.request.get(origin + "/?view=teams")).status(),401);
   assert.deepEqual(failures,[]);
-  writeFileSync(resolve(out,"checks.json"),JSON.stringify({origin,shots:results,denials,minorPost:blocked.status(),crossOriginPost:foreign.status(),passed:true},null,2));
+  writeFileSync(resolve(out,"checks.json"),JSON.stringify({origin,revision,ledger,shots:results,denials,minorPost:blocked.status(),crossOriginPost:foreign.status(),passed:true},null,2));
 } finally {await browser.close();}

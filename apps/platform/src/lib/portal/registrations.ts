@@ -14,6 +14,7 @@ export type Offering = Readonly<{
   name: string;
   scope: typeof scopes[number];
   amountCents: number;
+  date?: string; // Local calendar day, with no implied time of day.
   fields: readonly string[];
   requirements: readonly DocumentKind[];
 }>;
@@ -51,15 +52,15 @@ export type Book = {
 export function initialBook(): Book {
   return {
     offerings: [
-      { id: "winter", name: "Winter basketball", teamId: "owls", scope: "Season", amountCents: 4500,
+      { id: "winter", name: "Winter basketball", teamId: "owls", scope: "Season", amountCents: 4500, date: "2026-12-28",
         fields: ["I give my child permission to play this season.", "I agree to the team code of conduct."],
         requirements: ["Sports physical", "Release form"] },
-      { id: "camp", name: "Shooting camp", teamId: "owls", scope: "Camp", amountCents: 3000,
+      { id: "camp", name: "Shooting camp", teamId: "owls", scope: "Camp", amountCents: 3000, date: "2027-01-18",
         fields: ["I agree to the camp pickup and release policy."], requirements: ["Release form", "Other required document"] },
-      { id: "soccer", name: "Youth soccer", teamId: "hawks", scope: "Sport", amountCents: 6000,
+      { id: "soccer", name: "Youth soccer", teamId: "hawks", scope: "Sport", amountCents: 6000, date: "2026-12-30",
         fields: ["I give my child permission to join the soccer program."],
         requirements: ["Sports physical", "Birth certificate", "Release form"] },
-      { id: "clinic", name: "Fielding clinic", teamId: "bears", scope: "Special event", amountCents: 1800,
+      { id: "clinic", name: "Fielding clinic", teamId: "bears", scope: "Special event", amountCents: 1800, date: "2027-01-09",
         fields: ["I agree to the clinic release."], requirements: ["Release form"] },
     ],
     enrollments: [],
@@ -68,21 +69,38 @@ export function initialBook(): Book {
   };
 }
 
+// A school may publish definitions for its own teams. This scope does not
+// confer any player, document, payment, or roster privileges.
+export function schoolRegistrationTeams(actor: PortalAccess) {
+  return actor.minor ? [] : actor.staff.flatMap(scope => scope.role === "school-admin" ? scope.teams : []);
+}
+
+function calendarDay(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000")) return false;
+  const instant = new Date(date + "T00:00:00Z");
+  return Number.isFinite(instant.getTime()) && instant.toISOString().slice(0, 10) === date;
+}
+
 // The user supplies content, never the definition ID, team authority or fee state.
 // Each published definition is immutable, so a signature always references the same terms.
 export function createOffering(actor: PortalAccess, book: Book, data: FormData) {
   const teamId = value(data, "teamId");
+  if (!canManageTeam(actor, teamId, "registration") &&
+      !schoolRegistrationTeams(actor).some(team => team.id === teamId)) return null;
+  const date = data.get("date");
+  if (data.getAll("date").length > 1 ||
+      (date !== null && (typeof date !== "string" || (date !== "" && !calendarDay(date))))) return null;
   const name = value(data, "name");
   const scope = scopes.find(s => s === value(data, "scope"));
   const amount = value(data, "fee");
   const fields = value(data, "fields").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const requirements = documents.filter(kind => kind === "Release form" || data.getAll("required").includes(kind));
-  if (!canManageTeam(actor, teamId, "registration") || !scope || !name || name.length > 100 ||
+  if (!scope || !name || name.length > 100 ||
       !/^\d{1,7}(\.\d{1,2})?$/.test(amount) || !fields.length || fields.length > 12 ||
       fields.some(field => field.length > 600) || book.offerings.length >= 200) return null;
   const amountCents = Math.round(Number(amount) * 100);
   if (amountCents <= 0) return null;
-  const offering = { id: randomUUID(), teamId, name, scope, fields, amountCents, requirements };
+  const offering: Offering = { id: randomUUID(), teamId, name, scope, fields, amountCents, requirements, ...(date ? { date } : {}) };
   book.offerings.push(offering);
   return offering;
 }

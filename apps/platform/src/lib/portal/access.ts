@@ -13,6 +13,7 @@ type TeamEvent = { id: string; title: string; starts: string; location: string }
 type Team = Named & {
   organizationId: string;
   schoolId: string;
+  activeDrives?: readonly string[];
   stats: boolean;
   staff: readonly {
     personId: string;
@@ -154,7 +155,9 @@ export function portalAccess(directory: PortalDirectory, personId: string, now: 
   if (teams.length) sections.push("My Teams");
   if (kids.length) sections.push("Kids");
   if (!person.minor && activeDiscount(person.id, directory.grants, now.toISOString())) sections.push("Boss Bucks Discounts");
-  if (kids.length) sections.push("My Funds", "Fundraising");
+  if (kids.length) sections.push("My Funds");
+  if (directory.teams.some(team => team.activeDrives?.length &&
+      kids.some(kid => kid.teamIds.includes(team.id)))) sections.push("Fundraising");
   return { personId, name: person.name, minor: person.minor, sections, kids, teams, staff: staffScopes(directory, person, teams) };
 }
 

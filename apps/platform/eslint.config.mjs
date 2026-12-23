@@ -14,5 +14,5 @@ export default defineConfig([
       ...next.configs["core-web-vitals"].rules,
     },
   },
-  globalIgnores([".next/**", ".netlify/**", "node_modules/**", "next-env.d.ts"]),
+  globalIgnores(["portal-output/**", ".next/**", ".netlify/**", "node_modules/**", "next-env.d.ts"]),
 ]);

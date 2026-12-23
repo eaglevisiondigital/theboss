@@ -1,16 +1,18 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-head-element, @next/next/no-css-tags -- Standalone server rendering has no Next router or document. */
 import type { ReactNode } from "react";
 import { type PortalAccess, type PortalRsvp, type PortalSection, teamDashboard } from "../../lib/portal/access";
-import { activeDiscount } from "../../lib/portal/bucks";
-import { portalFixtures as directory, portalPreviewTime } from "../../lib/portal/fixtures";
+import { activeDiscount, familyFunds } from "../../lib/portal/bucks";
+import { portalPreviewTime } from "../../lib/portal/fixtures";
 import type { Book } from "../../lib/portal/registrations";
 import { Avatar, Icon, Sport } from "./art";
 import { Discounts } from "./discounts";
-import { Funds } from "./funds";
+import { Funds, Balance, FundRows } from "./funds";
+import { Board } from "./board";
+import { familyDrives, kidStats, teamDirectory, type TeamTools } from "../../lib/portal/team-tools";
 import { Registrations } from "./registrations";
 import { Staff, Team } from "./team";
 
-type Screen = { access: PortalAccess; query: URLSearchParams; book: Book; responses: PortalRsvp[]; favorites: string[] };
+type Screen = { tools: TeamTools; origin: string; access: PortalAccess; query: URLSearchParams; book: Book; responses: PortalRsvp[]; favorites: string[] };
 const routes = {
   "My BOSS": "home", "Family Hub": "family", "My Teams": "teams", Kids: "kids",
   "Boss Bucks Discounts": "discounts", "My Funds": "funds", Fundraising: "fundraising",
@@ -19,7 +21,8 @@ const routes = {
 function links(access: PortalAccess) {
   const items: { label: string; icon: Parameters<typeof Icon>[0]["name"]; view: string }[] =
     access.sections.map(label => ({ label, icon: label, view: routes[label] }));
-  if (access.kids.length || access.teams.some(t => t.actions.includes("registration"))) {
+  if (access.kids.length || access.teams.some(t => t.actions.includes("registration")) ||
+      access.staff.some(scope => scope.role === "school-admin" && scope.teams.length)) {
     items.splice(Math.min(items.length, 4), 0, { label: "Registrations", icon: "Registrations", view: "registrations" });
   }
   if (access.staff.length) items.push({ label: "Staff dashboard", icon: "Staff", view: "staff" });
@@ -62,23 +65,33 @@ const day = new Intl.DateTimeFormat("en-US", { ...dateOptions, weekday: "short" 
 const date = new Intl.DateTimeFormat("en-US", { ...dateOptions, month: "short", day: "numeric" });
 const time = new Intl.DateTimeFormat("en-US", { ...dateOptions, hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 
-function EventList({ access, kidId }: { access: PortalAccess; kidId?: string }) {
+function EventList({ access, kidId, book, tools }: Pick<Screen, "access" | "book" | "tools"> & { kidId?: string }) {
+  const directory = teamDirectory(tools);
   const events = access.teams.flatMap(team => {
-    const kids = access.kids.filter(k => k.teamIds.includes(team.id));
-    if (kidId && !kids.some(k => k.id === kidId)) return [];
+    const kids = access.kids.filter(k => k.teamIds.includes(team.id) && (!kidId || k.id === kidId));
+    if (kidId && !kids.length) return [];
     const data = teamDashboard(directory, access.personId, team.id, new Date(portalPreviewTime));
-    return (data?.schedule ?? []).filter(e => e.starts >= portalPreviewTime).map(event =>
-      ({ ...event, team, players: kids.map(k => k.name.split(" ")[0]).join(", ") }));
-  }).sort((a, b) => a.starts.localeCompare(b.starts));
+    const teamEvents = (data?.schedule ?? []).filter(e => Date.parse(e.starts) >= Date.parse(portalPreviewTime))
+      .map(e => ({ ...e, team, players: kids.map(k => k.name.split(" ")[0]).join(", "),
+        href: "/?view=teams&team=" + team.id + "&tab=Schedule", registration: false }));
+    const registrations = book.offerings.flatMap(o => {
+      if (o.teamId !== team.id || !o.date || o.date < portalPreviewTime.slice(0, 10)) return [];
+      // Date-only registrations are all-day Chicago calendar entries.
+      return kids.map(k => ({ id: o.id + k.id, team, players: k.name.split(" ")[0],
+        title: o.name, starts: o.date + "T12:00:00.000Z", location: o.scope, registration: true,
+        href: "/?" + new URLSearchParams({view: "registrations", team: team.id, kid: k.id, form: o.id}) }));
+    });
+    return [...teamEvents, ...registrations];
+  }).sort((a, b) => Date.parse(a.starts) - Date.parse(b.starts));
   return <section className="panel agenda">
     <h2>Upcoming</h2>
     {events.map(e => {
       const start = new Date(e.starts);
-      return <a className="row" key={e.id} href={"/?view=teams&team=" + e.team.id + "&tab=Schedule"}>
+      return <a className="row" key={e.id} href={e.href}>
         <time dateTime={e.starts}><b>{day.format(start)}</b>{date.format(start)}</time>
         <span className="ball"><Sport team={e.team.id} /></span>
         <div><strong>{e.title}</strong><div className="muted">{e.players && e.players + " · "}{e.team.name}</div>
-          <div className="muted">{time.format(start)} · {e.location}</div></div>
+          <div className="muted">{e.registration ? "Registration" : time.format(start)} · {e.location}</div></div>
         <span className="chevron">›</span>
       </a>;
     })}
@@ -94,11 +107,15 @@ function KidLinks({ access, view, current }: { access: PortalAccess; view: strin
   </nav>;
 }
 
-function Family({ access, query }: Screen) {
+function Family({ access, query, book, tools }: Screen) {
+  const directory = teamDirectory(tools);
+  const account = familyFunds(access, book.ledger);
   const profiles = query.get("view") === "kids";
   const selected = query.get("kid") ?? (profiles ? access.kids.at(0)?.id : undefined);
   const kid = access.kids.find(k => k.id === selected);
   if (selected !== undefined && !kid) return null;
+  const stats = kid ? kidStats(access, tools, kid.id) : [];
+  const total = kid ? account?.byKid.find(k => k.id === kid.id) : account?.total;
   const spouseId = directory.households.flatMap(h => h.servingSpouses).find(l => l.personId === access.personId)?.spouseId;
   const spouse = directory.people.find(p => p.id === spouseId && p.active && !p.minor);
   return <>
@@ -106,7 +123,9 @@ function Family({ access, query }: Screen) {
     {access.kids.length > 0 && <KidLinks access={access} current={selected} view={profiles ? "kids" : "family"} />}
     {spouse && <section className="panel"><h2>Serving spouse</h2><p>{spouse.name}</p></section>}
     <div className="split">
-      <EventList access={access} kidId={selected} />
+      <EventList access={access} kidId={selected} book={book} tools={tools} />
+      <div className="stack">
+      {total && <a href="/?view=funds" aria-label="View My Funds"><Balance total={total} /></a>}
       {access.kids.length > 0 && <section className="panel">
         <h2>{kid ? kid.name : "Kids"}</h2>
         {profiles && kid ? access.teams.filter(t => kid.teamIds.includes(t.id)).map(t =>
@@ -120,22 +139,34 @@ function Family({ access, query }: Screen) {
             </div><span className="chevron">›</span>
           </a>)}
       </section>}
+      {stats.length > 0 && <section className="panel"><h2>Boss Stats</h2>
+        {stats.map(s => <a key={s.teamId} className="row" href={"/?view=teams&team=" + s.teamId + "&tab=Boss+Stats"}>
+          <div><strong>{s.teamName}</strong><p className="muted">{s.summary}</p></div><span className="chevron">›</span>
+        </a>)}
+      </section>}
+      {kid && account && <FundRows account={account} access={access} kidId={kid.id} />}
+      </div>
     </div>
   </>;
 }
 
-function Home({ access }: Screen) {
+function Home({ access, book, tools }: Screen) {
+  const account = familyFunds(access, book.ledger);
   const available = links(access).filter(link => link.view !== "home");
   const shortcuts = available.length > 4
     ? available.filter(link => ["family", "teams", "registrations", "funds"].includes(link.view))
     : available;
   return <>
     <p className="eyebrow">{access.name}</p><h1>My BOSS</h1>
+    {account && <div className="family-intro">
+      <a href="/?view=funds" aria-label="Open family balance"><Balance total={account.total} /></a>
+      <div className="panel"><h2>My kids</h2><KidLinks access={access} view="kids" /></div>
+    </div>}
     {shortcuts.length ? <nav aria-label="Overview" className="overview">{shortcuts.map(item =>
       <a key={item.view} href={"/?view=" + item.view}><Icon name={item.icon} />{item.label}</a>)}</nav> :
       <section className="panel"><h2>My account</h2><p>You’re signed in as {access.name}.</p>
         <p className="muted">You have no updates today.</p></section>}
-    {!!access.teams.length && <div className="split"><EventList access={access} />
+    {!!access.teams.length && <div className="split"><EventList access={access} book={book} tools={tools} />
       <section className="panel"><h2>Teams</h2>
         {access.teams.map(t => <a className="row" key={t.id} href={"/?view=teams&team=" + t.id}>
           <span className="ball"><Sport team={t.id} /></span>
@@ -148,17 +179,18 @@ function Home({ access }: Screen) {
 }
 
 function content(view: string, props: Screen) {
-  const { access, book, query, responses, favorites } = props;
+  const { access, book, query, responses, favorites, tools, origin } = props;
+  const directory = teamDirectory(tools);
   switch (view) {
     case "home": return Home(props);
     case "family": case "kids": return Family(props);
-    case "teams": return Team({ access, directory, query, responses, ledger: book.ledger });
-    case "staff": return Staff({ access, query });
+    case "teams": return Team({ access, directory, query, responses, tools, ledger: book.ledger });
+    case "staff": return Staff({ access, query, tools });
     case "registrations": return Registrations(props);
-    case "funds": case "fundraising": return Funds({ access, query, ledger: book.ledger });
+    case "funds": case "fundraising": return Funds({ access, book, query, tools, origin, ledger: book.ledger });
     case "discounts": {
       const grant = activeDiscount(access.personId, directory.grants, portalPreviewTime);
-      return grant && Discounts({ grant, query, favorites });
+      return grant && Discounts({ grant, query, favorites, tools });
     }
     default: return null;
   }
@@ -168,15 +200,27 @@ export function portalScreen(props: Screen) {
   const { access, query } = props;
   const items = links(access);
   const view = query.get("view") ?? items[0]?.view;
-  if (!items.some(link => link.view === view) || [...query.keys()].some(key => query.getAll(key).length > 1)) return null;
+  if ([...query.keys()].some(key => query.getAll(key).length > 1)) return null;
+  if (view === "board") {
+    if (!access.sections.includes("Fundraising") || access.minor) return null;
+    const drives = familyDrives(access, props.tools);
+    const campaign = query.has("drive") || query.has("kid")
+      ? drives.find(d => d.id === query.get("drive") && d.kidId === query.get("kid")) : drives[0];
+    if (!campaign) return null;
+    const board = Board({ query, campaign, hasDiscounts: access.sections.includes("Boss Bucks Discounts") });
+    return board && <main id="content" className="boardPage">{board}</main>;
+  }
+  if (!items.some(link => link.view === view)) return null;
   const screen = content(view, props);
   if (!screen) return null;
-  return <div className="shell">
+  if (view === "discounts") return <main id="content" className="dealsPage">{screen}</main>;
+  const staff = view === "staff";
+  return <div className={staff ? "shell staff-shell" : "shell"}>
     <a href="#content" className="skip">Skip to content</a>
-    <header><Brand /><span>{access.name}</span>
+    <header><Brand /><span>{staff && "Staff · "}{access.name}</span>
       <form method="post" action="/"><button className="logout" name="action" value="logout">Sign out</button></form>
     </header>
-    <nav aria-label="Portal" className="rail">
+    {!staff && <nav aria-label="Portal" className="rail">
       {items.map(({ label, view: key, icon }, i) =>
         <a key={key} className={i >= 3 ? "extra" : undefined} href={"/?view=" + key} aria-current={view === key ? "page" : undefined}>
           <Icon name={icon} />{label}</a>)}
@@ -188,8 +232,8 @@ export function portalScreen(props: Screen) {
           <a key={key} href={"/?view=" + key} aria-current={view === key ? "page" : undefined}>
             <Icon name={icon} />{label}</a>)}</div>
       </details>}
-    </nav>
-    <main id="content" className={view === "discounts" ? "dealsPage" : ""}>
+    </nav>}
+    <main id="content">
       {screen}
       <footer>Private preview · Sample data only{!access.minor && " · Payments are off"}</footer>
     </main>

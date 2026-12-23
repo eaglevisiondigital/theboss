@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { Fees } from "../src/components/portal/fees";
 import { Registrations } from "../src/components/portal/registrations";
 import { portalAccess } from "../src/lib/portal/access";
 import { familyFunds, teamFunds } from "../src/lib/portal/bucks";
@@ -61,7 +62,7 @@ test("teams create separate definitions for each scope, each with its own terms,
 
 test("bad definitions, missing roles and cross-team writes leave the registration list unchanged", () => {
   const book = initialBook();
-  for (const id of ["parent", "school-admin", "org-admin", "kid", "platform-admin"]) {
+  for (const id of ["parent", "org-admin", "kid", "platform-admin"]) {
     assert.equal(createOffering(actor(id), book, form(definition)), null);
   }
   for (const invalid of [{ scope: "Any" }, { name: " " }, { fields: "\n" }, { teamId: "bears" },
@@ -193,7 +194,7 @@ test("registration and child scope isolate the four upload kinds and team releas
     assert.ok(file);
     assert.equal(file.uploadedBy, id);
     assert.equal(readDocument(directory, actor("parent"), book, file.id), file);
-    for (const other of ["kid", "parent-empty", "platform-admin", "org-admin", "supporter"]) {
+    for (const other of ["kid", "parent-empty", "platform-admin", "org-admin", "school-admin", "supporter"]) {
       assert.equal(readDocument(directory, actor(other), book, file.id), null);
     }
     return file;
@@ -216,4 +217,82 @@ test("registration and child scope isolate the four upload kinds and team releas
   assert.ok(!parent.includes(birth.id) && !parent.includes(other.id));
   assert.doesNotMatch(parent, /secret-name.png|base64/);
   assert.deepEqual(registrationScope(directory, actor("coach"), book, "winter", "avery")?.files, []);
+});
+
+test("school admins can publish to their teams without reading a child's registration or documents", () => {
+  const school = actor("school-admin");
+  const book = initialBook();
+  for (const teamId of ["hawks", "bears", "other"]) {
+    assert.equal(createOffering(school, book, form({ ...definition, teamId })), null);
+    assert.equal(render(book, "school-admin", "team=" + teamId), "");
+  }
+  const created = createOffering(school, book, form({ ...definition, date: "2028-02-29" }));
+  assert.equal(created?.date, "2028-02-29");
+  assert.equal(change(book, "parent", sign), true);
+  const list = render(book, "school-admin", "");
+  assert.match(list, /Create a registration/);
+  assert.match(list, /Skills lab/);
+  assert.match(list, /2028-02-29/);
+  assert.doesNotMatch(list, /Mia Lane|Avery King|Jordan Lane|Leo Lane|Mark paid offline|Download|Upload document/);
+  assert.equal(render(book, "school-admin"), "");
+  assert.equal(render(book, "school-admin", "team=owls&kid=mia"), "");
+  assert.equal(registrationScope(directory, school, book, "winter", "mia"), null);
+  assert.match(render(book, "parent", "team=owls&kid=mia&form=" + created.id), /2028-02-29/);
+});
+
+test("optional calendar days reject invalid, duplicate and ambiguous dates without creating an offering", () => {
+  const book = initialBook();
+  for (const date of ["2026-02-29", "2026-02-31", "2028-14-02", "2027-2-01", "2027-01-01Z", "0000-01-01", " "]) {
+    assert.equal(createOffering(actor("coach"), book, form({ ...definition, date })), null);
+  }
+  const multiple = form({ ...definition, date: "2027-01-01" });
+  multiple.append("date", "2027-01-02");
+  assert.equal(createOffering(actor("coach"), book, multiple), null);
+  assert.deepEqual(book, initialBook());
+  const undated = createOffering(actor("coach"), book, form({ ...definition, date: "" }));
+  assert.ok(undated);
+  assert.equal(undated.date, undefined);
+});
+
+test("registration fees separate unsigned offers from amounts owed and paid per child and team", () => {
+  const book = initialBook();
+  const fees = (id = "parent") => renderToStaticMarkup(createElement(Fees, { access: actor(id), book }));
+  const initial = fees();
+  assert.match(initial, /team=owls&amp;kid=mia&amp;form=winter/);
+  assert.match(initial, /Mia Lane · Owls Basketball/);
+  assert.match(initial, /Leo Lane · Bears Baseball/);
+  assert.ok(!initial.includes("Avery King"));
+  assert.equal((initial.match(/Open for registration/g) ?? []).length, 4);
+  assert.equal((initial.match(/Owed<\/dt><dd>\$0.00/g) ?? []).length, 4);
+  assert.equal(change(book, "parent", sign), true);
+  assert.match(fees(), /Owed<\/dt><dd>\$45.00/);
+  assert.equal(change(book, "team-admin", offline), true);
+  assert.match(fees(), /Paid offline by Cash · Received at practice/);
+  assert.match(fees(), /Paid<\/dt><dd>\$45.00/);
+  const clinic = { offeringId: "clinic", kidId: "leo" };
+  assert.equal(change(book, "parent", { ...sign, ...clinic, agree0: "clinic" }), true);
+  assert.match(fees(), /Owed<\/dt><dd>\$18.00/);
+  assert.equal(change(book, "parent", { ...clinic, action: "bucks" }), true);
+  assert.match(fees(), /Paid from Boss Bucks/);
+  assert.match(fees(), /Paid<\/dt><dd>\$18.00/);
+  assert.doesNotMatch(fees(), /Owed<\/dt><dd>\$(18|45).00/);
+  for (const id of ["kid", "parent-empty", "spouse", "coach", "team-admin", "school-admin", "org-admin", "platform-admin"]) {
+    assert.equal(fees(id), "");
+  }
+});
+
+test("a signed form displays only eligible funds and disables payment for a one-cent shortage", () => {
+  const book = initialBook();
+  const offer = createOffering(actor("coach"), book, form({ ...definition, fee: "95.01" }));
+  assert.ok(offer);
+  const target = { offeringId: offer.id, kidId: "mia" };
+  assert.equal(change(book, "parent", { ...sign, ...target, agree0: offer.id, agree1: offer.id }), true);
+  const screen = render(book, "parent", "team=owls&kid=mia&form=" + offer.id);
+  assert.match(screen, /\$95.00 available for Mia Lane on Owls Basketball/);
+  assert.match(screen, /<button [^>]*disabled/);
+  assert.match(screen, /\$0.01 more/);
+  assert.doesNotMatch(screen, /\$260.00|\$180.00/);
+  const before = structuredClone(book);
+  assert.equal(change(book, "parent", { ...target, action: "bucks" }), false);
+  assert.deepEqual(book, before);
 });

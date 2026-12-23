@@ -29,7 +29,15 @@ Use a test account ID and its one-time-generated code from `.next/portal-preview
 | supporter-bucks | Discounts from a qualifying sample gift. |
 | kid | Mia’s two teams, schedules and Engage. |
 
-The server derives all permissions on every request. Browser forms never supply a role, a balance or a price for an existing fee. Role sets, event ordering and access grants are evaluated against the fixture clock on December 22, 2026. Uploaded bytes, signoffs, replies, favorite deals and fund entries live only in memory. This development file store checks size and file signatures. It is unsuitable for real documents and does not provide malware scanning.
+The server derives all permissions on every request. Browser forms never supply a role, a balance or a price for an existing fee. Role sets, event ordering and access grants are evaluated against the fixture clock on December 22, 2026. In the local adapter, uploaded bytes, signoffs, replies, favorite deals and fund entries live only in memory. This development file store checks size and file signatures. It is unsuitable for real documents and does not provide malware scanning.
+
+## Draft PR preview
+
+Only the designated platform project's deploy-preview context can build this branch’s review function. The build checks the PR head, deployment ID, Git revision and HTTPS preview origin. This draft has a dedicated preview-context override in netlify.toml. Keep it out of integration and production branches. No Next app route, production setting or account migration is required. The local HTTP server still refuses production and Netlify.
+
+The function serves the same role checks, forms, original art and HTML as the local adapter. Preview codes are independently generated random values. Only one-way verifiers are in source control. Keep the corresponding code file private. A deploy-specific store holds the disposable sample state and attachments. Concurrent edits against a stale snapshot fail with a conflict. A new deployment starts clean. This is a demonstration with simulated fees. It does not provide financial storage or processing.
+
+Open Fundraising as a parent and select the Owls Fall drive to see the Money Board. The board is separate from the discount wallet. It displays the unchanged website artwork with accessible links for the amount grid and menus. Donate and Spin show a selection only. No one can claim a tile, pay a fee by card, start a payout or redeem an offer.
 
 ## Test
 
@@ -39,5 +47,7 @@ node scripts/portal/walkthrough.mjs
 ```
 
 For the walkthrough, start a fresh preview and set `BOSS_TEST_PLAYWRIGHT_MODULE` to the installed Playwright Core module directory and `BOSS_TEST_BROWSER_EXECUTABLE` to a Chromium executable. Use the same port, key directory and configured preview host as the server. Set `BOSS_TEST_OUTPUT` to a fresh private output directory. The walk uses separate browser contexts, makes synthetic changes, checks access on direct requests and captures the served pages. It records the actual origin. A loopback result cannot establish hosted acceptance. The walkthrough cannot cross an owner login screen without an authenticated hosting session.
+
+Run the staff checks after the main walkthrough, using a separate output directory and the same running instance. The command is `node scripts/portal/staff-walkthrough.mjs`. For a PR preview set `CODEX_PREVIEW_HOST` to the official deploy preview host, `EXPECTED_PORTAL_REVISION` to the full head SHA, and `PORTAL_KEYS_DIR` to the private folder for the PR accounts. Each check verifies the revision header before credentials are submitted.
 
 The image sources are the published website revision `2956a394c6025009560ce969d75fea8e5d5f4f03`. The original brand PNG and four Inter files already in the platform are reused without conversion. The illustration and offer views use the existing website artwork by reference within the original proportions.
