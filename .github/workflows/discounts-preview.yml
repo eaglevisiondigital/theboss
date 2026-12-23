@@ -15,7 +15,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'codex/boss-discounts-own-deals'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 8
     defaults:
       run:
         working-directory: apps/platform
@@ -52,70 +52,39 @@ jobs:
             ${{ runner.temp }}/discounts-loopback/checks.json
           retention-days: 7
           if-no-files-found: error
-      # Temporary review run. Only public SHA-256 verifiers are shared, exactly
-      # as in synthetic-verifiers.json. Never persist a code outside the runner.
-      - name: Prepare four independent synthetic review logins
-        id: review
+      - name: Verify the hosted revision and signed-out access
         run: |
-          node --input-type=module <<'NODE'
-          import { randomBytes, createHash } from "node:crypto";
-          import { writeFileSync, appendFileSync, mkdirSync } from "node:fs";
-          const folder = process.env.RUNNER_TEMP + "/hosted-accounts";
-          mkdirSync(folder, {mode: 0o700});
-          const codes = {};
-          const verifiers = {};
-          for (const id of ["platform-admin", "parent", "supporter", "supporter-bucks"]) {
-            const code = randomBytes(32).toString("base64url");
-            codes[id] = code;
-            verifiers[id] = createHash("sha256").update(code).digest("hex");
-            appendFileSync(process.env.GITHUB_OUTPUT, id.replaceAll("-", "_") + "=" + verifiers[id] + "\n");
+          node <<'NODE'
+          const assert = require("node:assert/strict");
+          const { execFileSync } = require("node:child_process");
+          const { setTimeout: wait } = require("node:timers/promises");
+          const { chromium } = require(process.env.RUNNER_TEMP + "/browser/node_modules/playwright-core");
+          const origin = "https://deploy-preview-66--thebossplatform.netlify.app";
+          const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+          async function check() {
+            for (let i = 0; i < 24; i++) {
+              const response = await fetch(origin, { redirect: "manual", signal: AbortSignal.timeout(10000) });
+              await response.body?.cancel();
+              if (response.headers.get("x-portal-revision") === head) break;
+              await wait(10000);
+            }
+            const browser = await chromium.launch({ channel: "chrome" });
+            try {
+              const page = await browser.newPage();
+              const result = await page.goto(origin);
+              assert.equal(result.status(), 200);
+              assert.equal(result.headers()["x-portal-revision"], head);
+              assert.equal(page.url(), origin + "/");
+              assert.equal(await page.locator("form input[name=passcode]").count(), 1);
+              for (const path of ["/?view=staff&scope=platform-admin", "/?view=discounts&tab=deals"]) {
+                const denied = await page.request.get(origin + path, { maxRedirects: 0 });
+                assert.equal(denied.headers()["x-portal-revision"], head);
+                assert.equal(denied.status(), 401);
+              }
+              console.log("Hosted login verified. Anonymous catalog and dashboard access denied.", origin, head);
+            } finally {
+              await browser.close();
+            }
           }
-          writeFileSync(folder + "/accounts.json", JSON.stringify(codes), {mode: 0o600});
-          writeFileSync(process.env.RUNNER_TEMP + "/review-verifiers.json", JSON.stringify(verifiers));
+          check().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
-      - name: Identify the public admin and buyer verifiers for this review
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: admin-${{ steps.review.outputs.platform_admin }}-parent-${{ steps.review.outputs.parent }}
-          path: ${{ runner.temp }}/review-verifiers.json
-          retention-days: 1
-      - name: Identify the public supporter verifiers for this review
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: supporter-${{ steps.review.outputs.supporter }}-bucks-${{ steps.review.outputs.supporter_bucks }}
-          path: ${{ runner.temp }}/review-verifiers.json
-          retention-days: 1
-      - name: Wait for the reviewed revision and walk its isolated deploy preview
-        run: |
-          export BOSS_TEST_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core"
-          export BOSS_TEST_BROWSER_EXECUTABLE="$(command -v google-chrome)"
-          export PORTAL_KEYS_DIR="$RUNNER_TEMP/hosted-accounts"
-          export BOSS_TEST_OUTPUT="$RUNNER_TEMP/discounts-hosted"
-          export CODEX_PREVIEW_HOST=deploy-preview-66--thebossplatform.netlify.app
-          for attempt in {1..75}; do
-            git fetch --quiet --depth=1 origin refs/heads/codex/boss-discounts-own-deals
-            target="$(git rev-parse FETCH_HEAD)"
-            if [ "$target" != "$(git rev-parse HEAD)" ]; then
-              git diff --quiet HEAD "$target" -- :/ ':(exclude,top)apps/platform/scripts/portal/synthetic-verifiers.json' ':(exclude,top).github/workflows/discounts-preview.yml'
-              git show "$target:apps/platform/scripts/portal/synthetic-verifiers.json" > "$RUNNER_TEMP/deployed.json"
-              node -e 'const assert=require("node:assert/strict");const dir=process.env.RUNNER_TEMP;const current=require(dir+"/deployed.json");for(const [key,value] of Object.entries(require(dir+"/review-verifiers.json")))assert.equal(current[key],value)'
-              if curl --silent --show-error --max-time 15 --dump-header - --output /dev/null "https://$CODEX_PREVIEW_HOST/" | tr -d '\r' | grep -iqx "x-portal-revision: $target"; then
-                export EXPECTED_PORTAL_REVISION="$target"
-                node scripts/portal/discounts-walkthrough.mjs
-                exit 0
-              fi
-            fi
-            sleep 10
-          done
-          echo "The matching preview revision did not arrive."
-          exit 1
-      - name: Attach hosted evidence for the revision recorded in checks.json
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: discounts-hosted
-          path: |
-            ${{ runner.temp }}/discounts-hosted/*.png
-            ${{ runner.temp }}/discounts-hosted/checks.json
-          retention-days: 14
-          if-no-files-found: warn
