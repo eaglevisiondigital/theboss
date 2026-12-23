@@ -146,6 +146,7 @@ function project(ledger: BucksLedger) {
     for (const debit of entry.debits) {
       const fund = funds.get(debit.allocationId);
       if (!fund || fund.householdId !== entry.householdId || fund.organizationId !== entry.organizationId ||
+          fund.kidId !== entry.kidId || fund.teamId !== entry.teamId ||
           !positiveCents(debit.amountCents) || debit.amountCents > fund.balanceCents) return null;
       fund.spentCents += debit.amountCents;
       fund.balanceCents -= debit.amountCents;
@@ -222,13 +223,13 @@ export function payFromBucks(actor: PortalAccess | null, ledger: BucksLedger, fe
   const funds = visibleFunds(actor, ledger);
   if (!funds) return null;
 
-  // Attribution is not a separate spending account. Consume eligible, nonexpiring
-  // preview allocations in posting order within the same household and organization.
+  // Only posted allocations for this registration’s child and team are spendable.
+  // Consume them in posting order and discard the entire draft on any shortage.
   let remaining = fee.amountCents;
   const debits: { allocationId: string; amountCents: number }[] = [];
   for (const fund of funds) {
     if (fund.organizationId !== team.organizationId || fund.householdId !== kid.householdId ||
-        !fund.balanceCents) continue;
+        fund.kidId !== kid.id || fund.teamId !== team.id || !fund.balanceCents) continue;
     const amountCents = Math.min(remaining, fund.balanceCents);
     debits.push({ allocationId: fund.id, amountCents });
     remaining -= amountCents;

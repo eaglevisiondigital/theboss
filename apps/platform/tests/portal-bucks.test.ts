@@ -38,14 +38,17 @@ test("one posted family allocation set supports three independent views without 
 });
 
 test("one fee appends one balanced internal transfer, leaving the old snapshot and unrelated teams unchanged", () => {
-  const next = payFromBucks(parent, previewLedger, fee);
+  assert.equal(payFromBucks(parent, previewLedger, fee), null);
+  const ledger = { ...previewLedger, allocations: [...previewLedger.allocations,
+    { ...previewLedger.allocations[1], id: "a5", fundraiserId: "Spring drive", amountCents: 2500 }] };
+  const next = payFromBucks(parent, ledger, fee);
   assert.ok(next);
   assert.equal(previewLedger.transfers.length, 1);
   assert.equal(next.transfers.length, 2);
   assert.deepEqual(next.transfers[1].debits, [
-    { allocationId: "a1", amountCents: 9500 }, { allocationId: "a2", amountCents: 1500 },
+    { allocationId: "a2", amountCents: 8500 }, { allocationId: "a5", amountCents: 2500 },
   ]);
-  assert.deepEqual(familyFunds(parent, next)?.total, { raisedCents: 28500, spentCents: 13500, balanceCents: 15000 });
+  assert.deepEqual(familyFunds(parent, next)?.total, { raisedCents: 31000, spentCents: 13500, balanceCents: 17500 });
   assert.deepEqual(familyFunds(parent, next)?.payments.at(-1), { kidId: "mia", teamId: "hawks", amountCents: 11000 });
   assert.deepEqual(teamFunds(coach, next, "hawks"), { balanceCents: 11000, transferCount: 1 });
   assert.deepEqual(teamFunds(actor("team-admin"), next, "owls"), { balanceCents: 2500, transferCount: 1 });
