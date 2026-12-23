@@ -2,7 +2,7 @@
 
 Boss Stats is a basketball development preview inside Boss Engage. The frozen v1 baseline is `bbd620f4d197cc66040d37e0eb880a02408990d7`. The integration branch runs the bound post-game pipeline from a single checkout.
 
-Install Node.js 22 or newer, FFmpeg with libx264 and drawtext, Tesseract with English data, and the DejaVu Sans font. On `codex/engage-ai-stats-r2-integration` run:
+Install Node.js 22 or newer, FFmpeg with libx264 and drawtext, Tesseract with English data, and the DejaVu Sans font. Run the preview from the repository root.
 
 ```bash
 bash engage/video-stats/run-preview.sh ./lane9-run
@@ -15,9 +15,11 @@ The preview processes a calibrated fixed view. The synthetic clip supplies relea
 
 ### Attach a recording to a local preview game
 
+[Video intake](INTAKE.md) covers the live RTMP feed, HTTP upload, YouTube link and how to start a draft from the saved game. [Test results](intake-evidence/README.md) cover the local and staging runs.
+
 Run `node engage/video-stats/attach-game-video.mjs host-config.json attachment-job.json` from a trusted local operator session. The host config contains `databasePath`, `uploadDirectory`, `games`, and `principals` with their organization/team grants. Optional `youtubeConnections` records contain the organization's `organizationId` and connected `channelId`. Game records seed the local SQLite database only when their organization and game key is absent, so a repeat run preserves revisions. Use Node.js 22.13 or newer for this command.
 
-A job supplies `actorId`, the v1 organization/game envelope, `expectedGameRevision`, `ownerTeamId`, `sourceId`, the qualified fixed-view flag `qualifiedFixedView`, and `segment` with `startMs` and `endMs`. For uploads, set `uploadPath` and `uploadMimeType` to an accessible MP4, WebM, or QuickTime file and its MIME type. For an organization-connected post-game YouTube link, set `youtubeUrl` and provide `YOUTUBE_DATA_API_KEY` to the trusted process. Attachment checks the video's channel, completion status and duration through the provider metadata. The separate analysis entry point still requires an authorized local media resolver for processing a YouTube attachment.
+A job supplies `actorId`, the v1 organization/game envelope, `expectedGameRevision`, `ownerTeamId`, `sourceId`, the qualified fixed-view flag `qualifiedFixedView`, and `segment` with `startMs` and `endMs`. For uploads, set `uploadPath` and `uploadMimeType` to an accessible MP4, WebM, or QuickTime file and its MIME type. For an organization-connected post-game YouTube link, set `youtubeUrl` and provide `YOUTUBE_DATA_API_KEY` to the trusted process. Attachment checks the video's channel, completion status and duration through the provider metadata. The operator also needs the authorized export described in [Video intake](INTAKE.md).
 
 ### Grade a certified preview run
 

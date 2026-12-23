@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { readAutonomyReviewPage } from './autonomy-review.mjs'
 import { envelope, requireCondition, validateGame } from './contracts.mjs'
 import { createReviewService } from './review.mjs'
+import { isStoredRecording } from './stats-source.mjs'
 
 const assets = new Map([
   ['/engage/video-stats/review-preview/', ['review-preview/index.html', 'text/html']],
@@ -80,10 +81,11 @@ export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, pri
   requireCondition(isDeepStrictEqual(draftBoxScore, service.readDraft(editor, scope, runId).boxScore),
     'DRAFT_BOX_SCORE_MISMATCH')
 
+  const stored = isStoredRecording(source)
   const mediaTypes = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }
   const storedFormat = /^[a-f0-9]{64}_[a-f0-9]{64}_(mp4|mov|webm)$/.exec(source.locatorRef)?.[1]
   const mediaType = mediaPath && mediaTypes[storedFormat ?? extname(mediaPath).slice(1).toLowerCase()]
-  if (source.kind === 'uploaded_file') {
+  if (stored) {
     requireCondition(mediaType && typeof source.digest === 'string', 'STATS_MEDIA_UNAVAILABLE')
     const hash = createHash('sha256')
     for await (const chunk of createReadStream(mediaPath)) hash.update(chunk)
@@ -104,7 +106,7 @@ export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, pri
     } while (after)
     const official = permits(actor, owner, 'read-certified') ? service.readOfficial(actor, scope) : null
     return { game, runId, expectedFinalScore, draft, events, official,
-      media: source.kind === 'uploaded_file' ? endpoint + '/media' : null }
+      media: stored ? endpoint + '/media' : null }
   }
 
   const server = createServer(async (request, response) => {
@@ -135,7 +137,7 @@ export async function createLocalReviewHost({ run, draftBoxScore, mediaPath, pri
       if (request.method === 'GET' && pathname === endpoint) {
         return send(response, 200, stateFor(actor))
       }
-      if (request.method === 'GET' && pathname === endpoint + '/media' && source.kind === 'uploaded_file') {
+      if (request.method === 'GET' && pathname === endpoint + '/media' && stored) {
         // Send only the exact bytes bound to the run, even if an operator changed the file.
         const bytes = await readFile(mediaPath)
         requireCondition(digest(bytes).toString('hex') === source.digest, 'STATS_MEDIA_DIGEST_MISMATCH')

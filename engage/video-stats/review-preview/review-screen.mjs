@@ -3,6 +3,7 @@ import { completeShot } from '../box-score.mjs'
 import { envelope, requireCondition, validateGame } from '../contracts.mjs'
 import { game as fixtureGame, setup } from '../fixture.mjs'
 import { createReviewService } from '../review.mjs'
+import { isStoredRecording } from '../stats-source.mjs'
 import { connectReview } from './connected-review.mjs'
 
 const byId = id => document.getElementById(id)
@@ -418,8 +419,8 @@ function coversStatsSegment(duration) {
 }
 
 async function bindLocalMedia(file, generation) {
-  const { digest, provider, kind } = run.source
-  requireCondition(kind === 'uploaded_file' && (digest || provider === 'synthetic'),
+  const { digest, provider } = run.source
+  requireCondition(isStoredRecording(run.source) && (digest || provider === 'synthetic'),
     'STATS_MEDIA_DIGEST_MISMATCH')
   if (digest) {
     const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())

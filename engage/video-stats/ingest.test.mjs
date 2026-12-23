@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -54,6 +55,53 @@ test('upload stores bytes and attaches the validated source to the game', async 
   assert.match(source.digest, /^[a-f0-9]{64}$/)
   assert.deepEqual([...await readFile(join(directory, source.locatorRef))], [...bytes])
   assert.deepEqual(await readdir(directory), [source.locatorRef])
+  const retry = () => setup({ storeUpload: createLocalUploadStore(directory) })
+    .attach({ upload: { bytes, mimeType: 'video/webm' } })
+  assert.deepEqual(await retry(), next)
+  await writeFile(join(directory, source.locatorRef), 'corrupted')
+  await assert.rejects(retry(), { code: 'STATS_MEDIA_DIGEST_MISMATCH' })
+})
+
+test('RTMP checks the source, team, game revision and view before opening a listener', async () => {
+  const { attach, readGame } = setup({ getRtmpBytes: () => assert.fail('listener opened') })
+  const initial = structuredClone(readGame())
+  for (const invalid of [{ youtubeUrl }, { upload: {} }, { rtmp: false }, { rtmp: 'rtmp://example.org/live' }]) {
+    await assert.rejects(attach({ rtmp: true, ...invalid }), { code: 'INVALID_VIDEO_SOURCE' })
+  }
+  await assert.rejects(attach({ rtmp: true, ownerTeamId: game.awayTeamId }), { code: 'FORBIDDEN' })
+  await assert.rejects(attach({ rtmp: true, expectedGameRevision: 0 }), { code: 'STALE_GAME' })
+  await assert.rejects(attach({ rtmp: true, sourceId: initial.sources[0].sourceId }), { code: 'SOURCE_EXISTS' })
+  await assert.rejects(attach({ rtmp: true, qualifiedFixedView: false }), { code: 'STATS_SOURCE_REQUIRED' })
+  await assert.rejects(attach({ rtmp: true, segment: { startMs: 500, endMs: 500 } }), { code: 'INVALID_CONTRACT' })
+  assert.deepEqual(readGame(), initial)
+})
+
+test('RTMP requires a receiver, nonempty bytes and a recording covering the requested segment', async () => {
+  await assert.rejects(setup().attach({ rtmp: true }), { code: 'RTMP_UNAVAILABLE' })
+  const empty = setup({ getRtmpBytes: () => Buffer.alloc(0) })
+  await assert.rejects(empty.attach({ rtmp: true }), { code: 'INVALID_UPLOAD' })
+  const short = setup({
+    getRtmpBytes: () => Buffer.of(1),
+    storeUpload: () => ({ locatorRef: 'short', durationMs: input.segment.endMs - 1 }),
+  })
+  await assert.rejects(short.attach({ rtmp: true }), { code: 'VIDEO_SEGMENT_OUT_OF_RANGE' })
+  assert.equal(short.readGame().statsSourceId, null)
+})
+
+test('RTMP rejects a recording that duplicates the family watch video under another locator', async () => {
+  const bytes = Buffer.from('recording')
+  const digest = createHash('sha256').update(bytes).digest('hex')
+  const { attach } = setup({
+    getGame: () => ({ ...game, statsSourceId: null,
+      sources: game.sources.filter(s => s.purpose === 'watch').map(s => ({ ...s, digest })) }),
+    getRtmpBytes: key => {
+      assert.deepEqual(key, scope)
+      return bytes
+    },
+    storeUpload: () => assert.fail('watch source stored'),
+    saveGame: () => assert.fail('watch source attached'),
+  })
+  await assert.rejects(attach({ rtmp: true }), { code: 'WATCH_STATS_SOURCE_COLLISION' })
 })
 
 test('only accepts ready recordings under the connected YouTube channel', async () => {

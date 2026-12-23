@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { constants, createReadStream } from 'node:fs'
 import { mkdir, link, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { requireCondition } from './contracts.mjs'
@@ -21,6 +22,11 @@ export function createLocalUploadStore(directory) {
         await link(file, join(directory, locatorRef))
       } catch (error) {
         if (error.code !== 'EEXIST') throw error
+        // A retry can reuse an earlier write only if the saved recording is still intact.
+        const hash = createHash('sha256')
+        const flags = constants.O_RDONLY | constants.O_NOFOLLOW
+        for await (const chunk of createReadStream(join(directory, locatorRef), { flags })) hash.update(chunk)
+        requireCondition(hash.digest('hex') === digest, 'STATS_MEDIA_DIGEST_MISMATCH')
       }
     } finally {
       await rm(staging, { recursive: true, force: true })

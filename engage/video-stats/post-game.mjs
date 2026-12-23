@@ -1,4 +1,4 @@
-import { requireSeparateWatchSource } from './stats-source.mjs'
+import { isStoredRecording, requireSeparateWatchSource } from './stats-source.mjs'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
@@ -47,19 +47,21 @@ async function inspectUpload(path, segment, mimeType) {
 }
 
 function hasGrant(actor, owner) {
-  return actor.grants?.some(grant => grant.organizationId === owner.organizationId &&
-    grant.teamId === owner.teamId && grant.permissions?.includes('scorekeep')) === true
+  return Array.isArray(actor.grants) && actor.grants.some(grant =>
+    grant.organizationId === owner.organizationId && grant.teamId === owner.teamId &&
+    Array.isArray(grant.permissions) && grant.permissions.includes('scorekeep'))
 }
 
 // Both development hosts use the same scoped ingest and media checks.
 export function createPostGameHost({ getGame, saveGame, uploadDirectory, getConnectedYouTubeChannel,
-  getYouTubeVideo, resolveYouTubeMedia, getUploadBytes }) {
+  getYouTubeVideo, resolveYouTubeMedia, getUploadBytes, getRtmpBytes }) {
   const store = createLocalUploadStore(uploadDirectory)
   const ingest = createVideoIngest({
     getGame,
     saveGame,
     canAttachVideo: hasGrant,
     getUploadBytes,
+    getRtmpBytes,
     async storeUpload(input) {
       const directory = await mkdtemp(join(tmpdir(), 'boss-stats-upload-'))
       try {
@@ -77,9 +79,10 @@ export function createPostGameHost({ getGame, saveGame, uploadDirectory, getConn
   return {
     getGame, ingest,
     resolveMedia(source, scope) {
-      if (source.kind === 'uploaded_file') return join(uploadDirectory, source.locatorRef)
-      requireCondition(source.provider === 'youtube' && resolveYouTubeMedia, 'STATS_MEDIA_UNAVAILABLE')
-      return resolveYouTubeMedia(source.locatorRef, scope)
+      if (isStoredRecording(source)) return join(uploadDirectory, source.locatorRef)
+      requireCondition(source.kind === 'external_playback' && source.provider === 'youtube' &&
+        resolveYouTubeMedia, 'STATS_MEDIA_UNAVAILABLE')
+      return resolveYouTubeMedia(source.locatorRef, scope, source.digest)
     },
   }
 }
@@ -97,20 +100,48 @@ export function createPostGamePreviewHost({ game, ...options }) {
   })
 }
 
-// The caller supplies trusted host adapters. Only the attached stats source is passed to the decoders.
-export async function processPostGame({ ingest, getGame, resolveMedia, actor, request,
-  runId, expectedFinalScore, ocr, shots }) {
+function validateRun(runId, expectedFinalScore) {
   validateFinalScore(expectedFinalScore)
   requireCondition(typeof runId === 'string' && runId.length > 0)
+}
+
+// A new worker can start with the saved game and revision, without another upload or live feed.
+export async function generateAttachedDraft({ getGame, resolveMedia, actor, request: input,
+  runId, expectedFinalScore, ocr, shots }) {
+  validateRun(runId, expectedFinalScore)
+  const request = structuredClone(input)
   const scope = envelope(request)
+  requireCondition(typeof actor?.id === 'string' && actor.id.length > 0 &&
+    hasGrant(actor, { ...scope, teamId: request.ownerTeamId }), 'FORBIDDEN')
+  const game = await getGame(scope)
+  requireCondition(game && sameScope(game, scope) && game.gameRevision === request.expectedGameRevision,
+    'STALE_GAME')
+  return analyzeRecording({ game, getGame, resolveMedia, request, runId, expectedFinalScore, ocr, shots,
+    requireDigest: true })
+}
+
+export async function processPostGame({ ingest, actor, request, runId, expectedFinalScore,
+  getGame, resolveMedia, ocr, shots }) {
+  validateRun(runId, expectedFinalScore)
+  const identity = { ...envelope(request), sourceId: request.sourceId, ownerTeamId: request.ownerTeamId }
   const game = await ingest.attachVideo(actor, request)
+  return analyzeRecording({ getGame, resolveMedia, game, request: identity, runId, expectedFinalScore, ocr, shots })
+}
+
+async function analyzeRecording({ game, getGame, resolveMedia, request, runId, expectedFinalScore, ocr, shots,
+  requireDigest }) {
+  const scope = envelope(request)
   const source = validateGame(game)
   requireCondition(sameScope(game, scope) && source.sourceId === request.sourceId &&
     source.ownerTeamId === request.ownerTeamId, 'STATS_SOURCE_MISMATCH')
   requireSeparateWatchSource(game, source)
+  if (requireDigest || isStoredRecording(source)) {
+    requireCondition(typeof source.digest === 'string' && /^[a-f0-9]{64}$/.test(source.digest),
+      'STATS_MEDIA_DIGEST_MISMATCH')
+  }
   const path = await resolveMedia(source, scope)
   requireCondition(typeof path === 'string' && isAbsolute(path), 'STATS_MEDIA_UNAVAILABLE')
-  if (source.kind === 'uploaded_file') {
+  if (source.digest !== undefined) {
     const hash = createHash('sha256')
     for await (const chunk of createReadStream(path)) hash.update(chunk)
     requireCondition(hash.digest('hex') === source.digest, 'STATS_MEDIA_DIGEST_MISMATCH')
@@ -121,7 +152,7 @@ export async function processPostGame({ ingest, getGame, resolveMedia, actor, re
   const draftEvents = syncEventsToScoreboard(game, shotsFound, anchors)
   const current = await getGame(scope)
   requireCondition(current && sameScope(current, scope) && current.gameRevision === game.gameRevision &&
-    current.statsSourceId === source.sourceId,
+    current.statsSourceId === source.sourceId && validateGame(current).digest === source.digest,
     'STALE_GAME')
   return { game, runId, expectedFinalScore, anchors, draftEvents }
 }
