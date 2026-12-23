@@ -7,9 +7,25 @@ import { bucksAmount, bucksDecimal, bucksMoney as money } from "@/lib/boss-bucks
 export function BucksCheckout({ charge: c, busy, pay }: { charge: ChargePreview; busy: boolean; pay: (action: string, input: Record<string, Json>) => Promise<void> }) {
  const [chosen, setChosen] = useState(bucksDecimal(c.eligible_minor, c.currency));
  const amount = bucksAmount(chosen, c.currency), valid = amount !== null && BigInt(amount) <= BigInt(c.eligible_minor);
- const remaining = BigInt(c.due_minor) - BigInt(valid ? amount : 0);
- return <article className="bucks-card"><h4>{c.title}</h4><p>{c.organization} · {c.currency}</p><dl><div><dt>Amount due</dt><dd>{money(c.due_minor, c.currency)}</dd></div><div><dt>Boss Bucks available for this organization</dt><dd>{money(c.available_minor, c.currency)}</dd></div><div><dt>Maximum Boss Bucks</dt><dd>{money(c.eligible_minor, c.currency)}</dd></div><div><dt>Remaining balance</dt><dd>{money(remaining.toString(), c.currency)}</dd></div></dl><p>Only Boss Bucks earned with {c.organization} can pay this obligation.</p>
- {c.payment_available ? <form className="bucks-form" action={() => valid ? pay("payment.spend", { wallet_id: c.wallet_id, organization_id: c.organization_id, currency: c.currency, amount_minor: amount, allocations: [{ charge_id: c.charge_id, amount_minor: amount }] }) : undefined}><label>Boss Bucks to apply ({c.currency})<input inputMode="decimal" name="amount" value={chosen} onChange={e => setChosen(e.target.value)} required maxLength={16} /></label><p>Choose the full eligible amount or a smaller amount. Any remaining balance stays unpaid.</p>{!valid && <p role="status">Enter a positive amount within the maximum Boss Bucks shown.</p>}<button className="button button-primary" disabled={busy || !valid}>Use Boss Bucks</button></form> : <p>{BigInt(c.eligible_minor) === 0n ? "No Boss Bucks are available to apply to this charge." : "Boss Bucks payment is unavailable for this charge's current settings or authority."}</p>}
+ const due = BigInt(c.due_minor);
+ const preview = c.payment_available ? BigInt(valid ? amount : 0) : BigInt(c.eligible_minor);
+ return <article className="bucks-card">
+  <h4>{c.title}</h4><p>{c.organization} · {c.currency}</p>
+  <dl>
+   <div><dt>Amount due</dt><dd>{money(c.due_minor, c.currency)}</dd></div>
+   <div><dt>Boss Bucks available for this organization</dt><dd>{money(c.available_minor, c.currency)}</dd></div>
+   <div><dt>Maximum Boss Bucks</dt><dd>{money(c.eligible_minor, c.currency)}</dd></div>
+   {preview > 0n && <div><dt>Balance if you applied {money(preview.toString(), c.currency)}</dt><dd>{money((due - preview).toString(), c.currency)}</dd></div>}
+  </dl>
+  <p>Only Boss Bucks earned with {c.organization} can cover this charge.</p>
+  {due === 0n ? <p>Nothing is due on this charge.</p> : c.payment_available ?
+   <form className="bucks-form" action={() => valid ? pay("payment.spend", { wallet_id: c.wallet_id, organization_id: c.organization_id, currency: c.currency, amount_minor: amount, allocations: [{ charge_id: c.charge_id, amount_minor: amount }] }) : undefined}>
+    <label>Boss Bucks to apply ({c.currency})<input inputMode="decimal" name="amount" value={chosen} onChange={e => setChosen(e.target.value)} required maxLength={16} /></label>
+    <p>Choose the full eligible amount or a smaller amount. Any remaining balance stays unpaid.</p>
+    {!valid && <p role="status">Enter a positive amount within the maximum Boss Bucks shown.</p>}
+    <button className="button button-primary" disabled={busy || !valid}>Use Boss Bucks</button>
+   </form> :
+   <p>{preview === 0n ? "No Boss Bucks are available to apply to this charge." : "You cannot apply Boss Bucks to this charge now."} {money(c.due_minor, c.currency)} is still due.</p>}
  </article>;
 }
 export function BucksPaymentReceipt({ receipt: r }: { receipt: BucksReceipt }) {

@@ -10,6 +10,33 @@ export type FundraisingCommand = { action: string; request_id: string; input: Re
 export const emptyFundraising: FundraisingData = { campaigns: [], mode: "organization", can_create: false, money_board_available: false };
 export function record(v: unknown): v is Record<string, Json> { return !!v && typeof v === "object" && !Array.isArray(v); }
 export function sharePath(v: unknown): v is string { return typeof v === "string" && /^[a-f0-9]{48}$/.test(v); }
+// The RPC can still return a published path after the end date. Evaluate one
+// time on the server for the console, the board workspace and the family view.
+function inPublicWindow(campaign: Campaign, now: number): boolean {
+  return ["active", "scheduled"].includes(campaign.status) &&
+    Date.parse(campaign.starts_at) <= now && now < Date.parse(campaign.ends_at);
+}
+export function campaignSharePath(campaign: Campaign, now: number): string | null {
+  return inPublicWindow(campaign, now) && sharePath(campaign.public_path) ? campaign.public_path : null;
+}
+export function currentCampaignLinks(campaign: Campaign, mode: FundraisingData["mode"], now: number): Campaign {
+  const publicPath = mode === "organization" ? campaignSharePath(campaign, now) : null;
+  // Family reads always omit the campaign path, including for live shares.
+  const open = mode === "family" ? inPublicWindow(campaign, now) : publicPath !== null;
+  return {
+    ...campaign,
+    public_path: publicPath,
+    boards: campaign.boards.map(board => ({
+      ...board,
+      public_path: publicPath && board.status === "published" &&
+        board.visibility === "public" && sharePath(board.public_path) ? board.public_path : undefined,
+    })),
+    fundraisers: campaign.fundraisers.map(fundraiser => ({
+      ...fundraiser,
+      can_share: open && fundraiser.status === "active" && fundraiser.can_share,
+    })),
+  };
+}
 export function currencyDigits(currency: string): number { return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; }
 export function money(amount: number, currency = "USD") { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 10 ** currencyDigits(currency)); }
 export function minorAmount(value: string, currency = "USD"): number | null {

@@ -20,6 +20,25 @@ test("currency amount parsing never rounds floating-point input", () => { assert
 const charge: ChargePreview = { charge_id: id, wallet_id: id, title: "Camp fee", organization_id: id, organization: "Controlled Organization", currency: "USD", due_minor: "50000", available_minor: "15000", eligible_minor: "15000", remaining_minor: "35000", payment_available: true };
 test("checkout shows own-organization value, selected amount and unpaid remainder", () => { const html = renderToStaticMarkup(createElement(BucksCheckout, { charge, busy: false, pay: async () => {} })); assert.match(html, /Camp fee/); assert.match(html, /\$500\.00/); assert.match(html, /\$150\.00/); assert.match(html, /\$350\.00/); assert.match(html, /Use Boss Bucks/); assert.match(html, /remaining balance stays unpaid/); assert.doesNotMatch(html, /credit card|gift card|processor fee|grant_id|account_id/); });
 test("zero same-organization eligibility provides no spend action", () => { const html = renderToStaticMarkup(createElement(BucksCheckout, { charge: { ...charge, available_minor: "0", eligible_minor: "0", payment_available: false }, busy: false, pay: async () => {} })); assert.match(html, /\$0\.00/); assert.match(html, /No Boss Bucks are available/); assert.doesNotMatch(html, /Use Boss Bucks|<button/); });
+test("a read-only preview distinguishes possible credit from the amount still due", () => {
+ for (const [eligible, remaining, expected] of [
+  ["15000", "35000", /Balance if you applied \$150\.00<\/dt><dd>\$350\.00/],
+  ["50000", "0", /Balance if you applied \$500\.00<\/dt><dd>\$0\.00/],
+ ] as const) {
+  const preview = { ...charge, available_minor: eligible, eligible_minor: eligible, remaining_minor: remaining, payment_available: false };
+  const html = renderToStaticMarkup(createElement(BucksCheckout, { charge: preview, busy: false, pay: async () => {} }));
+  assert.match(html, expected);
+  assert.match(html, /You cannot apply Boss Bucks to this charge now\. \$500\.00 is still due\./);
+  assert.doesNotMatch(html, /<dt>Remaining balance|<form|<button/);
+ }
+});
+test("a charge with no balance due does not tell a family that its credit ran out", () => {
+ const covered = { ...charge, due_minor: "0", eligible_minor: "0", remaining_minor: "0", payment_available: false };
+ const html = renderToStaticMarkup(createElement(BucksCheckout, { charge: covered, busy: false, pay: async () => {} }));
+ assert.match(html, /Boss Bucks available for this organization<\/dt><dd>\$150\.00/);
+ assert.match(html, /Nothing is due on this charge\./);
+ assert.doesNotMatch(html, /No Boss Bucks are available|Balance if|<form|<button/);
+});
 const receipt = { payment_id: id, organization_id: id, organization: "Controlled Organization", method: "boss_bucks" as const, currency: "USD", amount_minor: "15000", at: "2026-10-07T05:00:00Z", checkout_id: id, charges: [{ charge_id: id, title: "Camp fee", amount_minor: "15000", remaining_minor: "35000" }] };
 test("receipt conserves the recorded amount and rejects partial or false provider evidence", () => { assert.ok(isBucksReceipt(receipt)); for (const patch of [{ method: "card" }, { amount_minor: "15001" }, { at: "invalid" }, { payment_id: "forged" }, { charges: [] }, { charges: [{ ...receipt.charges[0], remaining_minor: "-1" }] }]) assert.equal(isBucksReceipt({ ...receipt, ...patch }), false); });
 test("receipt presents internal payment and remaining obligation without tax or processor language", () => { const html = renderToStaticMarkup(createElement(BucksPaymentReceipt, { receipt })); assert.match(html, /Boss Bucks payment recorded/); assert.match(html, /\$150\.00/); assert.match(html, /\$350\.00/); assert.doesNotMatch(html, /tax|charitable|credit card|processing fee/i); });
