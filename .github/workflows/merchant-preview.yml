@@ -1,0 +1,49 @@
+name: Merchant preview walkthrough
+
+on:
+  pull_request:
+    branches: [codex/boss-round3-candidate]
+    paths: ["apps/platform/**", ".github/workflows/merchant-preview.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  walkthrough:
+    if: github.event.number == 67 && github.event.pull_request.draft && github.head_ref == 'codex/boss-merchant-onboarding' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: apps/platform
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: apps/platform/.nvmrc
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the local adapter with disposable accounts
+        env:
+          PORTAL_KEYS_DIR: ${{ runner.temp }}/private-keys
+          BOSS_TEST_OUTPUT: ${{ runner.temp }}/merchant-evidence
+          EXPECTED_PORTAL_REVISION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export BOSS_TEST_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core"
+          export BOSS_TEST_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          node --import tsx scripts/portal/server.ts &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/ -o /dev/null
+          node scripts/portal/merchant-walkthrough.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: merchant-local
+          path: |
+            ${{ runner.temp }}/merchant-evidence/*.png
+            ${{ runner.temp }}/merchant-evidence/checks.json
+          if-no-files-found: error
+          retention-days: 7

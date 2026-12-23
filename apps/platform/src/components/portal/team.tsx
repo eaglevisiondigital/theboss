@@ -352,7 +352,6 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
         <p>Compliance · {reviewed} of {teams.length} reviewed</p>
       </div>
     </section>
-    {!school && <MerchantEntry owner={"org-" + scope.scopeId} name={scope.name} />}
     {schools.length > 1 && <nav className="tabs" aria-label="Schools">
       {schools.map(s => <a key={s.id} href={"#school-" + s.id}>{s.name}</a>)}
     </nav>}
@@ -391,6 +390,7 @@ function AdminTools({ scope, tools }: { scope: Scope; tools: TeamTools }) {
         })}
       </section>)}
     </div>
+    {!school && <MerchantEntry owner={"org-" + scope.scopeId} name={scope.name} />}
   </>;
 }
 

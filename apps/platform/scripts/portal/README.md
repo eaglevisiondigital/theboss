@@ -23,7 +23,7 @@ Use a test account ID and its one-time-generated code from `.next/portal-preview
 | coach | Owls and Hawks. Try both rosters, Stats, team funds and a release form. |
 | team-admin | Owls only. Record an offline method and note after the parent signs. |
 | school-admin | North High and its teams. |
-| org-admin | Lake District, its teams and the disconnected merchant design. |
+| org-admin | Lake District, its teams and its separate settlement preview. |
 | platform-admin | Eagle Vision catalog and vendor shells. |
 | supporter | No Discounts tag. |
 | supporter-bucks | Discounts from a qualifying sample gift. |
@@ -38,6 +38,14 @@ Only the designated platform project's deploy-preview context can build this bra
 The function serves the same role checks, forms, original art and HTML as the local adapter. Preview codes are independently generated random values. Only one-way verifiers are in source control. Keep the corresponding code file private. A deploy-specific store holds the disposable sample state and attachments. Concurrent edits against a stale snapshot fail with a conflict. A new deployment starts clean. This is a demonstration with simulated fees. It does not provide financial storage or processing.
 
 Open Fundraising as a parent and select the Owls Fall drive to see the Money Board. The board is separate from the discount wallet. It displays the unchanged website artwork with accessible links for the amount grid and menus. Donate and Spin show a selection only. No one can claim a tile, pay a fee by card, start a payout or redeem an offer.
+
+## Merchant setup and settlements
+
+Use **Staff dashboard → View settlements** as `org-admin` or **My Teams → Team funds → View settlements** as `team-admin`. The organization and the Owls have independent merchant examples. Coaches, parents, school administrators and platform administrators have no merchant access.
+
+Choose **Start merchant setup**, confirm the sample profile, choose a masked destination and review. Finish saves a sample selection for that merchant in this deployment only. Leaving mid-flow offers **Resume setup**. Expand a fund to reconcile gross amounts and fees with settled and pending net amounts. All dates, banks, fees and batches are examples. There is no collection of account details, boarding, payment processing or change to the Boss Bucks ledger.
+
+Run `node scripts/portal/merchant-walkthrough.mjs` using the browser and private key settings below. Use a fresh output directory and clean preview. The hosted run requires the exact PR #67 origin and revision, plus the two private synthetic test codes. It verifies cross-merchant denials, reloads the finished setup and saves the steps, dashboards, expanded fund and checks.json. Keep codes and browser state outside the evidence.
 
 ## Test
 
