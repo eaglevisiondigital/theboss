@@ -27,7 +27,7 @@ export function parseYouTubeVideoId(link) {
 // compare-and-set save keyed by the v1 envelope.
 export function createVideoIngest({
   getGame, saveGame, canAttachVideo, storeUpload, getConnectedYouTubeChannel, getYouTubeVideo,
-  getUploadBytes = upload => upload?.bytes,
+  getUploadBytes = upload => upload?.bytes, getRtmpBytes,
 }) {
   return {
     async attachVideo(actor, input) {
@@ -36,7 +36,10 @@ export function createVideoIngest({
       const { expectedGameRevision, ownerTeamId, sourceId, segment, qualifiedFixedView } = request
       const hasUpload = request.upload !== undefined
       const hasYouTubeLink = request.youtubeUrl !== undefined
-      requireCondition(typeof sourceId === 'string' && sourceId.length > 0 && hasUpload !== hasYouTubeLink,
+      const hasRtmp = request.rtmp !== undefined
+      requireCondition(typeof sourceId === 'string' && sourceId.length > 0 &&
+        Number(hasUpload) + Number(hasYouTubeLink) + Number(hasRtmp) === 1 &&
+        (!hasRtmp || request.rtmp === true),
         'INVALID_VIDEO_SOURCE')
       requireCondition(typeof actor?.id === 'string' && actor.id.length > 0 &&
         await canAttachVideo(actor, { ...scope, teamId: ownerTeamId }) === true, 'FORBIDDEN')
@@ -56,24 +59,26 @@ export function createVideoIngest({
 
       const source = {
         sourceId, ownerTeamId, segment, qualifiedFixedView, purpose: 'stats',
-        kind: hasUpload ? 'uploaded_file' : 'external_playback',
-        provider: hasUpload ? 'upload' : 'youtube',
-        locatorRef: hasUpload ? 'pending' : parseYouTubeVideoId(request.youtubeUrl),
+        kind: hasRtmp ? 'rtmp_provider' : hasUpload ? 'uploaded_file' : 'external_playback',
+        provider: hasRtmp ? 'rtmp' : hasUpload ? 'upload' : 'youtube',
+        locatorRef: hasYouTubeLink ? parseYouTubeVideoId(request.youtubeUrl) : 'pending',
       }
       const updated = { ...game, sources: [...game.sources, source], statsSourceId: sourceId,
         gameRevision: expectedGameRevision + 1 }
       validateGame(updated)
 
-      if (hasUpload) {
-        const { mimeType } = request.upload ?? {}
+      if (hasUpload || hasRtmp) {
+        const mimeType = hasRtmp ? 'video/mp4' : request.upload?.mimeType
         requireCondition(mimeTypes.has(mimeType), 'INVALID_UPLOAD')
-        const bytes = await getUploadBytes(request.upload)
+        requireCondition(!hasRtmp || typeof getRtmpBytes === 'function', 'RTMP_UNAVAILABLE')
+        const bytes = hasRtmp ? await getRtmpBytes(scope) : await getUploadBytes(request.upload)
         requireCondition(bytes instanceof Uint8Array && bytes.byteLength > 0, 'INVALID_UPLOAD')
         const digest = createHash('sha256').update(bytes).digest('hex')
+        source.digest = digest
+        requireSeparateWatchSource(updated, source)
         const stored = await storeUpload({ scope, bytes, mimeType, digest, segment })
         requireCondition(typeof stored?.locatorRef === 'string', 'UPLOAD_STORAGE_FAILED')
         source.locatorRef = stored.locatorRef
-        source.digest = digest
         if (stored.durationMs !== undefined) {
           requireCondition(Number.isSafeInteger(stored.durationMs) && segment.endMs <= stored.durationMs,
             'VIDEO_SEGMENT_OUT_OF_RANGE')
@@ -86,6 +91,11 @@ export function createVideoIngest({
         requireCondition(video.isPostGameVideo === true && Number.isSafeInteger(video.durationMs) &&
           video.durationMs > 0, 'YOUTUBE_RECORDING_REQUIRED')
         requireCondition(segment.endMs <= video.durationMs, 'VIDEO_SEGMENT_OUT_OF_RANGE')
+        if (video.digest !== undefined) {
+          requireCondition(typeof video.digest === 'string' && /^[a-f0-9]{64}$/.test(video.digest),
+            'STATS_MEDIA_DIGEST_MISMATCH')
+          source.digest = video.digest
+        }
       }
 
       requireSeparateWatchSource(updated, validateGame(updated))

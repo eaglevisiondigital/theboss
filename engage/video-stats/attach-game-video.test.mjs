@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -58,7 +59,7 @@ test('attaches an inspected local video and preserves the scoped revision across
 })
 
 test('a connected-channel completed YouTube link uses the same persistent compare-and-set', async t => {
-  const { config, job } = await setup(t)
+  const { config, job, directory } = await setup(t)
   const linked = { ...job, youtubeUrl: 'https://youtu.be/abcDEF12345' }
   let channelId = 'unconnected'
   const getYouTubeVideo = async (videoId, requestScope) => {
@@ -69,6 +70,13 @@ test('a connected-channel completed YouTube link uses the same persistent compar
   await assert.rejects(attachGameVideo({ config, job: linked, getYouTubeVideo }),
     { code: 'YOUTUBE_CHANNEL_MISMATCH' })
   channelId = 'team-channel'
+  await assert.rejects(attachGameVideo({ config, job: linked, getYouTubeVideo }),
+    { code: 'STATS_MEDIA_UNAVAILABLE' })
+  const path = join(directory, 'export.mp4')
+  await exec('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=32x32:d=4',
+    '-c:v', 'libx264', path])
+  const digest = createHash('sha256').update(await readFile(path)).digest('hex')
+  config.youtubeExports = [{ ...scope, path, digest, channelId, videoId: 'abcDEF12345' }]
   const outcomes = await Promise.allSettled([
     attachGameVideo({ config, job: linked, getYouTubeVideo }),
     attachGameVideo({ config, job: { ...linked, sourceId: 'also-stats' }, getYouTubeVideo }),
@@ -78,4 +86,5 @@ test('a connected-channel completed YouTube link uses the same persistent compar
   const stats = attached.sources.find(source => source.sourceId === attached.statsSourceId)
   assert.equal(stats.locatorRef, 'abcDEF12345')
   assert.equal(stats.provider, 'youtube')
+  assert.equal(stats.digest, digest)
 })

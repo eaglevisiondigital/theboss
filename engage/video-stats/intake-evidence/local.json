@@ -1,0 +1,93 @@
+[
+  {
+    "mode": "rtmp",
+    "scope": "local",
+    "result": "PASS",
+    "gameId": "local-rtmp-a9b7f60c-cbf0-4c21-a17a-64ea05d9bcd3",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-rtmp",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "rtmp_provider",
+      "provider": "rtmp",
+      "locatorRef": "da818b0e4360ea4e0f691d597a9b1ff1cf4855f8011d6899314c5d0c6d136c26_f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3_mp4",
+      "digest": "f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3"
+    },
+    "bytes": 17756,
+    "durationMs": 12000,
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ]
+  },
+  {
+    "mode": "upload",
+    "scope": "local",
+    "result": "PASS",
+    "gameId": "local-upload-a9b7f60c-cbf0-4c21-a17a-64ea05d9bcd3",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-upload",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "uploaded_file",
+      "provider": "upload",
+      "locatorRef": "adf22cf46fcb68baef26bc03983e9d9fc266a13a9212f61b3133b11a2cde3b58_cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250_mp4",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250"
+    },
+    "bytes": 16624,
+    "durationMs": 12000,
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ]
+  },
+  {
+    "mode": "youtube",
+    "scope": "local",
+    "result": "PASS",
+    "gameId": "local-youtube-a9b7f60c-cbf0-4c21-a17a-64ea05d9bcd3",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-youtube",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "external_playback",
+      "provider": "youtube",
+      "locatorRef": "abcDEF12345",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250"
+    },
+    "bytes": 16624,
+    "durationMs": 12000,
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ],
+    "providerCheck": "Synthetic YouTube Data API response and matching export"
+  }
+]

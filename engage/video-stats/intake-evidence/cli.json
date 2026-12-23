@@ -1,0 +1,62 @@
+{
+  "scope": "local",
+  "entryPoint": "engage/video-stats/attach-game-video.mjs",
+  "transport": "readyFile on loopback",
+  "fixture": "local/basketball.mp4",
+  "fixtureSha256": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250",
+  "draft": "generateAttachedDraft in a second Node process",
+  "passed": 2,
+  "failed": 0,
+  "paths": [
+    {
+      "mode": "rtmp",
+      "status": "PASS",
+      "publisher": "ffmpeg -re",
+      "readyFileMode": "0600",
+      "readyFileRemovedAfterSuccess": true,
+      "readyFileRemovedAfterTimeout": true,
+      "recordingMode": "0600",
+      "familyRejected": true,
+      "staleJobRejected": true,
+      "credentialsInOutput": false,
+      "gameRevision": 2,
+      "sqliteReadback": "PASS",
+      "bytes": 17756,
+      "sha256": "f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3",
+      "durationMs": 12000,
+      "anchors": 11,
+      "pendingShotsMs": [
+        3000,
+        5000,
+        7000,
+        9000
+      ]
+    },
+    {
+      "mode": "upload",
+      "status": "PASS",
+      "publisher": "curl HTTP POST",
+      "readyFileMode": "0600",
+      "readyFileRemovedAfterSuccess": true,
+      "readyFileRemovedAfterTimeout": true,
+      "recordingMode": "0600",
+      "familyRejected": true,
+      "staleJobRejected": true,
+      "credentialsInOutput": false,
+      "invalidTokenHttpStatus": 403,
+      "acceptedHttpStatus": 202,
+      "gameRevision": 2,
+      "sqliteReadback": "PASS",
+      "bytes": 16624,
+      "sha256": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250",
+      "durationMs": 12000,
+      "anchors": 11,
+      "pendingShotsMs": [
+        3000,
+        5000,
+        7000,
+        9000
+      ]
+    }
+  ]
+}
