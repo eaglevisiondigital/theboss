@@ -19,13 +19,14 @@ const pages = {};
 const failures = [];
 const denials = [];
 const ledger = [];
+let overFund;
 const expected = process.env.EXPECTED_PORTAL_REVISION;
 if (process.env.CODEX_PREVIEW_HOST && !/^[a-f0-9]{40}$/.test(expected ?? "")) {
   throw Error("Supply EXPECTED_PORTAL_REVISION before testing a hosted deployment.");
 }
 let revision;
 function save(passed = false) {
-  writeFileSync(resolve(out, "checks.json"), JSON.stringify({origin, revision, shots:results, denials, ledger, passed}, null, 2));
+  writeFileSync(resolve(out, "checks.json"), JSON.stringify({origin, revision, shots:results, denials, ledger, overFund, passed}, null, 2));
 }
 const verify = res => {
   assert.equal(new URL(res.url()).origin, origin);
@@ -205,15 +206,35 @@ try {
   await coach.fill("[name=name]","Spring practice");
   await coach.selectOption("[name=scope]","Special event");
   await coach.fill("[name=fields]","I agree to pickup at the gym.");
-  await coach.fill("[name=fee]","22.50");
+  await coach.fill("[name=fee]","95.01");
   await shot("coach","new-form");
   await coach.getByRole("button",{name:"Save registration"}).click();
   await coach.getByText("Spring practice",{exact:true}).waitFor();
   await shot("parent","fees","?view=registrations&team=owls");
   await parent.getByText("Spring practice",{exact:true}).click();
-  assert.match(await parent.innerText("main"),/22\.50/);
+  assert.match(await parent.innerText("main"),/\$95\.01/);
   assert.match(await parent.innerText("main"),/pickup at the gym/);
   await shot("parent","custom-form");
+  // The household has $242, but Mia's Owls fund is one cent short.
+  await sign(parent);
+  assert.match(await parent.innerText("main"),/\$95\.00 available for Mia Lane on Owls Basketball/);
+  assert.match(await parent.innerText("main"),/\$0\.01 more in this team fund/);
+  assert.ok(await parent.getByRole("button",{name:/Use Boss Bucks/}).isDisabled());
+  const offeringId = new URL(parent.url()).searchParams.get("form");
+  assert.ok(offeringId);
+  const rejected = await parent.request.post(parent.url(), {
+    headers:{Origin:origin}, maxRedirects:0, form:{action:"bucks",kidId:"mia",offeringId},
+  });
+  verify(rejected);
+  assert.equal(rejected.status(),409);
+  verify(await parent.reload());
+  await parent.getByText("Unpaid",{exact:true}).waitFor();
+  await shot("parent","over-fund-unpaid");
+  await shot("parent","over-fund-balances","?view=fundraising");
+  const unchanged = await readBalances();
+  assert.deepEqual(unchanged,after);
+  overFund = {fund:"Mia / Owls",feeCents:9501,availableCents:9500,status:rejected.status(),
+    payment:"Unpaid",before:after,after:unchanged};
   await shot("parent","winter",registration());
   await sign(parent);
   await upload(parent,"Sports physical");
@@ -266,5 +287,5 @@ try {
   await minor.getByRole("button",{name:"Sign out"}).click();
   assert.equal((await minor.request.get(origin + "/?view=teams")).status(),401);
   assert.deepEqual(failures,[]);
-  writeFileSync(resolve(out,"checks.json"),JSON.stringify({origin,revision,ledger,shots:results,denials,minorPost:blocked.status(),crossOriginPost:foreign.status(),passed:true},null,2));
+  writeFileSync(resolve(out,"checks.json"),JSON.stringify({origin,revision,ledger,overFund,shots:results,denials,minorPost:blocked.status(),crossOriginPost:foreign.status(),passed:true},null,2));
 } finally {await browser.close();}
