@@ -28,3 +28,7 @@
 
 [context.deploy-preview.environment]
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# One disposable hosted walkthrough. No branch or production hook.
+[[context.deploy-preview.plugins]]
+  package = "./scripts/portal/hosted-review"
