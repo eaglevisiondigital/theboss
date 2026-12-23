@@ -6,16 +6,17 @@ import { portalAccess } from "../src/lib/portal/access";
 import { initialTools, teamDirectory } from "../src/lib/portal/team-tools";
 import { portalPreviewTime } from "../src/lib/portal/fixtures";
 
-const origin = "https://deploy-preview-78--thebossplatform.netlify.app";
+const origin = "https://deploy-preview-65--thebossplatform.netlify.app";
 const revision = "a".repeat(40);
 
 test("only the exact draft preview metadata can select the isolated portal", () => {
   const env = { NETLIFY: "true", CONTEXT: "deploy-preview", HEAD: "codex/boss-portal-structure",
-    SITE_ID: "cf09c44d-f28b-45aa-8a18-e4fa81e2008f", DEPLOY_ID: "a".repeat(24), REVIEW_ID: "78",
+    SITE_ID: "cf09c44d-f28b-45aa-8a18-e4fa81e2008f", DEPLOY_ID: "a".repeat(24), REVIEW_ID: "65",
     COMMIT_REF: revision, DEPLOY_PRIME_URL: origin };
   assert.equal(deployScope(env, revision).origin, origin);
   for (const change of [{ CONTEXT: "production" }, { CONTEXT: "branch-deploy" }, { HEAD: "main" },
     { SITE_ID: "another" }, { DEPLOY_PRIME_URL: "https://thebossplatform.netlify.app" }, { REVIEW_ID: "77" },
+    { REVIEW_ID: "77", DEPLOY_PRIME_URL: "https://deploy-preview-77--thebossplatform.netlify.app" },
     { COMMIT_REF: "b".repeat(40) }, { NETLIFY: "" }, { DEPLOY_ID: "" }]) {
     assert.throws(() => deployScope({ ...env, ...change }, revision));
   }
