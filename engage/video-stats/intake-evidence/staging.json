@@ -1,0 +1,114 @@
+[
+  {
+    "mode": "rtmp",
+    "scope": "staging",
+    "result": "PASS",
+    "gameId": "staging-rtmp-69b5a195-5358-4853-aa67-eea56c3e3813",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-rtmp",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "rtmp_provider",
+      "provider": "rtmp",
+      "locatorRef": "23b841d3c051f63a34d2670fd60eeb8f270720d71ebddcfd182c1e2fde126bf6_f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3_mp4",
+      "digest": "f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3"
+    },
+    "bytes": 17756,
+    "durationMs": 12000,
+    "staging": {
+      "transactionId": "2597",
+      "objectId": 33048,
+      "readAt": "2026-12-23T14:42:47.408355+00:00",
+      "digest": "f8a6f7782e1d365e64fdd2b21f9af8f3340700a8f6ad0d98a0d2a29b2f4d4af3",
+      "removed": true
+    },
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ]
+  },
+  {
+    "mode": "upload",
+    "scope": "staging",
+    "result": "PASS",
+    "gameId": "staging-upload-69b5a195-5358-4853-aa67-eea56c3e3813",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-upload",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "uploaded_file",
+      "provider": "upload",
+      "locatorRef": "f15da5ce3b37b03d6be19d010172ca59d2e505d32ed8e604859e7261eb4df5f8_cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250_mp4",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250"
+    },
+    "bytes": 16624,
+    "durationMs": 12000,
+    "staging": {
+      "transactionId": "2624",
+      "objectId": 33088,
+      "readAt": "2026-12-23T14:42:54.140742+00:00",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250",
+      "removed": true
+    },
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ]
+  },
+  {
+    "mode": "youtube",
+    "scope": "staging",
+    "result": "PASS",
+    "gameId": "staging-youtube-69b5a195-5358-4853-aa67-eea56c3e3813",
+    "gameRevision": 2,
+    "source": {
+      "sourceId": "stats-youtube",
+      "ownerTeamId": "demo-home",
+      "segment": {
+        "startMs": 1000,
+        "endMs": 11000
+      },
+      "qualifiedFixedView": true,
+      "purpose": "stats",
+      "kind": "external_playback",
+      "provider": "youtube",
+      "locatorRef": "abcDEF12345",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250"
+    },
+    "bytes": 16624,
+    "durationMs": 12000,
+    "staging": {
+      "transactionId": "2623",
+      "objectId": 33087,
+      "readAt": "2026-12-23T14:42:50.735652+00:00",
+      "digest": "cfe2c05f102f7fedaf8a31e97f8ff1e2d53812a7bcf1ea02508f6aba1aa50250",
+      "removed": true
+    },
+    "anchors": 11,
+    "pendingShotsMs": [
+      3000,
+      5000,
+      7000,
+      9000
+    ],
+    "providerCheck": "Synthetic YouTube Data API response and matching export"
+  }
+]

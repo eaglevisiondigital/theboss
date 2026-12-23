@@ -1,0 +1,7 @@
+{
+  "check": "Live YouTube channel",
+  "result": "FAIL",
+  "code": "YOUTUBE_LOOKUP_UNAVAILABLE",
+  "providerRequestSent": false,
+  "reason": "The worker has no YouTube Data API key or connected account token. No authorized game export was supplied."
+}
