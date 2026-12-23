@@ -118,11 +118,30 @@ select pg_temp.denied('unscanned upload cannot obtain an access lease',
 select pg_temp.denied('signed guardian cannot invoke scanner result interface',
   $$select boss_private.wave2_media_scan_result(pg_temp.id('image'), repeat('a',64), 'clean')$$, '42501');
 
+-- Keep two other objects for blocked and racing withdrawal cases. Sharing
+-- the digest must never share a lease or a scan transition.
+do $$
+declare media uuid;
+begin
+  foreach media in array array[pg_temp.id('blocked'), pg_temp.id('pending')] loop
+    perform public.boss_wave2_media('upload_intent', pg_temp.id('child'), media,
+      p_mime => 'image/png', p_size => 24, p_sha256 => repeat('a',64));
+    insert into storage.objects (bucket_id, name, metadata) values ('boss-private-media',
+      pg_temp.id('child') || '/' || media || '.png', '{"size":24,"mimetype":"image/png"}');
+    perform public.boss_wave2_media('upload_complete', pg_temp.id('child'), media);
+  end loop;
+end
+$$;
 reset role;
 select pg_temp.proof('scanner result must match prepared immutable-byte digest',
   not boss_private.wave2_media_scan_result(pg_temp.id('image'), repeat('b',64), 'clean'));
 select pg_temp.proof('scanner interface accepts matching digest without worker grants',
   boss_private.wave2_media_scan_result(pg_temp.id('image'), repeat('a',64), 'clean'));
+select pg_temp.proof('worker can block one exact object',
+  boss_private.wave2_media_scan_result(pg_temp.id('blocked'), repeat('a',64), 'blocked'));
+select pg_temp.proof('clean replay cannot reverse a block or duplicate a release',
+  not boss_private.wave2_media_scan_result(pg_temp.id('blocked'), repeat('a',64), 'clean')
+  and not boss_private.wave2_media_scan_result(pg_temp.id('image'), repeat('a',64), 'clean'));
 
 set local role authenticated;
 select pg_temp.sign_in('merchant');
@@ -134,6 +153,12 @@ select pg_temp.denied('merchant cannot fetch exact dependent media',
 select pg_temp.denied('merchant cannot bypass through private media table',
   $$select object_name from boss_private.wave2_media$$, '42501');
 select pg_temp.sign_in('guardian');
+select pg_temp.denied('blocked media cannot receive a lease',
+  $$select public.boss_wave2_media('access', pg_temp.id('child'), pg_temp.id('blocked'))$$, 'PT403');
+select pg_temp.proof('a guardian may opt into public profile media',
+  public.boss_wave2_media('opt_in', pg_temp.id('child'), p_purpose => 'public_profile') = '{"authorized":true}'::jsonb);
+select pg_temp.proof('withdrawing public profile media does not withdraw private photos',
+  public.boss_wave2_media('withdraw', pg_temp.id('child'), p_purpose => 'public_profile') = '{"authorized":false}'::jsonb);
 select pg_temp.proof('verified guardian gains an exact audited private lease', public.boss_wave2_media(
   'access', pg_temp.id('child'), pg_temp.id('image'))->>'object_name' =
   (pg_temp.id('child') || '/' || pg_temp.id('image') || '.png'));
@@ -152,17 +177,39 @@ select pg_temp.proof('withdrawal removes history from signed projections but pre
   exists (select 1 from jsonb_array_elements(public.boss_wave2_media_read()->'subjects') subject
     where subject->>'id' = pg_temp.id('child')::text and subject->'items' = '[]'
       and subject->'consents' = '["promotional_media"]'::jsonb));
+select public.boss_wave2_media('withdraw', pg_temp.id('child'), p_purpose => 'photos_videos');
+select public.boss_wave2_media('opt_in', pg_temp.id('child'), p_purpose => 'photos_videos');
+reset role;
+select pg_temp.proof('a late clean verdict cannot revive a withdrawn upload after renewed consent',
+  not boss_private.wave2_media_scan_result(pg_temp.id('pending'), repeat('a',64), 'clean'));
+select pg_temp.proof('withdrawal covers available, blocked and pending objects once each',
+  (select count(*) = 3 and bool_and(status = 'withdrawn') from boss_private.wave2_media where person_id = pg_temp.id('child'))
+  and (select count(*) = 3 and count(distinct resource_id) = 3 from public.audit_events
+    where action = 'media.withdraw_item' and scope_id = pg_temp.id('child')));
+set local role authenticated;
+select pg_temp.denied('old media stays unavailable after renewed consent',
+  $$select public.boss_wave2_media('access', pg_temp.id('child'), pg_temp.id('image'))$$, 'PT403');
+select pg_temp.proof('renewed consent does not revive the old lease',
+  (select count(*) from storage.objects where bucket_id = 'boss-private-media') = 0);
 select pg_temp.proof('explicit removal is requestable without opening storage delete',
   public.boss_wave2_media('remove', pg_temp.id('child'), pg_temp.id('image'))->>'status' = 'removed');
+select public.boss_wave2_media('remove', pg_temp.id('child'), pg_temp.id('image'));
 
 reset role;
+select pg_temp.proof('scan and removal audits are minimal and idempotent',
+  (select count(*) = 2 and bool_and(after_data = case resource_id when pg_temp.id('image')
+     then '{"result":"clean"}'::jsonb else '{"result":"blocked"}'::jsonb end)
+    from public.audit_events where action = 'media.scan_result' and resource_id in (pg_temp.id('image'), pg_temp.id('blocked')))
+  and (select count(*) = 1 and bool_and(after_data = '{"purpose":"photos_videos"}'::jsonb)
+    from public.audit_events where action = 'media.remove' and resource_id = pg_temp.id('image')));
 select pg_temp.proof('sensitive access and withdrawal audit only purpose', exists (
   select 1 from public.audit_events where resource_id = pg_temp.id('image')
     and action = 'media.access' and actor_person_id = pg_temp.id('guardian') and after_data = '{"purpose":"photos_videos"}')
   and exists (select 1 from public.audit_events where resource_id = pg_temp.id('image')
     and action = 'media.withdraw_item' and after_data = '{"purpose":"photos_videos"}'));
-select pg_temp.proof('redaction keeps object private while retention policy is pending',
-  exists (select 1 from storage.objects where bucket_id = 'boss-private-media')
+select pg_temp.proof('logical removal retains the exact private object while retention policy is pending',
+  exists (select 1 from storage.objects where bucket_id = 'boss-private-media'
+    and name = pg_temp.id('child') || '/' || pg_temp.id('image') || '.png')
   and not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects'
     and cmd in ('UPDATE','DELETE','ALL') and coalesce(qual,'') like '%wave2_media%'));
 

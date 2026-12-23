@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EstimateBook } from "../src/lib/commerce/estimates";
 import { estimateFamily, type FamilyTerms } from "../src/lib/fundraising-allocation/estimates";
+import { rehearseFamilyLedger, type FamilyScenario } from "../src/lib/fundraising-allocation/family-rehearsal";
 
 const id = (n: number) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const checkout = {
@@ -112,4 +113,135 @@ test("W1-L208 changing UUID case cannot create a second snapshot", () => {
   }, terms)!;
   assert.throws(() => book.record(conflicting), /Conflicting/);
   assert.equal(book.history().length, 1);
+});
+
+const scope = {
+  agreementId: terms.agreementId, organizationId: terms.organizationId, campaignId: terms.campaignId, currency: terms.currency,
+};
+const scenario: FamilyScenario = {
+  ...scope, mode: "synthetic", postingTrigger: "fixture/reviewed", reversalActorId: id(91), fanView: "campaign_net",
+};
+const pending = { state: "pending" as const, snapshotId: id(70), checkoutId: checkout.checkout_id };
+const confirmed = { ...evidence, state: "confirmed" as const, link, confirmedRefundsMinor: 0 };
+const account = { ...scope, householdId: link.householdId, verified: true, eligible: true };
+const instruction = {
+  ...scope, verified: true, checkoutId: checkout.checkout_id, householdId: link.householdId, snapshotId: confirmed.snapshotId,
+};
+const credit = { ...instruction, id: id(80), kind: "credit" as const, actorId: id(90), trigger: "fixture/reviewed" };
+const reversal = {
+  ...instruction, id: id(81), kind: "reversal" as const, actorId: id(91), creditId: credit.id, snapshotId: id(71),
+};
+
+test("W1-L208 rehearsal separates pending proceeds, allocation, credit and cumulative reversals without issuing value", () => {
+  const ledger = rehearseFamilyLedger(terms, scenario);
+  const hold = ledger.record(checkout, pending)!;
+  assert.equal(hold.proceeds.pendingMinor, 13000);
+  assert.equal(hold.allocation, null);
+  assert.equal(ledger.simulate({ ...credit, snapshotId: pending.snapshotId }), null);
+  assert.equal(ledger.fanPreview(scope)?.netEligibleMinor, 0);
+  const receipt = ledger.record(checkout, confirmed)!;
+  assert.equal(receipt.proceeds.pendingMinor, 0);
+  assert.equal(receipt.allocation?.retainedAllocationMinor, 3750);
+  assert.equal(ledger.account(account)?.simulatedAvailableMinor, 0);
+  const posted = ledger.simulate(credit)!;
+  assert.equal(posted.amountMinor, 3750);
+  assert.equal(ledger.simulate(credit), posted);
+  assert.equal(ledger.simulate({ ...credit, id: id(82) }), null);
+  assert.equal(ledger.account(account)?.simulatedAvailableMinor, 3750);
+
+  const correction = { ...confirmed, snapshotId: reversal.snapshotId, confirmedRefundsMinor: 2500 };
+  const adjusted = ledger.record(checkout, correction)!;
+  assert.equal(ledger.record(checkout, correction), adjusted);
+  assert.equal(ledger.simulate({ ...reversal, actorId: credit.actorId }), null);
+  assert.equal(ledger.simulate({ ...reversal, creditId: id(42) }), null);
+  assert.equal(ledger.simulate({ ...reversal, id: credit.id }), null);
+  assert.deepEqual(ledger.account(account), {
+    simulatedPostedMinor: 3750, simulatedAvailableMinor: 2812, walletValueIssuedMinor: 0, availableFamilyValueMinor: 0,
+  });
+  const reversed = ledger.simulate(reversal)!;
+  assert.equal(reversed.amountMinor, -938);
+  assert.equal(ledger.simulate(reversal), reversed);
+  assert.equal(ledger.simulate({ ...reversal, id: id(82) }), null);
+  assert.equal(ledger.account(account)?.simulatedPostedMinor, 2812);
+  assert.deepEqual(ledger.fanPreview(scope), { currency: "USD", netEligibleMinor: 7501 });
+
+  ledger.record(checkout, { ...confirmed, snapshotId: id(72), confirmedRefundsMinor: 10001 });
+  assert.equal(ledger.simulate({ ...reversal, id: id(82), snapshotId: id(72) })?.amountMinor, -2812);
+  assert.equal(ledger.record(checkout, confirmed), receipt);
+  assert.equal(ledger.simulate(credit), posted);
+  assert.equal(ledger.account(account)?.simulatedPostedMinor, 0);
+  assert.equal(ledger.fanPreview(scope)?.netEligibleMinor, 0);
+  const { snapshots, journal } = ledger.history();
+  assert.equal(snapshots.length, 4);
+  assert.deepEqual(journal.map(entry => entry.amountMinor), [3750, -938, -2812]);
+  assert.ok(journal.every(entry => !entry.executed && entry.creditId === credit.id && Object.isFrozen(entry)));
+});
+
+test("W1-L208 mechanics stay closed without explicit synthetic rules and scoped verified evidence", () => {
+  for (const rules of [null, { ...scenario, agreementId: id(50) }, { ...scenario, postingTrigger: null, fanView: null }]) {
+    const ledger = rehearseFamilyLedger(terms, rules);
+    assert.ok(ledger.record(checkout, confirmed)?.allocation);
+    assert.equal(ledger.simulate(credit), null);
+    assert.equal(ledger.fanPreview(scope), null);
+  }
+  const rules = { ...scenario, fanView: "hidden" as const, reversalActorId: null };
+  const ledger = rehearseFamilyLedger(terms, rules);
+  ledger.record(checkout, confirmed);
+  for (const change of [{ organizationId: id(9) }, { campaignId: id(9) }, { agreementId: id(9) }, { currency: "CAD" }]) {
+    assert.equal(ledger.simulate({ ...credit, ...change }), null);
+    assert.equal(ledger.account({ ...account, ...change }), null);
+    assert.equal(rehearseFamilyLedger(terms, scenario).fanPreview({ ...scope, ...change }), null);
+  }
+  for (const change of [{ householdId: id(9) }, { verified: false }, { checkoutId: id(11) }, { trigger: "other" }]) {
+    assert.equal(ledger.simulate({ ...credit, ...change }), null);
+  }
+  assert.equal(ledger.history().journal.length, 0);
+  assert.ok(ledger.simulate(credit));
+  ledger.record(checkout, { ...confirmed, snapshotId: reversal.snapshotId, confirmedRefundsMinor: 2500 });
+  assert.equal(ledger.simulate(reversal), null);
+  assert.equal(ledger.account({ ...account, eligible: false }), null);
+  assert.equal(ledger.account({ ...account, verified: false }), null);
+  assert.equal(ledger.account({ ...account, householdId: id(9) })?.simulatedPostedMinor, 0);
+  assert.equal(ledger.fanPreview(scope), null);
+});
+
+test("W1-L208 later snapshots cannot redirect a source, reprice it, or revive a stale authorization", () => {
+  const ledger = rehearseFamilyLedger(terms, scenario);
+  assert.equal(ledger.record({ ...checkout, organization_id: id(10) }, pending), null);
+  assert.equal(ledger.record(checkout, { ...confirmed, eligible: false }), null);
+  assert.ok(ledger.record(checkout, confirmed));
+  assert.equal(ledger.record(checkout, { ...confirmed, confirmedRefundsMinor: 2500 }), null);
+  const next = { ...confirmed, snapshotId: id(71), confirmedRefundsMinor: 2500 };
+  assert.equal(ledger.record(checkout, { ...next, link: { ...link, householdId: id(42) } }), null);
+  assert.equal(ledger.record(checkout, { ...next, eligibleProceedsMinor: 12000 }), null);
+  assert.equal(ledger.record({ ...checkout, principal_minor: 15000 }, next), null);
+  assert.ok(ledger.record(checkout, next));
+  assert.equal(ledger.record(checkout, pending), null);
+  assert.equal(ledger.record(checkout, { ...confirmed, snapshotId: id(72) }), null);
+  assert.equal(ledger.simulate(credit), null);
+  assert.equal(ledger.simulate({ ...credit, snapshotId: id(71) })?.amountMinor, 2812);
+  assert.equal(ledger.history().snapshots.length, 2);
+});
+
+test("W1-L208 two households keep separate credits and expose only the campaign total in the synthetic fan view", () => {
+  const fixture = { ...scenario };
+  const allocation = { basis: "percentage" as const, ratePpm: 375000 };
+  const ledger = rehearseFamilyLedger({ ...terms, allocation }, fixture);
+  fixture.postingTrigger = "changed after setup";
+  allocation.ratePpm = 1000000;
+  ledger.record(checkout, confirmed);
+  assert.ok(ledger.simulate(credit));
+  const second = { checkoutId: id(12), householdId: id(13) };
+  const other = { ...checkout, checkout_id: second.checkoutId, participant_id: id(14) };
+  const secondLink = { ...link, ...second, id: id(15), participantId: other.participant_id };
+  const receipt = { ...confirmed, checkoutId: second.checkoutId, link: secondLink, eligibleProceedsMinor: 2000 };
+  assert.equal(ledger.record(other, receipt), null);
+  assert.equal(ledger.record(other, { ...receipt, snapshotId: id(16), link: { ...secondLink, id: link.id } }), null);
+  assert.equal(ledger.history().snapshots.length, 1);
+  assert.ok(ledger.record(other, { ...receipt, snapshotId: id(16) }));
+  assert.equal(ledger.simulate({ ...credit, ...second, snapshotId: id(16) }), null);
+  assert.ok(ledger.simulate({ ...credit, ...second, snapshotId: id(16), id: id(17) }));
+  assert.equal(ledger.account(account)?.simulatedPostedMinor, 3750);
+  assert.equal(ledger.account({ ...account, householdId: second.householdId })?.simulatedPostedMinor, 750);
+  assert.deepEqual(ledger.fanPreview(scope), { currency: "USD", netEligibleMinor: 12001 });
 });

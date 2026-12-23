@@ -4,6 +4,7 @@ import { getVerifiedIdentity } from "../auth/verified-identity";
 import { isRecord, uuid } from "../communications/input";
 import { MAX_DOCUMENT_BYTES, readDocumentBytes, validDocumentBytes } from "../registration/documents";
 import { expectedMediaPath, isMediaMime, MEDIA_BUCKET, mediaExtension, type MediaClient, type MediaMime } from "./contracts";
+import { processMediaScan, type RecordMediaScan } from "./release";
 
 type FileClient = MediaClient & Parameters<typeof getVerifiedIdentity>[0] & {
   storage: { from(bucket: string): {
@@ -34,7 +35,9 @@ function databaseFailure(code?: string) {
   return unavailable(503);
 }
 
-export async function performPrivateMediaFile(request: Request, client: FileClient, origin: string, scanner?: Scanner) {
+// The optional recorder belongs to the independent scanner, never the session client.
+type MediaScanner = Scanner & { record?: RecordMediaScan };
+export async function performPrivateMediaFile(request: Request, client: FileClient, origin: string, scanner?: MediaScanner) {
   if (!isSameOriginPost(request, origin)) return unavailable(403);
   const person = request.headers.get("x-media-person");
   const media = request.headers.get("x-media-id");
@@ -73,7 +76,8 @@ export async function performPrivateMediaFile(request: Request, client: FileClie
     });
     if (intent.error) return databaseFailure(intent.error.code);
     if (!isRecord(intent.data) || intent.data.media_id !== media || intent.data.object_name !== path ||
-        !["upload_pending", "awaiting_scan", "available"].includes(String(intent.data.status))) return unavailable(503);
+        (intent.data.status !== "upload_pending" && intent.data.status !== "awaiting_scan" &&
+          intent.data.status !== "available")) return unavailable(503);
     if (intent.data.status === "upload_pending") {
       // A retry may already have stored the immutable bytes. The RPC checks
       // persisted metadata and bound actor/session before it accepts completion.
@@ -82,7 +86,16 @@ export async function performPrivateMediaFile(request: Request, client: FileClie
     const completed = await client.rpc("boss_wave2_media", { p_action: "upload_complete", p_person: person, p_media: media });
     if (completed.error) return databaseFailure(completed.error.code);
     if (!isRecord(completed.data) || completed.data.media_id !== media ||
-        !["awaiting_scan", "available"].includes(String(completed.data.status))) return unavailable(503);
+        (completed.data.status !== "awaiting_scan" && completed.data.status !== "available")) return unavailable(503);
+    if (completed.data.status === "awaiting_scan" && scanner?.record) {
+      const recorded = await processMediaScan({
+        personId: person, mediaId: media, mime, sha256: hash, status: "awaiting_scan",
+      }, scanner.record, scanner);
+      if (!recorded) {
+        return { status: 202, body: { ok: true as const, message: "The private upload is awaiting safety review." } };
+      }
+    }
+    // Receipt alone grants no access. Even a recorded verdict may be blocked.
     return { status: 200, body: { ok: true as const, message: "The private upload was received." } };
   } catch {
     return unavailable(503);

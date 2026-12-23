@@ -44,7 +44,7 @@ export function expectedMediaPath(person: string, media: string, mime: MediaMime
 }
 
 // Both policy references stay unset. "remove" only hides a file from BOSS
-// views. Redaction and erasure require separate implementations and review.
+// views. Only synthetic copies support local redaction and erasure exercises.
 export const mediaPolicy = Object.freeze({ redaction: null, permanentRemoval: null });
 
 export function mediaControl(form: FormData): MediaCommand | null {
@@ -70,6 +70,9 @@ export function mediaControl(form: FormData): MediaCommand | null {
 export async function applyMediaControl(client: MediaClient, command: MediaCommand) {
   const action = command.p_action;
   if (action !== "remove" && action !== "opt_in" && action !== "withdraw") return false;
+  if (!uuid(command.p_person) || (action === "remove"
+    ? !uuid(command.p_media) || command.p_purpose !== undefined
+    : !mediaPurpose(command.p_purpose) || command.p_media !== undefined)) return false;
   const { data, error } = await client.rpc("boss_wave2_media", command);
   if (error || !isRecord(data)) return false;
   return action === "remove"
