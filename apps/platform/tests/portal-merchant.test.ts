@@ -80,6 +80,12 @@ test("setup rejects skipped steps, stale forms, arbitrary bank data and activati
   await denied("org-admin", third, review + "&connected=true");
   assert.equal((await request("org-admin", third, review)).status, 303);
   await denied("org-admin", third, review);
+  await denied("org-admin", third);
+  await denied("org-admin", second);
+  assert.equal((await request("org-admin", first)).status, 200);
+  assert.equal((await request("org-admin", first, profile.replace("version=0", "version=3"))).status, 303);
+  assert.equal((await request("org-admin", second)).status, 200);
+  await denied("org-admin", third);
 });
 
 test("finishing setup changes only the selected owner's preview and leaves funds untouched", async () => {

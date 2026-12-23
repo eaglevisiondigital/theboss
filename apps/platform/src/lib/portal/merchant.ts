@@ -80,8 +80,9 @@ export function merchantPage(access: PortalAccess, previews: MerchantPreviews, q
   const selected = merchant.banks.find(b => b.id === setup.selected);
   if (!bank || !selected) return null;
   const step = setupSteps.find(id => id === query.get("step"));
-  if (query.has("step") && (!step || (setup.next !== "complete" &&
-      setupSteps.indexOf(step) > setupSteps.indexOf(setup.next)))) return null;
+  // Editing a completed preview starts with a fresh profile confirmation.
+  const next = setup.next === "complete" ? "profile" : setup.next;
+  if (query.has("step") && (!step || setupSteps.indexOf(step) > setupSteps.indexOf(next))) return null;
   return { ...merchant, owner, name: scope.name, design, setup, step, bank, selected };
 }
 export type MerchantPage = NonNullable<ReturnType<typeof merchantPage>>;
@@ -105,7 +106,6 @@ export function advanceMerchant(page: MerchantPage, previews: MerchantPreviews, 
     previews[owner] = { ...setup, version, next: "bank" };
     return merchantLink(owner, "bank");
   }
-  if (setup.next !== "review") return null;
   previews[owner] = { ...setup, version, onFile: setup.selected, next: "complete" };
   return merchantLink(owner);
 }

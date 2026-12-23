@@ -102,7 +102,13 @@ module.exports = {
       const key = "merchant-" + revision.slice(0, 8) + ".zip";
       await store.set(key, zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength), { onlyIfNew: true });
       const stored = await store.get(key, { type: "arrayBuffer" });
-      if (stored?.byteLength !== zip.byteLength) throw Error("Evidence write failed");
+      const { Buffer } = await import("node:buffer");
+      if (!stored || !Buffer.from(stored).equals(Buffer.from(zip))) throw Error("Evidence write failed");
+      // Finally verify that anonymous visitors cannot start a team setup.
+      stage = "anonymous access check";
+      const guest = await fetch("https://" + host + "/?view=merchant&owner=team-owls&step=profile",
+        { redirect: "error" });
+      if (guest.status !== 401 || guest.headers.get("x-portal-revision") !== revision) throw Error("Unexpected guest access");
       utils.status.show({ title: "14 merchant screenshots verified", summary:
         "Four widths and two cross-account denials passed. Deploy-specific merchant-screens / " + key + " (" + zip.length + " bytes)." });
     } catch {
