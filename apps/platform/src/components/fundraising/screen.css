@@ -1,0 +1,180 @@
+/* These faces are served from the Money Board bundle. */
+@font-face { font-family:FundraisingDisplay; src:url('/money-board/anton.ttf') format('truetype'); font-weight:400; font-display:swap; }
+@font-face { font-family:FundraisingText; src:url('/money-board/inter-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:FundraisingText; src:url('/money-board/inter-800.woff2') format('woff2'); font-weight:800; font-display:swap; }
+
+/* Keep the surrounding Family Hub and other platform screens independent. */
+.admin-shell:has(> .app-main > .fundraising-route),
+body:has(> main.fundraising-public.fundraising-screen),
+body:has(> main.container > .fundraising-screen) {
+  background:#090909;
+}
+.admin-shell:has(> .app-main > .fundraising-route) > .app-footer { color:#ced0d3; border-color:#393939; }
+.admin-shell > .app-main:has(> .fundraising-route) { padding-block:16px 38px; }
+
+.fundraising-screen {
+  --fundraising-orange:#ff6109;
+  --fundraising-line:#444;
+  --fundraising-display:FundraisingDisplay, Impact, "Arial Narrow", sans-serif;
+  color-scheme:dark; color:#fff;
+  background:
+    linear-gradient(135deg,transparent 23%,#ff590013 23% 30%,transparent 30% 54%,#ff59000c 54% 65%,transparent 65%),
+    radial-gradient(ellipse at 100% 16%,#45200c,transparent 58%), #080808;
+  background-size:100% 660px;
+  font:400 14px/1.5 FundraisingText,Arial,sans-serif;
+  overflow-wrap:anywhere; min-width:0; padding:clamp(11px,2vw,24px);
+  border-radius:14px;
+}
+.fundraising-screen.fundraising-route, .fundraising-screen.fundraising-public {
+  min-height:100svh; margin-inline:auto;
+}
+.fundraising-route .fundraising-console { background:none; padding:0; margin-top:18px; }
+body > main.container > .fundraising-screen.fundraising-console { margin-block:0; }
+.fundraising-screen .fundraising-panel, .fundraising-screen.fundraising-boards,
+.fundraising-screen.fundraising-public > section {
+  padding:clamp(12px,2vw,22px); border:1px solid var(--fundraising-line);
+  background:#101010f7; border-radius:12px; margin-block:12px;
+}
+.fundraising-screen > .fundraising-panel:last-child { margin-bottom:0; }
+.fundraising-screen :is(h1,h2,h3,h4) {
+  font:400 23px/1.2 var(--fundraising-display); letter-spacing:.012em;
+  margin:0 0 9px; text-transform:uppercase; color:white;
+}
+.fundraising-screen.fundraising-route > h1,
+.fundraising-screen.fundraising-public > h1,
+.fundraising-screen.fundraising-console > h2,
+.fundraising-screen.fundraising-boards > h2 {
+  font:400 clamp(29px,7vw,48px)/1.13 var(--fundraising-display);
+  letter-spacing:.01em; margin:6px 0 10px; text-wrap:balance;
+}
+.fundraising-screen :is(h3,h4), .fundraising-screen.fundraising-boards > h2 { color:var(--fundraising-orange); }
+.fundraising-screen h4 { font-size:20px; margin-top:15px; }
+.fundraising-screen p { font-size:13px; color:#dedede; line-height:1.5; margin:7px 0; }
+.fundraising-screen p:empty { margin:0; }
+.fundraising-screen .fundraising-totals { line-height:1.6; }
+.fundraising-screen p[role=status]:not(:empty) { color:#ffc194; }
+.fundraising-screen .fundraising-fundraiser { border-color:var(--fundraising-line); padding:14px 0 0; margin-top:16px; }
+.fundraising-screen .fundraising-fundraiser > h4:first-child { font-size:25px; margin-top:0; }
+.fundraising-screen .fundraising-progress {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:baseline;
+  padding:12px 14px; gap:8px; margin:12px 0; border:1px solid #555;
+  border-radius:12px; background:linear-gradient(140deg,#1e1e1e,#070707);
+}
+.fundraising-screen .fundraising-progress > strong,
+.fundraising-screen .fundraising-progress > span:first-of-type {
+  font:400 clamp(17px,4.6vw,23px)/1.25 var(--fundraising-display); text-transform:uppercase; color:#fff;
+}
+.fundraising-screen .fundraising-progress > span:first-of-type { text-align:right; }
+.fundraising-screen .fundraising-progress > progress,
+.fundraising-screen .fundraising-progress > progress + span { grid-column:1/-1; }
+.fundraising-screen .fundraising-progress > progress + span {
+  text-align:center; text-transform:uppercase; font-size:11px; font-weight:800;
+}
+.fundraising-screen progress {
+  appearance:none; display:block; margin:0; width:100%; height:14px;
+  border:0; background:#484848; accent-color:var(--fundraising-orange); border-radius:20px;
+}
+.fundraising-screen progress::-webkit-progress-bar { background:#484848; border-radius:20px; }
+.fundraising-screen progress::-webkit-progress-value { background:linear-gradient(#ff7e0d,#ff5100); border-radius:20px; }
+.fundraising-screen progress::-moz-progress-bar { background:linear-gradient(#ff7e0d,#ff5100); border-radius:20px; }
+
+.fundraising-screen a:not(.button) { text-decoration:underline; text-underline-offset:3px; }
+.fundraising-screen .fundraising-share {
+  display:flex; flex-wrap:wrap; gap:8px; margin-block:12px; align-items:center;
+}
+.fundraising-screen .fundraising-share > * { flex:1 1 135px; min-width:0; }
+.fundraising-screen .fundraising-share > a,
+.fundraising-screen .fundraising-qr > a,
+.fundraising-screen .button,
+.fundraising-screen .fundraising-share > a:not(.button) {
+  display:inline-flex; justify-content:center; align-items:center; text-align:center;
+  white-space:normal; padding:10px 12px; margin:0; min-height:46px; max-width:100%;
+  border-radius:10px; border:1px solid #636363; background:linear-gradient(#404040,#232323);
+  color:#fff; font:800 12px/1.3 FundraisingText,Arial,sans-serif; text-decoration:none;
+}
+.fundraising-screen .fundraising-share > a[aria-current=page],
+.fundraising-screen .button.button-primary,
+.fundraising-screen .fundraising-qr a[download],
+.fundraising-screen .fundraising-share > a[href*="/fundraising/report?"] {
+  background:linear-gradient(#ff830d,#ff5900); border-color:#ff8523; color:#0a0a0a; text-decoration:none;
+}
+.fundraising-screen .fundraising-qr { justify-items:center; gap:8px; }
+.fundraising-screen .fundraising-qr img { width:min(180px,100%); border-radius:8px; }
+.fundraising-screen .fundraising-qr a { width:100%; }
+.fundraising-screen :is(a,button,summary):hover { filter:brightness(1.13); }
+.fundraising-screen :is(a,button,input,summary,select,textarea):focus-visible {
+  outline:3px solid #ffb884; outline-offset:3px;
+}
+.fundraising-screen :is(.fundraising-form,.fundraising-filters) {
+  min-width:0; gap:11px; margin-block:14px;
+}
+.fundraising-screen :is(.fundraising-form,.fundraising-filters) label {
+  gap:6px; font-size:13px; font-weight:800;
+}
+.fundraising-screen :is(.fundraising-form,.fundraising-filters) :is(input:not([type=checkbox]),select,textarea) {
+  min-height:44px; border:1px solid #606060; border-radius:9px; background:#171717;
+  font:400 16px/1.25 FundraisingText,Arial,sans-serif; color:#fff; width:100%; max-width:100%;
+}
+.fundraising-screen .fundraising-form input[type=checkbox] { accent-color:var(--fundraising-orange); }
+.fundraising-screen .fundraising-form fieldset { margin:0; border-radius:10px; }
+.fundraising-screen .fundraising-form legend { padding:5px; max-width:100%; }
+.fundraising-screen summary { min-height:44px; padding-block:10px; font-size:14px; font-weight:800; cursor:pointer; }
+.fundraising-screen .fundraising-panel > summary { font:400 21px/1.2 var(--fundraising-display); text-transform:uppercase; }
+.fundraising-screen ol, .fundraising-screen.fundraising-boards > ul:not(.money-board-tiles) {
+  padding:0; margin:12px 0; display:grid; gap:6px; list-style-position:inside;
+}
+.fundraising-screen ol li, .fundraising-screen.fundraising-boards > ul:not(.money-board-tiles) > li {
+  border:1px solid var(--fundraising-line); border-radius:10px; background:#1b1b1b;
+  padding:11px 13px; font-size:13px;
+}
+.fundraising-screen ol li::marker { color:var(--fundraising-orange); font-weight:800; }
+.fundraising-screen.fundraising-boards > ul:not(.money-board-tiles) { list-style:none; }
+.fundraising-screen .money-board-tiles {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:6px;
+}
+.fundraising-screen .money-board-tiles .money-tile {
+  position:relative; min-height:56px; min-width:0; display:grid; align-content:center;
+  gap:3px; padding:7px 9px; border:0; border-radius:11px;
+  color:#111; background:#fff; text-align:left; opacity:1;
+}
+.fundraising-screen .money-tile strong { font:400 clamp(18px,5.2vw,24px)/1.1 var(--fundraising-display); }
+.fundraising-screen .money-tile span { color:#007730; font-size:10px; text-transform:uppercase; font-weight:800; }
+.fundraising-screen .money-board-tiles .tile-claimed { background:linear-gradient(135deg,#bbb,#ddd); }
+.fundraising-screen .money-board-tiles .tile-claimed span { color:#131313; }
+.fundraising-screen .money-board-tiles :is(.tile-reserved,.tile-payment_pending) {
+  color:#fff; background:#2b1c10; border:1px solid #ff6810;
+}
+.fundraising-screen .money-board-tiles :is(.tile-reserved,.tile-payment_pending) span { color:#ffac70; }
+.fundraising-screen.fundraising-public .form-notice { background:#25180c; color:#ffe2cb; border-color:#744523; }
+.fundraising-screen.fundraising-public > .money-board { min-height:0; }
+.fundraising-screen.fundraising-public > .money-board h2 {
+  font:400 23px/1.2 var(--fundraising-display); letter-spacing:.01em; margin-bottom:10px;
+}
+.fundraising-screen.fundraising-public .money-board .fundraising-progress progress { margin:0; height:14px; }
+.fundraising-screen.fundraising-boards > progress { margin-bottom:18px; }
+.fundraising-screen .money-board-tiles button.tile-available,
+.fundraising-screen .money-board-tiles .tile-claimed { grid-template-columns:minmax(0,1fr) auto; }
+.fundraising-screen .money-board-tiles button.tile-available::after,
+.fundraising-screen .money-board-tiles .tile-claimed::after {
+  content:""; grid-row:1; grid-column:2; align-self:center;
+}
+.fundraising-screen .money-board-tiles button.tile-available::after {
+  width:7px; height:7px; margin-right:2px; border-right:2px solid #777;
+  border-top:2px solid #777; transform:rotate(45deg);
+}
+.fundraising-screen .money-board-tiles .tile-claimed::after {
+  content:"✓"; color:white; background:#474747; font:800 11px/17px FundraisingText,Arial,sans-serif;
+  text-align:center; width:17px; border-radius:50%;
+}
+.fundraising-screen .money-board-tiles .money-tile span { grid-column:1/-1; }
+.fundraising-screen.fundraising-public > .eyebrow { color:var(--fundraising-orange); }
+
+@media (max-width:600px) {
+  .fundraising-screen .money-board-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 5px; }
+  .fundraising-screen .money-board-tiles .money-tile { padding:7px 6px; }
+  .fundraising-screen .fundraising-panel .button, .fundraising-screen .fundraising-qr { width:100%; }
+  .fundraising-screen .fundraising-panel .button + .button { margin-top:7px; }
+  .fundraising-screen .fundraising-share:has(.fundraising-qr) { flex-direction:column; }
+  .fundraising-screen .fundraising-share:has(.fundraising-qr) > * { flex:auto; width:100%; }
+  .fundraising-screen .fundraising-share .fundraising-qr { width:100%; }
+}

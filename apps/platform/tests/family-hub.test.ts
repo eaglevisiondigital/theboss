@@ -36,7 +36,7 @@ const router: AppRouterInstance = {
 test("Family Hub keeps fundraising progress and sharing while the participant board stays in Fundraising", () => {
   const path = "a".repeat(48);
   const board: Board = {
-    id: id(6), public_path: path, title: "Synthetic participant board", status: "published", version: 1,
+    id: id(6), visibility: "public", title: "Synthetic participant board", status: "published", version: 1,
     goal_minor: 1000, raised_minor: 0, start_minor: 100, increment_minor: 100, largest_minor: 200,
     all_claimed_minor: 300, tile_count: 2, generated_count: 2, claimed_count: 0, reservation_seconds: 600, tiles: [],
   };

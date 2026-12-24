@@ -47,7 +47,7 @@ export function MoneyBoardWorkspace({ data, selectedBoard, href }: {
       if (!match) continue;
       const { board, path } = match;
       const pending = board.progress_v2?.pending_checkout_minor ?? 0;
-      return <article className="fundraising-panel">
+      return <article className="fundraising-screen fundraising-panel fundraising-boards">
         <Link href={href()}>Back to Money Boards</Link>
         <h2>{board.title}</h2>
         <p>{campaign.name}</p>
@@ -70,7 +70,7 @@ export function MoneyBoardWorkspace({ data, selectedBoard, href }: {
   }
 
   if (visibleCampaigns.length === 0) return <p role="status">No Money Boards are available in this fundraising scope.</p>;
-  return visibleCampaigns.map(({ campaign, boards }) => <section key={campaign.id} className="fundraising-panel">
+  return visibleCampaigns.map(({ campaign, boards }) => <section key={campaign.id} className="fundraising-screen fundraising-panel fundraising-boards">
     <h2>{campaign.name}</h2>
     <ul>
       {boards.map(({ board }) => <li key={board.id}>
