@@ -52,7 +52,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
 
   const selectedBoard = statUuid(input.board) ? input.board : undefined;
   const lastCampaign = data.campaigns.at(-1)?.id;
-  return <>
+  return <div className="fundraising-screen fundraising-route">
     <h1>{moneyBoard ? "Digital Money Board" : "Fundraising"}</h1>
     <nav aria-label="Engage Fundraising" className="fundraising-share">
       <Link href={scope.size ? `${route}?${scope}` : route} aria-current={!moneyBoard ? "page" : undefined}>Campaigns</Link>
@@ -76,5 +76,5 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
         </div>}
     </> : <FundraisingConsole diagnosticId={trace.correlationId} data={data} organizationId={organizationId} family={family}
       teamId={statUuid(input.team) ? input.team : undefined} unitId={statUuid(input.unit) ? input.unit : undefined} />}
-  </>;
+  </div>;
 }
