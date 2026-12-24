@@ -14,7 +14,7 @@ values (pg_temp.f('registration'), pg_temp.f('org'), pg_temp.f('offering'), pg_t
 insert into public.charges(id, organization_id, registration_id, participant_id, household_id, title, charge_type, original_amount_minor, currency, created_by_person_id)
 select pg_temp.f(label), pg_temp.f('org'), pg_temp.f('registration'), pg_temp.f('participant-child1'),
        pg_temp.f('household'), label, 'camp', amount, 'USD', pg_temp.f('admin')
-from (values ('Full camp fee', 50000), ('Small camp fee', 500), ('Waived camp fee', 0)) as fees(label, amount);
+from (values ('Full camp fee', 50000), ('Standard camp fee', 5000), ('Small camp fee', 500), ('Waived camp fee', 0)) as fees(label, amount);
 
 create function pg_temp.fee_preview(label text) returns jsonb language sql as $$
   select public.boss_bucks_read(jsonb_build_object('wallet_id', pg_temp.w(), 'charge_id', pg_temp.f(label)))->'charges'->0
@@ -41,6 +41,28 @@ select pg_temp.check('cap eligible credit at five dollar fee with ten available'
 select pg_temp.check('a waived fee preserves all available credit', 'PREVIEW',
   pg_temp.fee_preview('Waived camp fee') @>
     '{"due_minor":"0","eligible_minor":"0","available_minor":"1000","remaining_minor":"0","payment_available":false}');
+
+-- Reproduce both reads made by the Wallet and Family Hub pages. Resolve
+-- the Wallet from the selected household before requesting scoped charges.
+with selected as materialized (
+  select public.boss_family_hub_read(date_trunc('week', now()),
+    date_trunc('week', now()) + interval '7 days', pg_temp.f('household')) as hub
+), previews as materialized (
+  select hub, public.boss_bucks_read('{"mode":"family"}'::jsonb) as direct,
+    public.boss_bucks_read(jsonb_build_object('mode', 'family',
+      'wallet_id', hub->'wallet_ids'->>0)) as scoped
+  from selected
+)
+select pg_temp.check('Family Hub and Wallet agree on four expenses and allow no payment', 'PREVIEW',
+  hub->>'household_id' = pg_temp.f('household')::text
+  and hub->'wallet_ids' = jsonb_build_array(pg_temp.w())
+  and jsonb_array_length(scoped->'charges') = 4
+  and direct->'charges' = scoped->'charges'
+  and scoped->'charges' @> '[{"due_minor":"5000","available_minor":"1000","eligible_minor":"1000","remaining_minor":"4000"}]'
+  and (select bool_and(c->'payment_available' = 'false'::jsonb and c->>'wallet_id' = pg_temp.w()::text)
+       from jsonb_array_elements(scoped->'charges') c)
+  and scoped->'payments' = '[]'::jsonb and direct->'payments' = '[]'::jsonb)
+from previews;
 reset role;
 select pg_temp.check('five still due and ten available after preview', 'PREVIEW',
   boss_private.bucks_available(pg_temp.w()) = 1000
