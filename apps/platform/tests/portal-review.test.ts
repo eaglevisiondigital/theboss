@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { portalReviewSettings, validateBuildEnvironment } from "../scripts/portal-review";
+import { portalReviewSettings, reviewBuildSource, validateBuildEnvironment } from "../scripts/portal-review";
 import { parsePublicEnvironment } from "../src/lib/env/validation";
 import { PUBLIC_ENVIRONMENT_FIXTURE } from "./fixtures";
 import { reviewAccess, stagingProject } from "../src/lib/portal-review";
@@ -83,4 +83,21 @@ test("the review exposes the scoped reads and existing sign-in only", () => {
   for (const path of ["/auth/guardian-email", "/app/payments", "/app/boss-bucks", "/api/payments/webhooks/example"]) {
     for (const method of ["GET", "POST", "DELETE"]) assert.equal(reviewAccess(path, method), false);
   }
+});
+
+test("the #73 builder isolates the site defaults before npm and rejects other targets", () => {
+  const site = { ...draft, ...PUBLIC_ENVIRONMENT_FIXTURE, BOSS_PLATFORM_ORIGIN: "https://thebossplatform.netlify.app" };
+  const review = reviewBuildSource(site);
+  assert.equal(review.NEXT_PUBLIC_SUPABASE_URL, "https://cfgezlchrknnmpluipjj.supabase.co");
+  assert.equal(review.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, undefined);
+  assert.equal(review.BOSS_PLATFORM_ORIGIN, draft.DEPLOY_PRIME_URL);
+  assert.equal(validateBuildEnvironment(review).runtimeBinding, true);
+  assert.deepEqual(reviewBuildSource({ ...review, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "preserved" }),
+    { ...review, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "preserved" });
+  assert.equal(site.NEXT_PUBLIC_SUPABASE_URL, PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL);
+  for (const change of [
+    { ...original }, { SITE_ID: "wrong" }, { REVIEW_ID: "72" }, { HEAD: "main" }, { CONTEXT: "production" },
+    { DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL }, { NEXT_PUBLIC_SUPABASE_URL: "https://arbitrary.invalid" },
+    { NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "bossplus" }, { NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "wrong" },
+  ]) assert.throws(() => reviewBuildSource({ ...site, ...change }), /configuration is invalid/);
 });

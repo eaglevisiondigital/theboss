@@ -1,5 +1,5 @@
 import { stagingProject } from "../src/lib/portal-review";
-import { EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
+import { BOSS_SUPABASE_URL, EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
 
 type Source = Readonly<Record<string, string | undefined>>;
 const platformSite = "cf09c44d-f28b-45aa-8a18-e4fa81e2008f";
@@ -46,4 +46,19 @@ export function validateBuildEnvironment(env: Source) {
   if (runtimeBinding) validatePublicTarget(source);
   else parsePublicEnvironment(source);
   return { review, source, runtimeBinding };
+}
+
+// Netlify can supply site defaults to every build. Isolate only the verified
+// #73 child process. A site URL and its accompanying key must never be reused
+// as a staging pair. Unexpected URLs still fail the existing conflict checks.
+export function reviewBuildSource(env: Source) {
+  if ((env.HEAD || env.BRANCH) !== repair) {
+    throw new EnvironmentConfigurationError(["the review builder requires the repair branch"]);
+  }
+  const source = { ...env };
+  if (source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL) {
+    delete source.NEXT_PUBLIC_SUPABASE_URL;
+    delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  }
+  return { ...source, ...portalReviewSettings(source) };
 }

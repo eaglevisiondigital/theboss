@@ -6,11 +6,15 @@ export function getPublicEnvironment() {
   // that was absent when Next compiled the app. Never export the runtime env.
   const runtime = typeof window === "undefined" && process.env.BOSS_PORTAL_REVIEW_ORIGIN
     ? process.env : undefined;
+  // Do not use a function binding paired with a different project.
+  const runtimeUrl = runtime?.NEXT_PUBLIC_SUPABASE_URL;
+  const runtimeKey = !runtimeUrl || runtimeUrl === process.env.NEXT_PUBLIC_SUPABASE_URL
+    ? runtime?.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY : undefined;
   return parsePublicEnvironment({
     NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE,
     NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: runtime?.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: runtimeKey
       ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 }

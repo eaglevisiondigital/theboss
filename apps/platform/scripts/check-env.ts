@@ -1,3 +1,4 @@
+import { existsSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { validateBuildEnvironment } from "./portal-review";
 import { loadEnvConfig } from "@next/env";
@@ -17,10 +18,13 @@ try {
   const { review, source, runtimeBinding } = validateBuildEnvironment(process.env);
   parseServerEnvironment(source);
   if (review && process.env.npm_lifecycle_event === "build") {
+    const reportStage = source.REVIEW_ID === "73" && existsSync(".netlify/review-stage");
+    if (reportStage) writeFileSync(".netlify/review-stage", "checkout");
     const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
     if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== source.COMMIT_REF) {
       throw new EnvironmentConfigurationError(["the portal requires a clean matching checkout"]);
     }
+    if (reportStage) writeFileSync(".netlify/review-stage", "compilation");
   }
   console.info(runtimeBinding
     ? "Protected review target validated. The application requires a Supabase binding at request time."
