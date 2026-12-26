@@ -1,7 +1,8 @@
+import { isPortalReview } from "@/lib/portal-review";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
-import { loadAdminView } from "@/lib/admin/data";
+import { loadCurrentAccount } from "@/lib/account/current-account";
 import { AdminConsole } from "@/components/admin/console";
 import { deletionRequestPath } from "@/lib/account/deletion-request";
 
@@ -9,10 +10,29 @@ export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage() {
   await requireSession("/app/account");
+  const { account, superAdministrator } = await loadCurrentAccount();
+
+  if (isPortalReview()) return <section className="panel stack">
+    <h1>My BOSS</h1>
+    {account.person && <h2>{account.person.label}</h2>}
+    {superAdministrator === null && <p role="status">{account.unavailable || account.provisioned
+      ? "We could not check your platform role." : "No active profile is linked to this account."}</p>}
+    {superAdministrator === false && <p>This account does not have the super administrator role.</p>}
+    {superAdministrator && <>
+      <p className="eyebrow">Super administrator</p>
+      <nav className="tabs" aria-label="Organization reports">
+        <Link href="/app/ledger">Ledger</Link>
+        <Link href="/app/finance">Finance</Link>
+      </nav>
+    </>}
+  </section>;
 
   return <>
-    <AdminConsole view="account" data={await loadAdminView("account")} />
+    <AdminConsole view="account" data={account} />
+    {superAdministrator && <p className="record-note">Platform role <strong>Super administrator</strong></p>}
+    {account.provisioned && superAdministrator === null && <p role="status" className="record-note">We could not check your platform role. Refresh the page to try again.</p>}
     <nav className="admin-section" aria-label="Shared account settings">
+      {superAdministrator && <><Link href="/app/ledger">Organization ledger</Link><Link href="/app/finance">Organization finance</Link></>}
       <Link href={deletionRequestPath}>Account deletion request</Link>
       <Link href="/app/account/guardian-email">Guardian email and consent</Link>
       <Link href="/app/invitations">Invitation preferences and access</Link>

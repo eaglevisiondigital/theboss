@@ -38,15 +38,26 @@ validator loads Next.js environment files and prints safe configuration errors.
 | `/` | Public text-branded foundation landing. |
 | `/login` | Password login entry; no signup/OAuth or provider setup. |
 | `/app` | Authenticated Home shell. |
-| `/app/account` | Authenticated account placeholder; no profile mutation or business permissions. |
+| `/app/account` | Signed-in account and current platform role. |
+| `/app/ledger?org=<uuid>` | Read-only organization ledger for an authorized account. |
+| `/app/finance?org=<uuid>` | Read-only finance report for an authorized account. |
+| `/api/finance?org=<uuid>` | Authenticated GET for one organization, subject to payment read permissions. |
 | `/auth/login` | Same-origin POST password sign-in; safe local redirect. |
 | `/auth/logout` | Same-origin POST local-browser sign-out. |
 | `/health` | Local configuration readiness: 200 or 503, without upstream calls. |
 
 Session refresh runs in `src/proxy.ts`. Protected layouts and pages independently
-verify identity. Authentication returns only a subject; role, relationship and
-entitlement authorization will follow approved architecture. Supabase clients
-use publishable configuration, never privileged access.
+verify identity. The account page checks the active platform role. Each report
+checks permissions for the selected organization. Supabase clients use
+publishable configuration.
+
+## Protected portal review
+
+On the `thebossplatform` deploy preview, compare the protected `/preview-build`
+response with the pull request head and Netlify deploy ID. The surface must
+be `platform` and the origin must match the review URL. Verify the staging
+destination separately from an observed Supabase request. A build label or
+signed-out redirect alone cannot establish the connection.
 
 ## Validation
 

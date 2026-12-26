@@ -1,6 +1,9 @@
 import { Brand } from "@/components/brand";
+import { ReviewShell } from "@/components/portal-review/shell";
 import { AppNavigation } from "@/components/app-navigation";
 import { requireSession } from "@/lib/auth/session";
+import { isPortalReview } from "@/lib/portal-review";
+import { loadCurrentAccount } from "@/lib/account/current-account";
 import { loadAdminView } from "@/lib/admin/data";
 import { Suspense } from "react";
 import { registrationNavigationAvailable } from "@/lib/registration/data";
@@ -20,6 +23,12 @@ export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await requireSession();
+  if (isPortalReview()) {
+    const { account, superAdministrator } = await loadCurrentAccount();
+    return <ReviewShell name={account.person?.label} superAdministrator={superAdministrator === true}>
+      {children}
+    </ReviewShell>;
+  }
   const [data, calendarAvailable, registrationAvailable, communicationsAvailable, notifications, attendanceAvailable, volunteersAvailable, gamesAvailable, rankingsAvailable, athleteProfilesAvailable, tournamentsAvailable, fundraisingAvailable] = await Promise.all([loadAdminView("home"), calendarNavigationAvailable(), registrationNavigationAvailable(), communicationsNavigationAvailable(), loadNotifications({ view: "summary", limit: 5 }), attendanceNavigationAvailable(), volunteersNavigationAvailable(), gamesNavigationAvailable(), rankingsNavigationAvailable(), athleteProfilesNavigationAvailable(), tournamentsNavigationAvailable(), fundraisingNavigationAvailable()]);
 
   return (

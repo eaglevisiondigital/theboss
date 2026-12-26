@@ -23,10 +23,11 @@ export class EnvironmentConfigurationError extends Error {
   }
 }
 
-export function parsePublicEnvironment(source: EnvironmentSource): PublicEnvironment {
+// Build tools can validate the public target independently of the request-time
+// binding. Only parsePublicEnvironment can return a usable client configuration.
+export function validatePublicTarget(source: EnvironmentSource): string {
   const issues: string[] = [];
   const urlValue = source.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const keyValue = source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
   const previewSurface = source.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
   const previewProject = source.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF;
   let expectedSupabaseUrl = BOSS_SUPABASE_URL;
@@ -68,21 +69,23 @@ export function parsePublicEnvironment(source: EnvironmentSource): PublicEnviron
     }
   }
 
+  if (issues.length > 0) throw new EnvironmentConfigurationError(issues);
+  return expectedSupabaseUrl;
+}
+
+export function parsePublicEnvironment(source: EnvironmentSource): PublicEnvironment {
+  const supabaseUrl = validatePublicTarget(source);
+  const keyValue = source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!keyValue) {
-    issues.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required");
-  } else if (
+    throw new EnvironmentConfigurationError(["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required"]);
+  }
+  if (
     !/^sb_publishable_[A-Za-z0-9_-]{20,200}$/.test(keyValue) ||
     /placeholder|replace|example|your[_-]?|changeme/i.test(keyValue)
   ) {
-    issues.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a nonplaceholder publishable key");
+    throw new EnvironmentConfigurationError(["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a nonplaceholder publishable key"]);
   }
-
-  if (issues.length > 0) throw new EnvironmentConfigurationError(issues);
-
-  return Object.freeze({
-    supabaseUrl: expectedSupabaseUrl,
-    supabasePublishableKey: keyValue!,
-  });
+  return Object.freeze({ supabaseUrl, supabasePublishableKey: keyValue });
 }
 
 export function parseServerEnvironment(source: EnvironmentSource): ServerEnvironment {
