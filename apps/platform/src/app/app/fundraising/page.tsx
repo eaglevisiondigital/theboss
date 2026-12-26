@@ -57,6 +57,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     <nav aria-label="Engage Fundraising" className="fundraising-share">
       <Link href={scope.size ? `${route}?${scope}` : route} aria-current={!moneyBoard ? "page" : undefined}>Campaigns</Link>
       <Link href={boardHref(undefined, "")} aria-current={moneyBoard ? "page" : undefined}>Money Boards</Link>
+      <Link href={statUuid(organizationId) ? `/app/fundraising/intake?org=${organizationId}` : "/app/fundraising/intake"}>Create and manage pages</Link>
     </nav>
     <form method="get" className="fundraising-filters">
       {moneyBoard && <input type="hidden" name="surface" value="money-board" />}

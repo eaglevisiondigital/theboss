@@ -19542,6 +19542,15 @@ export type Database = {
         Returns: Json
       }
       boss_games_read: { Args: { p_query?: Json }; Returns: Json }
+      boss_intake_mutate: { Args: { command: Json }; Returns: Json }
+      boss_intake_public: {
+        Args: { participant_id?: string; set_id: string }
+        Returns: Json
+      }
+      boss_intake_read: {
+        Args: { organization_id?: string; set_id?: string }
+        Returns: Json
+      }
       boss_merchants_directory: { Args: { query?: Json }; Returns: Json }
       boss_merchants_mutate: { Args: { command: Json }; Returns: Json }
       boss_merchants_read: { Args: { query?: Json }; Returns: Json }
