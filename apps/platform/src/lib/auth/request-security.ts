@@ -28,11 +28,17 @@ export function isSameOriginPost(request: Request, configuredOrigin?: string): b
 }
 
 export async function readLoginForm(request: Request): Promise<URLSearchParams | null> {
+  const form = await readUrlEncodedForm(request, MAX_LOGIN_BODY_BYTES);
+  if (!form || ["email", "password", "next"].some((name) => form.getAll(name).length > 1)) return null;
+  return form;
+}
+
+export async function readUrlEncodedForm(request: Request, byteLimit: number): Promise<URLSearchParams | null> {
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/x-www-form-urlencoded") {
     return null;
   }
   const declaredSize = request.headers.get("content-length");
-  if (declaredSize && (!/^\d+$/.test(declaredSize) || Number(declaredSize) > MAX_LOGIN_BODY_BYTES)) {
+  if (declaredSize && (!/^\d+$/.test(declaredSize) || Number(declaredSize) > byteLimit)) {
     return null;
   }
   if (!request.body) return null;
@@ -44,7 +50,7 @@ export async function readLoginForm(request: Request): Promise<URLSearchParams |
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_LOGIN_BODY_BYTES) {
+      if (size > byteLimit) {
         await reader.cancel();
         return null;
       }
@@ -56,9 +62,7 @@ export async function readLoginForm(request: Request): Promise<URLSearchParams |
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
-    const form = new URLSearchParams(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    if (["email", "password", "next"].some((name) => form.getAll(name).length > 1)) return null;
-    return form;
+    return new URLSearchParams(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return null;
   } finally {
