@@ -1,4 +1,5 @@
 import { isPortalReview, reviewAccess } from "@/lib/portal-review";
+import { getPublicEnvironment } from "@/lib/env/public";
 import { FUNDRAISING_CORRELATION_HEADER, FUNDRAISING_PARENT_HEADER, fundraisingDiagnosticRoute, validFundraisingCorrelation } from "@/lib/fundraising/diagnostics";
 import { type NextRequest, NextResponse } from "next/server";
 import { previewDenial, previewNoStore } from "@/lib/preview-gate";
@@ -14,6 +15,13 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   if (isPortalReview()) {
     if (!reviewAccess(pathname, request.method)) return new NextResponse(null, { status: 404, headers: previewNoStore });
+    if (sessionRouteOrApi(pathname)) {
+      try {
+        getPublicEnvironment();
+      } catch {
+        return new NextResponse("The staging connection is unavailable.", { status: 503, headers: previewNoStore });
+      }
+    }
     if (pathname === "/" || pathname === "/app") {
       return NextResponse.redirect(new URL("/app/account", process.env.BOSS_PORTAL_REVIEW_ORIGIN), { headers: previewNoStore });
     }
@@ -38,6 +46,11 @@ export async function proxy(request: NextRequest) {
     }
   }
   return response;
+}
+
+function sessionRouteOrApi(path: string) {
+  return path === "/" || path === "/login" || path === "/app" || path.startsWith("/app/")
+    || path.startsWith("/auth/") || path.startsWith("/api/");
 }
 
 export const config = {

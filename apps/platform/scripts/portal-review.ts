@@ -1,5 +1,5 @@
 import { stagingProject } from "../src/lib/portal-review";
-import { EnvironmentConfigurationError } from "../src/lib/env/validation";
+import { EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
 
 type Source = Readonly<Record<string, string | undefined>>;
 const platformSite = "cf09c44d-f28b-45aa-8a18-e4fa81e2008f";
@@ -14,7 +14,7 @@ export function portalReviewSettings(env: Source) {
   const id = env.REVIEW_ID;
   const origin = "https://deploy-preview-" + id + "--thebossplatform.netlify.app";
   if (env.NETLIFY !== "true" || env.CONTEXT !== "deploy-preview" || env.SITE_ID !== platformSite ||
-      !id || !/^[1-9][0-9]*$/.test(id) || (id === "65") !== original || env.DEPLOY_PRIME_URL !== origin ||
+      id !== (original ? "65" : "73") || env.DEPLOY_PRIME_URL !== origin ||
       !/^[a-f0-9]{24}$/.test(env.DEPLOY_ID ?? "") || !/^[a-f0-9]{40}$/.test(env.COMMIT_REF ?? "")) {
     throw new EnvironmentConfigurationError(["the portal requires its exact Netlify review identity"]);
   }
@@ -26,9 +26,24 @@ export function portalReviewSettings(env: Source) {
     NEXT_PUBLIC_SUPABASE_URL: "https://" + stagingProject + ".supabase.co",
   };
   for (const [key, value] of Object.entries(settings)) {
+    // The platform site's default origin is not the PR's login destination.
+    // Replace only this known default with the verified preview URL above.
+    if (!original && key === "BOSS_PLATFORM_ORIGIN" && env[key] === "https://thebossplatform.netlify.app") continue;
     if (env[key] !== undefined && env[key] !== value) {
       throw new EnvironmentConfigurationError([key + " conflicts with the staging review"]);
     }
   }
   return settings;
+}
+
+export function validateBuildEnvironment(env: Source) {
+  const review = portalReviewSettings(env);
+  const source = review ? { ...env, ...review } : env;
+  // Only the protected #73 server-rendered review supports a function-only
+  // binding. An explicit blank or invalid value must still fail the build.
+  const runtimeBinding = !!review && env.REVIEW_ID === "73" && env.npm_lifecycle_event === "build"
+    && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === undefined;
+  if (runtimeBinding) validatePublicTarget(source);
+  else parsePublicEnvironment(source);
+  return { review, source, runtimeBinding };
 }

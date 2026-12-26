@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { portalReviewSettings } from "../scripts/portal-review";
+import { portalReviewSettings, validateBuildEnvironment } from "../scripts/portal-review";
+import { parsePublicEnvironment } from "../src/lib/env/validation";
+import { PUBLIC_ENVIRONMENT_FIXTURE } from "./fixtures";
 import { reviewAccess, stagingProject } from "../src/lib/portal-review";
 import { previewDenial } from "../src/lib/preview-gate";
 
@@ -11,14 +13,15 @@ const original = {
   DEPLOY_ID: "6b2beefef35da15a66136544", COMMIT_REF: "e4530ad22a0c55f96e1d25513debbbffa21356f6",
 };
 
+const draft = { ...original, HEAD: "codex/boss-hosted-acceptance-20261225", REVIEW_ID: "73",
+  DEPLOY_PRIME_URL: "https://deploy-preview-73--thebossplatform.netlify.app", npm_lifecycle_event: "build" };
+
 test("portal settings require the designated review and pin the staging issuer and origin", () => {
   assert.equal(portalReviewSettings({}), undefined);
   assert.equal(portalReviewSettings({ ...original, HEAD: "main", CONTEXT: "production" }), undefined);
   const settings = portalReviewSettings(original);
   assert.equal(settings?.NEXT_PUBLIC_SUPABASE_URL, "https://cfgezlchrknnmpluipjj.supabase.co");
   assert.equal(settings?.BOSS_PLATFORM_ORIGIN, original.DEPLOY_PRIME_URL);
-  const draft = { ...original, HEAD: "codex/boss-hosted-acceptance-20261225", REVIEW_ID: "123",
-    DEPLOY_PRIME_URL: "https://deploy-preview-123--thebossplatform.netlify.app" };
   assert.equal(portalReviewSettings(draft)?.BOSS_PORTAL_REVIEW_ORIGIN, draft.DEPLOY_PRIME_URL);
   for (const change of [
     { NETLIFY: "false" }, { CONTEXT: "production" }, { CONTEXT: "branch-deploy" }, { SITE_ID: "other" },
@@ -27,6 +30,25 @@ test("portal settings require the designated review and pin the staging issuer a
     { NEXT_PUBLIC_SUPABASE_URL: "https://ilykgwgmxtrrikreacrz.supabase.co" }, { BOSS_PLATFORM_ORIGIN: "https://boss.invalid" },
     { NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "ilykgwgmxtrrikreacrz" },
   ]) assert.throws(() => portalReviewSettings({ ...original, ...change }), /configuration is invalid/);
+});
+
+test("only the exact #73 build can use a Functions-only binding and its canonical preview origin", () => {
+  const { source, runtimeBinding } = validateBuildEnvironment({ ...draft, BOSS_PLATFORM_ORIGIN: "https://thebossplatform.netlify.app" });
+  assert.equal(runtimeBinding, true);
+  assert.equal(source.BOSS_PLATFORM_ORIGIN, draft.DEPLOY_PRIME_URL);
+  assert.throws(() => parsePublicEnvironment(source), /PUBLISHABLE_KEY is required/);
+  const configured = { ...draft, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY };
+  const valid = validateBuildEnvironment(configured);
+  assert.equal(valid.runtimeBinding, false);
+  assert.equal(parsePublicEnvironment(valid.source).supabaseUrl, "https://cfgezlchrknnmpluipjj.supabase.co");
+  for (const change of [
+    { npm_lifecycle_event: "start" }, { npm_lifecycle_event: "check:env" },
+    { REVIEW_ID: "72", DEPLOY_PRIME_URL: "https://deploy-preview-72--thebossplatform.netlify.app" },
+    { BOSS_PLATFORM_ORIGIN: "https://other.invalid" }, { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
+    { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "invalid" }, { NEXT_PUBLIC_DATABASE_PASSWORD: "invalid" },
+    { NEXT_PUBLIC_SUPABASE_URL: PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL },
+    { CONTEXT: "production" }, { SITE_ID: "other" }, { ...original },
+  ]) assert.throws(() => validateBuildEnvironment({ ...draft, ...change }), /configuration is invalid/);
 });
 
 test("a portal review keeps the owner gate and rejects host or project drift", t => {
