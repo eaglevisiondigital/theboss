@@ -6,7 +6,7 @@ import { reviewBuildSource } from "./portal-review";
 // checks the commit, clean checkout, server origin and pinned staging target.
 mkdirSync(".netlify", { recursive: true });
 writeFileSync(".netlify/review-stage", "identity");
-const env = reviewBuildSource(process.env);
+const env = { ...reviewBuildSource(process.env), NODE_ENV: process.env.NODE_ENV ?? "production" };
 writeFileSync(".netlify/review-stage", "validation");
 const result = spawnSync("npm", ["run", "build"], { env, stdio: "inherit" });
 if (result.error) throw result.error;

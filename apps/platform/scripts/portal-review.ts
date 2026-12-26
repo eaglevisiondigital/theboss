@@ -51,7 +51,7 @@ export function validateBuildEnvironment(env: Source) {
 // Netlify can supply site defaults to every build. Isolate only the verified
 // #73 child process. A site URL and its accompanying key must never be reused
 // as a staging pair. Unexpected URLs still fail the existing conflict checks.
-export function reviewBuildSource(env: Source) {
+export function reviewBuildSource(env: Source): Source {
   if ((env.HEAD || env.BRANCH) !== repair) {
     throw new EnvironmentConfigurationError(["the review builder requires the repair branch"]);
   }
