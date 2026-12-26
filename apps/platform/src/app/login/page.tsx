@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PublicHeader } from "@/components/public-header";
+import { ReviewLogin } from "@/components/portal-review/shell";
+import { isPortalReview } from "@/lib/portal-review";
 import { getSafeNextPath } from "@/lib/auth/redirects";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -28,6 +30,49 @@ export default async function LoginPage({
   const errorCode = typeof params.error === "string" ? params.error : undefined;
   const errorMessage = errorCode ? errorMessages.get(errorCode) : undefined;
 
+  const review = isPortalReview();
+  const signInForm = (
+    <form
+      action="/auth/login"
+      method="post"
+      className={review ? "stack" : "login-form"}
+      aria-describedby={errorMessage ? "login-error" : undefined}
+    >
+      <input type="hidden" name="next" value={review && nextPath === "/app" ? "/app/account" : nextPath} />
+      <div className="form-field">
+        <label htmlFor="email">Email address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          inputMode="email"
+          maxLength={254}
+          required
+        />
+      </div>
+      <div className="form-field">
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </div>
+      {review && errorMessage && <strong role="alert" id="login-error">{errorMessage}</strong>}
+      <button className={review ? "primary" : "button button-primary"} type="submit">
+        Sign in
+        <span aria-hidden="true">{review ? "›" : "↗"}</span>
+      </button>
+      {review && <p>Payments are off.</p>}
+    </form>
+  );
+  if (review) return <ReviewLogin>{signInForm}</ReviewLogin>;
+
   const guardianMessage = typeof params.guardian === "string" ? guardianMessages.get(params.guardian) : undefined;
 
   return (
@@ -50,42 +95,7 @@ export default async function LoginPage({
                 {errorMessage}
               </p>
             )}
-            <form
-              action="/auth/login"
-              method="post"
-              className="login-form"
-              aria-describedby={errorMessage ? "login-error" : undefined}
-            >
-              <input type="hidden" name="next" value={nextPath} />
-              <div className="form-field">
-                <label htmlFor="email">Email address</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  inputMode="email"
-                  maxLength={254}
-                  required
-                />
-              </div>
-              <div className="form-field">
-                <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-              <button className="button button-primary" type="submit">
-                Sign in
-                <span aria-hidden="true">↗</span>
-              </button>
-            </form>
+            {signInForm}
             <section id="guardian-email" aria-labelledby="guardian-email-title">
               <h3 id="guardian-email-title">Guardian enrollment and recovery</h3>
               {guardianMessage && <p className="form-notice" role="status">{guardianMessage}</p>}

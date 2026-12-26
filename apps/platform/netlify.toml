@@ -18,3 +18,11 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Preserve the site's default build outside this PR. The repair builds the
+# real Next app with the verified review pins set before Next starts.
+[context.deploy-preview]
+  command = 'if [ "${HEAD:-$BRANCH}" = codex/boss-hosted-acceptance-20261225 ]; then node --import tsx scripts/build-review.ts; elif [ -n "${NEXT_PUBLIC_BOSS_PREVIEW_SURFACE:-}" ]; then ./scripts/build-protected-preview.sh; else npm run build; fi'
+
+[[context.deploy-preview.plugins]]
+  package = "./scripts/review-status"

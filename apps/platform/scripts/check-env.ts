@@ -1,5 +1,8 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { validateBuildEnvironment } from "./portal-review";
 import { loadEnvConfig } from "@next/env";
-import { EnvironmentConfigurationError, parsePublicEnvironment, parseServerEnvironment } from "../src/lib/env/validation";
+import { EnvironmentConfigurationError, parseServerEnvironment } from "../src/lib/env/validation";
 
 // Match Next.js's lifecycle mode before its own CLI has set NODE_ENV. Build/start
 // must validate production files, never an unrelated development configuration.
@@ -12,9 +15,25 @@ if (!process.env.NODE_ENV) {
 // supplied independently of the command. Validate that runtime mode separately.
 loadEnvConfig(process.cwd(), developmentCommand);
 try {
-  parsePublicEnvironment(process.env);
-  parseServerEnvironment(process.env);
-  console.info("Platform public and server environment validation passed.");
+  const stage = (name: string) => {
+    if (process.env.REVIEW_ID === "73" && process.env.CONTEXT === "deploy-preview" &&
+      existsSync(".netlify/review-stage")) writeFileSync(".netlify/review-stage", name);
+  };
+  stage("public target validation");
+  const { review, source, runtimeBinding } = validateBuildEnvironment(process.env);
+  stage("server origin validation");
+  parseServerEnvironment(source);
+  if (review && process.env.npm_lifecycle_event === "build") {
+    stage("checkout");
+    const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+    if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== source.COMMIT_REF) {
+      throw new EnvironmentConfigurationError(["the portal requires a clean matching checkout"]);
+    }
+    stage("compilation");
+  }
+  console.info(runtimeBinding
+    ? "Protected review target validated. The application requires a Supabase binding at request time."
+    : "Platform public and server environment validation passed.");
 } catch (error) {
   console.error(error instanceof EnvironmentConfigurationError ? error.message : "Platform environment validation failed.");
   process.exitCode = 1;

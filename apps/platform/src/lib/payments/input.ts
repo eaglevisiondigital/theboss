@@ -2,7 +2,7 @@ import type { Json } from "../supabase/database.types";
 export const paymentActions = ["account.create", "account.disable", "route.create", "route.disable", "policy.create", "checkout.prepare", "checkout.cancel", "refund.prepare", "settlement.request", "settlement.cancel", "method.revoke", "consent.create", "consent.revoke"] as const;
 export type PaymentAction = typeof paymentActions[number];
 export const paymentRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-const uuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export const uuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const integer = (v: unknown, zero = false) => typeof v === "number" && Number.isSafeInteger(v) && v >= (zero ? 0 : 1) && v <= 1_000_000_000;
 const fields: Record<PaymentAction, readonly string[]> = {
  "account.create": ["organization_id", "provider", "environment", "name", "country", "currencies", "merchant_owner", "merchant_reference", "settlement_mode", "statement_descriptor"],

@@ -1,3 +1,4 @@
+import { isPortalReview } from "@/lib/portal-review";
 import { isPreviewSurface } from "@/lib/preview-surfaces";
 import { previewDenial, previewNoStore } from "@/lib/preview-gate";
 
@@ -16,5 +17,9 @@ export function GET(request: Request) {
     return new Response(null, { status: 503, headers: previewNoStore });
   }
 
-  return Response.json({ surface, commit, deploy }, { headers: previewNoStore });
+  const review = isPortalReview() ? {
+    project: process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF,
+    origin: process.env.BOSS_PORTAL_REVIEW_ORIGIN,
+  } : {};
+  return Response.json({ surface, commit, deploy, ...review }, { headers: previewNoStore });
 }
