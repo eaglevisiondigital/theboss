@@ -97,7 +97,7 @@ test("the #73 builder isolates the site defaults before npm and rejects other ta
   assert.equal(site.NEXT_PUBLIC_SUPABASE_URL, PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL);
   for (const change of [
     { ...original }, { SITE_ID: "wrong" }, { REVIEW_ID: "72" }, { HEAD: "main" }, { CONTEXT: "production" },
-    { DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL }, { NEXT_PUBLIC_SUPABASE_URL: "https://arbitrary.invalid" },
+    { DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL },
     { NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "bossplus" }, { NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "wrong" },
   ]) assert.throws(() => reviewBuildSource({ ...site, ...change }), /configuration is invalid/);
 });
@@ -112,4 +112,19 @@ test("documented staging origins cannot take over the verified review's login de
   }
   assert.throws(() => reviewBuildSource({ ...draft, BOSS_PLATFORM_ORIGIN: "https://wrong.invalid" }), /conflicts/);
   assert.throws(() => reviewBuildSource({ ...draft, DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL }), /review URL/);
+});
+
+test("the verified #73 npm process always receives the pinned target regardless of inherited URLs", () => {
+  const expected = "https://" + stagingProject + ".supabase.co";
+  for (const url of ["", " ", "https://arbitrary.invalid", "https://another.invalid/path", expected + "/"]) {
+    const supplied = { ...draft, NEXT_PUBLIC_SUPABASE_URL: url };
+    assert.throws(() => portalReviewSettings(supplied), /NEXT_PUBLIC_SUPABASE_URL conflicts with the staging review/);
+    const scoped = reviewBuildSource(supplied);
+    assert.equal(scoped.NEXT_PUBLIC_SUPABASE_URL, expected);
+    assert.equal(scoped.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF, stagingProject);
+    assert.equal(validateBuildEnvironment(scoped).source.NEXT_PUBLIC_SUPABASE_URL, expected);
+    assert.equal(supplied.NEXT_PUBLIC_SUPABASE_URL, url);
+    assert.throws(() => reviewBuildSource({ ...supplied, SITE_ID: "wrong" }), /Netlify site/);
+    assert.throws(() => validateBuildEnvironment({ ...scoped, NEXT_PUBLIC_SUPABASE_URL: url }), /conflicts/);
+  }
 });

@@ -7,7 +7,7 @@ export function getPublicEnvironment() {
   const runtime = typeof window === "undefined" && process.env.BOSS_PORTAL_REVIEW_ORIGIN
     ? process.env : undefined;
   // Do not use a function binding paired with a different project.
-  const runtimeUrl = runtime?.NEXT_PUBLIC_SUPABASE_URL;
+  const runtimeUrl = runtime?.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
   const runtimeKey = !runtimeUrl || runtimeUrl === process.env.NEXT_PUBLIC_SUPABASE_URL
     ? runtime?.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY : undefined;
   return parsePublicEnvironment({

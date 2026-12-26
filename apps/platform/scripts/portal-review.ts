@@ -54,9 +54,9 @@ export function validateBuildEnvironment(env: Source) {
   return { review, source, runtimeBinding };
 }
 
-// Netlify can supply site defaults to every build. Isolate only the verified
-// #73 child process. A site URL and its accompanying key must never be reused
-// as a staging pair. Unexpected URLs still fail the existing conflict checks.
+// Site-wide URL defaults must not select the backend of this PR. Only the
+// exact Netlify identity can obtain a source with the fixed staging target.
+// Outside this launcher, conflicting inputs still fail closed.
 export function reviewBuildSource(env: Source): Source {
   if ((env.HEAD || env.BRANCH) !== repair) {
     throw new EnvironmentConfigurationError(["the review builder requires the repair branch"]);
@@ -69,12 +69,11 @@ export function reviewBuildSource(env: Source): Source {
     "", "https://thebossplatform.netlify.app", "https://" + PREVIEW_HOSTS.platform,
     "https://codex-boss-round3-candidate--thebossplatform.netlify.app",
   ].includes(origin)) delete source.BOSS_PLATFORM_ORIGIN;
-  if (source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL || source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL + "/") {
-    delete source.NEXT_PUBLIC_SUPABASE_URL;
-    delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  }
-  if (source.NEXT_PUBLIC_SUPABASE_URL === "https://" + stagingProject + ".supabase.co/") {
-    source.NEXT_PUBLIC_SUPABASE_URL = "https://" + stagingProject + ".supabase.co";
-  }
-  return { ...source, ...portalReviewSettings(source) };
+  const inherited = source.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
+  // Do not pair the canonical site's binding with the staging project.
+  if (inherited === BOSS_SUPABASE_URL) delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  delete source.NEXT_PUBLIC_SUPABASE_URL;
+  const review = portalReviewSettings(source);
+  if (!review) throw new EnvironmentConfigurationError(["the portal requires its exact Netlify site"]);
+  return { ...source, ...review };
 }
