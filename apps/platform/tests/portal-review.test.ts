@@ -101,3 +101,15 @@ test("the #73 builder isolates the site defaults before npm and rejects other ta
     { NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "bossplus" }, { NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "wrong" },
   ]) assert.throws(() => reviewBuildSource({ ...site, ...change }), /configuration is invalid/);
 });
+
+test("documented staging origins cannot take over the verified review's login destination", () => {
+  for (const origin of ["https://codex-boss-round3-candidate--thebossplatform.netlify.app",
+    "https://boss-round10-platform-preview.netlify.app", "https://thebossplatform.netlify.app/"]) {
+    const source = reviewBuildSource({ ...draft, BOSS_PLATFORM_ORIGIN: origin,
+      NEXT_PUBLIC_SUPABASE_URL: "https://cfgezlchrknnmpluipjj.supabase.co/" });
+    assert.equal(source.BOSS_PLATFORM_ORIGIN, draft.DEPLOY_PRIME_URL);
+    assert.equal(source.NEXT_PUBLIC_SUPABASE_URL, "https://cfgezlchrknnmpluipjj.supabase.co");
+  }
+  assert.throws(() => reviewBuildSource({ ...draft, BOSS_PLATFORM_ORIGIN: "https://wrong.invalid" }), /conflicts/);
+  assert.throws(() => reviewBuildSource({ ...draft, DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL }), /review URL/);
+});

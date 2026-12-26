@@ -1,3 +1,4 @@
+import { PREVIEW_HOSTS } from "../src/lib/preview-surfaces";
 import { stagingProject } from "../src/lib/portal-review";
 import { BOSS_SUPABASE_URL, EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
 
@@ -13,10 +14,15 @@ export function portalReviewSettings(env: Source) {
   if (branch !== repair && !original) return undefined;
   const id = env.REVIEW_ID;
   const origin = "https://deploy-preview-" + id + "--thebossplatform.netlify.app";
-  if (env.NETLIFY !== "true" || env.CONTEXT !== "deploy-preview" || env.SITE_ID !== platformSite ||
-      id !== (original ? "65" : "73") || env.DEPLOY_PRIME_URL !== origin ||
-      !/^[a-f0-9]{24}$/.test(env.DEPLOY_ID ?? "") || !/^[a-f0-9]{40}$/.test(env.COMMIT_REF ?? "")) {
-    throw new EnvironmentConfigurationError(["the portal requires its exact Netlify review identity"]);
+  const identity = [
+    ["site", env.NETLIFY === "true" && env.SITE_ID === platformSite],
+    ["pull request", env.CONTEXT === "deploy-preview" && id === (original ? "65" : "73")],
+    ["review URL", env.DEPLOY_PRIME_URL === origin],
+    ["deployment", /^[a-f0-9]{24}$/.test(env.DEPLOY_ID ?? "")],
+    ["revision", /^[a-f0-9]{40}$/.test(env.COMMIT_REF ?? "")],
+  ] as const;
+  for (const [field, matches] of identity) {
+    if (!matches) throw new EnvironmentConfigurationError(["the portal requires its exact Netlify " + field]);
   }
   const settings = {
     BOSS_PORTAL_REVIEW_ORIGIN: origin,
@@ -56,9 +62,19 @@ export function reviewBuildSource(env: Source): Source {
     throw new EnvironmentConfigurationError(["the review builder requires the repair branch"]);
   }
   const source = { ...env };
-  if (source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL) {
+  // The branch site and the designated staging site have different login
+  // destinations. Neither is allowed to receive this PR's sign-in redirect.
+  const origin = source.BOSS_PLATFORM_ORIGIN?.replace(/\/$/, "");
+  if (origin !== undefined && [
+    "", "https://thebossplatform.netlify.app", "https://" + PREVIEW_HOSTS.platform,
+    "https://codex-boss-round3-candidate--thebossplatform.netlify.app",
+  ].includes(origin)) delete source.BOSS_PLATFORM_ORIGIN;
+  if (source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL || source.NEXT_PUBLIC_SUPABASE_URL === BOSS_SUPABASE_URL + "/") {
     delete source.NEXT_PUBLIC_SUPABASE_URL;
     delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  }
+  if (source.NEXT_PUBLIC_SUPABASE_URL === "https://" + stagingProject + ".supabase.co/") {
+    source.NEXT_PUBLIC_SUPABASE_URL = "https://" + stagingProject + ".supabase.co";
   }
   return { ...source, ...portalReviewSettings(source) };
 }
