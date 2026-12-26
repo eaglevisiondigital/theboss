@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { portalReviewSettings } from "./portal-review";
 import { loadEnvConfig } from "@next/env";
 import { EnvironmentConfigurationError, parsePublicEnvironment, parseServerEnvironment } from "../src/lib/env/validation";
 
@@ -12,8 +14,16 @@ if (!process.env.NODE_ENV) {
 // supplied independently of the command. Validate that runtime mode separately.
 loadEnvConfig(process.cwd(), developmentCommand);
 try {
-  parsePublicEnvironment(process.env);
-  parseServerEnvironment(process.env);
+  const review = portalReviewSettings(process.env);
+  const source = review ? { ...process.env, ...review } : process.env;
+  parsePublicEnvironment(source);
+  parseServerEnvironment(source);
+  if (review && process.env.npm_lifecycle_event === "build") {
+    const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+    if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== source.COMMIT_REF) {
+      throw new EnvironmentConfigurationError(["the portal requires a clean matching checkout"]);
+    }
+  }
   console.info("Platform public and server environment validation passed.");
 } catch (error) {
   console.error(error instanceof EnvironmentConfigurationError ? error.message : "Platform environment validation failed.");

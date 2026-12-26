@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { portalReviewSettings } from "../scripts/portal-review";
+import { reviewAccess, stagingProject } from "../src/lib/portal-review";
+import { previewDenial } from "../src/lib/preview-gate";
+
+const original = {
+  NETLIFY: "true", CONTEXT: "deploy-preview", SITE_ID: "cf09c44d-f28b-45aa-8a18-e4fa81e2008f",
+  HEAD: "codex/boss-portal-structure", REVIEW_ID: "65",
+  DEPLOY_PRIME_URL: "https://deploy-preview-65--thebossplatform.netlify.app",
+  DEPLOY_ID: "6b2beefef35da15a66136544", COMMIT_REF: "e4530ad22a0c55f96e1d25513debbbffa21356f6",
+};
+
+test("portal settings require the designated review and pin the staging issuer and origin", () => {
+  assert.equal(portalReviewSettings({}), undefined);
+  assert.equal(portalReviewSettings({ ...original, HEAD: "main", CONTEXT: "production" }), undefined);
+  const settings = portalReviewSettings(original);
+  assert.equal(settings?.NEXT_PUBLIC_SUPABASE_URL, "https://cfgezlchrknnmpluipjj.supabase.co");
+  assert.equal(settings?.BOSS_PLATFORM_ORIGIN, original.DEPLOY_PRIME_URL);
+  const draft = { ...original, HEAD: "codex/boss-hosted-acceptance-20261225", REVIEW_ID: "123",
+    DEPLOY_PRIME_URL: "https://deploy-preview-123--thebossplatform.netlify.app" };
+  assert.equal(portalReviewSettings(draft)?.BOSS_PORTAL_REVIEW_ORIGIN, draft.DEPLOY_PRIME_URL);
+  for (const change of [
+    { NETLIFY: "false" }, { CONTEXT: "production" }, { CONTEXT: "branch-deploy" }, { SITE_ID: "other" },
+    { DEPLOY_ID: "" }, { COMMIT_REF: "" }, { REVIEW_ID: "123" }, { HEAD: draft.HEAD },
+    { DEPLOY_PRIME_URL: original.DEPLOY_PRIME_URL + ".invalid" }, { NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "bossplus" },
+    { NEXT_PUBLIC_SUPABASE_URL: "https://ilykgwgmxtrrikreacrz.supabase.co" }, { BOSS_PLATFORM_ORIGIN: "https://boss.invalid" },
+    { NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "ilykgwgmxtrrikreacrz" },
+  ]) assert.throws(() => portalReviewSettings({ ...original, ...change }), /configuration is invalid/);
+});
+
+test("a portal review keeps the owner gate and rejects host or project drift", t => {
+  const settings = portalReviewSettings(original)!;
+  const previous = { ...process.env };
+  Object.assign(process.env, settings);
+  t.after(() => {
+    for (const key of Object.keys(settings)) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  const env = { ...settings, NETLIFY: "true", BOSS_PREVIEW_OWNER_TOKEN: undefined };
+  const headers = new Headers({ host: new URL(original.DEPLOY_PRIME_URL).host });
+  assert.equal(previewDenial(headers, env)?.status, 503);
+  const configured = { ...env, BOSS_PREVIEW_OWNER_TOKEN: "x".repeat(43) };
+  assert.equal(previewDenial(headers, configured)?.status, 401);
+  headers.set("authorization", "Basic " + Buffer.from("owner:" + configured.BOSS_PREVIEW_OWNER_TOKEN).toString("base64"));
+  assert.equal(previewDenial(headers, configured), null);
+  headers.set("host", "thebossplatform.netlify.app");
+  assert.equal(previewDenial(headers, configured)?.status, 421);
+  process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF = stagingProject + "x";
+  assert.equal(previewDenial(headers, configured)?.status, 503);
+});
+
+test("the review exposes the scoped reads and existing sign-in only", () => {
+  for (const path of ["/app/ledger", "/app/finance", "/app/account", "/api/finance", "/preview-build"]) {
+    assert.ok(reviewAccess(path, "GET"));
+    assert.equal(reviewAccess(path, "POST"), false);
+  }
+  for (const path of ["/auth/login", "/auth/logout"]) assert.ok(reviewAccess(path, "POST"));
+  for (const path of ["/auth/guardian-email", "/app/payments", "/app/boss-bucks", "/api/payments/webhooks/example"]) {
+    for (const method of ["GET", "POST", "DELETE"]) assert.equal(reviewAccess(path, method), false);
+  }
+});
