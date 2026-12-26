@@ -3,7 +3,7 @@
 // Never forward raw errors, process values or build output to the PR.
 
 // Check the public owner challenge after Netlify has published this preview.
-// This is an anonymous GET. It never sends credentials or follows redirects.
+// These requests never send credentials or follow redirects.
 exports.onSuccess = async ({ utils }) => {
   const preview = "https://deploy-preview-73--thebossplatform.netlify.app";
   if (process.env.NETLIFY !== "true" || process.env.CONTEXT !== "deploy-preview" ||
@@ -11,21 +11,31 @@ exports.onSuccess = async ({ utils }) => {
       process.env.REVIEW_ID !== "73" || process.env.DEPLOY_PRIME_URL !== preview ||
       (process.env.HEAD || process.env.BRANCH) !== "codex/boss-hosted-acceptance-20261225") return;
 
-  let summary = "PR 73 owner challenge could not be reached";
-  try {
-    const response = await fetch(preview + "/app/account", {
-      redirect: "manual", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(12000),
+  async function checkOwnerChallenge(path, method) {
+    const response = await fetch(preview + path, {
+      method, redirect: "manual", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(12000),
     });
-    const challenge = response.headers.get("www-authenticate");
     const verified = response.status === 401 &&
-      challenge === 'Basic realm="BOSS platform preview", charset="UTF-8"' &&
+      response.headers.get("www-authenticate") === 'Basic realm="BOSS platform preview", charset="UTF-8"' &&
       /\bno-store\b/i.test(response.headers.get("cache-control") ?? "");
-    summary = verified
-      ? "PR 73 /app/account returned HTTP 401 with the BOSS platform preview Basic challenge and no-store"
-      : "PR 73 /app/account returned HTTP " + response.status + " without the expected owner challenge or cache policy";
     await response.body?.cancel();
+    return { verified, status: response.status };
+  }
+
+  let path = "/app/account";
+  let summary;
+  try {
+    let result = await checkOwnerChallenge(path, "GET");
+    if (result.verified) {
+      // Check that an anonymous HEAD cannot read the protected build metadata either.
+      path = "/preview-build";
+      result = await checkOwnerChallenge(path, "HEAD");
+    }
+    summary = result.verified
+      ? "PR 73 account and build metadata returned the BOSS platform preview Basic challenge and no-store"
+      : "PR 73 " + path + " returned HTTP " + result.status + " without the expected owner challenge or cache policy";
   } catch {
-    // Only a fixed summary or HTTP status is safe to share.
+    summary = "PR 73 owner challenge could not be reached on " + path;
   }
   utils.status.show({ summary });
 };
