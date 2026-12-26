@@ -74,6 +74,34 @@ test("a portal review keeps the owner gate and rejects host or project drift", t
   assert.equal(previewDenial(headers, configured)?.status, 503);
 });
 
+test("PR 73 challenges anonymous requests only when the owner binding is usable", t => {
+  const settings = portalReviewSettings(draft)!;
+  for (const [key, value] of Object.entries(settings)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  const headers = new Headers({ host: new URL(draft.DEPLOY_PRIME_URL).host });
+  const env = { ...settings, NETLIFY: "true" };
+  for (const binding of [undefined, "", "x".repeat(42), "x".repeat(42) + "="]) {
+    const denial = previewDenial(headers, { ...env, BOSS_PREVIEW_OWNER_TOKEN: binding });
+    assert.ok(denial);
+    assert.equal(denial.status, 503);
+    assert.equal(denial.body, null);
+    assert.equal(denial.headers.get("vary"), "Authorization");
+    assert.equal(denial.headers.has("www-authenticate"), false);
+  }
+  const challenge = previewDenial(headers, { ...env, BOSS_PREVIEW_OWNER_TOKEN: "x".repeat(41) + "-_" });
+  assert.ok(challenge);
+  assert.equal(challenge.status, 401);
+  assert.equal(challenge.headers.get("www-authenticate"), 'Basic realm="BOSS platform preview", charset="UTF-8"');
+  assert.equal(challenge.headers.get("vary"), "Authorization");
+  assert.match(challenge.headers.get("cache-control") ?? "", /no-store/);
+});
+
 test("the review exposes the scoped reads and existing sign-in only", () => {
   for (const path of ["/app/ledger", "/app/finance", "/app/account", "/api/finance", "/preview-build"]) {
     assert.ok(reviewAccess(path, "GET"));
