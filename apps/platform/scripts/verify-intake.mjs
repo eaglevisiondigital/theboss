@@ -82,33 +82,10 @@ try {
     youtube: "https://youtu.be/abcdefghijk", support: "10, 25, 50, 100", count: "12", step: "5" })) {
     await form.locator('[name="' + key + '"]').fill(value);
   }
-  // Synthetic school colors, no student images or private files.
-  const banner = await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 960;
-    canvas.height = 540;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#153832";
-    ctx.fillRect(0, 0, 960, 540);
-    ctx.strokeStyle = "#f5b139";
-    ctx.lineWidth = 6;
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 410 + i * 25, 0, Math.PI / 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#fff";
-    ctx.textAlign = "right";
-    ctx.font = "900 80px Arial";
-    ctx.fillText("CEDAR", 865, 275);
-    ctx.fillText("RIDGE", 865, 355);
-    ctx.font = "bold 34px Arial";
-    ctx.fillText("TRACK & FIELD", 865, 407);
-    return canvas.toDataURL().split(",")[1];
-  });
-  await form.locator('input[accept*="image/jpeg"]').setInputFiles({
-    name: "banner.png", mimeType: "image/png", buffer: Buffer.from(banner, "base64"),
-  });
+  // Use only approved artwork. Default to the local mark for a self-contained check.
+  await form.locator('input[accept*="image/jpeg"]').setInputFiles(
+    env.BOSS_TEST_TEAM_PHOTO || "public/brand/boss-plus-approved.png"
+  );
   await page.getByRole("img", { name: "Selected photo" }).waitFor();
   await form.locator('input[accept*="csv"]').setInputFiles({
     name: "team.csv", mimeType: "text/csv", buffer: Buffer.from("name\n" + names.slice(0, 2).join("\n")),
@@ -132,6 +109,9 @@ try {
   assert.equal(paths.length, 4);
   console.log("Office", office);
   await capture(page, "coordinator");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture(page, "coordinator-mobile");
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload();
   await supporter.goto(office);
   assert.equal(new URL(supporter.url()).pathname, "/login");
@@ -151,11 +131,23 @@ try {
     assert.equal(await tiles.first().locator("small").evaluate(el => getComputedStyle(el).color), "rgb(23, 138, 60)");
     assert.equal(await tiles.first().evaluate(el => getComputedStyle(el).textAlign), "left");
     if (index) assert.equal(await tiles.evaluateAll(items => new Set(items.map(el => el.offsetLeft)).size), 3);
+    const choices = supporter.locator('[role="group"][aria-labelledby="amounts"] button');
+    assert.deepEqual(await choices.allTextContents(), ["$10", "$25", "$50", "$100"]);
+    const sponsors = supporter.locator('[role="group"][aria-labelledby="tiers"] button');
+    assert.deepEqual(await sponsors.allTextContents(), ["Bronze$250", "Silver$500", "Gold$750", "Platinum$1,000"]);
     await capture(supporter, index ? "participant-" + index : "team");
     await tiles.first().click();
     assert.equal(await tiles.first().getAttribute("aria-pressed"), "true");
+    await choices.last().click();
+    assert.equal(await tiles.first().getAttribute("aria-pressed"), "false");
+    await sponsors.first().click();
+    assert.equal(await sponsors.first().getAttribute("aria-pressed"), "true");
+    assert.equal(await choices.last().getAttribute("aria-pressed"), "false");
     console.log("Supporter", response.status(), supporter.url());
   }
+  await supporter.setViewportSize({ width: 320, height: 740 });
+  await supporter.goto(paths[0]);
+  await capture(supporter, "team-mobile");
   await submit("pause");
   for (const path of paths) assert.equal((await supporter.goto(path)).status(), 404);
   await submit("resume");
@@ -174,6 +166,8 @@ try {
   await submit("end");
   for (const path of copy) assert.equal((await supporter.goto(path)).status(), 404);
   assert.equal((await supporter.goto(paths[0])).status(), 200);
+  await page.goto(intakePath);
+  assert.equal(await page.locator('main a[href$="?set=' + id + '"]').count(), 1);
   console.log("PASS pause, resume, extend, duplicate, end. Original remains active.");
 } finally {
   await browser.close();

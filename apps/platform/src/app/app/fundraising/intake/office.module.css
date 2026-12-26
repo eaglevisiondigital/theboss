@@ -2,6 +2,11 @@
 .office h1 { margin: .75rem 0; letter-spacing: -.04em; }
 .office h2 { font-size: 1.36rem; margin: 1.5rem 0 .75rem; }
 .office a { font-weight: 700; }
+.office a:not(:global(.button)) { text-decoration: underline; text-underline-offset: .2em; }
+.panel p { line-height: 1.5; margin-top: .4rem; }
+.controls { margin-top: 1rem; }
+.controls input[type=date] { border: 1px solid #92968c; border-radius: .35rem; background: white; }
+.controls form:has(input[type=date]) { align-items: flex-end; }
 .notice { color: var(--muted); font-weight: 600; margin: 1.5rem 0 .4rem; }
 .summary, .controls, .controls form {
   display: flex;
