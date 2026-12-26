@@ -1,6 +1,6 @@
 import { PREVIEW_HOSTS } from "../src/lib/preview-surfaces";
 import { stagingProject } from "../src/lib/portal-review";
-import { BOSS_SUPABASE_URL, EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
+import { EnvironmentConfigurationError, parsePublicEnvironment, validatePublicTarget } from "../src/lib/env/validation";
 
 type Source = Readonly<Record<string, string | undefined>>;
 const platformSite = "cf09c44d-f28b-45aa-8a18-e4fa81e2008f";
@@ -69,9 +69,10 @@ export function reviewBuildSource(env: Source): Source {
     "", "https://thebossplatform.netlify.app", "https://" + PREVIEW_HOSTS.platform,
     "https://codex-boss-round3-candidate--thebossplatform.netlify.app",
   ].includes(origin)) delete source.BOSS_PLATFORM_ORIGIN;
-  const inherited = source.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
-  // Do not pair the canonical site's binding with the staging project.
-  if (inherited === BOSS_SUPABASE_URL) delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  // The review authenticates only on the server. Keep the Netlify function
+  // binding out of all build artifacts. The protected routes validate it on
+  // every request and return 503 if the runtime configuration is unusable.
+  delete source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   delete source.NEXT_PUBLIC_SUPABASE_URL;
   const review = portalReviewSettings(source);
   if (!review) throw new EnvironmentConfigurationError(["the portal requires its exact Netlify site"]);

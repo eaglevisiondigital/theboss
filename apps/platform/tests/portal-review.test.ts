@@ -92,8 +92,7 @@ test("the #73 builder isolates the site defaults before npm and rejects other ta
   assert.equal(review.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, undefined);
   assert.equal(review.BOSS_PLATFORM_ORIGIN, draft.DEPLOY_PRIME_URL);
   assert.equal(validateBuildEnvironment(review).runtimeBinding, true);
-  assert.deepEqual(reviewBuildSource({ ...review, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "preserved" }),
-    { ...review, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "preserved" });
+  assert.deepEqual(reviewBuildSource({ ...review, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "build-only" }), review);
   assert.equal(site.NEXT_PUBLIC_SUPABASE_URL, PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_URL);
   for (const change of [
     { ...original }, { SITE_ID: "wrong" }, { REVIEW_ID: "72" }, { HEAD: "main" }, { CONTEXT: "production" },
@@ -126,5 +125,18 @@ test("the verified #73 npm process always receives the pinned target regardless 
     assert.equal(supplied.NEXT_PUBLIC_SUPABASE_URL, url);
     assert.throws(() => reviewBuildSource({ ...supplied, SITE_ID: "wrong" }), /Netlify site/);
     assert.throws(() => validateBuildEnvironment({ ...scoped, NEXT_PUBLIC_SUPABASE_URL: url }), /conflicts/);
+  }
+});
+
+test("the server-rendered preview never embeds a site binding in the Next build", () => {
+  const runtime = PUBLIC_ENVIRONMENT_FIXTURE.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  for (const input of ["", "site-default", runtime]) {
+    const source = reviewBuildSource({ ...draft, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: input });
+    assert.equal(Object.hasOwn(source, "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), false);
+    assert.equal(validateBuildEnvironment(source).runtimeBinding, true);
+    assert.throws(() => parsePublicEnvironment(source), /is required/);
+    assert.throws(() => parsePublicEnvironment({ ...source, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "invalid" }), /nonplaceholder/);
+    assert.equal(parsePublicEnvironment({ ...source, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: runtime }).supabaseUrl,
+      "https://" + stagingProject + ".supabase.co");
   }
 });

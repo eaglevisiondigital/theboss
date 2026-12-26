@@ -4,7 +4,7 @@
 
 exports.onError = async ({ utils }) => {
   if (process.env.REVIEW_ID !== "73" || process.env.CONTEXT !== "deploy-preview") return;
-  const stages = new Set(["identity", "validation", "checkout", "compilation", "packaging"]);
+  const stages = new Set(["identity", "validation", "public target validation", "server origin validation", "checkout", "compilation", "packaging"]);
   let stage = "initialization";
   try {
     const { readFile } = await import("node:fs/promises");

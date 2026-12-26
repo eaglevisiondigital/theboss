@@ -15,16 +15,21 @@ if (!process.env.NODE_ENV) {
 // supplied independently of the command. Validate that runtime mode separately.
 loadEnvConfig(process.cwd(), developmentCommand);
 try {
+  const stage = (name: string) => {
+    if (process.env.REVIEW_ID === "73" && process.env.CONTEXT === "deploy-preview" &&
+      existsSync(".netlify/review-stage")) writeFileSync(".netlify/review-stage", name);
+  };
+  stage("public target validation");
   const { review, source, runtimeBinding } = validateBuildEnvironment(process.env);
+  stage("server origin validation");
   parseServerEnvironment(source);
   if (review && process.env.npm_lifecycle_event === "build") {
-    const reportStage = source.REVIEW_ID === "73" && existsSync(".netlify/review-stage");
-    if (reportStage) writeFileSync(".netlify/review-stage", "checkout");
+    stage("checkout");
     const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
     if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== source.COMMIT_REF) {
       throw new EnvironmentConfigurationError(["the portal requires a clean matching checkout"]);
     }
-    if (reportStage) writeFileSync(".netlify/review-stage", "compilation");
+    stage("compilation");
   }
   console.info(runtimeBinding
     ? "Protected review target validated. The application requires a Supabase binding at request time."
