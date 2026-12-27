@@ -82,9 +82,10 @@ export function hostedProofs(surface: Surface, source: Environment): readonly Pr
   }
 
   assert.ok(source[`${prefix}SITE_ID`] === project.netlifySiteId, `Invalid or missing ${prefix}SITE_ID`);
-  const visitorCookie = required(source, `${prefix}VISITOR_COOKIE`, /^[^\r\n]+=[^\r\n]+$/);
-  assert.ok(!/(?:^|;\s*)(?:sb-[^=;]+-auth-token|supabase-auth-token)(?:\.\d+)?=/i.test(visitorCookie),
-    "Supply only the Netlify visitor cookie, without a Supabase application session");
+  const visitorCookie = required(source, `${prefix}VISITOR_COOKIE`);
+  // Pass only the visitor cookie. A raw browser Cookie header may also contain unrelated sessions.
+  assert.ok(/^nf_jwt=[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(visitorCookie),
+    "Supply only the Netlify visitor cookie, without a Supabase application session or any other cookies");
   const routes: Proof = {
     script: "scripts/verify-preview-routes.ts",
     env: {

@@ -68,6 +68,28 @@ test("PRV-01 the runner rejects unrelated, partial and swapped project pairs bef
   }
 });
 
+test("PRV-02 the runner accepts one visitor cookie and rejects mixed or unrelated bundles", () => {
+  for (const surface of ["platform", "bossplus"] as const) {
+    const key = surface === "platform" ? "BOSS_STAGING_PLATFORM_VISITOR_COOKIE" : "BOSS_STAGING_BOSSPLUS_VISITOR_COOKIE";
+    const visitor = input[key];
+    const executed: string[] = [];
+    const run = (value: string) => runHostedProofs(hostedProofs(surface, { ...input, [key]: value }), proof => {
+      executed.push(proof.script);
+      if (proof.script === "scripts/verify-preview-routes.ts") assert.equal(proof.env.BOSS_PREVIEW_VISITOR_COOKIE, value);
+      else assert.equal(proof.env.BOSS_PREVIEW_VISITOR_COOKIE, undefined);
+      return true;
+    });
+    for (const invalid of [
+      "unrelated=value", "other_nf_jwt=unrelated", "nf_jwt=", visitor + "; tracking=other",
+      "tracking=other; " + visitor, visitor + ";" + visitor, visitor + "; sb-project-auth-token.0=app",
+      visitor + "; supabase-auth-token=app", visitor + ", unrelated=value", visitor + "\r\nother=1",
+    ]) assert.throws(() => run(invalid), /only the Netlify visitor cookie/);
+    assert.deepEqual(executed, []);
+    run("nf_jwt=synthetic." + surface + ".visitor");
+    assert.equal(executed.length, surface === "platform" ? 2 : 1);
+  }
+});
+
 test("the signed access proof runs only after successful platform routes", () => {
   const proofs = hostedProofs("platform", input);
   const executed: string[] = [];
