@@ -270,6 +270,17 @@
   white-space: nowrap;
 }
 
+@media (max-width: 510px) {
+  .discounts-deal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discounts-deal > *,
+  .discounts-featured > * {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 600px) {
   .authenticated-page > .app-main:has(.discounts-frame) {
     width: 100%;
