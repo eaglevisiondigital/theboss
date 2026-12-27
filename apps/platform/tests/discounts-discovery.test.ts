@@ -3,7 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
-import { NearMeCitySearch } from "../src/components/discounts/discovery";
+import { NearbyDiscounts, NearMeCitySearch } from "../src/components/discounts/discovery";
 import { DiscountHomeAddressProfile } from "../src/components/discounts/home-address";
 import { DiscountsNavigation } from "../src/components/discounts/navigation";
 import {
@@ -119,6 +119,20 @@ test("Near Me manual search accepts only a local market and city", () => {
   }
   for (const invalid of ["nationwide", [market], undefined]) {
     assert.equal(localDiscountQuery(invalid, "Synthetic City"), null);
+  }
+});
+
+test("DX07 Near Me keeps its heading and exits valid, empty or invalid city searches in scope", () => {
+  const heading = renderToStaticMarkup(createElement(NearbyDiscounts, { findNearby: async () => [], manual: true }));
+  assert.match(heading, /<h1 id="nearby-heading">Near Me<\/h1>/);
+  for (const search of [{ invalid: true }, { invalid: false, city: "Richmond", hits: [] }, { invalid: false, hits: null }]) {
+    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, {
+      value: {} as NonNullable<React.ContextType<typeof AppRouterContext>>,
+      children: createElement(NearMeCitySearch, {
+        markets: [], organizationId: merchant, teamId: location, unavailable: false, ...search,
+      }),
+    }));
+    assert.ok(html.includes(`href="${discountsNearMePath}?org=${merchant}&amp;team=${location}">Back to Near Me</a>`));
   }
 });
 
