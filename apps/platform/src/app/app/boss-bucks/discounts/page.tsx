@@ -54,7 +54,7 @@ export default async function DiscountsPage({ searchParams }: {
       <DiscountsFrame active="favorites" organizationId={org} teamId={teamId} teams={teams}>
         <section aria-labelledby="favorites-heading">
           <h1 id="favorites-heading">Favorites</h1>
-          <DiscountMerchants hits={hits} teamId={teamId}
+          <DiscountMerchants hits={hits} organizationId={org} teamId={teamId}
             empty="Your favorite merchants will appear here." />
         </section>
       </DiscountsFrame>

@@ -55,7 +55,7 @@ export default async function DealsPage({ searchParams }: {
           <button type="submit" className="button button-primary">Find merchants</button>
         </form>
         {range === "local" && !directoryQuery && <p role="status">Select a market and enter a city to search locally.</p>}
-        {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating merchants in this area." />}
+        {hits !== undefined && <DiscountMerchants hits={hits} organizationId={organizationId} teamId={teamId} empty="No participating merchants in this area." />}
       </section>
       {!range && <div id="merchant-directory"><MerchantDirectory query={query} data={data} member marketId={marketId} context={{ org: organizationId, team: teamId }} /></div>}
       <p><Link href="/merchant-directory">Public merchant directory</Link> · <Link href="/app/boss-bucks">Your separate Wallet</Link></p>

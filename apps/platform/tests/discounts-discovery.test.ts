@@ -139,6 +139,17 @@ test("Near Me offers a city fallback on the same page without device coordinates
   assert.doesNotMatch(html, /name="[^"]*(?:latitude|longitude|address|coverage|tier|membership)/i);
 });
 
+test("DX06 location deals keep the exact branch, team and organization", () => {
+  const teamId = "10000000-0000-4000-8000-000000000004";
+  const organizationId = "10000000-0000-4000-8000-000000000005";
+  const hit = { merchant_id: merchant, location_id: location, market_id: market };
+  const url = new URL(dealLocationLink(hit, teamId, organizationId), "https://boss.invalid");
+  assert.equal(url.pathname, discountsDealsPath);
+  const params = Object.fromEntries(url.searchParams);
+  assert.deepEqual(params, { ...hit, org: organizationId, team: teamId });
+  assert.deepEqual(merchantQuery(params, "consumer"), { mode: "consumer", ...hit });
+});
+
 test("Near Me city results use the same exact location Deals path and contain no member terms", () => {
   const row = {
     merchant_id: merchant, merchant_name: "Synthetic brand", location_id: location, location_name: "Synthetic storefront",

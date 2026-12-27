@@ -6,9 +6,10 @@ import { dealLocationLink, discountsNearMePath, type DirectoryHit } from "@/lib/
 import type { Market } from "@/lib/merchants/contracts";
 import { useMerchantAction } from "@/components/merchants/shared";
 
-export function DiscountMerchants({ hits, empty, teamId, documentNavigation = false }: {
+export function DiscountMerchants({ hits, empty, organizationId, teamId, documentNavigation = false }: {
   hits: DirectoryHit[] | null;
   empty: string;
+  organizationId?: string;
   teamId?: string;
   documentNavigation?: boolean;
 }) {
@@ -29,8 +30,8 @@ export function DiscountMerchants({ hits, empty, teamId, documentNavigation = fa
               {hit.distance_km !== null && <p>About {hit.distance_km.toFixed(1)} km away</p>}
               <div className="merchant-actions">
                 {documentNavigation
-                  ? <a className="button button-outline" href={dealLocationLink(hit, teamId)}>View location deals</a>
-                  : <Link className="button button-outline" href={dealLocationLink(hit, teamId)}>View location deals</Link>}
+                  ? <a className="button button-outline" href={dealLocationLink(hit, teamId, organizationId)}>View location deals</a>
+                  : <Link className="button button-outline" href={dealLocationLink(hit, teamId, organizationId)}>View location deals</Link>}
                 <button type="button" className="button button-outline" disabled={busy}
                   aria-pressed={saved}
                   onClick={async () => {
@@ -50,7 +51,8 @@ export function DiscountMerchants({ hits, empty, teamId, documentNavigation = fa
   );
 }
 
-export function NearbyDiscounts({ findNearby, findFromHome, teamId }: {
+export function NearbyDiscounts({ findNearby, findFromHome, organizationId, teamId }: {
+  organizationId?: string;
   teamId?: string;
   findNearby: (latitude: number, longitude: number) => Promise<DirectoryHit[] | null>;
   findFromHome?: () => Promise<DirectoryHit[] | null>;
@@ -109,7 +111,7 @@ export function NearbyDiscounts({ findNearby, findFromHome, teamId }: {
       <button type="button" className="button button-primary" onClick={locate} disabled={working}>Use my location</button>
       {findFromHome && <button type="button" className="button button-outline" onClick={locateFromHome} disabled={working}>Use my home address</button>}
       <p role="status">{status}</p>
-      {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating locations have been mapped yet." documentNavigation />}
+      {hits !== undefined && <DiscountMerchants hits={hits} organizationId={organizationId} teamId={teamId} empty="No participating locations have been mapped yet." documentNavigation />}
     </section>
   );
 }
@@ -141,7 +143,7 @@ export function NearMeCitySearch({ markets, organizationId, teamId, marketId, ci
         </form>
       ) : <p role="status">{unavailable ? "Markets are temporarily unavailable." : "No participating markets are covered in this selection."}</p>}
       {invalid && <p role="status">Select a market and enter a city to search.</p>}
-      {hits !== undefined && <DiscountMerchants hits={hits} teamId={teamId} empty="No participating merchants in this city." />}
+      {hits !== undefined && <DiscountMerchants hits={hits} organizationId={organizationId} teamId={teamId} empty="No participating merchants in this city." />}
     </section>
   );
 }
