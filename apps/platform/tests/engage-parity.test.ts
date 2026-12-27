@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderTeamCalendar } from "../src/lib/engage-parity/calendar-feed";
-import { allowedPushEndpoint, teamFileLabel } from "../src/lib/engage-parity/contracts";
+import { allowedPushEndpoint, teamFileLabel, teamMessagesHref } from "../src/lib/engage-parity/contracts";
 import { forecastPeriod } from "../src/lib/engage-parity/weather";
 import { attendanceResponseOptions, attendanceStatuses } from "../src/lib/attendance/contracts";
+
+test("EN07 Team space opens Messages for the current team with or without a sport", () => {
+  const id = "22222222-2222-4222-8222-222222222222";
+  const organization_id = "11111111-1111-4111-8111-111111111111";
+  for (const operational_sport of [null, "swimming"] as const) {
+    const href = teamMessagesHref({ id, organization_id, name: "Hawks", operational_sport });
+    assert.equal(href, `/app/messages?org=${organization_id}&team=${id}`);
+  }
+});
 
 test("calendar feed preserves event identity on a changed time and marks cancellations", () => {
   const data = {
