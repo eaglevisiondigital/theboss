@@ -24,6 +24,18 @@ export function validDiscountData(v: unknown): v is Partial<DiscountData> & { mo
  && ["memberships", "products", "revisions", "campaigns", "campaign_products", "batches", "cards", "orders", "fulfillments"].every(k => v[k] === undefined || Array.isArray(v[k]))
  && !privatePayload(v);
 }
+export function membershipExpiry(member: DiscountMember, asOf = Date.now()) {
+  if (member.effective.available || member.effective.state !== "expired") return member.effective.ends_at;
+  // Expired access can have no effective source. Use the most recent non-revoked term.
+  const effectiveEnd = member.effective.ends_at;
+  if (effectiveEnd && Date.parse(effectiveEnd) <= asOf) return effectiveEnd;
+  return member.sources.reduce<string | null>((end, source) => {
+    const finish = Date.parse(source.ends_at);
+    return !source.revoked && Date.parse(source.starts_at) < finish && finish <= asOf &&
+      (!end || finish > Date.parse(end)) ? source.ends_at : end;
+  }, null);
+}
+
 export function discountDate(value: string | null | undefined) { if (!value) return "Not active"; const date = new Date(value); return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "Unavailable"; }
 export function coverageLabel(tier: string | null, country: string, region: string, market: string) { return tier === "nationwide" ? `Nationwide in ${country}, where Boss Bucks markets are active` : tier === "state" ? `${region}, ${country}` : `${market}, ${region}, ${country}`; }
 
