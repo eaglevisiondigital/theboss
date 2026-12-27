@@ -6,7 +6,7 @@ import { BOSS_SUPABASE_PROJECT_REF } from "../src/lib/env/validation";
 const input = {
   BOSS_STAGING_CANDIDATE_SHA: "c".repeat(40),
   BOSS_STAGING_PLATFORM_SITE_ID: hostedStaging.projects.platform.netlifySiteId,
-  BOSS_STAGING_PLATFORM_PROJECT_REF: "a".repeat(20),
+  BOSS_STAGING_PLATFORM_PROJECT_REF: "cfgezlchrknnmpluipjj",
   BOSS_STAGING_PLATFORM_PUBLISHABLE_KEY: `sb_publishable_${"A".repeat(24)}`,
   BOSS_STAGING_PLATFORM_DEPLOY_ID: "d".repeat(24),
   BOSS_STAGING_PLATFORM_OWNER_TOKEN: "A".repeat(43),
@@ -15,7 +15,7 @@ const input = {
   BOSS_STAGING_PLATFORM_GUARDIAN_PASSWORD: "synthetic-guardian",
   BOSS_STAGING_PLATFORM_MERCHANT_PASSWORD: "synthetic-merchant",
   BOSS_STAGING_BOSSPLUS_SITE_ID: hostedStaging.projects.bossplus.netlifySiteId,
-  BOSS_STAGING_BOSSPLUS_PROJECT_REF: "b".repeat(20),
+  BOSS_STAGING_BOSSPLUS_PROJECT_REF: "asnxergxbrnoarnzvoal",
   BOSS_STAGING_BOSSPLUS_PUBLISHABLE_KEY: `sb_publishable_${"B".repeat(24)}`,
   BOSS_STAGING_BOSSPLUS_DEPLOY_ID: "e".repeat(24),
   BOSS_STAGING_BOSSPLUS_OWNER_TOKEN: "B".repeat(43),
@@ -47,6 +47,25 @@ test("hosted staging rejects mismatched targets and mixed or missing access mate
   assert.throws(() => hostedProofs("bossplus", { ...input, BOSS_STAGING_BOSSPLUS_OWNER_TOKEN: input.BOSS_STAGING_PLATFORM_OWNER_TOKEN }), /distinct OWNER_TOKEN/);
   assert.throws(() => hostedProofs("platform", { ...input, BOSS_STAGING_PLATFORM_VISITOR_COOKIE: "nf=value; sb-project-auth-token.0=signed" }), /without a Supabase application session/);
   assert.throws(() => hostedProofs("platform", { ...input, BOSS_STAGING_PLATFORM_GUARDIAN_PASSWORD: undefined }), /PLATFORM_GUARDIAN_PASSWORD/);
+});
+
+test("PRV-01 the runner rejects unrelated, partial and swapped project pairs before any proof runs", () => {
+  const executed: string[] = [];
+  for (const surface of ["platform", "bossplus"] as const) {
+    for (const [platform, bossplus] of [
+      ["a".repeat(20), "b".repeat(20)],
+      ["a".repeat(20), input.BOSS_STAGING_BOSSPLUS_PROJECT_REF],
+      [input.BOSS_STAGING_PLATFORM_PROJECT_REF, "b".repeat(20)],
+      [input.BOSS_STAGING_BOSSPLUS_PROJECT_REF, input.BOSS_STAGING_PLATFORM_PROJECT_REF],
+    ]) {
+      const source = { ...input, BOSS_STAGING_PLATFORM_PROJECT_REF: platform, BOSS_STAGING_BOSSPLUS_PROJECT_REF: bossplus };
+      assert.throws(() => runHostedProofs(hostedProofs(surface, source), proof => {
+        executed.push(proof.script);
+        return true;
+      }), /designated staging sites/);
+    }
+    assert.deepEqual(executed, []);
+  }
 });
 
 test("the signed access proof runs only after successful platform routes", () => {

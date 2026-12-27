@@ -6,7 +6,7 @@ Step 2B is complete. The owner verified the hosted and local ledgers at 160/160 
 
 - [x] **done in code** — The ordinary build pins the canonical project. Changing the URL alone fails validation. The protected preview checks a separate project ref, its HTTPS origin and its Auth issuer. See `apps/platform/src/lib/env/validation.ts`, `src/lib/auth/verified-identity.ts` and `src/lib/preview-gate.ts`.
 - [ ] **needs owner action** — In `apps/platform`, run `npm run preview:staging -- plan` offline. Match the Step 2B project privately to the designated Platform Synthetic project and exact site in `scripts/preview/hosted-staging.ts` and `src/lib/preview-surfaces.ts`. Confirm it is disposable before adding synthetic identities. Stop if the project or intended use differs. Keep the public sites untouched.
-- [ ] **needs owner action** — The proof runner requires **two distinct noncanonical project refs**, even for Platform alone. Confirm a separate approved Bossplus Synthetic project for that runner. Platform app configuration itself only needs its own project. Keep the companion empty, with no migrations, fixtures, users or business data. Use separate signing keys, credentials, tokens and site identities.
+- [ ] The proof runner requires **the exact Platform Synthetic and Bossplus Synthetic refs** in `scripts/preview/hosted-staging.ts`, even for a single site. Confirm both site assignments before hosted checks. Platform app configuration itself only needs its own project. Keep the companion empty, with no migrations, fixtures, users or business data. Use separate signing keys, credentials, tokens and site identities.
 
 ## 2. Check Supabase from the owner's machine
 
