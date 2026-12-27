@@ -5,6 +5,13 @@ export type Cart = { version: 1; state: CartState; currency: string; items: Cart
 export type BoardTile = { id: string; ordinal: number; amount_minor: number; state: "available" | "reserved" | "payment_pending" | "claimed"; display_name: string | null };
 export type MoneyBoard = { version: 2; board_id: string; generation_id: string; title: string; goal_minor: number; start_minor: number; increment_minor: number; tile_count: number; currency: string; reservation_seconds: number; max_tiles: number; tiles: BoardTile[]; progress: { scope: "money_board"; verified_gross_minor: number; confirmed_corrections_minor: number; net_raised_minor: number; claimed_count: number; reserved_count: number; available_count: number; pending_checkout_minor: number }; payment_available: false };
 export type CartCommand = { action: "open" | "read" | "recover" | "revalidate" | "add" | "remove" | "clear" | "reserve" | "cancel" | "expire" | "prepare"; request_id: string; input: Record<string, string | boolean> };
+export function cartAllows(state: CartState | undefined, action: CartCommand["action"]) {
+  if (action === "open" || action === "read" || action === "recover" || action === "revalidate") return true;
+  if (action === "cancel" || action === "expire") return state === "reserved" || state === "awaiting_payment";
+  if (action === "prepare") return state === "reserved";
+  return state === "selection" || state === "expired" || state === "failed" || state === "canceled";
+}
+
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const amount = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER;
 const date = (v: unknown) => typeof v === "string" && Number.isFinite(Date.parse(v));
