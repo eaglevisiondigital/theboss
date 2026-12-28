@@ -1,0 +1,22 @@
+.board-nav,.board-checkout,.board-run>.actions{justify-content:space-between}
+.missions .board-summary{gap:1.5rem}
+.board-summary .actions{margin:0;justify-content:flex-end}
+.board-summary strong{white-space:nowrap}
+.board-amounts,.board-amounts dd,.board-events{margin:0;padding:0}
+.board-amounts>div,.board-events li,.board-checkout{
+  display:flex;align-items:baseline;justify-content:space-between;gap:.6rem 1rem;
+  border-top:1px solid var(--line);padding:.7rem 0;flex-wrap:wrap
+}
+.board-amounts>div:last-child{padding-bottom:0}
+.board-amounts dd{text-align:right;font-weight:800;max-width:100%;margin-left:auto;font-variant-numeric:tabular-nums}
+.board-amounts .board-net{font-weight:800;font-size:1.13rem}
+.board-checkout{align-items:center;padding-bottom:0}
+.board-checkout .actions{gap:.5rem}
+.board-events{list-style:none;margin-top:.6rem;font-size:.94rem}
+.board-events strong{text-transform:capitalize}
+.board-events [data-outcome="captured"] strong{color:#126541}
+.board-run{padding-top:1rem;border-top:2px solid var(--ink)}
+.board-run[data-stage="ran"] h3{color:#126541}
+@media(max-width:800px){
+  .board-summary .actions{justify-content:flex-start;margin-top:1.1rem}
+}

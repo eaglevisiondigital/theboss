@@ -126,7 +126,7 @@ async function content(ctx: Context) {
   }
 }
 
-export async function screen(office: Office, alert?: string, choice?: string | null) {
+export async function screen(office: Office, alert?: string, choice?: string | null, boards = false) {
   const { ctx, pages } = office;
   const isCampaign = campaignPages.includes(ctx.page);
   return <div className="shell">
@@ -152,6 +152,8 @@ export async function screen(office: Office, alert?: string, choice?: string | n
         <span>You support <strong>{choice}</strong></span>
         <a className="btn secondary" href="/membership">My Boss Bucks Discounts</a>
       </section>}
+      {boards && (ctx.role === "coordinator" || ctx.role === "platform-admin") &&
+        <a className="btn secondary" href="/missions">Individual missions trips</a>}
       {ctx.role === "platform-admin" && <a className="btn" href="/trial-admin">Manage Boss Bucks trials</a>}
       {await content(ctx)}
       <footer>Private preview · Sample records only · BOSS is not live or processing funds.</footer>

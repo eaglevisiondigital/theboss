@@ -8,7 +8,9 @@ import type { Db } from "../../src/lib/trials/database";
 import type { schema } from "./schema";
 
 export type Schema = ReturnType<typeof schema>;
-export type Accounts = Pick<PGlite, "query" | "exec" | "transaction">;
+export type Accounts = Db & {
+  transaction<T>(callback: (db: Db) => Promise<T>): Promise<T>;
+};
 
 // These references are fixture data. The service never branches on a city.
 export async function seedCampaigns(db: Db) {

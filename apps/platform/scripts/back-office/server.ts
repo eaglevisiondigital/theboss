@@ -1,13 +1,15 @@
 // Local development only. Each run starts with empty sessions, fresh codes and synthetic fixtures.
 import { createServer, type IncomingMessage } from "node:http";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { accounts, initialSnapshot, limit, portal } from "./app";
 import { openPortal } from "./accounts";
 import { schema } from "./schema";
 import { portalAssets } from "./assets";
+import { openBoardDatabase } from "./board-database";
+import { boardRoute } from "./board-route";
 
 if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL) {
   throw Error("This server runs only in development.");
@@ -18,6 +20,14 @@ if (host && (!/^[a-z0-9.-]+$/.test(host) || !host.includes("."))) throw Error("I
 const allowed = new Set(["http://127.0.0.1:" + port, "http://localhost:" + port]);
 if (host) allowed.add("https://" + host);
 const assets = portalAssets();
+const boardMode = process.argv.includes("--local-board");
+if (boardMode) {
+  if (host) throw Error("Use the Money Board review on loopback only.");
+  const file = (name: string) => readFileSync("scripts/back-office/" + name);
+  const css = Buffer.concat(["portal.css", "missions.css", "board.css", "board-manager.css"].map(file));
+  assets.set("/portal.css", { type: "text/css", body: new Uint8Array(css) });
+  assets.set("/board-clock.js", { type: "text/javascript", body: new Uint8Array(file("board-clock.js")) });
+}
 const engageOrigin = process.env.BOSS_LOCAL_UI_ORIGIN;
 if (engageOrigin && !/^http:\/\/(localhost|127\.0\.0\.1):[0-9]{2,5}$/.test(engageOrigin)) throw Error("Use a local platform origin.");
 const keyDir = resolve(process.env.PORTAL_KEYS_DIR ?? ".next/back-office");
@@ -25,9 +35,10 @@ mkdirSync(keyDir, { recursive: true, mode: 0o700 });
 const keyFile = resolve(keyDir, "accounts.json");
 const credentials = new Map<string, string>();
 for (const person of accounts) credentials.set(person, randomBytes(24).toString("base64url"));
-// The portal identity store persists across restarts. Sessions, codes and
-// simulated fundraiser activity stay scoped to this process.
-const database = openPortal(schema(), { dir: resolve(keyDir, "boss") });
+// The ordinary preview keeps account data across restarts. Money Board
+// sessions use a new disposable cluster, including a fresh set of accounts.
+const cluster = boardMode ? openBoardDatabase() : undefined;
+const database = cluster ? cluster.then(pg => pg.database) : openPortal(schema(), { dir: resolve(keyDir, "boss") });
 let snapshot = initialSnapshot();
 function revision() {
   try { return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); }
@@ -48,7 +59,7 @@ async function serve(req: IncomingMessage) {
   for (const [key, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(key, v);
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
-    origin, engageOrigin, revision: head, asset: path => assets.get(path),
+    origin, engageOrigin, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
     verify(id, passcode) {
       const code = credentials.get(id);
       return !!code && Buffer.byteLength(code) === Buffer.byteLength(passcode) &&
@@ -76,7 +87,23 @@ const server = createServer((req, res) => {
     res.end("The preview could not complete this request.");
   });
 });
-void database.then(() => server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
+let closing = false;
+void database.then(() => !closing && server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
   writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600 });
   console.info("Synthetic back office ready. Test account codes are in " + keyFile);
 }));
+
+if (cluster) {
+  const stop = () => {
+    if (closing) return;
+    closing = true;
+    server.close(() => { void cluster.then(pg => pg.close()); });
+  };
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+  server.once("error", () => {
+    console.error("Could not listen on the local TEST port.");
+    process.exitCode = 1;
+    stop();
+  });
+}

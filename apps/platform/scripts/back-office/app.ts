@@ -24,6 +24,7 @@ export type Adapter = {
   origin: string;
   revision: string;
   engageOrigin?: string;
+  board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
   load: () => Promise<{ state: Snapshot; database: () => Promise<Accounts>; save: (accountWrite?: boolean) => Promise<boolean> }>;
@@ -60,8 +61,12 @@ async function fields(request: Request) {
   return form;
 }
 
-function entryPath(value: unknown) {
-  return typeof value === "string" && (trialPath(value) || /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value)) ? value : undefined;
+function boardPath(value: string) {
+  return /^\/(?:missions|(?:missions|give)\/[a-f0-9-]{36})$/.test(value);
+}
+
+function entryPath(value: unknown, board: boolean) {
+  return typeof value === "string" && ((board && boardPath(value)) || trialPath(value) || /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value)) ? value : undefined;
 }
 
 export async function portal(request: Request, store: Adapter): Promise<Response> {
@@ -70,7 +75,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin", "X-Robots-Tag": "noindex, nofollow, noarchive",
     "X-Portal-Revision": store.revision,
-    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" + (store.board ? "; script-src 'self'" : ""),
   });
   function send(body: BodyInit | null, type: string, status = 200) {
     headers.set("Content-Type", type);
@@ -100,7 +105,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   if (post && !form) return stop(422);
   const action = form?.get("action");
   const person = String(form?.get("account") ?? "");
-  const returnTo = entryPath(post ? form?.get("returnTo") : url.pathname);
+  const returnTo = entryPath(post ? form?.get("returnTo") : url.pathname, !!store.board);
   const campaignId = returnTo && trialPath(returnTo);
   const loginPage = async (failed = false) => {
     if (!failed && (post || url.search || (!home && !returnTo))) return stop(401);
@@ -141,6 +146,17 @@ export async function portal(request: Request, store: Adapter): Promise<Response
 
   const account = await activePerson(engine, session.person);
   if (!account) return stop();
+  if (store.board && (boardPath(url.pathname) || (typeof action === "string" && action.startsWith("mission-")))) {
+    const local = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
+    if (!local || !canUseTrials(local.actor) || url.search || (post && returnTo)) return stop();
+    const reply = await store.board(engine, {
+      name: account.name, actor: account.id, csrf: session.csrf, role: local.office?.ctx.role,
+      session: cookie, path: url.pathname, form,
+    });
+    if ("location" in reply) return commit(reply.location, undefined, true);
+    if ("view" in reply) return html(reply.view, reply.status);
+    return stop(reply.status);
+  }
   const isAdminPath = url.pathname === "/trial-admin";
   const trialPost = typeof action === "string" && action.startsWith("trial-");
   const membership = url.pathname === "/membership";
@@ -182,7 +198,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     headers.set("Content-Disposition", 'attachment; filename="' + kind + '.csv"');
     return send(csv(project(ctx)), "text/csv; charset=utf-8");
   }
-  if (!form) return html(await screen(office, undefined, account.choice));
+  if (!form) return html(await screen(office, undefined, account.choice, !!store.board));
   if (form.get("revision") !== String(state.revision)) return stop(409);
   try {
     switch (ctx.page) {
@@ -193,7 +209,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     }
   } catch (error) {
     const message = error instanceof Error && error.constructor === Error ? error.message : "Check your entries and try again.";
-    return html(await screen(office, message, account.choice), 422);
+    return html(await screen(office, message, account.choice, !!store.board), 422);
   }
   state.revision++;
   return commit(href(ctx));

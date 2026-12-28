@@ -2,6 +2,8 @@
 
 This is a standalone synthetic review of Team funds, My Funds, fundraiser management and Boss Bucks Discounts trials. The server uses the portal's directory and verified relationship model with fictional account codes. The fundraiser simulation uses December 22, 2026. Account events use the server clock in UTC. Use sample data only. There is no production route, database migration, live identity, merchant account, card operation, payout instruction or withdrawal action.
 
+For the local PostgreSQL 17 Money Board round, use the [missions trip and Money Board checklist](MONEY-BOARD-CHECKS.md). That review runs with `npm run preview:money-board`.
+
 ## Review locally
 
 From `apps/platform` with the pinned Node 24 and npm 11 dependencies, run the following commands.
