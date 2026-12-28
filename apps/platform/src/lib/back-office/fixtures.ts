@@ -47,5 +47,6 @@ export function initialState(): State {
   const winter = drive("winter", "Winter drive", ["owls", "hawks"]);
   winter.agreement = sampleAgreement();
   const spring = drive("spring", "Spring drive", ["bears"]);
-  return { campaigns: [fall, winter, spring], books: initialBooks(), revision: 0 };
+  const clinic = drive("clinic", "Owls clinic", ["owls"]);
+  return { campaigns: [fall, winter, spring, clinic], books: initialBooks(), revision: 0 };
 }

@@ -58,6 +58,10 @@ async function fields(request: Request) {
   return form;
 }
 
+function sharePath(value: unknown) {
+  return typeof value === "string" && /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value) ? value : undefined;
+}
+
 export async function portal(request: Request, store: Adapter): Promise<Response> {
   const url = new URL(request.url);
   const headers = new Headers({
@@ -94,11 +98,14 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   if (post && !form) return stop(422);
   const action = form?.get("action");
   const person = String(form?.get("account") ?? "");
+  const returnTo = sharePath(post ? form?.get("returnTo") : url.pathname);
+  const loginPage = () => !post && ((home && !url.search) || returnTo) ?
+    html(createElement(Login, { returnTo })) : stop(401);
   if (action === "login") {
     if (url.search || !accounts.includes(person) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
-      return html(createElement(Login, { failed: true }), 401);
+      return html(createElement(Login, { failed: true, returnTo }), 401);
     }
-  } else if (!cookie) return !post && home && !url.search ? html(createElement(Login)) : stop(401);
+  } else if (!cookie) return loginPage();
 
   const { state, save } = await store.load();
   async function commit(location: string, session?: string) {
@@ -112,10 +119,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     delete state.sessions[cookie];
     const id = randomBytes(24).toString("base64url");
     state.sessions[id] = { person, csrf: randomBytes(24).toString("base64url"), expires: Date.now() + 3600000 };
-    return commit("/", id);
+    return commit(returnTo ?? "/", id);
   }
   const session = state.sessions[cookie];
-  if (!session || session.expires <= Date.now()) return !post && home && !url.search ? html(createElement(Login)) : stop(401);
+  if (!session || session.expires <= Date.now()) return loginPage();
   if (form && form.get("csrf") !== session.csrf) return stop();
   if (action === "logout") {
     delete state.sessions[cookie];

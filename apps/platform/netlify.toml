@@ -18,3 +18,12 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Only the back office draft review uses the standalone synthetic function.
+[context.deploy-preview]
+  command = "node --import tsx scripts/back-office/build-preview.ts"
+  publish = "back-office-output/site"
+  functions = "back-office-output/functions"
+
+[context.deploy-preview.environment]
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"

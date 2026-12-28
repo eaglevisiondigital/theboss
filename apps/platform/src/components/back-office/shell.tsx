@@ -28,10 +28,11 @@ export function Document({ children }: { children: ReactNode }) {
   </head><body>{children}</body></html>;
 }
 
-export function Login({ failed }: { failed?: boolean }) {
+export function Login({ failed, returnTo }: { failed?: boolean; returnTo?: string }) {
   return <div className="entry"><header><Brand /></header>
     <main><section><p className="eyebrow">Private preview</p><h1>My <em>BOSS</em></h1>
       <form method="post" action="/" className="stack">
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo}/>}
         <label>Test account<input type="text" name="account" autoComplete="username" required /></label>
         <label>Access code<input type="password" name="passcode" autoComplete="current-password" required /></label>
         {failed && <strong role="alert">Check your test account and access code.</strong>}
