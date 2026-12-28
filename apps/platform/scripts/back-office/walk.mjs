@@ -15,7 +15,7 @@ assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
 const host = process.env.CODEX_PREVIEW_HOST;
 const expected = process.env.EXPECTED_PORTAL_REVISION;
 if (host) {
-  assert.match(host, /^deploy-preview-[1-9]\d*--thebossplatform\.netlify\.app$/);
+  assert.equal(host, "deploy-preview-75--thebossplatform.netlify.app");
   assert.match(expected ?? "", /^[0-9a-f]{40}$/);
   assert.ok(process.env.PORTAL_KEYS_DIR, "Use dedicated PR preview test codes.");
 }
@@ -238,6 +238,11 @@ async function books(coordinator, coach) {
   assert.match(await body(coach), /Soccer season/);
   assert.doesNotMatch(await body(coach), /Shooting camp/);
 
+  const teamAdmin = await signIn("team-admin", mobile);
+  assert.match(await body(teamAdmin), /Owls Basketball[\s\S]*Sample receipt 41/);
+  assert.doesNotMatch(await body(teamAdmin), /Hawks Soccer|Leaderboard/);
+  await denied(teamAdmin, "team-admin", ["/?page=books&team=hawks", "/?page=overview", "/?page=payouts"]);
+  await shot(teamAdmin, "team-admin-receipt");
   const parent = await signIn("parent", mobile);
   await visit(parent, "/share/fall/fall-owls-mia");
   assert.match(await body(parent), /Mia Lane/);
@@ -245,6 +250,7 @@ async function books(coordinator, coach) {
   await visit(parent, "/?page=discounts");
   assert.match(await body(parent), /Discount membership/);
   assert.equal(await parent.locator(".money").count(), 0);
+  await shot(parent, "parent-discounts");
   await visit(parent, "/?page=family");
   assert.doesNotMatch(await body(parent), /Avery King|Shooting camp|Team books|Sample receipt 41/);
   const allocations = parent.locator('details[name="allocation"]');
@@ -281,6 +287,10 @@ try {
   await campaign(coordinator);
   await agreements(coordinator);
   const coach = await signIn("coach", mobile);
+  await visit(coach, "/?page=roster&campaign=clinic");
+  assert.match(await body(coach), /Owls Basketball/);
+  assert.doesNotMatch(await body(coach), /Hawks Soccer/);
+  await shot(coach, "coach-single-team");
   await visit(coach, "/?page=overview&campaign=fall");
   await shot(coach, "coach-earnings");
   await visit(coach, "/?page=payouts&campaign=fall");
