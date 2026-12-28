@@ -7,7 +7,7 @@ import { DiscountExpiryReminders } from "../src/components/discounts/expiry-remi
 import { DiscountsNavigation } from "../src/components/discounts/navigation";
 import { DiscountsTeamSwitch } from "../src/components/discounts/team-switch";
 import { discountsScopedHref, discountsTeam } from "../src/lib/discounts/discovery";
-import type { DiscountMember } from "../src/lib/discounts/contracts";
+import { membershipExpiry, type DiscountMember } from "../src/lib/discounts/contracts";
 
 const org = "11111111-1111-4111-8111-111111111111";
 const team = "22222222-2222-4222-8222-222222222222";
@@ -47,6 +47,21 @@ test("Discounts team selection distinguishes clear selection from malformed scop
   assert.equal(discountsTeam(undefined), undefined);
   assert.equal(discountsTeam([team, sibling]), null);
   assert.equal(discountsTeam("bogus"), null);
+});
+
+test("DX12 expired cards show the last valid expiry when effective access has ended", () => {
+  const source = { kind: "supporter_gift", tier: "local" as const, starts_at: "2025-12-01T00:00:00Z",
+    ends_at: "2026-12-01T00:00:00Z", revoked: false };
+  const membership = { ...expired, sources: [
+    { ...source, ends_at: "2026-12-02T00:00:00Z", revoked: true }, source,
+    { ...source, ends_at: "2026-11-30T00:00:00Z" },
+    { ...source, starts_at: "2098-01-01T00:00:00Z", ends_at: "2099-01-01T00:00:00Z" },
+  ] };
+  assert.equal(membershipExpiry(membership, Date.parse("2026-12-27T00:00:00Z")), source.ends_at);
+  const html = renderToStaticMarkup(createElement(DigitalCard, { membership }));
+  assert.match(html, /Expired on Dec 1, 2026 \(UTC\)/);
+  assert.doesNotMatch(html, /Not active through Not active/);
+  assert.match(renderToStaticMarkup(createElement(DigitalCard, { membership: expired })), /Expiry date unavailable/);
 });
 
 test("expired memberships expose an exact read-only renewal path", () => {

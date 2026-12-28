@@ -19,6 +19,10 @@ export type TeamRoom = {
   push_records: { status: string; created_at: string; sent_at: string | null; event_type: string }[];
 };
 
+export function teamMessagesHref(team: TeamRoom["team"]) {
+  return "/app/messages?" + new URLSearchParams({ org: team.organization_id, team: team.id });
+}
+
 export type TeamEvent = {
   event_id: string;
   occurrence_key: string;

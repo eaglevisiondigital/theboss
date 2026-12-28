@@ -43,6 +43,49 @@ test("calendar volunteer link follows the authorized feature organization of the
   }
 });
 
+test("EN08 rescheduling onto another practice day preserves both occurrences and clears the old day", async () => {
+  const recurrence = { frequency: "daily" as const, interval: 1, count: 2 };
+  const first = occurrence({ recurrence, title: "Field practice" });
+  const second = occurrence({ recurrence, title: "Gym practice", occurrence_key: "2026-10-16T16:00:00",
+    start_at: "2026-10-16T21:00:00Z", end_at: "2026-10-16T22:00:00Z" });
+  const days = ["2026-10-15", "2026-10-16"];
+  const rows = [first, second];
+  const group = () => groupOccurrences(rows, days, first.timezone);
+  assert.deepEqual([...group().values()].map(day => day.length), [1, 1]);
+
+  const change = { operation: "event.exception", input: {
+    event_id: second.event_id, expected_version: second.version, occurrence_key: second.occurrence_key,
+    override_start_at: "2026-10-15T23:00:00Z", override_end_at: "2026-10-16T00:00:00Z",
+  } };
+  const { client } = mock();
+  client.rpc = async (name, args) => {
+    assert.equal(name, "boss_calendar_mutate");
+    const parsed = parseCalendarCommand(args.p_command);
+    assert.ok(parsed && parsed.operation === "event.exception");
+    const edit = parsed.input;
+    const index = rows.findIndex(row => row.event_id === edit.event_id && row.occurrence_key === edit.occurrence_key);
+    assert.equal(rows[index].version, edit.expected_version);
+    assert.ok(edit.override_start_at && edit.override_end_at);
+    rows[index] = { ...rows[index], start_at: edit.override_start_at, end_at: edit.override_end_at,
+      is_exception: true, exception_id: third, version: edit.expected_version + 1 };
+    return { data: { request_id: args.p_request_id, resource_type: "event_exception", resource_id: third, version: 3 }, error: null };
+  };
+  const response = await performCalendarMutation(request({ command: change, request_id: third }), client, origin);
+  assert.equal(response.status, 200);
+  const data = projectCalendarData({ ...fixture(), occurrences: rows });
+  assert.ok(data);
+  const after = groupOccurrences(data.occurrences, days, first.timezone);
+  assert.deepEqual(after.get(days[0])?.map(row => [row.occurrence_key, row.start_at]), [
+    [first.occurrence_key, first.start_at], [second.occurrence_key, change.input.override_start_at],
+  ]);
+  assert.deepEqual(after.get(days[1]), []);
+  const selection = parseSelection({ date: days[0], view: "day", tz: first.timezone });
+  const html = render(createElement(CalendarConsole, { data, selection }));
+  const day = html.split('aria-label="day schedule"')[1].split("</section>")[0];
+  assert.match(day, /Field practice/);
+  assert.match(day, /Gym practice/);
+});
+
 test("calendar wall time uses selected IANA zone and later DST fold", () => {
   assert.equal(localToInstant("2026-11-01T01:30","America/Chicago"),"2026-11-01T07:30:00.000Z");
   assert.equal(localToInstant("2026-03-08T02:30","America/Chicago"),null);

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { localDateTime } from "@/lib/calendar/temporal";
-import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
+import { teamMessagesHref, type TeamEvent, type TeamFile, type TeamRoom } from "@/lib/engage-parity/contracts";
 import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
 import "./workspace.css";
@@ -115,9 +115,7 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
     scope: "team", org: room.team.organization_id, team: room.team.id,
   }).toString();
   const sport = operationalSportLabel(room.team.operational_sport);
-  const communicationsHref = sport ? "/app/messages?" + new URLSearchParams({
-    org: room.team.organization_id, team: room.team.id,
-  }) : "/app/communications?org=" + room.team.organization_id;
+  const communicationsHref = teamMessagesHref(room.team);
   return <div className="engage-workspace">
     <header className="engage-banner">
       <Link href="/app/teams">← Teams</Link>

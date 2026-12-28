@@ -54,7 +54,7 @@ export default async function DiscountsPage({ searchParams }: {
       <DiscountsFrame active="favorites" organizationId={org} teamId={teamId} teams={teams}>
         <section aria-labelledby="favorites-heading">
           <h1 id="favorites-heading">Favorites</h1>
-          <DiscountMerchants hits={hits} teamId={teamId}
+          <DiscountMerchants hits={hits} organizationId={org} teamId={teamId}
             empty="Your favorite merchants will appear here." />
         </section>
       </DiscountsFrame>
@@ -88,10 +88,11 @@ export default async function DiscountsPage({ searchParams }: {
         <button className="button button-outline">View products</button>
       </form>}
       {input.renewal === "info" && !data.restricted && !data.unavailable &&
-        data.memberships.some(member => !member.effective.available && member.effective.state === "expired") &&
+        data.mode === "consumer" && data.memberships.some(member => member.id === input.membership && !member.effective.available && member.effective.state === "expired") &&
         <section className="discount-panel" id="membership-renewal" aria-labelledby="membership-renewal-heading">
           <h2 id="membership-renewal-heading">Membership renewal</h2>
           <p>This membership has expired. Renewal and reactivation are currently unavailable here.</p>
+          <p>When you renew, the team or organization that sold your membership keeps the credit, even without an active fundraiser.</p>
           <Link href={`${discountsPath}?surface=account`}>View your memberships</Link>
         </section>}
       {data.mode === "consumer" && !data.restricted && !data.unavailable &&

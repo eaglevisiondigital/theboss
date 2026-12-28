@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
+import { GroupedRankings } from "../src/components/money-board/rankings";
 import { EndFundraiser } from "../src/components/fundraising/end-fundraiser";
 import { parseFundraisingCommand } from "../src/lib/fundraising/input";
 import {
@@ -20,6 +21,18 @@ const report = {
   participants: [{ scope: "Falcons", participant_display: " \t=2+3", board_state: null, email: "hidden@example.invalid", ...metrics }],
   next_cursor: fundraiser,
 };
+
+test("FR13 grouped supporter rankings honor public eligibility, order and campaign currency", () => {
+  const team = { kind: "team" as const, name: "River Hawks", raised_minor: 7500 };
+  const person = { kind: "participant" as const, name: "Casey R.", raised_minor: 5000 };
+  const render = (entries: (typeof person | typeof team)[]) =>
+    renderToStaticMarkup(createElement(GroupedRankings, { entries, currency: "USD" }));
+  const html = render([team, person]);
+  assert.match(html, /River Hawks.*team.*\$75\.00.*Casey R\..*participant.*\$50\.00/);
+  assert.doesNotMatch(render([team]), /Casey/);
+  assert.equal(render([]), "");
+  assert.equal(render([{ ...person, name: "" }]), "");
+});
 
 test("fundraising report keeps the exact organization, campaign, team and cursor", () => {
   const filters = { org, campaign, team, after: fundraiser };

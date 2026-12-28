@@ -32,7 +32,8 @@ export default async function NearMePage({ searchParams }: {
     ? address : undefined;
   return (
     <DiscountsFrame active="near-me" organizationId={organizationId} teamId={teamId} teams={teams}>
-      <NearbyDiscounts findNearby={findNearbyMerchants.bind(null, teamId)} teamId={teamId}
+      <NearbyDiscounts key={JSON.stringify([organizationId, teamId])} manual={market_id !== undefined || city !== undefined}
+        organizationId={organizationId} findNearby={findNearbyMerchants.bind(null, teamId)} teamId={teamId}
         findFromHome={mayGeocode && homeProfile?.address ? findMerchantsNearHome.bind(null, teamId) : undefined} />
       {homeProfile && (homeProfile.canSave || homeProfile.address) &&
         <DiscountHomeAddressProfile address={homeProfile.address} canSave={mayGeocode} notice={addressNotice}

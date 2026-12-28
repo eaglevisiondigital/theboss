@@ -86,8 +86,8 @@ export function discountsScopedHref(href: string, organizationId?: string, teamI
 }
 
 export function dealLocationLink(hit: Pick<DirectoryHit, "merchant_id" | "location_id" | "market_id">,
-  teamId?: string) {
+  teamId?: string, organizationId?: string) {
   return discountsScopedHref(discountsDealsPath + "?" + new URLSearchParams({
     merchant_id: hit.merchant_id, location_id: hit.location_id, market_id: hit.market_id,
-  }), undefined, teamId);
+  }), organizationId, teamId);
 }

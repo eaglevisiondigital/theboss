@@ -3,7 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
-import { NearMeCitySearch } from "../src/components/discounts/discovery";
+import { NearbyDiscounts, NearMeCitySearch } from "../src/components/discounts/discovery";
 import { DiscountHomeAddressProfile } from "../src/components/discounts/home-address";
 import { DiscountsNavigation } from "../src/components/discounts/navigation";
 import {
@@ -122,6 +122,20 @@ test("Near Me manual search accepts only a local market and city", () => {
   }
 });
 
+test("DX07 Near Me keeps its heading and exits valid, empty or invalid city searches in scope", () => {
+  const heading = renderToStaticMarkup(createElement(NearbyDiscounts, { findNearby: async () => [], manual: true }));
+  assert.match(heading, /<h1 id="nearby-heading">Near Me<\/h1>/);
+  for (const search of [{ invalid: true }, { invalid: false, city: "Richmond", hits: [] }, { invalid: false, hits: null }]) {
+    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, {
+      value: {} as NonNullable<React.ContextType<typeof AppRouterContext>>,
+      children: createElement(NearMeCitySearch, {
+        markets: [], organizationId: merchant, teamId: location, unavailable: false, ...search,
+      }),
+    }));
+    assert.ok(html.includes(`href="${discountsNearMePath}?org=${merchant}&amp;team=${location}">Back to Near Me</a>`));
+  }
+});
+
 test("Near Me offers a city fallback on the same page without device coordinates", () => {
   const html = renderToStaticMarkup(createElement(NearMeCitySearch, {
     markets: [{ id: market, market: "Synthetic market", region: "VA", country: "US" }],
@@ -137,6 +151,17 @@ test("Near Me offers a city fallback on the same page without device coordinates
   assert.match(html, /name="market_id"/);
   assert.match(html, /name="city"[^>]+value="Synthetic City"/);
   assert.doesNotMatch(html, /name="[^"]*(?:latitude|longitude|address|coverage|tier|membership)/i);
+});
+
+test("DX06 location deals keep the exact branch, team and organization", () => {
+  const teamId = "10000000-0000-4000-8000-000000000004";
+  const organizationId = "10000000-0000-4000-8000-000000000005";
+  const hit = { merchant_id: merchant, location_id: location, market_id: market };
+  const url = new URL(dealLocationLink(hit, teamId, organizationId), "https://boss.invalid");
+  assert.equal(url.pathname, discountsDealsPath);
+  const params = Object.fromEntries(url.searchParams);
+  assert.deepEqual(params, { ...hit, org: organizationId, team: teamId });
+  assert.deepEqual(merchantQuery(params, "consumer"), { mode: "consumer", ...hit });
 });
 
 test("Near Me city results use the same exact location Deals path and contain no member terms", () => {

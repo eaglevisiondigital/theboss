@@ -18,6 +18,7 @@ export const hostedStaging = {
   projects: {
     platform: {
       name: "Platform Synthetic",
+      projectRef: "cfgezlchrknnmpluipjj",
       netlifySiteId: "e51a835c-2b8b-4083-95d6-19b56e2e6af9",
       origin: `https://${PREVIEW_HOSTS.platform}`,
       passwordSignIn: true,
@@ -30,6 +31,7 @@ export const hostedStaging = {
     },
     bossplus: {
       name: "Bossplus Synthetic",
+      projectRef: "asnxergxbrnoarnzvoal",
       netlifySiteId: "67ec6e84-6c58-4626-ab47-022d826c1523",
       origin: `https://${PREVIEW_HOSTS.bossplus}`,
       passwordSignIn: false,
@@ -60,7 +62,10 @@ export function hostedProofs(surface: Surface, source: Environment): readonly Pr
   assert.ok(platformRef !== BOSS_SUPABASE_PROJECT_REF && bossplusRef !== BOSS_SUPABASE_PROJECT_REF,
     "The canonical Supabase project cannot back either preview");
   assert.ok(platformRef !== bossplusRef, "The preview sites require two distinct synthetic project refs");
-  const projectRef = surface === "platform" ? platformRef : bossplusRef;
+  assert.ok(platformRef === hostedStaging.projects.platform.projectRef &&
+    bossplusRef === hostedStaging.projects.bossplus.projectRef,
+    "Both project refs must match their designated staging sites");
+  const projectRef = project.projectRef;
 
   const apiEnv = {
     NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: surface,
@@ -77,9 +82,10 @@ export function hostedProofs(surface: Surface, source: Environment): readonly Pr
   }
 
   assert.ok(source[`${prefix}SITE_ID`] === project.netlifySiteId, `Invalid or missing ${prefix}SITE_ID`);
-  const visitorCookie = required(source, `${prefix}VISITOR_COOKIE`, /^[^\r\n]+=[^\r\n]+$/);
-  assert.ok(!/(?:^|;\s*)(?:sb-[^=;]+-auth-token|supabase-auth-token)(?:\.\d+)?=/i.test(visitorCookie),
-    "Supply only the Netlify visitor cookie, without a Supabase application session");
+  const visitorCookie = required(source, `${prefix}VISITOR_COOKIE`);
+  // Pass only the visitor cookie. A raw browser Cookie header may also contain unrelated sessions.
+  assert.ok(/^nf_jwt=[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(visitorCookie),
+    "Supply only the Netlify visitor cookie, without a Supabase application session or any other cookies");
   const routes: Proof = {
     script: "scripts/verify-preview-routes.ts",
     env: {
