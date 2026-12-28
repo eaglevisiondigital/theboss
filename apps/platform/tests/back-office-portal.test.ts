@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { after } from "node:test";
+import { identities } from "../scripts/back-office/proof";
+import { personId } from "../src/lib/trials/identity";
+import { openPortal } from "../scripts/back-office/accounts";
+import { schema } from "../scripts/back-office/schema";
 import { csv, initialSnapshot, portal, type Adapter } from "../scripts/back-office/app";
 
 const origin = "https://preview.invalid";
+const engine = openPortal(schema());
+after(async () => (await engine).close());
 function fixture() {
   let snapshot = initialSnapshot();
   const store: Adapter = {
@@ -11,7 +17,7 @@ function fixture() {
     async load() {
       const current = snapshot;
       const state = structuredClone(current);
-      return { state, async save() {
+      return { state, database: () => engine, async save() {
         if (current !== snapshot) return false;
         snapshot = state;
         return true;
@@ -32,7 +38,8 @@ function fixture() {
     return {
       get: (path: string) => send(path, cookie),
       post: (path: string, fields: Record<string, string>, source = origin) =>
-        send(path, cookie, { csrf: session.csrf, revision: String(snapshot.revision), ...fields }, source),
+        send(path, cookie, { csrf: session.csrf,
+          ...(fields.action.startsWith("trial-") ? {} : { revision: String(snapshot.revision) }), ...fields }, source),
       location: res.headers.get("location"),
     };
   }
@@ -125,4 +132,101 @@ test("a fresh session and same-origin form are required for each update", async 
 test("quoted CSV cells neutralize spreadsheet formulas and omit long dashes", () => {
   assert.equal(csv([['a,"b"', " =SUM(1)", "+123", "A\u2014B", 3]]),
     '"a,""b""","\' =SUM(1)","\'+123","A-B","3"\r\n');
+});
+
+test("only an eligible adult can follow a trial link, and only platform staff can manage offers", async () => {
+  const { login, send } = fixture();
+  assert.match(await (await send("/trial/austin")).text(), /Austin.*30-day trial/);
+  assert.match(await (await send("/trial/dallas")).text(), /Dallas.*90-day trial/);
+  assert.equal((await send("/trial/unknown")).status, 404);
+  assert.equal((await send("/trial-admin")).status, 401);
+  for (const name of ["merchant", "kid", "coach", "parent", "org-admin", "coordinator"]) {
+    const actor = await login(name);
+    assert.equal((await actor.get("/trial-admin")).status, 403);
+    if (name === "merchant" || name === "kid") {
+      assert.equal((await actor.get("/trial/austin")).status, 403);
+    }
+    assert.equal((await actor.post("/", { action: "trial-donation", trialRevision: "0" })).status, 403);
+  }
+  const user = await login("trial-three");
+  assert.equal((await user.get("/trial-admin")).status, 403);
+  assert.equal((await user.post("/", { action: "trial-campaign", trialRevision: "0" })).status, 403);
+  assert.equal((await user.post("/", { action: "trial-donation", trialRevision: "0" })).status, 403);
+  assert.equal((await user.get("/?page=family")).status, 403);
+});
+
+test("two signed-in BOSS accounts retain their identities across trial, cancellation, TEST gift and fresh sessions", async () => {
+  const { login } = fixture();
+  const db = await engine;
+  const before = await identities(db);
+  const one = await login("trial-one", "/trial/austin");
+  const two = await login("trial-two", "/trial/dallas");
+  const admin = await login("platform-admin");
+  const form = await (await one.get("/trial/austin")).text();
+  assert.match(form, /Full home address \(optional\)/);
+  assert.doesNotMatch(form, /name="(?:days|city|dob|birth|card|id|amount|person)"/i);
+  const signup = { action: "trial-signup", campaignId: "austin", trialRevision: "0", firstName: "Blair",
+    lastName: "West", email: "one@example.invalid", mobile: "5125550101", zip: "78701", choiceId: "owls", emailAlerts: "on" };
+  for (const bad of ["person", "days", "city", "trial_start", "birth", "card", "premium", "campaignId"]) {
+    assert.equal((await one.post("/", { ...signup, [bad]: "dallas" })).status, 403);
+  }
+  assert.equal((await one.post("/", { ...signup, csrf: "" })).status, 403);
+  assert.equal((await one.post("/", { ...signup, zip: "123" })).status, 422);
+  assert.equal((await one.post("/", signup)).status, 303);
+  const second = { ...signup, firstName: "River", lastName: "Park", campaignId: "dallas",
+    email: "two@example.invalid", mobile: "2145550102", zip: "75201", choiceId: "district" };
+  assert.equal((await two.post("/", second)).status, 409);
+  assert.equal((await two.post("/", { ...second, trialRevision: "1" })).status, 303);
+  const during = await identities(db);
+  assert.ok(during.rows.every(row => row.state === "trial"));
+  assert.equal((await admin.post("/", { action: "trial-deal", trialRevision: "2", id: "test",
+    title: "TEST breakfast", code: "TEST-ONLY", latitude: "30.6922", longitude: "-97.7431" })).status, 303);
+  const html = await (await one.get("/")).text();
+  assert.match(html, /Owls Basketball.*Nearby deal · TEST breakfast/);
+  assert.doesNotMatch(html, /TEST-ONLY|Lake District|two@example/);
+  assert.doesNotMatch(await (await two.get("/")).text(), /TEST breakfast|Owls Basketball/);
+  assert.equal((await two.post("/", { action: "trial-cancel", trialRevision: "3" })).status, 303);
+  const receipt = { action: "trial-donation", trialRevision: "4", reference: "TEST-75",
+    person: personId("trial-one"), amount: "25.00" };
+  assert.equal((await one.post("/", receipt)).status, 403);
+  assert.equal((await admin.post("/", { ...receipt, amount: "25.001" })).status, 422);
+  assert.equal((await admin.post("/", { ...receipt, choiceId: "district" })).status, 403);
+  assert.equal((await admin.post("/", receipt)).status, 303);
+  const finished = await identities(db);
+  for (const phase of [during, finished]) {
+    assert.deepEqual(phase.counts, before.counts);
+    assert.equal(phase.rows.length, 2);
+    for (const [i, row] of phase.rows.entries()) {
+      for (const key of ["person", "account", "login", "created", "access"]) {
+        assert.deepEqual(row[key], before.rows[i][key]);
+      }
+    }
+  }
+  assert.equal((await one.post("/", { action: "logout" })).status, 303);
+  const returning = await (await (await login("trial-one")).get("/")).text();
+  assert.match(returning, /Premium active.*Owls Basketball.*Benefit year end.*TEST-ONLY/);
+  const cancelled = await (await (await login("trial-two")).get("/")).text();
+  assert.match(cancelled, /Trial cancelled.*Lake District.*Benefit year end/);
+  assert.doesNotMatch(cancelled, /TEST-ONLY|trial-preferences|Nearby deal ·/);
+  assert.doesNotMatch(await (await admin.get("/trial-admin")).text(), /@example|555010/);
+});
+
+test("an existing coach can use a trial on the same account without losing the coach dashboard", async () => {
+  const { login } = fixture();
+  const coach = await login("coach");
+  assert.match(await (await coach.get("/")).text(), /Coach.*Fall drive/);
+  const html = await (await coach.get("/trial/austin")).text();
+  const trialRevision = html.match(/name="trialRevision" value="(\d+)"/)?.[1];
+  assert.ok(trialRevision);
+  const result = await coach.post("/", { action: "trial-signup", campaignId: "austin", trialRevision,
+    firstName: "Robin", lastName: "West", email: "coach@example.invalid", mobile: "5125550103",
+    zip: "78701", choiceId: "hawks" });
+  assert.equal(result.status, 303);
+  assert.equal(result.headers.get("location"), "/membership");
+  const back = await login("coach");
+  assert.match(await (await back.get("/")).text(), /You support <strong>Hawks Soccer.*My Boss Bucks Discounts/);
+  assert.match(await (await back.get("/membership")).text(), /Active trial.*Hawks Soccer/);
+  assert.equal((await back.get("/?page=books&team=owls")).status, 200);
+  assert.equal((await back.get("/?page=family")).status, 403);
+  assert.equal((await back.get("/trial-admin")).status, 403);
 });

@@ -8,13 +8,15 @@ import { resolveOffice } from "../../src/lib/back-office/access";
 import { updateBooks } from "../../src/lib/back-office/books";
 import { updateAgreement, payoutRows } from "../../src/lib/back-office/agreements";
 import { earningsRows, rosterRows, updateCampaign } from "../../src/lib/back-office/campaign";
+import { activePerson, type Accounts } from "./accounts";
+import { canUseTrials, landing, trialPath, trialScreen } from "./trials";
 
 export const accounts = ["coordinator", "coach", "parent", "team-admin", "school-admin", "org-admin",
-  "platform-admin", "kid", "merchant"];
+  "platform-admin", "kid", "merchant", "trial-one", "trial-two", "trial-three"];
 export const limit = 65536;
-type Session = { person: string; csrf: string; expires: number };
+type Session = { person: string; csrf: string; expires: number; trialCampaign?: string };
 export function initialSnapshot() {
-  return { ...initialState(), sessions: {} as Record<string, Session> };
+  return { ...initialState(), postgres: null as string | null, sessions: {} as Record<string, Session> };
 }
 export type Snapshot = ReturnType<typeof initialSnapshot>;
 export type Asset = { type: string; body: Uint8Array<ArrayBuffer> };
@@ -24,7 +26,7 @@ export type Adapter = {
   engageOrigin?: string;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
-  load: () => Promise<{ state: Snapshot; save: () => Promise<boolean> }>;
+  load: () => Promise<{ state: Snapshot; database: () => Promise<Accounts>; save: (accountWrite?: boolean) => Promise<boolean> }>;
 };
 
 export function csv(rows: (string | number)[][]) {
@@ -58,8 +60,8 @@ async function fields(request: Request) {
   return form;
 }
 
-function sharePath(value: unknown) {
-  return typeof value === "string" && /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value) ? value : undefined;
+function entryPath(value: unknown) {
+  return typeof value === "string" && (trialPath(value) || /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value)) ? value : undefined;
 }
 
 export async function portal(request: Request, store: Adapter): Promise<Response> {
@@ -98,27 +100,35 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   if (post && !form) return stop(422);
   const action = form?.get("action");
   const person = String(form?.get("account") ?? "");
-  const returnTo = sharePath(post ? form?.get("returnTo") : url.pathname);
-  const loginPage = () => !post && ((home && !url.search) || returnTo) ?
-    html(createElement(Login, { returnTo })) : stop(401);
+  const returnTo = entryPath(post ? form?.get("returnTo") : url.pathname);
+  const campaignId = returnTo && trialPath(returnTo);
+  const loginPage = async (failed = false) => {
+    if (!failed && (post || url.search || (!home && !returnTo))) return stop(401);
+    const trial = campaignId ? await landing(await (await store.load()).database(), campaignId) : undefined;
+    if (campaignId && !trial) return stop(404);
+    return html(createElement(Login, { returnTo, trial, failed }), failed ? 401 : 200);
+  };
   if (action === "login") {
     if (url.search || !accounts.includes(person) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
-      return html(createElement(Login, { failed: true, returnTo }), 401);
+      return loginPage(true);
     }
   } else if (!cookie) return loginPage();
 
-  const { state, save } = await store.load();
-  async function commit(location: string, session?: string) {
-    if (!await save()) return stop(409);
+  const { state, save, database } = await store.load();
+  const engine = await database();
+  async function commit(location: string, session?: string, accountWrite = false) {
+    if (!await save(accountWrite)) return stop(409);
     if (session !== undefined) setSession(session, session ? 3600 : 0);
     headers.set("Location", location);
     return send(null, "text/plain", 303);
   }
   if (action === "login") {
+    if (!await activePerson(engine, person)) return stop();
+    if (campaignId && !await landing(engine, campaignId)) return stop(404);
     for (const [key, item] of Object.entries(state.sessions)) if (item.expires <= Date.now()) delete state.sessions[key];
     delete state.sessions[cookie];
     const id = randomBytes(24).toString("base64url");
-    state.sessions[id] = { person, csrf: randomBytes(24).toString("base64url"), expires: Date.now() + 3600000 };
+    state.sessions[id] = { person, trialCampaign: campaignId, csrf: randomBytes(24).toString("base64url"), expires: Date.now() + 3600000 };
     return commit(returnTo ?? "/", id);
   }
   const session = state.sessions[cookie];
@@ -129,9 +139,31 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     return commit("/", "");
   }
 
-  const result = resolveOffice(directory, session.person, state, url, session.csrf);
+  const account = await activePerson(engine, session.person);
+  if (!account) return stop();
+  const isAdminPath = url.pathname === "/trial-admin";
+  const trialPost = typeof action === "string" && action.startsWith("trial-");
+  const membership = url.pathname === "/membership";
+  const trialRoute = Boolean(campaignId || isAdminPath || trialPost || membership);
+  if (trialRoute && (url.search || (post && (!trialPost || returnTo)))) return stop();
+  const result = resolveOffice(directory, session.person, state,
+    trialRoute ? new URL("/", store.origin) : url, session.csrf);
   if (!result) return stop();
   const { actor, office } = result;
+  const participant = canUseTrials(actor);
+  if (trialRoute || (participant && !office && home && !url.search)) {
+    if (membership && !account.choice) return stop();
+    if (!post && (isAdminPath ? office?.ctx.role !== "platform-admin" : !participant)) return stop();
+    if (campaignId && !session.trialCampaign) {
+      if (!await landing(engine, campaignId)) return stop(404);
+      session.trialCampaign = campaignId;
+      if (!await save()) return stop(409);
+    }
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath);
+    if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
+    if ("view" in reply) return html(reply.view, reply.status);
+    return stop(reply.status);
+  }
   if (!office) return post ? stop() : html(createElement(Account, {name: actor.name, csrf: session.csrf}));
   const { ctx } = office;
   if (!home) {
@@ -150,7 +182,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     headers.set("Content-Disposition", 'attachment; filename="' + kind + '.csv"');
     return send(csv(project(ctx)), "text/csv; charset=utf-8");
   }
-  if (!form) return html(await screen(office));
+  if (!form) return html(await screen(office, undefined, account.choice));
   if (form.get("revision") !== String(state.revision)) return stop(409);
   try {
     switch (ctx.page) {
@@ -161,7 +193,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     }
   } catch (error) {
     const message = error instanceof Error && error.constructor === Error ? error.message : "Check your entries and try again.";
-    return html(await screen(office, message), 422);
+    return html(await screen(office, message, account.choice), 422);
   }
   state.revision++;
   return commit(href(ctx));

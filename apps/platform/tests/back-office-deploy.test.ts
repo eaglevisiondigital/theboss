@@ -1,5 +1,8 @@
+import { openPortal } from "../scripts/back-office/accounts";
+import { identities, proveAccounts } from "../scripts/back-office/proof";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { schema } from "../scripts/back-office/schema";
 import { deployScope, reviewId } from "../scripts/back-office/deploy-scope";
 import { hosted, loadSnapshot, verifyAccount } from "../scripts/back-office/hosted";
 import { accounts, initialSnapshot, type Snapshot } from "../scripts/back-office/app";
@@ -29,7 +32,7 @@ test("only the exact back office PR, site, HTTPS origin, deployment and checkout
 });
 
 test("runtime rejects a mismatched deployment or origin before reading preview state", async () => {
-  const handle = hosted(deployScope(env, revision), {});
+  const handle = hosted(deployScope(env, revision), {}, schema());
   const site = { id: env.SITE_ID };
   const deploy = { id: env.DEPLOY_ID, context: "deploy-preview" };
   const login = await handle(new Request(origin), { site, deploy });
@@ -83,4 +86,19 @@ test("a stale synthetic snapshot cannot overwrite newer state or fall back to an
     assert.equal(await snapshot.save(), false);
     assert.equal(writes, entry && !entry.etag ? 0 : 1);
   }
+});
+
+test("a review snapshot preserves the main account, premium and cancellation after reopening PostgreSQL", async () => {
+  const sql = schema();
+  const db = await openPortal(sql);
+  const result = await db.transaction(proveAccounts);
+  const buffer = await (await db.dumpDataDir("gzip")).arrayBuffer();
+  await db.close();
+  const data = Buffer.from(buffer).toString("base64");
+  const restored = await openPortal(sql, { archive: new Blob([Buffer.from(data, "base64")]) });
+  try {
+    assert.deepEqual(await identities(restored), result.after);
+    assert.equal(result.after.counts.people, result.before.counts.people);
+    assert.equal(result.after.counts.accounts, result.before.counts.accounts);
+  } finally { await restored.close(); }
 });

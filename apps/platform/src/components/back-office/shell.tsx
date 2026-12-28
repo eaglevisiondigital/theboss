@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-head-element, @next/next/no-css-tags -- Independent PR document, outside the Next application. */
+import type { Campaign as TrialCampaign } from "../../lib/trials/types";
 import type { ReactNode } from "react";
 import { campaignPages, labels, type Office } from "../../lib/back-office/access";
 import { campaignTotals } from "../../lib/back-office/campaign";
@@ -28,9 +29,13 @@ export function Document({ children }: { children: ReactNode }) {
   </head><body>{children}</body></html>;
 }
 
-export function Login({ failed, returnTo }: { failed?: boolean; returnTo?: string }) {
+export function Login({ failed, returnTo, trial }: { failed?: boolean; returnTo?: string; trial?: TrialCampaign }) {
   return <div className="entry"><header><Brand /></header>
     <main><section><p className="eyebrow">Private preview</p><h1>My <em>BOSS</em></h1>
+      {trial && <div className="trial-intro">
+        <h2>{trial.city} · Boss Bucks Discounts</h2>
+        <p>Start your free {trial.days}-day trial. Cancel at any time. No card required.</p>
+      </div>}
       <form method="post" action="/" className="stack">
         {returnTo && <input type="hidden" name="returnTo" value={returnTo}/>}
         <label>Test account<input type="text" name="account" autoComplete="username" required /></label>
@@ -64,7 +69,7 @@ const paths: Record<Page, string> = {
   platform: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
 };
 
-function Header({ name, csrf }: { name: string; csrf: string }) {
+export function Header({ name, csrf }: { name: string; csrf: string }) {
   return <header><Brand/><span>{name}</span>
     <form method="post" action="/">
       <input type="hidden" name="csrf" value={csrf}/>
@@ -121,7 +126,7 @@ async function content(ctx: Context) {
   }
 }
 
-export async function screen(office: Office, alert?: string) {
+export async function screen(office: Office, alert?: string, choice?: string | null) {
   const { ctx, pages } = office;
   const isCampaign = campaignPages.includes(ctx.page);
   return <div className="shell">
@@ -143,6 +148,11 @@ export async function screen(office: Office, alert?: string) {
         <Switcher {...office}/>
       </div>
       {alert && <p role="alert">{alert}</p>}
+      {choice && <section className="panel actions">
+        <span>You support <strong>{choice}</strong></span>
+        <a className="btn secondary" href="/membership">My Boss Bucks Discounts</a>
+      </section>}
+      {ctx.role === "platform-admin" && <a className="btn" href="/trial-admin">Manage Boss Bucks trials</a>}
       {await content(ctx)}
       <footer>Private preview · Sample records only · BOSS is not live or processing funds.</footer>
     </main>

@@ -27,3 +27,9 @@
 
 [context.deploy-preview.environment]
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# Keep the embedded PostgreSQL runtime and its data files in the draft
+# function package. They are never copied into the static publish directory.
+[functions.back-office]
+  external_node_modules = ["@electric-sql/pglite"]
+  included_files = ["node_modules/@electric-sql/pglite/dist/*.wasm", "node_modules/@electric-sql/pglite/dist/*.data"]

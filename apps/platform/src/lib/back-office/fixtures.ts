@@ -8,6 +8,9 @@ export const directory: PortalDirectory = {
   ...portalFixtures,
   people: [
     ...portalFixtures.people,
+    { id: "trial-one", name: "Blair West", active: true, minor: false, tags: [] },
+    { id: "trial-two", name: "River Park", active: true, minor: false, tags: [] },
+    { id: "trial-three", name: "Harper Evans", active: true, minor: false, tags: [] },
     { id: "coordinator", name: "Finley Ross", active: true, minor: false, tags: ["coordinator"] },
     { id: "merchant", name: "Pine Street Sports", active: true, minor: false, tags: ["merchant"] },
   ],

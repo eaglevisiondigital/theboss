@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { buildSync } from "esbuild";
 import { portalAssets } from "./assets";
+import { schema } from "./schema";
 import { deployScope } from "./deploy-scope";
 
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -21,13 +22,13 @@ buildSync({
   stdin: {
     contents: [
       'import { hosted } from "./scripts/back-office/hosted";',
-      "export default hosted(" + JSON.stringify(scope) + "," + JSON.stringify(assets) + ");",
+      "export default hosted(" + JSON.stringify(scope) + "," + JSON.stringify(assets) + "," + JSON.stringify(schema()) + ");",
     ].join("\n"),
     resolveDir: process.cwd(),
   },
   outfile: functions + "/handler.mjs",
-  platform: "node", format: "esm", target: "node22", bundle: true,
-  jsx: "automatic", external: ["@netlify/blobs", "react", "react-dom", "qrcode"],
+  platform: "node", format: "esm", target: "node24", bundle: true,
+  jsx: "automatic", external: ["@electric-sql/pglite", "@netlify/blobs", "react", "react-dom", "qrcode"],
 });
 writeFileSync(functions + "/index.mjs",
   'import handle from "./handler.mjs";\nexport default handle;\nexport const config = { path: "/*" };\n');

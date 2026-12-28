@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getDeployStore, type SetOptions } from "@netlify/blobs";
+import { openPortal, type Schema } from "./accounts";
 import { portal, initialSnapshot, type Snapshot } from "./app";
 import verifiers from "./synthetic-verifiers.json";
 import type { deployScope } from "./deploy-scope";
@@ -34,21 +35,45 @@ type Scope = ReturnType<typeof deployScope>;
 type Context = { site: { id?: string }; deploy: { id: string; context: string } };
 type Files = Record<string, { type: string; base64: string }>;
 
-export function hosted(scope: Scope, files: Files) {
+// A deployment has a single copy of the whole portal, including all accounts.
+// Close the request-local engine even if saving the snapshot loses an ETag race.
+export function hosted(scope: Scope, files: Files, sql: Schema) {
   return async function handle(request: Request, context: Context) {
     if (new URL(request.url).origin !== scope.origin || context?.site?.id !== scope.site ||
         context.deploy?.context !== "deploy-preview" || context.deploy.id !== scope.deploy) {
       return new Response(null, { status: 421, headers: { "Cache-Control": "private, no-store" } });
     }
-    return portal(request, {
-      origin: scope.origin, revision: scope.revision, verify: verifyAccount,
-      asset(path) {
-        const asset = files[path];
-        if (asset) return { type: asset.type, body: new Uint8Array(Buffer.from(asset.base64, "base64")) };
-      },
-      load: () => loadSnapshot(getDeployStore({
-        name: "back-office-demo", consistency: "strong", deployID: scope.deploy,
-      })),
-    });
+    let engine: ReturnType<typeof openPortal> | undefined;
+    try {
+      return await portal(request, {
+        origin: scope.origin, revision: scope.revision, verify: verifyAccount,
+        asset(path) {
+          const asset = files[path];
+          if (asset) return { type: asset.type, body: new Uint8Array(Buffer.from(asset.base64, "base64")) };
+        },
+        async load() {
+          const data = await loadSnapshot(getDeployStore({
+            name: "back-office-demo", consistency: "strong", deployID: scope.deploy,
+          }));
+          const { state } = data;
+          function database() {
+            if (!engine) {
+              const archive = state.postgres ? new Blob([Buffer.from(state.postgres, "base64")]) : undefined;
+              engine = openPortal(sql, { archive });
+            }
+            return engine;
+          }
+          return { state, database, async save(accountWrite = false) {
+            if (accountWrite || !state.postgres) {
+              const archive = await (await database()).dumpDataDir("gzip");
+              state.postgres = Buffer.from(await archive.arrayBuffer()).toString("base64");
+            }
+            return data.save();
+          } };
+        },
+      });
+    } finally {
+      if (engine) await (await engine).close();
+    }
   };
 }

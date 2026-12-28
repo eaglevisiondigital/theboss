@@ -56,6 +56,7 @@ details summary{font-size:1.15rem}
 .entry .eyebrow,.entry em{font-style:normal;color:var(--orange)}
 .entry .primary{background:#ff4f00;font-size:1.1rem;padding:.85rem}
 .entry .stack p{color:#eee;font-size:.9rem}
+.trial-intro{margin-bottom:1.5rem;line-height:1.5}.trial-intro h2{font-size:1.2rem;margin:0 0 .4rem}
 .account>header{display:flex;align-items:center;padding:1rem 2rem;gap:1rem;background:var(--ink);color:white;border-bottom:1px solid var(--orange)}
 .account main{max-width:900px;margin:auto;padding:clamp(1rem,4vw,3rem)}
 .account .metrics{margin:1.5rem 0}
@@ -121,3 +122,73 @@ thead th{overflow-wrap:normal}
 .stack form .btn+p{margin-top:.5rem}
 .switch .btn{align-self:flex-end}
 .actions .badge{align-self:center}
+
+/* Trial campaign, member account and platform review. */
+.entry .trial-intro{margin-bottom:1.45rem;border-left:3px solid var(--orange);padding-left:1rem}
+.entry .trial-intro h2{margin-bottom:.4rem}
+.trials .offer-currency{font-size:.55em;vertical-align:.55em;line-height:0;margin-right:.055em}
+.trials main{max-width:1130px;gap:1.4rem;overflow-wrap:anywhere}
+.trials main>.panel,.trials h1,.trials .page-title{margin:0}
+.trials footer{padding-top:1rem;border-top:1px solid var(--line);color:var(--grey);font-size:.87rem}
+.trials .trial-intro,.trials .trial-overview{
+  border-radius:12px;padding:clamp(1.3rem,3vw,2.6rem);background-color:var(--ink);color:white;
+  border-bottom:4px solid var(--orange)
+}
+.trials .trial-intro{
+  background-image:linear-gradient(90deg,#080c0d 8%,#080c0df5 42%,#080c0d24 100%),url("/assets/hero-team-single-b.webp");
+  background-size:cover;background-position:center 38%
+}
+.trials .trial-intro .eyebrow,.trials .trial-overview .eyebrow,.trials .trial-intro em{color:#ff6926;font-style:normal}
+.trials .trial-intro h1{text-wrap:balance;margin:.7rem 0 1rem;max-width:68%;font-size:clamp(2.15rem,4vw,3.4rem)}
+.trials .trial-intro p{max-width:min(60%,450px)}
+.trials .trial-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:1.4rem;align-items:start}
+.trials .trial-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.trials .trial-path{user-select:all;font-family:monospace}
+.trials summary{font-size:1rem}
+.trials .trial-examples,.trials #address-note{margin-top:-.45rem}
+.trials .trial-examples summary{color:#a33400;font-size:.9rem}
+.trials .trial-examples[open]>summary{margin-bottom:.4rem}
+.trials .trial-examples p{font-size:.875rem}
+.trials .trial-toggles{margin:0;padding:0;border:none}
+.trials .trial-toggles legend{font-size:1.12rem;margin-bottom:.35rem;letter-spacing:-.02em;padding:0}
+.trials .trial-toggles .trial-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:.5rem}
+.trials .trial-toggles label{
+  flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;
+  padding:.65rem .75rem;background:#f5f6f7;border-radius:7px
+}
+.trials .trial-toggles input{
+  appearance:none;width:42px;height:24px;padding:3px;border-radius:12px;cursor:pointer;
+  background:#686f76;display:flex;align-items:center
+}
+.trials .trial-toggles input:checked{background:#c13c00;justify-content:flex-end}
+.trials .trial-toggles input::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff}
+.trials .trial-overview .actions{justify-content:space-between;margin-bottom:1.4rem}
+.trials .trial-overview .badge{background:#ff6926;color:var(--ink)}
+.trials .trial-overview h1{margin-top:.2rem}
+.trials .trial-overview dl{
+  margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid #46494a;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;font-variant-numeric:tabular-nums
+}
+.trials .trial-overview dt{font-size:.91rem;color:#dcdcdc}
+.trials .trial-overview dd{font-weight:800;font-size:clamp(1rem,2vw,1.35rem);margin:.2rem 0 0}
+.trials .trial-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.trials .trial-row+.trial-row,.trials .trial-alert+.trial-alert{border-top:1px solid var(--line);padding-top:.85rem}
+.trials details .trial-row{margin-bottom:.85rem}
+.trials .trial-alert small{display:block;margin-top:.35rem}
+.trials .trial-code{padding:.28rem .55rem;background:#fff0e8;color:#913100;border-radius:4px}
+@media(max-width:850px){
+  .trials .trial-layout{grid-template-columns:minmax(0,1fr)}
+  .trials .trial-intro{background-image:linear-gradient(90deg,#080c0dfa,#080c0d85),url("/assets/hero-team-single-b.webp")}
+  .trials .trial-intro h1,.trials .trial-intro p{max-width:100%}
+}
+@media(max-width:550px){
+  .trials main,.trials .trial-layout{gap:1rem}
+  .trials .trial-pair,.trials .trial-overview dl{grid-template-columns:minmax(0,1fr)}
+  .trials .trial-overview dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem}
+  .trials .trial-overview dd{white-space:nowrap;margin:0}
+  .trials form .btn{align-self:stretch}
+}
+@media(forced-colors:active){
+  .trials .trial-toggles input{appearance:auto;padding:0}
+  .trials .trial-toggles input::before{display:none}
+}

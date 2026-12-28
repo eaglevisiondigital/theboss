@@ -5,6 +5,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { accounts, initialSnapshot, limit, portal } from "./app";
+import { openPortal } from "./accounts";
+import { schema } from "./schema";
 import { portalAssets } from "./assets";
 
 if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL) {
@@ -23,6 +25,9 @@ mkdirSync(keyDir, { recursive: true, mode: 0o700 });
 const keyFile = resolve(keyDir, "accounts.json");
 const credentials = new Map<string, string>();
 for (const person of accounts) credentials.set(person, randomBytes(24).toString("base64url"));
+// The portal identity store persists across restarts. Sessions, codes and
+// simulated fundraiser activity stay scoped to this process.
+const database = openPortal(schema(), { dir: resolve(keyDir, "boss") });
 let snapshot = initialSnapshot();
 function revision() {
   try { return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); }
@@ -52,7 +57,8 @@ async function serve(req: IncomingMessage) {
     async load() {
       const prior = snapshot;
       const state = structuredClone(prior);
-      return { state, async save() {
+      return { state, database: () => database, async save(accountWrite = false) {
+        if (accountWrite) return true; // Local PostgreSQL already committed atomically.
         if (snapshot !== prior) return false;
         snapshot = state;
         return true;
@@ -70,7 +76,7 @@ const server = createServer((req, res) => {
     res.end("The preview could not complete this request.");
   });
 });
-server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
+void database.then(() => server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
   writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600 });
   console.info("Synthetic back office ready. Test account codes are in " + keyFile);
-});
+}));

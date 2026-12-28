@@ -1,6 +1,6 @@
 # BOSS Books and fundraiser review
 
-This is a standalone synthetic review of Team funds, My Funds and fundraiser management. The server uses the portal's directory and verified relationship model with fictional account codes. Its catalog, directory and campaign clock are fixed at the portal fixture date, December 22, 2026. Use sample data only. There is no production route, database migration, live identity, merchant account, card operation, payout instruction or withdrawal action.
+This is a standalone synthetic review of Team funds, My Funds, fundraiser management and Boss Bucks Discounts trials. The server uses the portal's directory and verified relationship model with fictional account codes. The fundraiser simulation uses December 22, 2026. Account events use the server clock in UTC. Use sample data only. There is no production route, database migration, live identity, merchant account, card operation, payout instruction or withdrawal action.
 
 ## Review locally
 
@@ -11,7 +11,7 @@ npm ci --ignore-scripts
 npm run preview:back-office
 ```
 
-Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code from `.next/back-office/accounts.json`. Set `PORTAL_KEYS_DIR` to a private directory outside Git to use another location. Never commit or post codes, sessions or private test output. Restarting the preview resets its in-memory records and codes. `BOSS_LOCAL_UI_ORIGIN` can point at a separate loopback platform server to open its existing Messages search with the campaign name. The handoff sends no message and transfers no identity.
+Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code from `.next/back-office/accounts.json`. Set `PORTAL_KEYS_DIR` to a private directory outside Git to use another location. Never commit or post codes, sessions or private test output. Restarting resets fundraiser records, sessions and codes. The main account store persists in the private directory under `boss/`. Use a fresh private directory to start a new walk. `BOSS_LOCAL_UI_ORIGIN` can point at a separate loopback platform server to open its existing Messages search with the campaign name. The handoff sends no message and transfers no identity.
 
 | Account | Scope to review |
 | --- | --- |
@@ -20,9 +20,21 @@ Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code fro
 | team-admin | Review Owls books and record an offline method and note. No campaign administration. |
 | parent | View the same posted allocations by child, team or fundraiser. Try the Basketball season fee and check the corresponding team credit as coach. Discounts has its own membership view. |
 | school-admin, org-admin, platform-admin | Separate dashboards. Organization admins can inspect the disconnected settlement and chargeback design. |
+| trial-one, trial-two, trial-three | Existing synthetic adults. Follow a city link to enroll. Return to the account home at the root. Other adult portal roles can also follow a link and retain their dashboard with a link to membership. Minors and merchants are excluded. |
 | kid, merchant | Account only. No back-office sections or direct read access. |
 
 The roster accepts UTF-8 CSV with `name,team,jersey`, up to 100 rows and 48,000 bytes per file. Jersey is optional. Use exact official team names. Roster entries never establish guardianship. Share links and QR codes require preview sign-in. The participant page, earnings, leaderboard and earnings export read the same sale rows. A paused or ended campaign stops serving share links. Duplicating creates a paused copy with new links and no financial history.
+
+## Account and trial review
+
+The standalone preview uses the first six platform identity migrations with an embedded PostgreSQL runtime and local Auth stubs. The same `public.people` and `public.user_accounts` joins serve all account sign-ins. Login checks both active statuses. `public.people.trial_status` begins at `none`. The application updates that row throughout enrollment, cancellation and premium activation. It does not replace `people.status`, create another person, or copy a person into a membership table. A row in the TEST donation journal must match the chosen organization or team. The journal trigger and grant update commit together. Small donations do not add up toward the threshold.
+
+The [account checklist](TRIAL-CHECKS.md) names the checks for the ten review items. Trial changes are isolated in the two draft SQL files under `src/lib/trials` and the standalone server. No deployment migration is added. The existing public site and live payment and membership paths are untouched.
+
+1. Open `/trial/austin` as `trial-one` or `/trial/dallas` as `trial-two`. Use synthetic information only. Example ZIPs and an optional street match are in the form. The term comes from the linked campaign and the first campaign is bound to that signed-in session.
+2. From the platform administrator dashboard, open **Manage Boss Bucks trials**. Add a city campaign and its sample ZIP locations, record a TEST donation, or add a new discount. Use a fresh reference for each new event. Changes invalidate previously loaded forms.
+3. View the member home at `/`. A free trial can see nearby offers. Premium unlocks their codes. Each selected channel has a separate entry in the TEST inbox. The inbox is the only destination. No third-party geocoding, email, text message, checkout or wallet operation occurs.
+4. Cancellation stops trial access and turns alerts off. During the original benefit year, a qualifying TEST donation can still activate premium without restoring consent. The exclusive anniversary keeps the signup time in UTC, with February 29 clamped to February 28 in the following year. Expiry is checked at read time.
 
 ## Calculation and records
 
@@ -40,8 +52,10 @@ Run `npm run validate` with the platform workflow's compilation fixtures. For ju
 export EXPECTED_PORTAL_REVISION="$(git rev-parse HEAD)"
 export BOSS_TEST_BROWSER_EXECUTABLE=/usr/bin/chromium
 node scripts/back-office/walk.mjs
+node scripts/back-office/trial-walk.mjs
+node --import tsx scripts/back-office/verify-accounts.ts local
 ```
 
-Set `BOSS_TEST_PLAYWRIGHT_MODULE` if Playwright Core is outside the module search path. Use the same `PORT` and `PORTAL_KEYS_DIR` as the local server. Screenshots and `checks.json` go to `BOSS_TEST_OUTPUT` or `.next/back-office-walk`.
+Set `BOSS_TEST_PLAYWRIGHT_MODULE` if Playwright Core is outside the module search path. Use the same `PORT` and `PORTAL_KEYS_DIR` as the local server. Use different `BOSS_TEST_OUTPUT` directories for the two browser scripts or use their separate defaults under `.next/`. The account proof uses a fresh isolated engine and prints synthetic before, during and after rows. The browser walks require an installed Playwright Core and Chromium.
 
 Only the exact platform deploy-preview context for draft PR 75 can build the review function. The adapter checks site, deployment, host and revision, uses one-way review-code verifiers and saves a disposable per-deploy snapshot with conditional writes. This PR-specific build override belongs only on the review branch. For a hosted walk use the verified review host in `CODEX_PREVIEW_HOST`, the full PR SHA in `EXPECTED_PORTAL_REVISION` and the dedicated private review-code directory in `PORTAL_KEYS_DIR`. Never send local codes to a hosted review. Hosted review and authenticated Supabase TEST acceptance are separate checks. The latter requires the protected staging site's verified deployment and access inputs in the [staging checklist](../../../../docs/staging-parity-checklist.md).
