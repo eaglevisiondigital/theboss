@@ -90,6 +90,34 @@ function projectGame(row: Record<string, unknown>, family: boolean, features: Ga
     history: !family && (capabilities.manage || capabilities.operate || capabilities.correct) ? collection(row.history, r => uuid(r.id) && optionalTime(r.created_at) ? { id: r.id, sequence: count(r.sequence), version: count(r.version), operation: text(r, "operation", "Game update", 80), created_at: r.created_at as string, correction_of: optionalId(r.correction_of), summary: text(r, "summary", "Recorded game update", 200) } : null, 200) : [],
     finalizations: !family && (capabilities.manage || capabilities.correct) ? collection(row.finalizations, r => uuid(r.id) && optionalTime(r.created_at) ? { id: r.id, epoch: count(r.epoch), primary_score: count(r.primary_score), opponent_score: count(r.opponent_score), roster_revision: count(r.roster_revision), winner_side: oneOf(r.winner_side, ["primary", "opponent"]) ? r.winner_side as "primary" | "opponent" : null, tied: r.tied === true, created_at: r.created_at as string } : null, 100) : [] };
 }
+// Resolve labels only from the signed choices. A missing parent or a server
+// still returning the original choices leaves the team usable on its own.
+function gameFilters(value: Record<string, unknown>) {
+  const seasons = collection(value.seasons, choice);
+  const units = collection(value.units, row => {
+    const item = choice(row);
+    return item && { ...item, type: row.unit_type, leagueId: optionalId(row.league_id) };
+  });
+  const byUnit = new Map(units.map(unit => [unit.id, unit]));
+  const bySeason = new Map(seasons.map(season => [season.id, season.label]));
+  return {
+    seasons,
+    units: units.map(({ id, label, type, leagueId }) => {
+      const league = leagueId ? byUnit.get(leagueId) : null;
+      if (type === "league") return { id, label: `League · ${label}` };
+      if (type === "school") return { id, label: `School · ${label}${league?.type === "league" ? ` · ${league.label}` : ""}` };
+      return { id, label };
+    }),
+    teams: collection(value.teams, row => {
+      const item = choice(row);
+      const school = uuid(row.unit_id) ? byUnit.get(row.unit_id) : null;
+      if (!item || school?.type !== "school") return item;
+      const season = uuid(row.season_id) ? bySeason.get(row.season_id) : null;
+      return { id: item.id, label: [item.label, school.label, season].filter(Boolean).join(" · ") };
+    }, 200),
+  };
+}
+
 export function projectGameData(value: unknown, query: GameQuery): GameData | null {
   if (!isRecord(value) || !isRecord(value.features) || !Array.isArray(value.games)) return null;
   const base = emptyGames(query), features: GameData["features"] = {};
@@ -101,7 +129,7 @@ export function projectGameData(value: unknown, query: GameQuery): GameData | nu
     if (r.scope_type==="organization_unit" && !uuid(r.unit_id) || ["team","season"].includes(r.scope_type) && !uuid(r.team_id) || r.scope_type==="season" && !uuid(r.season_id)) return null;
     try { return { sport_key: oneOf(r.sport_key, trackingSports) ? r.sport_key as TrackingSport : "volleyball", scope_type:r.scope_type as "organization"|"organization_unit"|"team"|"season", organization_id:r.organization_id, ...(uuid(r.unit_id)?{unit_id:r.unit_id}:{}), ...(uuid(r.team_id)?{team_id:r.team_id}:{}), ...(uuid(r.season_id)?{season_id:r.season_id}:{}), label:text(r,"label","Tracking context",200),profile_version:r.profile_version,status:r.status as "active"|"inactive",selection:{...resolveSelection(oneOf(r.sport_key, trackingSports) ? r.sport_key as TrackingSport : "volleyball","custom",r.selection.enabled,r.selection.quick),preset:r.selection.preset as typeof trackingPresets[number]} }; } catch { return null; }
   },700);
-  return { ...base, tracking_management, navigation_available: value.navigation_available === true, organization_id: optionalId(value.organization_id), configuration_version: capabilities.configure ? count(value.configuration_version) : 0, features, capabilities, ...(isRecord(value.range) && dateRange(value.range.from, value.range.to) ? { range: { from: value.range.from as string, to: value.range.to as string } } : {}), organizations: collection(value.organizations, choice, 101), teams: collection(value.teams, choice, 200), units: collection(value.units, choice), seasons: collection(value.seasons, choice), sports: collection(value.sports, r => oneOf(r.key, sportKeys) ? { key: r.key as string, label: text(r, "label", "Sport", 80) } : null, 6), games: collection(value.games, r => projectGame(r, query.view === "family", features), 100), more: value.more === true,
+  return { ...base, tracking_management, navigation_available: value.navigation_available === true, organization_id: optionalId(value.organization_id), configuration_version: capabilities.configure ? count(value.configuration_version) : 0, features, capabilities, ...(isRecord(value.range) && dateRange(value.range.from, value.range.to) ? { range: { from: value.range.from as string, to: value.range.to as string } } : {}), organizations: collection(value.organizations, choice, 101), ...gameFilters(value), sports: collection(value.sports, r => oneOf(r.key, sportKeys) ? { key: r.key as string, label: text(r, "label", "Sport", 80) } : null, 6), games: collection(value.games, r => projectGame(r, query.view === "family", features), 100), more: value.more === true,
     create_candidates: capabilities.create ? collection(value.create_candidates, r => uuid(r.event_id) && integer(r.event_version, 1) && typeof r.occurrence_key === "string" && validOccurrenceKey(r.occurrence_key) && optionalTime(r.start_at) && optionalTime(r.end_at) ? { event_id: r.event_id, event_version: r.event_version, occurrence_key: r.occurrence_key, title: text(r, "title", "Calendar game", 200), start_at: r.start_at as string, end_at: r.end_at as string, home_away: oneOf(r.home_away, ["home", "away", "neutral"]) ? r.home_away as "home" | "away" | "neutral" : "neutral", opponent_label: text(r, "opponent_label", "Opponent", 200), teams: collection(r.teams, choice, 100) } : null) : [],
     operator_candidates: query.view !== "family" && Array.isArray(value.games) && value.games.some(row => isRecord(row) && isRecord(row.capabilities) && row.capabilities.manage === true) ? collection(value.operator_candidates, r => uuid(r.person_id) && uuid(r.role_assignment_id) ? { person_id: r.person_id, role_assignment_id: r.role_assignment_id, display_name: text(r, "display_name", "Operator", 200), team_id: optionalId(r.team_id), functions: Array.isArray(r.functions) ? r.functions.filter((f): f is typeof gameOperatorFunctions[number] => oneOf(f, gameOperatorFunctions)) : [] } : null, 200) : [] };
 }
