@@ -19542,6 +19542,7 @@ export type Database = {
         Returns: Json
       }
       boss_games_read: { Args: { p_query?: Json }; Returns: Json }
+      boss_merchant_discounts: { Args: { command: Json }; Returns: Json }
       boss_merchants_directory: { Args: { query?: Json }; Returns: Json }
       boss_merchants_mutate: { Args: { command: Json }; Returns: Json }
       boss_merchants_read: { Args: { query?: Json }; Returns: Json }
