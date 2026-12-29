@@ -2,8 +2,9 @@ import { portalAccess, type PortalAccess, type PortalDirectory } from "../portal
 import { portalPreviewTime } from "../portal/fixtures";
 import type { Campaign, Context, Page, State } from "./model";
 
-export const campaignPages: Page[] = ["overview", "roster", "challenges", "share", "payouts"];
+export const campaignPages: Page[] = ["overview", "roster", "challenges", "share", "payouts", "preview"];
 export const labels: Record<Page, string> = {
+  groups: "Teams & fundraisers", preview: "Fundraiser page", fundraisers: "My fundraisers",
   overview: "Overview", roster: "Roster", challenges: "Challenges & prizes", share: "Share & message",
   payouts: "Payouts", books: "Team funds", family: "My Funds", discounts: "Boss Bucks Discounts",
   school: "School dashboard", organization: "Organization dashboard", settlement: "Settlement & chargebacks",
@@ -27,6 +28,7 @@ function scope(directory: PortalDirectory, actor: PortalAccess, state: State) {
   if (teamAdmin || staff.some(s => s.role === "coach")) {
     role = teamAdmin ? (person.tags.includes("coordinator") ? "coordinator" : "team-admin") : "coach";
     if (eligibleCampaigns(actor, role, state.campaigns).length) pages.push(...campaignPages);
+    if (role === "coordinator" || role === "coach") pages.push("groups");
     pages.push("books");
   } else if (staff.some(s => s.role === "org-admin")) {
     role = "org-admin";
@@ -39,7 +41,7 @@ function scope(directory: PortalDirectory, actor: PortalAccess, state: State) {
     pages.push("platform");
   } else if (actor.sections.includes("My Funds")) {
     role = "parent";
-    pages.push("family");
+    pages.push("family", "fundraisers");
     if (actor.sections.includes("Boss Bucks Discounts")) pages.push("discounts");
   } else return null;
   return { role, pages };
@@ -60,8 +62,10 @@ export function resolveOffice(directory: PortalDirectory, personId: string, stat
       params.getAll(key).length !== 1)) return null;
   const campaigns = eligibleCampaigns(actor, role, state.campaigns);
   const teams = actor.teams.filter(t => t.actions.includes("funds"));
-  const team = params.has("team") ? teams.find(t => t.id === params.get("team")) : teams[0];
   const selected = params.has("campaign") ? campaigns.find(c => c.id === params.get("campaign")) : campaigns[0];
+  const defaultTeam = params.has("campaign") ? selected?.teamIds[0] : undefined;
+  const team = params.has("team") ? teams.find(t => t.id === params.get("team")) :
+    teams.find(t => t.id === defaultTeam) ?? teams[0];
   if ((params.has("team") && !team) || (params.has("campaign") && !selected) ||
       (page === "books" && !team) || (campaignPages.includes(page) && !selected)) return null;
   // Non-campaign views resolve their own entries from the ledger. Never carry

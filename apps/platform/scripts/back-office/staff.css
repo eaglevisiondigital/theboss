@@ -1,0 +1,12 @@
+/* Fundraising staff in the private portal. */
+.staff-links{gap:.35rem 1.1rem}
+.staff-links a{display:inline-flex;min-height:44px;align-items:center;font-size:.94rem;font-weight:800}
+.staff-links a:not(.btn){text-underline-offset:.22em}
+.staff-sale .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.staff-sale[open]{border-left:4px solid var(--orange)}
+#leaderboard,#qr{scroll-margin-top:1rem}
+@media(max-width:540px){
+  .staff-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .8rem}
+  .staff-links .btn{grid-column:1/-1;justify-content:center}
+  .staff-links a:not(.btn){font-size:.88rem}
+}

@@ -10,6 +10,7 @@ import { schema } from "./schema";
 import { portalAssets } from "./assets";
 import { openBoardDatabase } from "./board-database";
 import { boardRoute } from "./board-route";
+import { initializeFundraising } from "./fundraising-store";
 
 if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL) {
   throw Error("This server runs only in development.");
@@ -24,7 +25,7 @@ const boardMode = process.argv.includes("--local-board");
 if (boardMode) {
   if (host) throw Error("Use the Money Board review on loopback only.");
   const file = (name: string) => readFileSync("scripts/back-office/" + name);
-  const css = Buffer.concat(["portal.css", "missions.css", "board.css", "board-manager.css"].map(file));
+  const css = Buffer.concat([assets.get("/portal.css")!.body, ...["missions.css", "board.css", "board-manager.css"].map(file)]);
   assets.set("/portal.css", { type: "text/css", body: new Uint8Array(css) });
   assets.set("/board-clock.js", { type: "text/javascript", body: new Uint8Array(file("board-clock.js")) });
 }
@@ -38,7 +39,13 @@ for (const person of accounts) credentials.set(person, randomBytes(24).toString(
 // The ordinary preview keeps account data across restarts. Money Board
 // sessions use a new disposable cluster, including a fresh set of accounts.
 const cluster = boardMode ? openBoardDatabase() : undefined;
-const database = cluster ? cluster.then(pg => pg.database) : openPortal(schema(), { dir: resolve(keyDir, "boss") });
+const sql = schema();
+const local = cluster ? undefined : openPortal(sql, { dir: resolve(keyDir, "boss") });
+const database = (cluster ? cluster.then(pg => pg.database) : local!)
+  .then(async engine => {
+    await initializeFundraising(engine, sql.fundraising);
+    return engine;
+  });
 let snapshot = initialSnapshot();
 function revision() {
   try { return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); }
@@ -59,7 +66,7 @@ async function serve(req: IncomingMessage) {
   for (const [key, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(key, v);
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
-    origin, engageOrigin, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
+    origin, engageOrigin, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
     verify(id, passcode) {
       const code = credentials.get(id);
       return !!code && Buffer.byteLength(code) === Buffer.byteLength(passcode) &&
@@ -93,11 +100,16 @@ void database.then(() => !closing && server.listen(port, host ? "0.0.0.0" : "127
   console.info("Synthetic back office ready. Test account codes are in " + keyFile);
 }));
 
-if (cluster) {
+{
   const stop = () => {
     if (closing) return;
     closing = true;
-    server.close(() => { void cluster.then(pg => pg.close()); });
+    server.close(() => {
+      void database.then(async () => {
+        if (cluster) await (await cluster).close();
+        else await (await local!).close();
+      });
+    });
   };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

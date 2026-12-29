@@ -1,9 +1,83 @@
-import { campaignTeams, campaignTotals } from "../../lib/back-office/campaign";
+import { canCoordinate, cardPriceCents } from "../../lib/back-office/agreements";
+import { campaignTeams, campaignTotals, products } from "../../lib/back-office/campaign";
+import { offlineParticipants } from "../../lib/back-office/fundraising-receipts";
 import type { Context } from "../../lib/back-office/model";
 import { qrSvg } from "../../lib/fundraising/qr-svg";
+import { portalPreviewTime } from "../../lib/portal/fixtures";
 import { Form, href, Money } from "./common";
 
 type Props = { ctx: Context };
+
+const today = portalPreviewTime.slice(0, 10);
+const sharePath = (id: string) => "/share/" + encodeURIComponent(id);
+const messagePath = (campaign: string) => "/app/messages?" + new URLSearchParams({ campaign });
+
+function TestSale({ ctx }: Props) {
+  const { campaign } = ctx;
+  if (campaign.agreement && !campaign.agreement.reference && canCoordinate(ctx)) {
+    return <p><a href={href(ctx, "payouts")}>Review the copied rates and save a new agreement</a> before recording TEST sales.</p>;
+  }
+  const participants = offlineParticipants(ctx);
+  if (!participants.length) return null;
+  const day = today < campaign.start ? campaign.start : today > campaign.end ? campaign.end : today;
+  return <details className="panel staff-sale" id="record-test-sale" open={!campaign.sales.length}>
+    <summary>Record a TEST sale</summary>
+    <Form ctx={ctx} className="stack">
+      <p>Use a fictional offline receipt. This records a settled and reconciled TEST sale. No money moves.</p>
+      <div className="grid">
+        <label>TEST receipt reference
+          <input name="receipt" required maxLength={64} pattern="TEST-[A-Za-z0-9](?:[A-Za-z0-9]|-)*"
+            placeholder="TEST-001" title="Start with TEST- and use letters, digits and hyphens."/>
+        </label>
+        <label>Sale date
+          <input type="date" name="day" required min={campaign.start} max={campaign.end} defaultValue={day}/>
+        </label>
+        <label>Participant and team
+          <select name="participantId" required defaultValue="">
+            <option value="">Choose a participant</option>
+            {participants.map(p => <option key={p.id} value={p.id}>
+              {p.name} · {ctx.teams.find(t => t.id === p.teamId)!.name}
+            </option>)}
+          </select>
+        </label>
+        <label>Product
+          <select name="productId" required defaultValue="">
+            <option value="">Choose a product</option>
+            <option value="card">{products.card}</option>
+            <option value="direct">{products.direct}</option>
+          </select>
+        </label>
+        <label>Units<input type="number" name="quantity" min="1" step="1" required defaultValue="1"/></label>
+        <label>Gross amount in dollars<input type="number" name="amount" min="0.01" step="0.01" required/></label>
+        <label>Refund in dollars (optional)<input type="number" name="refund" min="0" step="0.01"/></label>
+      </div>
+      <p className="muted">Cards cost <Money cents={cardPriceCents}/> each. Refund only whole cards. Money Board sales require a verified claim.</p>
+      {campaign.payout && <p>Adding a receipt clears the pending payout calculation.</p>}
+      <button className="btn" name="action" value="record-test-sale">Record TEST sale</button>
+    </Form>
+  </details>;
+}
+
+function Receipts({ ctx }: Props) {
+  const { participants, sales } = ctx.campaign;
+  if (!sales.length) return null;
+  const names = new Map(participants.map(p => [p.id, p.name]));
+  const teams = new Map(ctx.teams.map(t => [t.id, t.name]));
+  return <details className="panel">
+    <summary>TEST sales receipts ({sales.length})</summary>
+    <div className="table-wrap"><table aria-label="TEST sales receipts">
+      <thead><tr><th>Receipt</th><th>Participant</th><th>Product</th><th>Gross</th><th>Refunds</th><th>Status</th></tr></thead>
+      <tbody>{sales.toReversed().map(sale => <tr key={sale.id}>
+        <th scope="row">{sale.id}<div className="muted">{sale.day}</div></th>
+        <td>{names.get(sale.participantId)}<div className="muted">{teams.get(sale.teamId)}</div></td>
+        <td>{products[sale.productId]} × {sale.quantity}</td>
+        <td><Money cents={sale.grossCents}/></td>
+        <td><Money cents={sale.refundCents}/></td>
+        <td>{!sale.settled ? "Awaiting settlement" : !sale.reconciled ? "Awaiting reconciliation" : "Settled and reconciled"}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </details>;
+}
 
 function Controls({ ctx }: Props) {
   const c = ctx.campaign;
@@ -49,7 +123,7 @@ function Controls({ ctx }: Props) {
   </section>;
 }
 
-type Earnings = { name: string; raisedCents: number; refundCents: number; quantity: number; team?: string };
+type Earnings = { name: string; raisedCents: number; refundCents: number; quantity: number; team?: string; link?: string };
 function Summary({ label, rows, ranked = false }: { label: string; rows: Earnings[]; ranked?: boolean }) {
   return <section className="panel stack">
     <h3>{label}</h3>
@@ -57,7 +131,7 @@ function Summary({ label, rows, ranked = false }: { label: string; rows: Earning
       <div className="table-wrap"><table aria-label={label}>
         <thead><tr><th>{ranked ? "Rank" : label}</th><th>Units</th><th>Gross</th><th>Refunds</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={index}>
-          <th scope="row">{ranked && <span className="badge">{index + 1}</span>} {row.name}
+          <th scope="row">{ranked && <span className="badge">{index + 1}</span>} {row.link ? <a href={row.link}>{row.name}</a> : row.name}
             {row.team && <div className="muted">{row.team}</div>}
           </th>
           <td>{row.quantity}</td>
@@ -70,25 +144,44 @@ function Summary({ label, rows, ranked = false }: { label: string; rows: Earning
 
 function Overview({ ctx }: Props) {
   const teams = campaignTeams(ctx);
-  const totals = campaignTotals(ctx.campaign);
+  const { campaign } = ctx;
+  const totals = campaignTotals(campaign);
   const name = (id: string) => teams.find(t => t.id === id)!.name;
+  const live = campaign.status === "active" && campaign.start <= today && today <= campaign.end;
+  const path = sharePath(campaign.id);
   return <div className="stack">
     <div className="metrics">
       <div className="metric">Gross receipts<strong><Money cents={totals.raisedCents}/></strong></div>
       <div className="metric">Refunds<strong><Money cents={totals.refundCents}/></strong></div>
       <div className="metric">Participants<strong>{totals.participants.length}</strong></div>
     </div>
+    <nav className="actions staff-links" aria-label="Fundraiser tools">
+      {live && <a className="btn" href={path}>Fundraiser page</a>}
+      <a className={live ? undefined : "btn"} href={"/?page=preview&campaign=" + encodeURIComponent(campaign.id)}>Preview fundraiser</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href={href(ctx, "share") + "#qr"}>Share link and QR</a>
+      <a href={messagePath(campaign.id)}>Message in Boss Engage</a>
+      <a href={href(ctx, "groups")}>Create or copy a fundraiser</a>
+    </nav>
     <Controls ctx={ctx}/>
+    <TestSale ctx={ctx}/>
+    {!campaign.participants.length && campaign.status !== "ended" &&
+      <p><a href={href(ctx, "roster")}>Add participants or import the roster</a> to start tracking earnings.</p>}
     <h2>Earnings</h2>
     <div className="grid">
       <Summary label="By product" rows={totals.products}/>
       <Summary label="By day" rows={totals.days}/>
     </div>
-    <h2>Leaderboard</h2>
+    <Receipts ctx={ctx}/>
+    <h2 id="leaderboard">Leaderboard</h2>
     <p className="muted">Ranked by gross receipts from participant activity. Refunds appear separately.</p>
     <div className="grid">
-      <Summary label="By participant" ranked rows={totals.participants.map(p => ({ ...p, team: name(p.teamId) }))}/>
-      <Summary label="By team" ranked rows={totals.teams.map(t => ({ ...t, name: name(t.id) }))}/>
+      <Summary label="By participant" ranked rows={totals.participants.map(p => ({
+        ...p, team: name(p.teamId), link: live ? path + "/" + encodeURIComponent(p.id) : undefined,
+      }))}/>
+      <Summary label="By team" ranked rows={totals.teams.map(t => ({
+        ...t, name: name(t.id), link: "/team/" + encodeURIComponent(t.id),
+      }))}/>
     </div>
   </div>;
 }
@@ -199,14 +292,14 @@ export async function CampaignView({ ctx }: Props) {
   if (ctx.page === "roster") return <Roster ctx={ctx}/>;
   if (ctx.page !== "share") throw new Error("Campaign page unavailable.");
   const c = ctx.campaign;
-  const campaignLink = ctx.origin + "/share/" + encodeURIComponent(c.id);
+  const campaignLink = ctx.origin + sharePath(c.id);
   return <div className="stack">
     <section className="panel stack">
       <h2>Campaign messages</h2>
-      <a className="btn" href={"/app/messages?" + new URLSearchParams({ campaign: c.id })}>Message in Boss Engage</a>
+      <a className="btn" href={messagePath(c.id)}>Message in Boss Engage</a>
     </section>
-    <h2>Links and QR codes</h2>
-    <p className="muted">These links open in the private preview. Payments are off.</p>
+    <h2 id="qr">Links and QR codes</h2>
+    <p className="muted">These links work during the active campaign in the private preview. Payments are off.</p>
     <div className="grid">
       {await shareCard(c.name, campaignLink)}
       {await Promise.all(c.participants.map(p => shareCard(p.name + " · " + teams.find(t => t.id === p.teamId)!.name,

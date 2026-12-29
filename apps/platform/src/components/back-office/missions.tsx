@@ -5,7 +5,10 @@ import { Header } from "./shell";
 
 type Session = { name: string; csrf: string };
 type IntakeProps = Session & { items: { id: string; name: string }[]; error?: string };
-type PageProps = Session & { mission: Mission; children: ReactNode };
+type PageProps = Session & {
+  mission: Mission; children: ReactNode;
+  verified?: { gross: number; refunds: number };
+};
 
 export function Frame({ name, csrf, children }: Session & { children: ReactNode }) {
   return <div className="account missions">
@@ -132,7 +135,7 @@ function RouteArt() {
   </svg>;
 }
 
-export function MissionPage({ name, csrf, mission, children }: PageProps) {
+export function MissionPage({ name, csrf, mission, children, verified }: PageProps) {
   const end = new Date(mission.endsOn).toLocaleDateString("en-US", { timeZone: "UTC", dateStyle: "long" });
   return <Frame name={name} csrf={csrf}>
     <section className="mission-hero">
@@ -160,5 +163,14 @@ export function MissionPage({ name, csrf, mission, children }: PageProps) {
       </section>
     </div>
     <div id="mission-board">{children}</div>
+    {verified && <section className="panel stack" aria-label="Campaign leaderboard">
+      <h2>Campaign leaderboard</h2>
+      <div className="actions">
+        <span className="badge">1</span>
+        <strong><DisplayText value={mission.individual}/></strong>
+        <span>Gross receipts <Money cents={verified.gross}/></span>
+        <span>Refunds <Money cents={verified.refunds}/></span>
+      </div>
+    </section>}
   </Frame>;
 }

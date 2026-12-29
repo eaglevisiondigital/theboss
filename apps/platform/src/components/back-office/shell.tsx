@@ -2,7 +2,8 @@
 import type { Campaign as TrialCampaign } from "../../lib/trials/types";
 import type { ReactNode } from "react";
 import { campaignPages, labels, type Office } from "../../lib/back-office/access";
-import { campaignTotals } from "../../lib/back-office/campaign";
+import { FamilyFundraisers, previewFundraiser, sharedFundraiser } from "./fundraiser-pages";
+import { GroupOffice } from "./groups";
 import { directory } from "../../lib/back-office/fixtures";
 import type { Context, Page } from "../../lib/back-office/model";
 import { activeDiscount } from "../../lib/portal/bucks";
@@ -10,7 +11,7 @@ import { portalPreviewTime } from "../../lib/portal/fixtures";
 import { BooksView } from "./books";
 import { AgreementsView } from "./agreements";
 import { CampaignView } from "./campaign";
-import { Money, href } from "./common";
+import { href } from "./common";
 
 function Brand() {
   return <a className="mark" href="/" aria-label="The Boss home">
@@ -55,6 +56,9 @@ const roles = {
 };
 
 const paths: Record<Page, string> = {
+  groups: "M2 5h8l2 3h10v12H2zM12 11v6m-3-3h6",
+  preview: "M3 4h18v16H3zM3 9h18M7 13h10m-10 3h6",
+  fundraisers: "M3 21V4m0 1q4-3 9 0t9 0v10q-5 3-9 0t-9 0",
   overview: "M3 9h5l11-5v16L8 15H3zM8 9v6m-3 0 2 6h4l-2-6M22 10v4",
   roster: "M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2a7 6 0 0 1 14 0v2M16 4a3 3 0 0 1 0 6m1 4a6 5 0 0 1 5 5v2",
   challenges: "M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 14v6m-5 1h10",
@@ -111,6 +115,9 @@ function Staff({ ctx }: { ctx: Context }) {
 
 async function content(ctx: Context) {
   switch (ctx.page) {
+    case "fundraisers": return <FamilyFundraisers ctx={ctx}/>;
+    case "groups": return <GroupOffice ctx={ctx}/>;
+    case "preview": return previewFundraiser(ctx);
     case "family": case "books": case "settlement": return <BooksView ctx={ctx}/>;
     case "payouts": return <AgreementsView ctx={ctx}/>;
     case "organization": case "school": case "platform": return <Staff ctx={ctx}/>;
@@ -161,33 +168,7 @@ export async function screen(office: Office, alert?: string, choice?: string | n
   </div>;
 }
 
-// Private, non-transactional campaign links. A guardian may read an individual
-// result for their own child but never another participant or the team ranking.
-export function sharedScreen(office: Office, path: string) {
-  const { ctx, campaigns } = office;
-  const match = /^\/share\/([\w-]+)(?:\/([\w-]+))?$/.exec(path);
-  if (!match) return null;
-  const [, id, participantId] = match;
-  const c = ctx.state.campaigns.find(row => row.id === id);
-  const day = portalPreviewTime.slice(0, 10);
-  if (!c || c.status !== "active" || day < c.start || day > c.end) return null;
-  const participant = c.participants.find(p => p.id === participantId);
-  if (participantId && !participant) return null;
-  if (!campaigns.includes(c) && !(ctx.role === "parent" && participant &&
-    ctx.actor.kids.some(k => k.id === participant.kidId && k.teamIds.includes(participant.teamId)) &&
-    ctx.actor.teams.some(t => t.id === participant.teamId && t.organizationId === c.organizationId))) return null;
-  const totals = campaignTotals(c);
-  const row = participant ? totals.participants.find(p => p.id === participant.id)! : totals;
-  return <div className="account"><Header name={ctx.actor.name} csrf={ctx.csrf}/><main>
-    <p className="eyebrow">{c.name}</p><h1>{participant?.name ?? "Team fundraiser"}</h1>
-    {participant && <h2>{directory.teams.find(t => t.id === participant.teamId)?.name}</h2>}
-    <div className="metrics">
-      <div className="metric">Gross receipts<strong><Money cents={row.raisedCents}/></strong></div>
-      <div className="metric">Refunds<strong><Money cents={row.refundCents}/></strong></div>
-    </div>
-    <p>Open through {c.end}. Payments are off.</p>
-  </main></div>;
-}
+export const sharedScreen = sharedFundraiser;
 
 export function handoff(ctx: Context, engageOrigin?: string) {
   const destination = "/app/messages?" + new URLSearchParams({q: ctx.campaign.name});

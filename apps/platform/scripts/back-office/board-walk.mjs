@@ -152,6 +152,9 @@ async function board(page, account, stage, state, cart) {
   if (cart) assert.equal(await page.locator('[data-cart="' + cart + '"]').count(), 1, stage);
   assert.equal(await tile(page).locator(".money").textContent(), "$100.00");
   assert.equal(raised, claimed ? "$100.00" : "$0.00");
+  const standing = page.getByRole("region", { name: "Campaign leaderboard" });
+  assert.ok((await standing.innerText()).includes(intake.individual));
+  assert.deepEqual(await standing.locator(".money").allTextContents(), [raised, "$0.00"]);
   if (account === "trial-two") assert.equal(enabled, state === "available");
   if (cart === "reserved" || cart === "awaiting_payment") {
     const clock = page.locator("[data-expiry]");

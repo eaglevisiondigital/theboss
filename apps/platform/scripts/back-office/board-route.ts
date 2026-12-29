@@ -59,6 +59,7 @@ export async function boardRoute(engine: Accounts, input: RequestState): Promise
           const selection = await cart(db, board.path, cap, "open");
           const data = await readBoard(db, board.path);
           return { status: 200, view: createElement(MissionPage, { ...common, mission: board.intake,
+            verified: { gross: data.progress.verified_gross_minor, refunds: data.progress.confirmed_corrections_minor },
             children: createElement(SupportBoard, { csrf, id, data, selection }) }) };
         }
         if (action === "add" || action === "remove") {

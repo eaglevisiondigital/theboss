@@ -36,9 +36,10 @@ function ProductEditor({ id, terms }: { id: typeof channels[number]; terms?: Pro
 function AgreementEditor({ ctx }: Props) {
   const terms = ctx.campaign.agreement;
   const card = terms?.card;
-  return <details className="panel" open={!terms}>
-    <summary>{terms ? "Edit campaign agreement" : "Set up campaign agreement"}</summary>
+  return <details className="panel" open={!terms?.reference}>
+    <summary>{terms?.reference ? "Edit campaign agreement" : "Set up campaign agreement"}</summary>
     <Form ctx={ctx} className="stack">
+      {terms && !terms.reference && <p>Review the copied rates and enter this fundraiser’s agreement reference before calculating a payout.</p>}
       <label>Agreement reference<input name="reference" defaultValue={terms?.reference} maxLength={80} required /></label>
       <p>Percentages use each sale after refunds, rounded down to cents. Fixed rates apply per unit.
         Fully refunded sales earn nothing. The remainder is platform revenue before costs.</p>
@@ -79,7 +80,7 @@ function Rate({ split }: { split: Split }) {
 function Terms({ agreement }: { agreement: Agreement }) {
   const card = agreement.card;
   return <section className="panel stack">
-    <p className="eyebrow">Agreement · {agreement.reference}</p>
+    <p className="eyebrow">{agreement.reference ? "Agreement · " + agreement.reference : "Proposed rates"}</p>
     <h2>Product splits</h2>
     <div className="table-wrap"><table>
       <thead><tr><th>Product</th>{payees.map(key => <th key={key}>{shares[key]}</th>)}</tr></thead>
@@ -134,11 +135,14 @@ export function AgreementsView({ ctx }: Props) {
   const payout = currentPayout(campaign);
   const coordinator = canEditAgreement(ctx);
   const edit = coordinator && !campaign.payout?.approved;
+  const ready = !!campaign.agreement?.reference && campaign.sales.length > 0 &&
+    campaign.sales.every(sale => sale.settled === true && sale.reconciled === true);
   const hasAmount = payout?.calculation.lines.some(line => line.teamCents || line.repCents || line.managerCents);
   return <div className="stack">
     <section className="panel stack">
       <h2>Payout records</h2>
-      <p>Test records only. No funds move. Approval locks the campaign agreement.</p>
+      <p>TEST records only. No funds move. Approval locks the campaign agreement and receipts.</p>
+      {!coordinator && <p className="muted">Only the fundraising coordinator can change rates, calculate or approve a payout.</p>}
       {payout ? <>
         <span className="badge">{payout.paid ? "Paid out · test history" : payout.approved ? "Approved" : "Calculated"}</span>
         {payout.paid && <p>Test receipt {payout.paid.reference} · {payout.paid.at.slice(0, 10)}</p>}
@@ -146,9 +150,10 @@ export function AgreementsView({ ctx }: Props) {
           <a className="btn secondary" href={href(ctx) + "&export=payouts"} download>Export payouts CSV</a>
         </div>
       </> : <p className="muted">{campaign.payout ? "The recorded calculation no longer matches these sales."
-        : !campaign.agreement ? "Waiting for a campaign agreement."
-        : !campaign.sales.length ? "Waiting for sales." : "No payout calculated yet."}</p>}
-      {edit && !payout && campaign.agreement && campaign.sales.length > 0 &&
+        : !campaign.agreement?.reference ? "Waiting for a campaign agreement."
+        : !campaign.sales.length ? "Waiting for sales."
+        : !ready ? "Waiting for settlement and reconciliation of all TEST sales." : "No payout calculated yet."}</p>}
+      {edit && !payout && ready &&
         <Form ctx={ctx}><button className="btn" name="action" value="agreement.calculate">Calculate payout</button></Form>}
     </section>
     {payout && <Results ctx={ctx} payout={payout} />}

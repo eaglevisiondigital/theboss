@@ -12,6 +12,8 @@ export function portalAssets() {
     add(name, "public/money-board" + name, "font/woff2");
   }
   add("/assets/hero-team-single-b.webp", "scripts/back-office/hero-team-single-b.webp", "image/webp");
-  add("/portal.css", "scripts/back-office/portal.css", "text/css");
+  const css = ["portal", "groups", "fundraiser-pages", "staff"].map(name =>
+    readFileSync("scripts/back-office/" + name + ".css"));
+  assets.set("/portal.css", { type: "text/css", body: new Uint8Array(Buffer.concat(css)) });
   return assets;
 }

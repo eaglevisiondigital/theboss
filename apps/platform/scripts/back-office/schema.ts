@@ -20,6 +20,7 @@ export function schema() {
         "20260930212430_phase2a_catalog_seeds",
       ].map(file => read("../../supabase/migrations/" + file + ".sql")),
     ],
+    fundraising: read("scripts/back-office/fundraising.sql"),
     proposed: [read("src/lib/trials/lifecycle.sql"), read("src/lib/trials/alerts.sql")],
   };
 }

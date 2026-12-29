@@ -30,7 +30,10 @@ export type Challenge = {
   outcome?: string;
 };
 export type Team = { id: string; name: string; organizationId: string };
+export type PageSettings = { story: string; goalCents: number; deals: string[] };
+export type Group = Team & { ownerId: string; settings: PageSettings };
 export type Campaign = {
+  settings?: PageSettings;
   id: string;
   name: string;
   organizationId: string;
@@ -44,8 +47,8 @@ export type Campaign = {
   agreement: Agreement | null;
   payout: Payout | null;
 };
-export type State = { campaigns: Campaign[]; books: Books; revision: number };
-export type Page = "overview" | "challenges" | "roster" | "share" | "payouts" | "family" | "books" | "settlement" | "platform" | "school" | "organization" | "discounts";
+export type State = { groups?: Group[]; teamSettings?: Record<string, PageSettings>; campaigns: Campaign[]; books: Books; revision: number };
+export type Page = "preview" | "groups" | "fundraisers" | "overview" | "challenges" | "roster" | "share" | "payouts" | "family" | "books" | "settlement" | "platform" | "school" | "organization" | "discounts";
 export type Context = {
   state: State;
   actor: PortalAccess;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { canManageTeam } from "../portal/access";
 import { csvRecords, rosterMaxBytes } from "../roster/input";
-import type { Campaign, Context } from "./model";
+import type { Campaign, Context, PageSettings, State, Team } from "./model";
 
 function text(value: string, limit: number) {
   const clean = value.trim();
@@ -9,12 +9,31 @@ function text(value: string, limit: number) {
   return clean;
 }
 
-function date(value: string) {
+export function campaignDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000") ||
       !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) {
     throw new Error("Choose a valid date.");
   }
   return value;
+}
+
+export function pageSettings(target: Team | Campaign): PageSettings {
+  const settings = "settings" in target && target.settings;
+  if (settings) return { story: settings.story, goalCents: settings.goalCents, deals: [...settings.deals] };
+  // Older synthetic campaigns and teams predate editable supporter pages.
+  return {
+    story: "Help our team cover equipment, travel and activity fees.",
+    goalCents: 250_000,
+    deals: ["10% off team gear at Pine Street Sports"],
+  };
+}
+
+export function campaignName(state: State, organizationId: string, value: string) {
+  const name = text(value, 90);
+  if (state.campaigns.some(row => row.organizationId === organizationId && row.name.toLowerCase() === name.toLowerCase())) {
+    throw new Error("Choose a new name for this fundraiser.");
+  }
+  return name;
 }
 
 async function readRoster(file: FormDataEntryValue | null) {
@@ -86,13 +105,10 @@ function field(form: FormData, name: string) {
 function controls(ctx: Context, form: FormData, action: string) {
   const c = ctx.campaign;
   if (action === "duplicate") {
-    const name = text(field(form, "name"), 90);
-    if (ctx.state.campaigns.some(row => row.organizationId === c.organizationId && row.name.toLowerCase() === name.toLowerCase())) {
-      throw new Error("Choose a new name for this fundraiser.");
-    }
+    const name = campaignName(ctx.state, c.organizationId, field(form, "name"));
     ctx.state.campaigns.push({
       id: randomUUID(), name, start: c.start, end: c.end, status: "paused",
-      organizationId: c.organizationId, teamIds: [...c.teamIds],
+      organizationId: c.organizationId, teamIds: [...c.teamIds], settings: pageSettings(c),
       participants: c.participants.map(p => ({ ...p, id: randomUUID() })),
       challenges: [], sales: [], agreement: null, payout: null,
     });
@@ -100,8 +116,8 @@ function controls(ctx: Context, form: FormData, action: string) {
   }
   if (c.status === "ended") throw new Error("This fundraiser has ended.");
   if (action === "dates" || action === "extend") {
-    const start = action === "extend" ? c.start : date(field(form, "start"));
-    const end = date(field(form, "end"));
+    const start = action === "extend" ? c.start : campaignDate(field(form, "start"));
+    const end = campaignDate(field(form, "end"));
     if (start > end || (action === "extend" && end <= c.end) || c.sales.some(s => s.day < start || s.day > end)) {
       throw new Error("Check the dates. Keep previous sales in the campaign window.");
     }
@@ -179,7 +195,7 @@ export function campaignTotals(c: Campaign) {
       throw new Error("Review the campaign sales.");
     }
     ids.add(s.id);
-    const day = days.get(s.day) ?? { name: date(s.day), ...amounts() };
+    const day = days.get(s.day) ?? { name: campaignDate(s.day), ...amounts() };
     days.set(s.day, day);
     for (const group of [total, participant, team, product, day]) {
       group.raisedCents += s.grossCents;

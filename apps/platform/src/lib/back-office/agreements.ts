@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { minorAmount } from "../fundraising/contracts";
 import type { Campaign, Context, Sale } from "./model";
 import { campaignTeams, campaignTotals, products } from "./campaign";
@@ -93,6 +94,13 @@ function splitAmount(split: Split, net: number, quantity: number) {
   return split.kind === "dollars" ? split.value * quantity : Number(BigInt(net) * BigInt(split.value) / 10_000n);
 }
 
+// PostgreSQL JSONB can return agreement and receipt keys in a different
+// order. Canonicalize objects while preserving all array ordinals.
+function orderedFields(_key: string, value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
+
 export function allocate(campaign: Campaign) {
   const { id, organizationId, teamIds, agreement, sales } = campaign;
   if (!agreement) throw new Error("Save the agreement first.");
@@ -146,7 +154,8 @@ export function allocate(campaign: Campaign) {
     line.managerCents = count * card.managerCents;
     line.platformCents = count * card.priceCents - line.teamCents - line.repCents - line.managerCents;
   }
-  const source = createHash("sha256").update(JSON.stringify({ id, organizationId, teamIds, agreement, sales })).digest("hex");
+  const source = createHash("sha256")
+    .update(JSON.stringify({ id, organizationId, teamIds, agreement, sales }, orderedFields)).digest("hex");
   return { campaignId: id, agreementRef: agreement.reference, source, lines };
 }
 
@@ -162,7 +171,7 @@ export function currentPayout(campaign: Campaign) {
       (record.approved && !validStamp(record.approved)) ||
       (record.paid && (!record.approved || !validStamp(record.paid) || !validRef(record.paid.reference)))) return null;
   try {
-    return JSON.stringify(record.calculation) === JSON.stringify(allocate(campaign)) ? record : null;
+    return isDeepStrictEqual(record.calculation, allocate(campaign)) ? record : null;
   } catch {
     return null;
   }
@@ -203,10 +212,15 @@ function readAgreement(form: FormData): Agreement {
   };
 }
 
-export function canEditAgreement(ctx: Context) {
-  return ctx.page === "payouts" && ctx.role === "coordinator" &&
+export function canCoordinate(ctx: Context) {
+  return ctx.role === "coordinator" &&
     campaignTeams(ctx).every(team => ctx.actor.teams.some(grant =>
-      grant.id === team.id && grant.organizationId === team.organizationId && grant.role === "team-admin"));
+      grant.id === team.id && grant.organizationId === team.organizationId &&
+      grant.role === "team-admin" && grant.actions.includes("funds")));
+}
+
+export function canEditAgreement(ctx: Context) {
+  return ctx.page === "payouts" && canCoordinate(ctx);
 }
 
 export function updateAgreement(ctx: Context, form: FormData) {

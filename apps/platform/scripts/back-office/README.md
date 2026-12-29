@@ -13,7 +13,7 @@ npm ci --ignore-scripts
 npm run preview:back-office
 ```
 
-Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code from `.next/back-office/accounts.json`. Set `PORTAL_KEYS_DIR` to a private directory outside Git to use another location. Never commit or post codes, sessions or private test output. Restarting resets fundraiser records, sessions and codes. The main account store persists in the private directory under `boss/`. Use a fresh private directory to start a new walk. `BOSS_LOCAL_UI_ORIGIN` can point at a separate loopback platform server to open its existing Messages search with the campaign name. The handoff sends no message and transfers no identity.
+Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code from `.next/back-office/accounts.json`. Set `PORTAL_KEYS_DIR` to a private directory outside Git to use another location. Never commit or post codes, sessions or private test output. Restarting resets sessions and codes. Account data, team pages, campaigns, receipts, prizes, agreements and Books persist in the private PostgreSQL directory under `boss/`. Use a fresh private directory to start a new walk. `BOSS_LOCAL_UI_ORIGIN` can point at a separate loopback platform server to open its existing Messages search with the campaign name. The handoff sends no message and transfers no identity.
 
 | Account | Scope to review |
 | --- | --- |
@@ -26,6 +26,18 @@ Open `http://127.0.0.1:3100`. Sign in with a test account and its fresh code fro
 | kid, merchant | Account only. No back-office sections or direct read access. |
 
 The roster accepts UTF-8 CSV with `name,team,jersey`, up to 100 rows and 48,000 bytes per file. Jersey is optional. Use exact official team names. Roster entries never establish guardianship. Share links and QR codes require preview sign-in. The participant page, earnings, leaderboard and earnings export read the same sale rows. A paused or ended campaign stops serving share links. Duplicating creates a paused copy with new links and no financial history.
+
+## Generated fundraising pages
+
+Open **Teams & fundraisers** to create or select a team. A coordinator can edit the team story, goal and featured deals or duplicate the page. New teams start with the creator’s scoped administration grant and an empty roster. Featured deals are fundraising page descriptions only. No merchant record, eligibility, redemption or wallet credit is created.
+
+Coordinators and coaches can start a fundraiser for one or more of their teams. Existing official rosters seed the participant pages. Adding a name or importing CSV creates new participants and links without granting guardianship. A paused fundraiser is immediately visible to its managers under **Fundraiser page**. Resume the campaign within the review date window to open the signed-in share links. For this repeatable review the team campaign clock uses the portal fixture date. Individual missions trips use the local database clock.
+
+**Duplicate for a group** on a fundraiser copies its page story, goal, featured deals, dates and proposed rates. Its roster comes from the destination team. Receipts, payout authorization, agreement reference, prize outcomes and family access do not transfer. The separate **Duplicate** on Overview keeps the original teams and roster, gives participants fresh page IDs and starts without an agreement.
+
+The operator can record a synthetic direct or card receipt on an active fundraiser with offline permission. A coach can manage the roster, challenges, prizes and campaign status. Only a coordinator can save agreements or move through payout stages. Posted or approved payouts block further TEST sales. Existing share and QR tools and the scoped Messages handoff remain available. No message is sent. The parent’s **My fundraisers** tab follows existing household and team relationships. It keeps a child’s own figures and status visible while inactive share links remain closed.
+
+The private SQL in `scripts/back-office/fundraising.sql` runs only in the isolated review engines. PostgreSQL stores team and campaign settings, roster rows, receipts and challenges. The page view derives stable paths from row identifiers. A single revision check and transaction cover each staff or Books action. Foreign keys bind each receipt to a participant, team and campaign. The application computes standings and exports from those same rows. The normal server retains its records across restarts. The optional Money Board server recreates the full local cluster on every run. No deployment migration is included.
 
 ## Account and trial review
 
@@ -59,5 +71,14 @@ node --import tsx scripts/back-office/verify-accounts.ts local
 ```
 
 Set `BOSS_TEST_PLAYWRIGHT_MODULE` if Playwright Core is outside the module search path. Use the same `PORT` and `PORTAL_KEYS_DIR` as the local server. Use different `BOSS_TEST_OUTPUT` directories for the two browser scripts or use their separate defaults under `.next/`. The account proof uses a fresh isolated engine and prints synthetic before, during and after rows. The browser walks require an installed Playwright Core and Chromium.
+
+For the team creation and copying proof use a fresh `PORTAL_KEYS_DIR` with `npm run preview:back-office`. In another terminal run the commands below from the same checkout, with the same directory, port and Chromium path. The second pass uses the original records with fresh login codes.
+
+```sh
+node --import tsx --test tests/fundraising-{groups,pages,staff,store}.test.ts
+node scripts/back-office/fundraising-walk.mjs
+# Stop and restart the review server using the same private directory.
+node scripts/back-office/fundraising-walk.mjs --reopen
+```
 
 Only the exact platform deploy-preview context for draft PR 75 can build the review function. The adapter checks site, deployment, host and revision, uses one-way review-code verifiers and saves a disposable per-deploy snapshot with conditional writes. This PR-specific build override belongs only on the review branch. For a hosted walk use the verified review host in `CODEX_PREVIEW_HOST`, the full PR SHA in `EXPECTED_PORTAL_REVISION` and the dedicated private review-code directory in `PORTAL_KEYS_DIR`. Never send local codes to a hosted review. Hosted review and authenticated Supabase TEST acceptance are separate checks. The latter requires the protected staging site's verified deployment and access inputs in the [staging checklist](../../../../docs/staging-parity-checklist.md).

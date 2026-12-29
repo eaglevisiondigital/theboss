@@ -8,6 +8,9 @@ import { resolveOffice } from "../../src/lib/back-office/access";
 import { updateBooks } from "../../src/lib/back-office/books";
 import { updateAgreement, payoutRows } from "../../src/lib/back-office/agreements";
 import { earningsRows, rosterRows, updateCampaign } from "../../src/lib/back-office/campaign";
+import { updateGroups, withGroups } from "../../src/lib/back-office/groups";
+import { recordTestSale } from "../../src/lib/back-office/fundraising-receipts";
+import { readFundraising, saveFundraising } from "./fundraising-store";
 import { activePerson, type Accounts } from "./accounts";
 import { canUseTrials, landing, trialPath, trialScreen } from "./trials";
 
@@ -24,6 +27,7 @@ export type Adapter = {
   origin: string;
   revision: string;
   engageOrigin?: string;
+  fundraising?: boolean;
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
@@ -57,6 +61,11 @@ async function fields(request: Request) {
     chunks.push(value);
   }
   const form = await new Response(Buffer.concat(chunks), {headers: {"Content-Type": type}}).formData();
+  if (form.get("action") === "fundraiser-create" && form.getAll("teamId").length > 1) {
+    const ids = form.getAll("teamId");
+    if (ids.some(id => typeof id !== "string" || !/^[\w-]+$/.test(id))) return null;
+    form.set("teamId", ids.join(","));
+  }
   if ([...form.keys()].some(k => form.getAll(k).length !== 1)) return null;
   return form;
 }
@@ -66,7 +75,7 @@ function boardPath(value: string) {
 }
 
 function entryPath(value: unknown, board: boolean) {
-  return typeof value === "string" && ((board && boardPath(value)) || trialPath(value) || /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value)) ? value : undefined;
+  return typeof value === "string" && ((board && boardPath(value)) || trialPath(value) || /^\/team\/[\w-]+$/.test(value) || /^\/share\/[\w-]+(?:\/[\w-]+)?$/.test(value)) ? value : undefined;
 }
 
 export async function portal(request: Request, store: Adapter): Promise<Response> {
@@ -162,7 +171,11 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   const membership = url.pathname === "/membership";
   const trialRoute = Boolean(campaignId || isAdminPath || trialPost || membership);
   if (trialRoute && (url.search || (post && (!trialPost || returnTo)))) return stop();
-  const result = resolveOffice(directory, session.person, state,
+  const before = store.fundraising && !trialRoute ? await readFundraising(engine) : undefined;
+  // Only the database retains fundraising records. The session snapshot
+  // carries no extra copy of entered roster, fee or receipt information.
+  const workspace = before ? (form ? structuredClone(before) : before) : state;
+  const result = resolveOffice(withGroups(directory, workspace), session.person, workspace,
     trialRoute ? new URL("/", store.origin) : url, session.csrf);
   if (!result) return stop();
   const { actor, office } = result;
@@ -199,18 +212,25 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     return send(csv(project(ctx)), "text/csv; charset=utf-8");
   }
   if (!form) return html(await screen(office, undefined, account.choice, !!store.board));
-  if (form.get("revision") !== String(state.revision)) return stop(409);
+  if (form.get("revision") !== String(workspace.revision)) return stop(409);
+  let destination = href(ctx);
   try {
     switch (ctx.page) {
       case "books": case "family": updateBooks(ctx, form); break;
       case "payouts": updateAgreement(ctx, form); break;
-      case "overview": case "roster": case "challenges": await updateCampaign(ctx, form); break;
+      case "groups": destination = updateGroups(ctx, form); break;
+      case "overview":
+        if (action === "record-test-sale") recordTestSale(ctx, form);
+        else await updateCampaign(ctx, form);
+        break;
+      case "roster": case "challenges": await updateCampaign(ctx, form); break;
       default: return stop();
     }
   } catch (error) {
     const message = error instanceof Error && error.constructor === Error ? error.message : "Check your entries and try again.";
     return html(await screen(office, message, account.choice, !!store.board), 422);
   }
-  state.revision++;
-  return commit(href(ctx));
+  workspace.revision++;
+  if (before && !await saveFundraising(engine, before, workspace)) return stop(409);
+  return commit(destination, undefined, !!before);
 }

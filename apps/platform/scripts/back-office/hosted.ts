@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getDeployStore, type SetOptions } from "@netlify/blobs";
 import { openPortal, type Schema } from "./accounts";
+import { initializeFundraising } from "./fundraising-store";
 import { portal, initialSnapshot, type Snapshot } from "./app";
 import verifiers from "./synthetic-verifiers.json";
 import type { deployScope } from "./deploy-scope";
@@ -46,7 +47,7 @@ export function hosted(scope: Scope, files: Files, sql: Schema) {
     let engine: ReturnType<typeof openPortal> | undefined;
     try {
       return await portal(request, {
-        origin: scope.origin, revision: scope.revision, verify: verifyAccount,
+        origin: scope.origin, fundraising: true, revision: scope.revision, verify: verifyAccount,
         asset(path) {
           const asset = files[path];
           if (asset) return { type: asset.type, body: new Uint8Array(Buffer.from(asset.base64, "base64")) };
@@ -59,7 +60,10 @@ export function hosted(scope: Scope, files: Files, sql: Schema) {
           function database() {
             if (!engine) {
               const archive = state.postgres ? new Blob([Buffer.from(state.postgres, "base64")]) : undefined;
-              engine = openPortal(sql, { archive });
+              engine = openPortal(sql, { archive }).then(async db => {
+                await initializeFundraising(db, sql.fundraising);
+                return db;
+              });
             }
             return engine;
           }
