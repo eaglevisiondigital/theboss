@@ -1,11 +1,11 @@
 import { minorAmount } from "../fundraising/contracts";
 import { allocate, canCoordinate, cardPriceCents } from "./agreements";
-import { campaignTotals } from "./campaign";
+import { campaignStatus, campaignToday, campaignTotals } from "./campaign";
 import type { Context, Sale } from "./model";
 
 export function offlineParticipants(ctx: Context) {
   const { actor, campaign } = ctx;
-  if (ctx.page !== "overview" || !canCoordinate(ctx) || campaign.status !== "active" ||
+  if (ctx.page !== "overview" || !canCoordinate(ctx) || campaignStatus(campaign) !== "Active" ||
       (campaign.agreement && !campaign.agreement.reference) || campaign.payout?.approved || campaign.payout?.paid) return [];
   const allowed = new Set(actor.teams.filter(t => t.organizationId === campaign.organizationId &&
     t.role === "team-admin" && t.actions.includes("funds") && t.actions.includes("offline")).map(t => t.id));
@@ -57,6 +57,7 @@ export function recordTestSale(ctx: Context, form: FormData) {
     id: receipt, teamId: participant.teamId, participantId: participant.id, productId, quantity,
     day: String(form.get("day") ?? ""), grossCents, refundCents, settled: true, reconciled: true,
   };
+  if (sale.day > campaignToday) throw new Error("Choose a sale date on or before " + campaignToday + ".");
   // Validate dates, participant scope and all totals before mutating either the
   // receipt list or a pending calculation. An approved result is never replaced.
   const proposed = { ...campaign, sales: [...campaign.sales, sale] };

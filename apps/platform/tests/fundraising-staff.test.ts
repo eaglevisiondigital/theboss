@@ -79,17 +79,54 @@ test("[3] a new fundraiser accepts scoped TEST receipts and reconciles earnings,
   const hawks = campaign.participants.find(p => p.teamId === "hawks")!;
   recordTestSale(ctx, sale(ctx, {
     participantId: hawks.id, productId: "card", quantity: "4", amount: "100.00", refund: "25",
-    receipt: "TEST-Cards", day: "2026-12-23",
+    receipt: "TEST-Cards", day: "2026-12-21",
   }));
   assert.equal(campaign.sales.every(s => s.settled && s.reconciled), true);
   const data = campaignTotals(campaign);
   assert.deepEqual([data.raisedCents, data.refundCents, data.participants[0].id, data.teams[0].id],
     [18045, 3000, hawks.id, "hawks"]);
-  assert.deepEqual(earningsRows(ctx)[2], [campaign.name, "2026-12-23", "Discount cards",
+  assert.deepEqual(earningsRows(ctx)[2], [campaign.name, "2026-12-21", "Discount cards",
     hawks.name, "Hawks Soccer", 4, 10000, 2500]);
   assert.match(await campaignHTML(ctx), /TEST-Cards.*Settled and reconciled/);
   assert.throws(() => updateAgreement(payouts(ctx), form("agreement.calculate")));
   assert.deepEqual(state.books, before);
+});
+
+test("[3] a scheduled or expired fundraiser cannot record a receipt dated inside its window", async () => {
+  for (const [start, end] of [["2026-12-23", "2027-01-20"], ["2026-12-01", "2026-12-21"]]) {
+    const ctx = context();
+    await updateCampaign(ctx, form("dates", { start, end }));
+    const before = structuredClone(ctx.state);
+    assert.doesNotMatch(await campaignHTML(ctx), /record-test-sale/);
+    assert.throws(() => recordTestSale(ctx, sale(ctx, { day: start })));
+    assert.deepEqual(ctx.state, before);
+  }
+});
+
+test("[3] sales include the first and last campaign days and can resume after extension", async () => {
+  const ctx = context();
+  const today = "2026-12-22";
+  await updateCampaign(ctx, form("dates", { start: "2026-12-21", end: "2026-12-21" }));
+  await updateCampaign(ctx, form("extend", { end: today }));
+  assert.match(await campaignHTML(ctx), /record-test-sale/);
+  recordTestSale(ctx, sale(ctx, { day: ctx.campaign.start }));
+  recordTestSale(ctx, sale(ctx, { day: ctx.campaign.end, receipt: "TEST-Last" }));
+  assert.deepEqual(ctx.campaign.sales.map(s => s.day), ["2026-12-21", today]);
+  const oneDay = context();
+  await updateCampaign(oneDay, form("dates", { start: today, end: today }));
+  recordTestSale(oneDay, sale(oneDay));
+  assert.equal(oneDay.campaign.sales.length, 1);
+});
+
+test("[3] a future receipt inside an active campaign cannot change a pending calculation", async () => {
+  const ctx = context();
+  recordTestSale(ctx, sale(ctx));
+  updateAgreement(payouts(ctx), form("agreement.calculate"));
+  const before = structuredClone(ctx.state);
+  const day = (await campaignHTML(ctx)).match(/<input[^>]*name="day"[^>]*>/)?.[0];
+  assert.ok(day?.includes('max="2026-12-22"'));
+  assert.throws(() => recordTestSale(ctx, sale(ctx, { day: "2026-12-23", receipt: "TEST-Tomorrow" })));
+  assert.deepEqual(ctx.state, before);
 });
 
 test("[3] offline TEST evidence rejects invalid scope, dates, duplicate receipts and client settlement flags atomically", () => {

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
+import { CampaignView } from "../src/components/back-office/campaign";
 import { FamilyFundraisers, previewFundraiser, sharedFundraiser } from "../src/components/back-office/fundraiser-pages";
+import { GroupOffice } from "../src/components/back-office/groups";
 import { resolveOffice } from "../src/lib/back-office/access";
 import { directory, initialState } from "../src/lib/back-office/fixtures";
 import { familyFundraisers, fundraiserPage } from "../src/lib/back-office/fundraiser-pages";
@@ -120,6 +122,42 @@ test("[4] inactive pages remain private while the family sees status and their o
   c.sales = [];
   assert.equal(sharedFundraiser(staff, "/share/fall"), null);
   assert.equal(familyFundraisers(parent.ctx)[0].status, "Upcoming");
+});
+
+test("[2] staff, team and parent views agree on campaign dates and available links", async () => {
+  const state = initialState();
+  const parent = office("parent", state);
+  const manager = office("coordinator", state);
+  const coach = office("coach", state);
+  const c = manager.ctx.campaign;
+  c.sales = [];
+  for (const [start, end, label] of [
+    ["2026-12-23", "2026-12-31", "Upcoming"],
+    ["2026-12-22", "2026-12-22", "Active"],
+    ["2026-12-01", "2026-12-21", "Ended"],
+  ]) {
+    Object.assign(c, { start, end });
+    const live = label === "Active";
+    for (const { ctx } of [manager, coach]) {
+      const overview = render(await CampaignView({ ctx }));
+      const groups = render(createElement(GroupOffice, { ctx: { ...ctx, page: "groups", teamId: "owls" } }));
+      const row = groups.match(/<article[^>]*data-campaign="fall"[^>]*>(.*?)<\/article>/s)?.[1];
+      assert.ok(row);
+      for (const html of [overview, row, render(previewFundraiser(ctx))]) {
+        assert.ok(html.includes('class="badge">' + label + '</span>'));
+      }
+      for (const html of [overview, row]) assert.equal(html.includes('href="/share/fall"'), live);
+    }
+    const child = familyFundraisers(parent.ctx).find(row => row.title === c.name && row.team === "Owls Basketball");
+    assert.ok(child);
+    assert.equal(child.status, label);
+    assert.equal(child.link, live ? mia : undefined);
+    assert.equal(!!fundraiserPage(parent, mia), live);
+    assert.equal(!!fundraiserPage(manager, "/share/fall"), live);
+    const team = fundraiserPage(parent, "/team/owls");
+    assert.equal(team?.kind, "team");
+    assert.equal(team.cards.find(row => row.title.includes(c.name))?.status, label);
+  }
 });
 
 test("[1] team settings are scoped to their team and staff require the entire campaign grant", () => {

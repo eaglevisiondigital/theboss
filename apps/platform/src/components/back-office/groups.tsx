@@ -1,10 +1,9 @@
 import { eligibleCampaigns } from "../../lib/back-office/access";
+import { campaignStatus, campaignToday as today } from "../../lib/back-office/campaign";
 import { pageSettings, teamSettings } from "../../lib/back-office/groups";
 import type { Campaign, Context, PageSettings, Team } from "../../lib/back-office/model";
-import { portalPreviewTime } from "../../lib/portal/fixtures";
 import { Form, Money } from "./common";
 
-const today = portalPreviewTime.slice(0, 10);
 const month = new Date(Date.parse(today) + 30 * 86400000).toISOString().slice(0, 10);
 
 function Settings({ value }: { value?: PageSettings }) {
@@ -94,19 +93,19 @@ function TeamPage({ ctx, team }: { ctx: Context; team: Team }) {
 
 function CampaignRow({ ctx, campaign }: { ctx: Context; campaign: Campaign }) {
   const settings = pageSettings(campaign);
-  const current = campaign.status === "active" && today >= campaign.start && today <= campaign.end;
+  const status = campaignStatus(campaign);
   const destinations = ctx.teams.filter(t => t.organizationId === campaign.organizationId);
   const selected = destinations.find(t => !campaign.teamIds.includes(t.id)) ?? destinations[0];
   return <article className="group-row stack" data-campaign={campaign.id}>
     <div className="group-row-title">
       <h3>{campaign.name}</h3>
-      <span className="badge">{campaign.status}</span>
+      <span className="badge">{status}</span>
     </div>
     <p className="muted">{campaign.start} to {campaign.end} · {campaign.participants.length} participants · Goal <Money cents={settings.goalCents}/></p>
     <div className="actions">
       <a href={"/?page=overview&campaign=" + campaign.id + "&team=" + ctx.teamId}>Manage</a>
       <a href={"/?page=preview&campaign=" + campaign.id}>Preview</a>
-      {current && <a href={"/share/" + campaign.id}>Fundraiser page</a>}
+      {status === "Active" && <a href={"/share/" + campaign.id}>Fundraiser page</a>}
     </div>
     {campaign.status !== "ended" && <details>
       <summary>Edit fundraiser page</summary>

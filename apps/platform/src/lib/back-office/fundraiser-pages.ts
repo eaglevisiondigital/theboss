@@ -1,15 +1,12 @@
-import { portalPreviewTime } from "../portal/fixtures";
 import { eligibleCampaigns, type Office } from "./access";
-import { campaignTotals } from "./campaign";
+import { campaignStatus, campaignTotals, type CampaignStatus } from "./campaign";
 import { pageSettings, teamSettings } from "./groups";
 import type { Campaign, Context, PageSettings, Participant, Team } from "./model";
 
-const today = portalPreviewTime.slice(0, 10);
-type Status = "Active" | "Paused" | "Ended" | "Upcoming";
 type Receipts = { raisedCents: number; refundCents: number };
 type Card = Receipts & {
   title: string;
-  status: Status;
+  status: CampaignStatus;
   start: string;
   end: string;
   link?: string;
@@ -17,7 +14,7 @@ type Card = Receipts & {
 type Standing = Receipts & { name: string; team?: string; link?: string };
 type Page = Receipts & { name: string; settings: PageSettings };
 type Drive = Page & {
-  status: Status;
+  status: CampaignStatus;
   start: string;
   end: string;
   challenges: { title: string; prize: string; status: "open" | "closed" }[];
@@ -26,12 +23,6 @@ export type FundraiserPage =
   | (Drive & { kind: "participant"; campaign: string; team: string; teamLink: string; campaignLink?: string })
   | (Drive & { kind: "campaign"; participants: Standing[]; teams: Standing[] })
   | (Page & { kind: "team"; family: boolean; cards: Card[] });
-
-function status(c: Campaign): Status {
-  if (c.status === "ended" || today > c.end) return "Ended";
-  if (c.status !== "active") return "Paused";
-  return today < c.start ? "Upcoming" : "Active";
-}
 
 function family(ctx: Context) {
   return ctx.role === "parent" && ctx.actor.minor === false && ctx.actor.sections.includes("My Funds");
@@ -80,7 +71,7 @@ function drivePage(ctx: Context, c: Campaign, participantId?: string): Fundraise
   if ((participantId && !person) || (!child && !manages(ctx, c))) return null;
   const data = totals(c);
   if (!data) return null;
-  const current = status(c);
+  const current = campaignStatus(c);
   const common = {
     settings: pageSettings(c), start: c.start, end: c.end, status: current,
     challenges: c.challenges.filter(item => !person || item.status === "open" || item.participantId === person.id)
@@ -105,7 +96,7 @@ function drivePage(ctx: Context, c: Campaign, participantId?: string): Fundraise
 }
 
 function card(c: Campaign, row: Receipts, participantId?: string): Card {
-  const current = status(c);
+  const current = campaignStatus(c);
   return {
     ...receipts(row), title: c.name, start: c.start, end: c.end, status: current,
     link: current === "Active" ? share(c, participantId) : undefined,
@@ -162,7 +153,7 @@ export function fundraiserPage(office: Office, path: string): FundraiserPage | n
   const match = /^\/share\/([\w-]+)(?:\/([\w-]+))?$/.exec(path);
   if (!match) return null;
   const candidates = ctx.state.campaigns.filter(c => c.id === match[1]);
-  if (candidates.length !== 1 || status(candidates[0]) !== "Active") return null;
+  if (candidates.length !== 1 || campaignStatus(candidates[0]) !== "Active") return null;
   const c = candidates[0];
   if (!family(ctx) && !office.campaigns.includes(c)) return null;
   return drivePage(ctx, c, match[2]);

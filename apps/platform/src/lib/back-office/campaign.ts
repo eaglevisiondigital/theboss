@@ -1,7 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { canManageTeam } from "../portal/access";
+import { portalPreviewTime } from "../portal/fixtures";
 import { csvRecords, rosterMaxBytes } from "../roster/input";
 import type { Campaign, Context, PageSettings, State, Team } from "./model";
+
+export const campaignToday = portalPreviewTime.slice(0, 10);
+export type CampaignStatus = "Active" | "Paused" | "Ended" | "Upcoming";
+
+// The date window is inclusive. Expiry closes sharing and receipt entry but
+// staff can still extend the dates until they permanently end the campaign.
+export function campaignStatus(c: Campaign): CampaignStatus {
+  if (c.status === "ended" || campaignToday > c.end) return "Ended";
+  if (c.status !== "active") return "Paused";
+  return campaignToday < c.start ? "Upcoming" : "Active";
+}
 
 function text(value: string, limit: number) {
   const clean = value.trim();

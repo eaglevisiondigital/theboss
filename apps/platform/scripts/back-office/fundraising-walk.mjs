@@ -20,7 +20,7 @@ const output = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/fundraising-walk")
 const codes = JSON.parse(await readFile(resolve(process.env.PORTAL_KEYS_DIR ?? ".next/back-office", "accounts.json"), "utf8"));
 await mkdir(output, { recursive: true, mode: 0o700 });
 const reopen = process.argv.includes("--reopen");
-const log = { revision, origin, reopen, signedIn: [], posts: [], denials: [], screenshots: [], errors: 0, passed: false };
+const log = { revision, origin, reopen, signedIn: [], posts: [], windows: [], denials: [], screenshots: [], errors: 0, passed: false };
 const browser = await chromium.launch({ headless: true, executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE });
 const body = page => page.locator("main").innerText();
 const groups = "/?page=groups";
@@ -116,6 +116,77 @@ async function checkFamily(page, status, id) {
   else assert.equal(await card.locator("a").count(), 0);
 }
 
+async function checkClosedWindow(admin, parent, campaign, status) {
+  const path = "/share/" + campaign;
+  const overview = "/?page=overview&campaign=" + campaign;
+  await visit(admin, overview);
+  assert.equal(await admin.locator("main .panel .actions .badge").first().textContent(), status);
+  assert.equal(await admin.locator('button[value="record-test-sale"]').count(), 0);
+  assert.equal(await admin.locator('.staff-links a[href="' + path + '"]').count(), 0);
+  await visit(admin, groups + "&team=owls");
+  const row = admin.locator('[data-campaign="' + campaign + '"]');
+  assert.equal(await row.locator(".badge").textContent(), status);
+  assert.equal(await row.locator('a[href="' + path + '"]').count(), 0);
+  await checkFamily(parent, status);
+  await visit(admin, path, 403);
+  await visit(admin, overview);
+  log.windows.push({ status, sales: false, share: false });
+}
+
+const payouts = campaign => "/?page=payouts&campaign=" + campaign;
+
+async function recordPayout(admin, coach, campaign) {
+  const terms = JSON.parse(await readFile(new URL("../../src/lib/back-office/agreements.fixture.json", import.meta.url), "utf8"));
+  const inputs = {
+    reference: "TEST-GENERATED-25", rep: String(terms.card.repCents / 100),
+    manager: String(terms.card.managerCents / 100), method: { value: terms.card.method },
+  };
+  terms.card.tiers.forEach((tier, i) => {
+    inputs["from." + i] = String(tier.from);
+    inputs["tier." + i] = String(tier.teamCents / 100);
+  });
+  for (const product of ["direct", "board"]) {
+    for (const [payee, split] of Object.entries(terms[product])) {
+      inputs[product + "." + payee + ".kind"] = { value: split.kind };
+      inputs[product + "." + payee + ".amount"] = String(split.value / 100);
+    }
+  }
+  inputs["direct.team.amount"] = "71.25";
+  inputs["direct.rep.amount"] = "1.25";
+  await visit(admin, payouts(campaign));
+  await submit(admin, "agreement.save", inputs);
+  await submit(admin, "agreement.calculate");
+  await submit(admin, "agreement.approve");
+  await submit(admin, "agreement.record", { receipt: "TEST-GENERATED-REC" });
+  await shot(admin, "08-payout", [1366]);
+  const [download] = await Promise.all([
+    admin.waitForEvent("download"), admin.locator('a[href*="export=payouts"]').click(),
+  ]);
+  const csv = await readFile(await download.path(), "utf8");
+  assert.equal(csv.trimEnd().split("\n").length, 7);
+  // $170 net at 71.25%, rounded down, with $1.25 for the rep. Three cards use tier one.
+  assert.match(csv, /"Direct support","calculated".*"12112","125","0","4763","500"/);
+  assert.match(csv, /"Discount cards","calculated".*"3000","300","150","4050","0"/);
+  assert.equal(csv.match(/"TEST-GENERATED-REC"/g)?.length, 2);
+  await writeFile(resolve(output, "generated-payouts.csv"), csv, { mode: 0o600 });
+  await visit(coach, payouts(campaign));
+  assert.equal(await coach.locator('button[value^="agreement."]').count(), 0);
+  assert.match(await body(coach), /TEST-GENERATED-REC/);
+}
+
+async function checkCopyTerms(admin, copied) {
+  await visit(admin, payouts(copied));
+  assert.match(await body(admin), /Proposed rates/i);
+  assert.doesNotMatch(await body(admin), /TEST-GENERATED|TEST-SNOW|Team sweatshirt/);
+  assert.equal(await admin.locator("input[name=reference]").inputValue(), "");
+  assert.equal(await admin.locator('select[name="direct.team.kind"]').inputValue(), "percent");
+  assert.equal(await admin.locator('input[name="direct.team.amount"]').inputValue(), "71.25");
+  assert.equal(await admin.locator('select[name="direct.rep.kind"]').inputValue(), "dollars");
+  assert.equal(await admin.locator('input[name="direct.rep.amount"]').inputValue(), "1.25");
+  assert.equal(await admin.locator('button[value^="agreement."]:not([value="agreement.save"])').count(), 0);
+  log.proposed = { teamPercent: "71.25", repDollars: "1.25", reference: "", payoutActions: 0 };
+}
+
 async function walk() {
   const admin = await signIn("coordinator");
   await visit(admin, groups);
@@ -136,7 +207,7 @@ async function walk() {
   await visit(admin, groups + "&team=owls");
   await admin.locator("#create-fundraiser summary").click();
   await shot(admin, "03-setup", [1366, 768, 390, 320]);
-  await submit(admin, "fundraiser-create", { name: drive, start: "2026-12-01", end: "2027-02-28", story,
+  await submit(admin, "fundraiser-create", { name: drive, start: "2026-12-23", end: "2027-02-28", story,
     goal: "2400", deals });
   const campaign = new URL(admin.url()).searchParams.get("campaign");
   assert.ok(campaign);
@@ -148,6 +219,12 @@ async function walk() {
   const overview = "/?page=overview&campaign=" + campaign;
   await visit(admin, overview);
   await submit(admin, "resume");
+  const parent = await signIn("parent");
+  await checkClosedWindow(admin, parent, campaign, "Upcoming");
+  await submit(admin, "dates", { start: "2026-12-01", end: "2026-12-21" });
+  await checkClosedWindow(admin, parent, campaign, "Ended");
+  await submit(admin, "extend", { end: "2027-02-28" });
+  assert.equal(await admin.locator('input[name="day"]').getAttribute("max"), "2026-12-22");
   await visit(admin, shared);
   const people = admin.locator(".fr-ranking[aria-label='By participant'] a");
   const mia = await people.filter({ hasText: "Mia Lane" }).getAttribute("href");
@@ -173,12 +250,15 @@ async function walk() {
   await visit(coach, "/?page=share&campaign=" + campaign);
   assert.equal(await coach.locator('img[src^="data:image/svg+xml"]').count(), 3);
   await visit(coach, "/team/" + duplicate, 403);
-  const parent = await signIn("parent");
   await checkFamily(parent, "Active", mia);
   await shot(parent, "07-parent", [1366, 390, 320]);
   await visit(parent, mia);
   assert.doesNotMatch(await body(parent), /Avery King|Campaign leaderboard|TEST-SNOW/);
   await shot(parent, "08-child", [390]);
+  await visit(parent, "/team/owls");
+  assert.match(await body(parent), /Winter tournament/);
+  assert.doesNotMatch(await body(parent), /Avery King|TEST-SNOW/);
+  await recordPayout(admin, coach, campaign);
   for (const path of [shared, avery, "/team/" + team, groups]) await visit(parent, path, 403);
   await visit(admin, groups + "&team=owls");
   const row = admin.locator('[data-campaign="' + campaign + '"]');
@@ -192,6 +272,8 @@ async function walk() {
   assert.ok((await body(admin)).includes(story));
   assert.doesNotMatch(await body(admin), /Mia Lane|Avery King|Team sweatshirt/);
   await shot(admin, "09-fundraiser-copy");
+  await checkCopyTerms(admin, copied);
+  await shot(admin, "09-proposed-terms", [1366]);
   await visit(coach, overview);
   await submit(coach, "pause");
   await checkFamily(parent, "Paused", mia);
@@ -215,6 +297,9 @@ async function verifyReopen() {
   await visit(admin, "/?page=overview&campaign=" + campaign);
   assert.deepEqual(await admin.locator(".metrics .money").allTextContents(), ["$250.00", "$5.00"]);
   assert.match(await body(admin), /2027-03-01/);
+  await visit(admin, payouts(campaign));
+  assert.match(await body(admin), /TEST-GENERATED-REC/);
+  await checkCopyTerms(admin, copied);
   const parent = await signIn("parent");
   await checkFamily(parent, "Ended", mia);
   await visit(parent, mia, 403);

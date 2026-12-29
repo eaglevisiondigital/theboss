@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { minorAmount } from "../fundraising/contracts";
 import type { PortalDirectory } from "../portal/access";
-import { portalPreviewTime } from "../portal/fixtures";
-import { campaignDate, campaignName, pageSettings } from "./campaign";
+import { campaignDate, campaignName, campaignToday, pageSettings } from "./campaign";
 import { directory } from "./fixtures";
 import type { Campaign, Context, Group, PageSettings, Participant, State, Team } from "./model";
 
@@ -169,7 +168,7 @@ export function updateGroups(ctx: Context, form: FormData): string {
   }
   const start = campaignDate(source?.start ?? read("start"));
   const end = campaignDate(source?.end ?? read("end"));
-  if (start > end || (!source && end < portalPreviewTime.slice(0, 10))) throw Error("Check the fundraiser dates.");
+  if (start > end || (!source && end < campaignToday)) throw Error("Check the fundraiser dates.");
 
   // Only public content and the program's proposed rates travel to another
   // group. A blank agreement reference cannot authorize a payout calculation.

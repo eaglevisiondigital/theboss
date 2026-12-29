@@ -1,14 +1,12 @@
 import { canCoordinate, cardPriceCents } from "../../lib/back-office/agreements";
-import { campaignTeams, campaignTotals, products } from "../../lib/back-office/campaign";
+import { campaignStatus, campaignTeams, campaignToday, campaignTotals, products } from "../../lib/back-office/campaign";
 import { offlineParticipants } from "../../lib/back-office/fundraising-receipts";
 import type { Context } from "../../lib/back-office/model";
 import { qrSvg } from "../../lib/fundraising/qr-svg";
-import { portalPreviewTime } from "../../lib/portal/fixtures";
 import { Form, href, Money } from "./common";
 
 type Props = { ctx: Context };
 
-const today = portalPreviewTime.slice(0, 10);
 const sharePath = (id: string) => "/share/" + encodeURIComponent(id);
 const messagePath = (campaign: string) => "/app/messages?" + new URLSearchParams({ campaign });
 
@@ -19,7 +17,6 @@ function TestSale({ ctx }: Props) {
   }
   const participants = offlineParticipants(ctx);
   if (!participants.length) return null;
-  const day = today < campaign.start ? campaign.start : today > campaign.end ? campaign.end : today;
   return <details className="panel staff-sale" id="record-test-sale" open={!campaign.sales.length}>
     <summary>Record a TEST sale</summary>
     <Form ctx={ctx} className="stack">
@@ -30,7 +27,7 @@ function TestSale({ ctx }: Props) {
             placeholder="TEST-001" title="Start with TEST- and use letters, digits and hyphens."/>
         </label>
         <label>Sale date
-          <input type="date" name="day" required min={campaign.start} max={campaign.end} defaultValue={day}/>
+          <input type="date" name="day" required min={campaign.start} max={campaignToday} defaultValue={campaignToday}/>
         </label>
         <label>Participant and team
           <select name="participantId" required defaultValue="">
@@ -81,16 +78,19 @@ function Receipts({ ctx }: Props) {
 
 function Controls({ ctx }: Props) {
   const c = ctx.campaign;
+  const status = campaignStatus(c);
   const active = c.status === "active";
   return <section className="panel stack">
     <div className="actions">
-      <span className="badge">{active ? "Active" : c.status === "paused" ? "Paused" : "Ended"}</span>
+      <span className="badge">{status}</span>
       <strong>{c.start} to {c.end}</strong>
-      {c.status !== "ended" && <Form ctx={ctx}>
+      {status !== "Ended" && <Form ctx={ctx}>
         <button className="btn secondary" name="action" value={active ? "pause" : "resume"}>{active ? "Pause" : "Resume"}</button>
       </Form>}
       <a className="btn secondary" href={href(ctx) + "&export=earnings"} download>Export earnings CSV</a>
     </div>
+    {status === "Ended" && c.status !== "ended" &&
+      <p>The end date has passed. You can extend the fundraiser or end it permanently.</p>}
     <details>
       <summary>Campaign controls</summary>
       <div className="grid">
@@ -147,7 +147,7 @@ function Overview({ ctx }: Props) {
   const { campaign } = ctx;
   const totals = campaignTotals(campaign);
   const name = (id: string) => teams.find(t => t.id === id)!.name;
-  const live = campaign.status === "active" && campaign.start <= today && today <= campaign.end;
+  const live = campaignStatus(campaign) === "Active";
   const path = sharePath(campaign.id);
   return <div className="stack">
     <div className="metrics">
