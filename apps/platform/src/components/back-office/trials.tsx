@@ -95,8 +95,9 @@ function Signup({ frame, campaign }: { frame: MemberProps; campaign: Campaign })
       <aside className="panel stack">
         <p className="eyebrow">Your membership</p>
         <h2>Unlock premium</h2>
-        <p>Donate <Money cents={2500} /> or more to your chosen organization or team to unlock premium deals.</p>
-        <p>Your benefit year starts on the first day of your trial.</p>
+        <p>Make a single donation of <Money cents={2500} /> or more to your chosen organization or team
+          before the first anniversary of your trial start.</p>
+        <p>Premium lasts one full year from your first qualifying donation.</p>
         <p className="muted">This is a TEST preview. You cannot make a payment here.</p>
       </aside>
     </div>
@@ -113,8 +114,10 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
       <h1>{member.choiceName}</h1>
       <dl>
         <div><dt>Trial start</dt><dd><DateStamp value={member.start} /></dd></div>
-        <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>
-        <div><dt>Benefit year end</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
+        {member.premiumAt ?
+          <div><dt>Premium activated</dt><dd><DateStamp value={member.premiumAt} /></dd></div> :
+          <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>}
+        <div><dt>{member.premiumAt ? "Premium end" : "Activation deadline"}</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
       </dl>
     </section>
     <div className="trial-layout">
@@ -140,11 +143,13 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
       <div className="stack">
         <section className="panel stack">
           <h2>Membership</h2>
-          {member.status === "premium" && member.premiumAt && <p>Premium activated on <DateStamp value={member.premiumAt} />.</p>}
+          {member.premiumAt ? <>
+            <p>Your first qualifying donation unlocked one full year of premium from the donation date.</p>
+            <p>Original trial end <DateStamp value={member.trialEnd} /></p>
+          </> : <p>Your first donation of <Money cents={2500} /> or more to {member.choiceName} before the activation deadline
+            unlocks one full year of premium from the donation date.</p>}
           {member.cancelledAt && <p>Your trial stopped on <DateStamp value={member.cancelledAt} />.</p>}
           {member.status === "expired" && <p>Your membership has expired.</p>}
-          {(member.status === "trial" || member.status === "cancelled") &&
-            <p>A donation of <Money cents={2500} /> or more to {member.choiceName} unlocks premium for the rest of your benefit year.</p>}
           {member.status === "trial" && <>
             <p>You can cancel at any time.</p>
             <details>
@@ -244,7 +249,8 @@ function Donations({ frame }: { frame: AdminProps }) {
         </label>
         <label>Amount in dollars<input name="amount" type="number" min="0.01" step="0.01" max="99999999.99" required /></label>
         <label>TEST reference<input name="reference" maxLength={100} required /></label>
-        <p className="muted">A single donation of <Money cents={2500} /> or more unlocks premium within the member’s benefit year. No funds move.</p>
+        <p className="muted">The first TEST donation of <Money cents={2500} /> or more within a year of trial signup starts
+          one full year of premium. Later donations do not extend it. No funds move.</p>
         <button className="btn">Record TEST donation</button>
       </TrialForm>}
   </section>;

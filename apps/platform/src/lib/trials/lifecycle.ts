@@ -85,13 +85,22 @@ export async function signup(db: Db, person: string, input: Signup, now: string)
   if (!result.rows.length) throw new Error("Check the campaign and whether a trial already exists.");
 }
 
-const effectiveStatus = `CASE WHEN trial_benefit_end <= $1::timestamptz
-  OR (trial_status = 'trial' AND trial_end <= $1::timestamptz) THEN 'expired' ELSE trial_status END`;
+// A qualifying TEST receipt starts an independent year. The stored signup
+// anniversary still limits the first gift, never the duration of premium.
+const benefitEnd = "COALESCE(trial_premium_end, trial_benefit_end)";
+const effectiveStatus = `CASE
+  WHEN trial_premium_at IS NOT NULL THEN
+    CASE WHEN trial_premium_at <= $1::timestamptz AND $1::timestamptz < trial_premium_end
+      THEN 'premium' ELSE 'expired' END
+  WHEN trial_benefit_end <= $1::timestamptz OR (trial_status = 'trial' AND trial_end <= $1::timestamptz)
+    THEN 'expired'
+  ELSE trial_status END`;
 
 // Effective access always ends at the boundary, even before an expiry sweep.
 export async function expireTrials(db: Db, now: string) {
   await db.query(`UPDATE public.people SET trial_status = 'expired'
-    WHERE trial_status NOT IN ('none','expired') AND (${effectiveStatus}) = 'expired'`, [instant(now)]);
+    WHERE trial_status NOT IN ('none','expired') AND (trial_premium_at IS NULL OR trial_premium_at <= $1::timestamptz)
+      AND (${effectiveStatus}) = 'expired'`, [instant(now)]);
 }
 
 async function read(db: Db, now: string, person?: string) {
@@ -101,7 +110,7 @@ async function read(db: Db, now: string, person?: string) {
     trial_email_alerts AS "emailAlerts", trial_text_alerts AS "textAlerts",
     to_char(trial_start AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS start,
     to_char(trial_end AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "trialEnd",
-    to_char(trial_benefit_end AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "benefitEnd",
+    to_char(${benefitEnd} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "benefitEnd",
     to_char(trial_cancelled_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "cancelledAt",
     to_char(trial_premium_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "premiumAt",
     ${effectiveStatus} AS status
@@ -160,5 +169,5 @@ export async function donate(db: Db, input: Donation, now: string) {
   if (inserted.rows.length) return;
   const replay = await db.query(`SELECT 1 FROM boss_private.trial_donations
     WHERE reference = $1 AND person = $2 AND choice_id = $3 AND cents = $4`, values);
-  if (!replay.rows.length) throw new Error("Check the TEST reference, member’s chosen team or organization, and benefit year.");
+  if (!replay.rows.length) throw new Error("Check the TEST reference, member’s chosen team or organization, and activation deadline.");
 }

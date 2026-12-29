@@ -46,7 +46,10 @@ export async function activePerson(db: Pick<Db, "query">, login: string) {
 export async function openPortal(sql: Schema, options: { dir?: string; archive?: Blob; people?: string[] } = {}) {
   const pg = await PGlite.create({ dataDir: options.dir, loadDataDir: options.archive });
   try {
-    const check = await pg.query<{ready: boolean}>("select to_regclass('public.people') is not null as ready");
+    const check = await pg.query<{ready: boolean; premium: boolean}>(`select
+      to_regclass('public.people') is not null as ready,
+      exists (select 1 from pg_catalog.pg_attribute where attrelid = to_regclass('public.people')
+        and attname = 'trial_premium_end' and not attisdropped) as premium`);
     if (!check.rows[0].ready) {
       if (options.archive) throw Error("Missing portal identity schema.");
       await pg.transaction(async db => {
@@ -57,6 +60,9 @@ export async function openPortal(sql: Schema, options: { dir?: string; archive?:
         await db.exec(`create table boss_private.portal_version (id boolean primary key check(id), revision integer not null);
           insert into boss_private.portal_version values(true, 0);`);
       });
+    } else if (!check.rows[0].premium) {
+      // Reopen older local previews in place, preserving their original TEST gifts.
+      await pg.exec(sql.premium);
     }
     return pg;
   } catch (error) {

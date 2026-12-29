@@ -139,7 +139,16 @@ function anniversary(start) {
   const month = date.getUTCMonth();
   date.setUTCFullYear(date.getUTCFullYear() + 1);
   if (date.getUTCMonth() !== month) date.setUTCDate(0);
-  return date.toISOString().slice(0, 10);
+  return date.toISOString();
+}
+
+// Signup and the TEST donation can fall on the same date. Compare the full
+// UTC instants as well as the dates visible to the returning member.
+async function stamp(time) {
+  const value = await time.getAttribute("datetime");
+  assert.equal(new Date(value).toISOString(), value);
+  assert.equal(await time.innerText(), value.slice(0, 10));
+  return value;
 }
 
 async function home(page, person, status, stage) {
@@ -150,20 +159,34 @@ async function home(page, person, status, stage) {
   assert.equal(await overview.locator("h1").innerText(), person.team);
   assert.equal(await overview.locator(".badge").innerText(), status);
   assert.match(await overview.locator(".eyebrow").innerText(), new RegExp(person.city, "i"));
-  const dates = await overview.locator("time").allTextContents();
-  assert.equal(dates.length, 3);
-  const [start, trialEnd, benefitEnd] = dates;
-  assert.equal(trialEnd, new Date(Date.parse(start) + person.days * 86400000).toISOString().slice(0, 10));
-  assert.equal(benefitEnd, anniversary(start));
-  const prior = log.memberships.find(m => m.account === person.account);
-  if (prior) assert.deepEqual(dates, [prior.start, prior.trialEnd, prior.benefitEnd]);
+  const premium = status === "Premium active";
+  const trialLabel = status === "Trial cancelled" ? "Original trial end" : person.days + "-day trial end";
+  assert.deepEqual(await overview.locator("dt").allTextContents(), [
+    "Trial start", premium ? "Premium activated" : trialLabel, premium ? "Premium end" : "Activation deadline",
+  ]);
+  const times = overview.locator("time");
+  assert.equal(await times.count(), 3);
+  const start = await stamp(times.nth(0));
+  const trialEnd = await stamp(premium ? page.locator("p").filter({ hasText: "Original trial end" }).locator("time") : times.nth(1));
+  const premiumAt = premium ? await stamp(times.nth(1)) : null;
+  const benefitEnd = await stamp(times.nth(2));
+  assert.equal(trialEnd, new Date(Date.parse(start) + person.days * 86400000).toISOString());
+  assert.equal(benefitEnd, anniversary(premiumAt ?? start));
+  if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));
+  assert.match(await body(page), /one full year of premium from the donation date/i);
+  const prior = log.memberships.findLast(m => m.account === person.account);
+  if (prior) {
+    assert.deepEqual([start, trialEnd], [prior.start, prior.trialEnd]);
+    if (stage === "new sign-in") assert.deepEqual([premiumAt, benefitEnd], [prior.premiumAt, prior.benefitEnd]);
+  }
   log.memberships.push({ account: person.account, stage, status, city: person.city, team: person.team,
-    days: person.days, start, trialEnd, benefitEnd });
+    days: person.days, start, trialEnd, premiumAt, benefitEnd });
 }
 
 async function signup(page, person) {
   const target = form(page, "signup");
   assert.match(await body(page), /cancel at any time/i);
+  assert.match(await body(page), /one full year from your first qualifying donation/i);
   assert.ok((await page.locator("h1").innerText()).includes(person.days + "-day"));
   assert.equal(await target.locator("input[name=campaignId]").inputValue(), person.city.toLowerCase());
   const names = await target.locator("input, select").evaluateAll(fields => fields.map(f => f.name).sort());

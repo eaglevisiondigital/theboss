@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 
 export function schema() {
   const read = (file: string) => readFileSync(file, "utf8");
+  const premium = read("src/lib/trials/premium.sql");
   return {
+    premium,
     // Use the platform's actual identity schema, roles, grants and RLS policies.
     // The Auth stubs are only for the embedded development engine.
     identity: [
@@ -21,6 +23,6 @@ export function schema() {
       ].map(file => read("../../supabase/migrations/" + file + ".sql")),
     ],
     fundraising: read("scripts/back-office/fundraising.sql"),
-    proposed: [read("src/lib/trials/lifecycle.sql"), read("src/lib/trials/alerts.sql")],
+    proposed: [read("src/lib/trials/lifecycle.sql"), read("src/lib/trials/alerts.sql"), premium],
   };
 }

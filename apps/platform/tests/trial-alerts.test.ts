@@ -130,7 +130,9 @@ test("cancelled, expired and future trials do not receive alerts; premium eligib
   await addDeal(db, offer, "2027-01-27T10:00:00.000Z");
   for (const person of [cancelled, expired, future]) assert.deepEqual(await alerts(db, person), []);
   await addDeal(db, { ...offer, id: "next-year" }, "2027-12-28T10:00:00.000Z");
-  assert.deepEqual((await alerts(db, premium)).map(a => a.dealId), [offer.id]);
+  await addDeal(db, { ...offer, id: "before-expiry" }, "2027-12-29T09:59:59.999Z");
+  await addDeal(db, { ...offer, id: "at-expiry" }, "2027-12-29T10:00:00.000Z");
+  assert.deepEqual((await alerts(db, premium)).map(a => a.dealId), ["before-expiry", "next-year", offer.id]);
 });
 
 test("invalid coordinates, field values and dates fail before persisting any location, deal or alert", async t => {
@@ -176,7 +178,9 @@ test("nearby browsing respects home and premium scope even when both alert chann
   assert.deepEqual(await browse(start), [{ ...offer, code: "" }]);
   await donate(db, { person: user, reference: "TEST-B", choiceId: "owls", cents: 2500 }, later);
   assert.deepEqual(await browse(later), [offer]);
-  assert.deepEqual(await browse("2027-12-28T10:00:00.000Z"), []);
+  assert.deepEqual(await browse("2027-12-28T10:00:00.000Z"), [offer]);
+  assert.deepEqual(await browse("2027-12-29T09:59:59.999Z"), [offer]);
+  assert.deepEqual(await browse("2027-12-29T10:00:00.000Z"), []);
   assert.deepEqual(await alerts(db, user), []);
 });
 

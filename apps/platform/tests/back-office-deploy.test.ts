@@ -1,3 +1,5 @@
+import { donate, member, signup } from "../src/lib/trials/lifecycle";
+import { personId } from "../src/lib/trials/identity";
 import { openPortal } from "../scripts/back-office/accounts";
 import { identities, proveAccounts } from "../scripts/back-office/proof";
 import assert from "node:assert/strict";
@@ -100,5 +102,31 @@ test("a review snapshot preserves the main account, premium and cancellation aft
     assert.deepEqual(await identities(restored), result.after);
     assert.equal(result.after.counts.people, result.before.counts.people);
     assert.equal(result.after.counts.accounts, result.before.counts.accounts);
+  } finally { await restored.close(); }
+});
+
+test("reopening an older local preview applies the premium year to its existing qualifying gift", async () => {
+  const sql = schema();
+  const previous = { ...sql, proposed: sql.proposed.filter(statement => statement !== sql.premium) };
+  const db = await openPortal(previous, { people: ["trial-one"] });
+  const person = personId("trial-one");
+  const gift = "2026-12-29T09:00:00.000Z";
+  let archive: Blob;
+  try {
+    await signup(db, person, {
+      campaignId: "austin", firstName: "Sam", lastName: "Lane", email: "sam@example.invalid", mobile: "5125550101",
+      address: null, zip: "78701", choiceId: "owls", emailAlerts: false, textAlerts: false,
+    }, "2026-11-15T09:00:00.000Z");
+    await donate(db, { reference: "TEST-ORIGINAL", person, choiceId: "owls", cents: 2500 }, gift);
+    archive = await db.dumpDataDir("gzip");
+  } finally { await db.close(); }
+  const restored = await openPortal(sql, { archive });
+  try {
+    const active = await member(restored, person, "2027-12-29T08:59:59.999Z");
+    assert.deepEqual([active?.person, active?.status, active?.premiumAt, active?.benefitEnd],
+      [person, "premium", gift, "2027-12-29T09:00:00.000Z"]);
+    assert.equal((await member(restored, person, active!.benefitEnd))?.status, "expired");
+    assert.deepEqual((await restored.query("SELECT reference FROM boss_private.trial_donations")).rows,
+      [{ reference: "TEST-ORIGINAL" }]);
   } finally { await restored.close(); }
 });

@@ -204,9 +204,9 @@ test("two signed-in BOSS accounts retain their identities across trial, cancella
   }
   assert.equal((await one.post("/", { action: "logout" })).status, 303);
   const returning = await (await (await login("trial-one")).get("/")).text();
-  assert.match(returning, /Premium active.*Owls Basketball.*Benefit year end.*TEST-ONLY/);
+  assert.match(returning, /Premium active.*Owls Basketball.*Premium activated.*Premium end.*TEST-ONLY/);
   const cancelled = await (await (await login("trial-two")).get("/")).text();
-  assert.match(cancelled, /Trial cancelled.*Lake District.*Benefit year end/);
+  assert.match(cancelled, /Trial cancelled.*Lake District.*Activation deadline/);
   assert.doesNotMatch(cancelled, /TEST-ONLY|trial-preferences|Nearby deal ·/);
   assert.doesNotMatch(await (await admin.get("/trial-admin")).text(), /@example|555010/);
 });

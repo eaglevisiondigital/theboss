@@ -11,7 +11,8 @@ const one = personId("one");
 const two = personId("two");
 const start = "2024-02-29T11:12:13.456Z";
 const tomorrow = "2024-03-01T11:12:13.456Z";
-const benefitEnd = "2025-02-28T11:12:13.456Z";
+const eligibilityEnd = "2025-02-28T11:12:13.456Z";
+const premiumEnd = "2025-03-01T11:12:13.456Z";
 const austin: Signup = {
   campaignId: "austin", firstName: "Blair", lastName: "West", email: "Blair@example.invalid",
   mobile: "(512) 555-0101", zip: "78701", address: null, choiceId: "owls", emailAlerts: true, textAlerts: false,
@@ -41,15 +42,21 @@ test("the same existing BOSS account moves from no trial to trial to premium and
   await check("premium");
   const { rows: [row] } = await db.query(`SELECT trial_city, trial_days, trial_choice_id,
     trial_start = $1::timestamptz AS start_ok, trial_premium_at = $2::timestamptz AS activation_ok,
-    trial_benefit_end = $3::timestamptz AS end_ok FROM public.people WHERE id = $4`, [start, tomorrow, benefitEnd, one]);
+    trial_benefit_end = $3::timestamptz AS eligibility_ok, trial_premium_end = $4::timestamptz AS premium_ok
+    FROM public.people WHERE id = $5`, [start, tomorrow, eligibilityEnd, premiumEnd, one]);
   assert.deepEqual(row, { trial_city: "Austin", trial_days: 30, trial_choice_id: "owls",
-    start_ok: true, activation_ok: true, end_ok: true });
-  assert.equal((await member(db, one, benefitEnd))?.status, "expired");
-  await expireTrials(db, benefitEnd);
+    start_ok: true, activation_ok: true, eligibility_ok: true, premium_ok: true });
+  await expireTrials(db, eligibilityEnd);
+  await check("premium");
+  assert.equal((await member(db, one, "2025-03-01T11:12:13.455Z"))?.status, "premium");
+  assert.equal((await member(db, one, premiumEnd))?.status, "expired");
+  await expireTrials(db, premiumEnd);
   await check("expired");
+  const expired = await member(db, one, premiumEnd);
+  assert.deepEqual([expired?.status, expired?.premiumAt, expired?.benefitEnd], ["expired", tomorrow, premiumEnd]);
 });
 
-test("Austin and Dallas campaign snapshots use a UTC calendar year from signup with a leap-day clamp", async t => {
+test("Austin and Dallas retain their campaign terms and leap-day signup eligibility cutoff", async t => {
   const db = await testDatabase(t, ["one", "two"]);
   await db.exec("SET LOCAL TIME ZONE 'America/Chicago'");
   await signup(db, one, austin, start);
@@ -58,8 +65,8 @@ test("Austin and Dallas campaign snapshots use a UTC calendar year from signup w
   assert.deepEqual((await members(db, start)).sort((a,b) => a.city.localeCompare(b.city)).map(m => [
     m.person, m.city, m.days, m.status, m.start, m.trialEnd, m.benefitEnd, m.choiceName,
   ]), [
-    [one, "Austin", 30, "trial", start, "2024-03-30T11:12:13.456Z", benefitEnd, "Owls Basketball"],
-    [two, "Dallas", 90, "trial", start, "2024-05-29T11:12:13.456Z", benefitEnd, "Lake District"],
+    [one, "Austin", 30, "trial", start, "2024-03-30T11:12:13.456Z", eligibilityEnd, "Owls Basketball"],
+    [two, "Dallas", 90, "trial", start, "2024-05-29T11:12:13.456Z", eligibilityEnd, "Lake District"],
   ]);
   const saved = await member(db, one, start);
   assert.equal(saved?.email, "blair@example.invalid");
@@ -172,14 +179,13 @@ test("one matching TEST donation activates premium without network access or rep
   assert.deepEqual(records.rows.find(row => row.cents === 2500), { person: one, choice_id: "owls", cents: 2500, mode: "TEST" });
   const premium = await member(db, one, tomorrow);
   assert.ok(premium);
-  assert.deepEqual([premium.status, premium.premiumAt, premium.benefitEnd], ["premium", tomorrow, benefitEnd]);
+  assert.deepEqual([premium.status, premium.premiumAt, premium.benefitEnd], ["premium", tomorrow, premiumEnd]);
   assert.equal((await member(db, two, tomorrow))?.status, "trial");
-  assert.equal((await member(db, one, "2025-02-28T11:12:13.455Z"))?.status, "premium");
-  assert.equal((await member(db, one, benefitEnd))?.status, "expired");
+  assert.equal((await member(db, one, eligibilityEnd))?.status, "premium");
   assert.equal(network.mock.callCount(), 0);
 });
 
-test("a later donation can activate a cancelled or expired trial within its original benefit year", async t => {
+test("a later qualifying gift gives cancelled and expired trial users a full premium year without changing their trial", async t => {
   const db = await testDatabase(t, ["one", "two"]);
   await signup(db, one, austin, start);
   await signup(db, two, dallas, start);
@@ -190,13 +196,78 @@ test("a later donation can activate a cancelled or expired trial within its orig
   await assert.rejects(donate(db, donation, "2024-02-28T00:00:00Z"));
   await donate(db, donation, later);
   await donate(db, { person: two, choiceId: "district", reference: "org-gift", cents: 3000 }, later);
-  for (const person of [one, two]) {
-    const m = await member(db, person, later);
-    assert.equal(m?.status, "premium");
-    assert.equal(m?.benefitEnd, benefitEnd);
-  }
-  assert.equal((await member(db, one, later))?.emailAlerts, false);
-  await assert.rejects(donate(db, { ...donation, reference: "too-late" }, benefitEnd));
+  await expireTrials(db, eligibilityEnd);
+  const active = await members(db, eligibilityEnd);
+  assert.deepEqual(active.sort((a, b) => a.city.localeCompare(b.city)).map(m => [
+    m.person, m.start, m.trialEnd, m.choiceName, m.status, m.premiumAt, m.benefitEnd,
+  ]), [
+    [one, start, "2024-03-30T11:12:13.456Z", "Owls Basketball", "premium", later, "2025-12-10T11:12:13.456Z"],
+    [two, start, "2024-05-29T11:12:13.456Z", "Lake District", "premium", later, "2025-12-10T11:12:13.456Z"],
+  ]);
+  const saved = await member(db, one, eligibilityEnd);
+  assert.deepEqual([saved?.cancelledAt, saved?.emailAlerts, saved?.textAlerts], [tomorrow, false, false]);
+  await assert.rejects(donate(db, { ...donation, reference: "too-late" }, eligibilityEnd));
+});
+
+test("the first qualifying gift sets both premium dates even after a replay and a second qualifying gift", async t => {
+  const db = await testDatabase(t, ["one"]);
+  await signup(db, one, austin, start);
+  await donate(db, { ...donation, cents: 2499, reference: "below-threshold" }, start);
+  await assert.rejects(donate(db, { ...donation, choiceId: "hawks", reference: "wrong-team" }, start));
+  assert.equal((await member(db, one, start))?.premiumAt, null);
+  await donate(db, donation, tomorrow);
+  await donate(db, donation, "2024-04-10T15:00:00Z");
+  const second = "2024-08-01T16:25:00Z";
+  await donate(db, { ...donation, reference: "another-gift", cents: 5000 }, second);
+  const m = await member(db, one, second);
+  assert.deepEqual([m?.premiumAt, m?.benefitEnd, m?.choiceId], [tomorrow, premiumEnd, "owls"]);
+  const gifts = await db.query(`SELECT d.reference, d.reference = p.trial_premium_reference AS activated
+    FROM boss_private.trial_donations d JOIN public.people p ON p.id = d.person
+    WHERE d.person = $1 ORDER BY d.recorded_at`, [one]);
+  assert.deepEqual(gifts.rows, [
+    { reference: "below-threshold", activated: false },
+    { reference: donation.reference, activated: true },
+    { reference: "another-gift", activated: false },
+  ]);
+  assert.equal((await member(db, one, premiumEnd))?.status, "expired");
+});
+
+test("the final eligible millisecond can start a full year, but the signup anniversary cannot", async t => {
+  const db = await testDatabase(t, ["one", "two"]);
+  await signup(db, one, austin, start);
+  await signup(db, two, dallas, start);
+  const last = "2025-02-28T11:12:13.455Z";
+  await expireTrials(db, last);
+  await donate(db, donation, last);
+  await assert.rejects(donate(db, { person: two, choiceId: "district", reference: "late", cents: 2500 }, eligibilityEnd));
+  await expireTrials(db, eligibilityEnd);
+  const active = await member(db, one, eligibilityEnd);
+  assert.deepEqual([active?.status, active?.premiumAt, active?.benefitEnd],
+    ["premium", last, "2026-02-28T11:12:13.455Z"]);
+  const expired = await member(db, two, eligibilityEnd);
+  assert.deepEqual([expired?.status, expired?.premiumAt, expired?.benefitEnd], ["expired", null, eligibilityEnd]);
+});
+
+test("a premium year spanning February 29 runs all 366 days", async t => {
+  const db = await testDatabase(t, ["one"]);
+  await signup(db, one, austin, "2023-12-15T09:00:00Z");
+  await donate(db, donation, "2024-01-02T10:30:00Z");
+  const day366 = await member(db, one, "2025-01-01T10:30:00Z");
+  assert.deepEqual([day366?.status, day366?.benefitEnd], ["premium", "2025-01-02T10:30:00.000Z"]);
+  assert.equal((await member(db, one, "2025-01-02T10:30:00Z"))?.status, "expired");
+});
+
+test("a leap-day donation clamps its UTC anniversary to February 28 regardless of database time zone", async t => {
+  const db = await testDatabase(t, ["one"]);
+  await db.exec("SET LOCAL TIME ZONE 'Asia/Tokyo'");
+  await signup(db, one, austin, "2024-02-01T09:00:00Z");
+  // In Tokyo this gift is already on March 1.
+  const leapGift = "2024-02-29T23:59:59.900Z";
+  const anniversary = "2025-02-28T23:59:59.900Z";
+  await donate(db, donation, leapGift);
+  const before = await member(db, one, "2025-02-28T23:59:59.899Z");
+  assert.deepEqual([before?.status, before?.premiumAt, before?.benefitEnd], ["premium", leapGift, anniversary]);
+  assert.equal((await member(db, one, anniversary))?.status, "expired");
 });
 
 test("a suspended BOSS person or inactive login cannot enroll, receive alerts, or activate premium", async t => {
