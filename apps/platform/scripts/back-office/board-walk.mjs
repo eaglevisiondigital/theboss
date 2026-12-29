@@ -246,6 +246,10 @@ try {
   for (const page of [coordinator, admin, first, second]) {
     await click(page, page.locator("header .logout"), "logout");
     assert.equal(await page.locator("input[name=passcode]").count(), 1);
+    // Stop new requests before draining intercepted assets on the signed-out page.
+    // Closing the context earlier can dispose a response while route.fulfill uses it.
+    await page.close();
+    await page.context().unrouteAll({ behavior: "wait" });
     await page.context().close();
   }
   assert.equal(checks.pageErrors, 0);
