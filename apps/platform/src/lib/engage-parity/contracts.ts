@@ -7,6 +7,7 @@ export const teamFileTypes = ["image/jpeg", "image/png", "application/pdf", "tex
 export type TeamRoom = {
   team: { id: string; name: string; organization_id: string; operational_sport?: OperationalSport | null };
   can_manage: boolean;
+  show_volunteers?: boolean;
   has_subscription: boolean;
   events: TeamEvent[];
   polls: {

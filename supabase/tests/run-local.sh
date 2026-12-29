@@ -6,6 +6,7 @@ umask 077
 test_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repository_dir=$(cd -- "$test_dir/../.." && pwd)
 selected_test=''
+engage_only=false
 concurrency_only=false
 phase5a_only=false
 phase5b_only=false
@@ -32,7 +33,9 @@ if [[ $# == 2 && "$1" == --test && ( "$2" == decision_67_quarantine.sql ||
   "$2" == round5_signed_sessions.sql || "$2" == preview/verify-round10-access-fixture.sql ) ]]; then
   selected_test=$2
 elif [[ $# != 0 ]]; then
-  if [[ $# == 1 && "$1" == --concurrency ]]; then
+  if [[ $# == 1 && "$1" == --engage ]]; then
+    engage_only=true
+  elif [[ $# == 1 && "$1" == --concurrency ]]; then
     concurrency_only=true
   elif [[ $# == 1 && "$1" == --testglobal ]]; then
     global_only=true
@@ -77,7 +80,7 @@ elif [[ $# != 0 ]]; then
   elif [[ $# == 1 && "$1" == --test5d ]]; then
     phase5d_only=true
   elif [[ $# != 2 || "$1" != --test || ! "$2" =~ ^(phase([23][ab]|4[ab]|5[abcdef]|6[abcde]|7[abcde]|8a|8b1)|global_fundraising)_[a-z_]+\.sql$ || ! -s "$test_dir/$2" ]]; then
-    printf '%s\n' 'Usage: run-local.sh [--test phase6d_tournament.sql | --test5a | --test5b | --test5c | --test5d | --test5e | --test5f | --test6a | --test6b | --test6c | --test6d | --test6e | --test7a | --test7b | --test7c | --test7d | --test7e | --test8a | --test8b1 | --upgrade8b1 | --testgrouped | --testglobal | --concurrency]' >&2
+    printf '%s\n' 'Usage: run-local.sh [--engage | --test phase6d_tournament.sql | --test5a | --test5b | --test5c | --test5d | --test5e | --test5f | --test6a | --test6b | --test6c | --test6d | --test6e | --test7a | --test7b | --test7c | --test7d | --test7e | --test8a | --test8b1 | --upgrade8b1 | --testgrouped | --testglobal | --concurrency]' >&2
     exit 1
   else
     selected_test=$2
@@ -160,6 +163,18 @@ if [[ ${#migrations[@]} == 0 ]]; then
 fi
 applied_count=0
 for migration in "${migrations[@]}"; do
+  # The pilot itself installs the candidate migrations inside a transaction
+  # so the first pass exercises Engage with no Stats tables or RPC.
+  if [[ "$engage_only" == true && "${migration##*/}" == 20261229091000_engage_sports_hierarchy.sql ]]; then
+    cd "$repository_dir/apps/platform"
+    node --import tsx scripts/engage-pilot.ts local > "$test_run_dir/pilot.sql"
+    "${psql_command[@]}" --quiet --set render_path="$test_run_dir/screens.json" \
+      --set stats_render_path="$test_run_dir/stats.json" --file "$test_run_dir/pilot.sql" > "$test_run_dir/results"
+    tail -n 10 "$test_run_dir/results"
+    node --import tsx scripts/engage-render.ts "$test_run_dir/screens.json"
+    node --import tsx scripts/stats-proof.ts "$test_run_dir/stats.json"
+    exit 0
+  fi
   if [[ "$phase8b1_upgrade" == true && "$applied_count" == 119 ]]; then break; fi
   if [[ "$phase8b1_upgrade" == true && "$applied_count" == 113 ]]; then
     [[ "${migration##*/}" == 20261009045245_phase8b1_provider_registry.sql ]] || exit 1
@@ -173,6 +188,10 @@ for migration in "${migrations[@]}"; do
   "${psql_command[@]}" --quiet --single-transaction --file "$migration"
   applied_count=$((applied_count+1))
 done
+if [[ "$engage_only" == true ]]; then
+  echo 'Missing Engage pilot migration' >&2
+  exit 1
+fi
 if [[ "$phase8b1_upgrade" == true ]]; then
   [[ "$applied_count" == 119 ]] || exit 1
   "${psql_command[@]}" --quiet --file "$test_dir/phase8b1/upgrade-check.sql"

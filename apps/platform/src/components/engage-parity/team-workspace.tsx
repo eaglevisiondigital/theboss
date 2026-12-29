@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { localDateTime } from "@/lib/calendar/temporal";
+import { teamLinks, eventLinks } from "@/lib/engage-parity/team-links";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
 import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
@@ -24,15 +24,7 @@ const timestamp = (value: string) => new Date(value).toISOString().slice(0, 16).
 export const eventForecastKey = (event: TeamEvent) => event.event_id + "/" + event.start_at;
 
 function EventCard({ room, event, forecast }: { room: TeamRoom; event: TeamEvent; forecast: string | null }) {
-  const date = localDateTime(event.start_at, event.timezone).slice(0, 10);
-  const calendar = "/app/calendar?" + new URLSearchParams({
-    scope: "team", org: room.team.organization_id, team: room.team.id, event: event.event_id, date, tz: event.timezone,
-  }).toString();
-  const rsvp = "/app/attendance?" + new URLSearchParams({
-    org: room.team.organization_id, team: room.team.id, event: event.event_id, occurrence: event.occurrence_key,
-    from: new Date(Date.parse(event.start_at) - 86_400_000).toISOString(),
-    to: new Date(Date.parse(event.end_at) + 86_400_000).toISOString(),
-  }).toString();
+  const links = eventLinks(room, event);
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: event.timezone, dateStyle: "medium", ...(!event.all_day ? { timeStyle: "short" } : {}),
   }).format(new Date(event.start_at));
@@ -41,7 +33,11 @@ function EventCard({ room, event, forecast }: { room: TeamRoom; event: TeamEvent
       <span className="status-pill">{event.status}</span></header>
     {event.latitude !== null && <p className="engage-weather">{forecast || "Outdoor event · forecast unavailable"}</p>}
     {event.capacity !== null && <p>{event.capacity} RSVP spots{event.waitlisted !== null ? " · " + event.waitlisted + " waitlisted" : ""}</p>}
-    <div className="engage-actions"><Link href={calendar}>Event details</Link><Link href={rsvp}>RSVP and attendance</Link></div>
+    <div className="engage-actions">
+      <Link href={links.calendar}>Event details</Link>
+      <Link href={links.attendance}>RSVP and attendance</Link>
+      {links.volunteers && <Link href={links.volunteers}>Volunteer shifts</Link>}
+    </div>
     {event.can_manage_attendance && ["scheduled", "confirmed"].includes(event.status) && <details className="coordination-editor">
       <summary>RSVP capacity</summary>
       <TeamForm teamId={room.team.id} label="Save capacity" build={fields => ({
@@ -111,26 +107,22 @@ function TeamFiles({ teamId, files }: { teamId: string; files: TeamFile[] | null
 }
 
 export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref, watchLive }: Props) {
-  const calendarHref = "/app/calendar?" + new URLSearchParams({
-    scope: "team", org: room.team.organization_id, team: room.team.id,
-  }).toString();
+  const links = teamLinks(room);
   const sport = operationalSportLabel(room.team.operational_sport);
-  const communicationsHref = sport ? "/app/messages?" + new URLSearchParams({
-    org: room.team.organization_id, team: room.team.id,
-  }) : "/app/communications?org=" + room.team.organization_id;
   return <div className="engage-workspace">
     <header className="engage-banner">
       <Link href="/app/teams">← Teams</Link>
       <h1>{room.team.name}</h1>
       {sport && <p>{sport}</p>}
-      <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
+      <div className="engage-actions"><Link href={links.calendar}>Calendar</Link><Link href={links.messages}>Messages</Link>
+        {links.volunteers && <Link href={links.volunteers}>Volunteers</Link>}
         {gearHref && <Link href={gearHref}>Team gear</Link>}
         <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a>{watchLive}</div>
     </header>
     <div className="engage-columns">
       <section className="engage-stack" aria-labelledby="team-schedule">
         <div className="engage-actions"><h2 id="team-schedule">Team schedule</h2>
-          <Link className="button button-outline button-small" href={calendarHref}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
+          <Link className="button button-outline button-small" href={links.calendar}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
         {room.events.length === 0 && <p>No team events in the schedule window.</p>}
         {room.events.map(event => <EventCard key={event.event_id + "/" + event.occurrence_key} room={room} event={event}
           forecast={forecasts[eventForecastKey(event)] ?? null} />)}
