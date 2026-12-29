@@ -9,6 +9,9 @@ import { openPortal } from "./accounts";
 import { schema } from "./schema";
 import { portalAssets } from "./assets";
 import { openBoardDatabase } from "./board-database";
+import { memberAccounts, memberAssets, openMemberPortal, sampleHistory } from "../member/preview";
+import { publishMemberDealAlerts } from "../../src/lib/member/deals";
+import { memberRoute } from "../member/route";
 import { boardRoute } from "./board-route";
 import { initializeFundraising } from "./fundraising-store";
 
@@ -22,6 +25,11 @@ const allowed = new Set(["http://127.0.0.1:" + port, "http://localhost:" + port]
 if (host) allowed.add("https://" + host);
 const assets = portalAssets();
 const boardMode = process.argv.includes("--local-board");
+const memberMode = process.argv.includes("--local-member");
+if (memberMode) {
+  if (host || boardMode) throw Error("Use the member review on loopback only.");
+  memberAssets(assets);
+}
 if (boardMode) {
   if (host) throw Error("Use the Money Board review on loopback only.");
   const file = (name: string) => readFileSync("scripts/back-office/" + name);
@@ -31,16 +39,17 @@ if (boardMode) {
 }
 const engageOrigin = process.env.BOSS_LOCAL_UI_ORIGIN;
 if (engageOrigin && !/^http:\/\/(localhost|127\.0\.0\.1):[0-9]{2,5}$/.test(engageOrigin)) throw Error("Use a local platform origin.");
-const keyDir = resolve(process.env.PORTAL_KEYS_DIR ?? ".next/back-office");
+const keyDir = resolve(process.env.PORTAL_KEYS_DIR ?? (memberMode ? ".next/member-review" : ".next/back-office"));
 mkdirSync(keyDir, { recursive: true, mode: 0o700 });
 const keyFile = resolve(keyDir, "accounts.json");
 const credentials = new Map<string, string>();
-for (const person of accounts) credentials.set(person, randomBytes(24).toString("base64url"));
+for (const person of memberMode ? new Set([...accounts, ...memberAccounts]) : accounts) credentials.set(person, randomBytes(24).toString("base64url"));
 // The ordinary preview keeps account data across restarts. Money Board
 // sessions use a new disposable cluster, including a fresh set of accounts.
 const cluster = boardMode ? openBoardDatabase() : undefined;
 const sql = schema();
-const local = cluster ? undefined : openPortal(sql, { dir: resolve(keyDir, "boss") });
+const dir = resolve(keyDir, "boss");
+const local = cluster ? undefined : memberMode ? openMemberPortal(dir) : openPortal(sql, { dir });
 const database = (cluster ? cluster.then(pg => pg.database) : local!)
   .then(async engine => {
     await initializeFundraising(engine, sql.fundraising);
@@ -67,6 +76,7 @@ async function serve(req: IncomingMessage) {
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
     origin, engageOrigin, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
+    member: memberMode ? { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts } : undefined,
     verify(id, passcode) {
       const code = credentials.get(id);
       return !!code && Buffer.byteLength(code) === Buffer.byteLength(passcode) &&

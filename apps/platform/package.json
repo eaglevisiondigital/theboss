@@ -13,6 +13,7 @@
     "start": "node --import tsx scripts/check-env.ts && next start",
     "check:env": "node --import tsx scripts/check-env.ts",
     "preview:back-office": "node --import tsx scripts/back-office/server.ts",
+    "preview:member": "node --import tsx scripts/back-office/server.ts --local-member",
     "preview:money-board": "node --import tsx scripts/back-office/server.ts --local-board",
     "test:money-board": "node --import tsx --test scripts/back-office/board-flow.test.ts",
     "preview:staging": "node --import tsx scripts/verify-preview-hosted.ts",

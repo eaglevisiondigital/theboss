@@ -28,6 +28,12 @@ export type Adapter = {
   revision: string;
   engageOrigin?: string;
   fundraising?: boolean;
+  member?: {
+    route: typeof import("../member/route").memberRoute;
+    accounts: readonly string[];
+    onSignup: typeof import("../member/preview").sampleHistory;
+    onActivity: typeof import("../../src/lib/member/deals").publishMemberDealAlerts;
+  };
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
@@ -84,7 +90,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin", "X-Robots-Tag": "noindex, nofollow, noarchive",
     "X-Portal-Revision": store.revision,
-    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" + (store.board ? "; script-src 'self'" : ""),
+    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" + (store.board || store.member ? "; script-src 'self'" : ""),
   });
   function send(body: BodyInit | null, type: string, status = 200) {
     headers.set("Content-Type", type);
@@ -114,7 +120,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   if (post && !form) return stop(422);
   const action = form?.get("action");
   const person = String(form?.get("account") ?? "");
-  const returnTo = entryPath(post ? form?.get("returnTo") : url.pathname, !!store.board);
+  const entry = post ? form?.get("returnTo") : url.pathname;
+  // A card or fundraiser can hand off to the same signed-in member flow.
+  const returnTo = store.member && typeof entry === "string" &&
+    /^\/wallet(?:\/deal\/[0-9a-f-]{36})?$/.test(entry) ? entry : entryPath(entry, !!store.board);
   const campaignId = returnTo && trialPath(returnTo);
   const loginPage = async (failed = false) => {
     if (!failed && (post || url.search || (!home && !returnTo))) return stop(401);
@@ -123,7 +132,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     return html(createElement(Login, { returnTo, trial, failed }), failed ? 401 : 200);
   };
   if (action === "login") {
-    if (url.search || !accounts.includes(person) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
+    if (url.search || (!accounts.includes(person) && !store.member?.accounts.includes(person)) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
       return loginPage(true);
     }
   } else if (!cookie) return loginPage();
@@ -155,6 +164,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
 
   const account = await activePerson(engine, session.person);
   if (!account) return stop();
+  // Sweep newly available placements before signup or a change in consent.
+  // Only the isolated member preview has a local TEST inbox.
+  const publish = store.member?.onActivity;
+  if (publish) await engine.transaction(db => publish(db, new Date().toISOString()));
   if (store.board && (boardPath(url.pathname) || (typeof action === "string" && action.startsWith("mission-")))) {
     const local = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
     if (!local || !canUseTrials(local.actor) || url.search || (post && returnTo)) return stop();
@@ -163,6 +176,14 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session: cookie, path: url.pathname, form,
     });
     if ("location" in reply) return commit(reply.location, undefined, true);
+    if ("view" in reply) return html(reply.view, reply.status);
+    return stop(reply.status);
+  }
+  if (store.member && (url.pathname === "/wallet" || url.pathname.startsWith("/wallet/") || action === "member-redeem")) {
+    const access = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
+    if (!access || !canUseTrials(access.actor) || !account.choice || url.search || (post && returnTo)) return stop();
+    const reply = await store.member.route(engine, account, session.csrf, url.pathname, form);
+    if (reply.status === 303) return commit(reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
   }
@@ -188,7 +209,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session.trialCampaign = campaignId;
       if (!await save()) return stop(409);
     }
-    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath);
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member);
     if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
