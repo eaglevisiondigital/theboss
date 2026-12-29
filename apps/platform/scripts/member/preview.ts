@@ -53,7 +53,7 @@ export async function openMemberPortal(dir?: string) {
   if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL || process.env.CODEX_PREVIEW_HOST) {
     throw Error("Use the member review on loopback only.");
   }
-  const pg = await openPortal({ identity: dealsSchema(), proposed: [...schema().proposed, ...memberSql()] }, { dir });
+  const pg = await openPortal({ ...schema(), identity: dealsSchema(), proposed: [...schema().proposed, ...memberSql()] }, { dir });
   try {
     await pg.transaction(async db => {
       await seedIntake(db);

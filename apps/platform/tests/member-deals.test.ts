@@ -20,7 +20,7 @@ let db: Awaited<ReturnType<typeof openPortal>>;
 
 before(async () => {
   const sql = ["wallet", "deals"].map(name => readFileSync("src/lib/member/" + name + ".sql", "utf8"));
-  db = await openPortal({ identity: dealsSchema(), proposed: [...schema().proposed, ...sql] },
+  db = await openPortal({ ...schema(), identity: dealsSchema(), proposed: [...schema().proposed, ...sql] },
     { people: ["trial-one", "trial-two", "trial-three", "merchant"] });
   await db.exec("update auth.users set email_confirmed_at = now()");
   for (const [person, mobile] of [[first, "5125550101"], [second, "5125550102"]]) {

@@ -119,7 +119,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   if (post && !form) return stop(422);
   const action = form?.get("action");
   const person = String(form?.get("account") ?? "");
-  const returnTo = entryPath(post ? form?.get("returnTo") : url.pathname, !!store.board);
+  const entry = post ? form?.get("returnTo") : url.pathname;
+  // A card or fundraiser can hand off to the same signed-in member flow.
+  const returnTo = store.member && typeof entry === "string" &&
+    /^\/wallet(?:\/deal\/[0-9a-f-]{36})?$/.test(entry) ? entry : entryPath(entry, !!store.board);
   const campaignId = returnTo && trialPath(returnTo);
   const loginPage = async (failed = false) => {
     if (!failed && (post || url.search || (!home && !returnTo))) return stop(401);

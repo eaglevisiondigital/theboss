@@ -20,7 +20,8 @@ export function canUseTrials(actor: PortalAccess) {
 }
 
 export async function landing(db: Db, id: string) {
-  return (await db.query<Campaign>("select id, city, days from boss_private.trial_campaigns where id = $1", [id])).rows[0];
+  return (await db.query<Campaign & { version: string }>(
+    "select id, city, days, xmin::text as version from boss_private.trial_campaigns where id = $1", [id])).rows[0];
 }
 
 const base = ["action", "csrf", "trialRevision"];
@@ -104,9 +105,19 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     try {
       const accepted = await engine.transaction(async db => {
         // Serialize consent changes, disablement, discounts and TEST donations.
-        const { rows } = await db.query(`update boss_private.portal_version set revision = revision + 1
-          where revision::text = $1 returning revision`, [form.get("trialRevision")]);
-        if (!rows.length) return false;
+        const revision = form.get("trialRevision");
+        if (review && action === "trial-signup") {
+          // Bind the displayed offer to its row version. Another person's signup
+          // must not invalidate all the city forms that are already open.
+          const { rows } = await db.query(`select 1 from boss_private.trial_campaigns
+            where id = $1 and xmin::text = $2 for share`, [campaignId, revision]);
+          if (!rows.length) return false;
+          await db.exec("update boss_private.portal_version set revision = revision + 1");
+        } else {
+          const { rows } = await db.query(`update boss_private.portal_version set revision = revision + 1
+            where revision::text = $1 returning revision`, [revision]);
+          if (!rows.length) return false;
+        }
         await update(db, form, person, now);
         if (review && action === "trial-signup") await review.onSignup(db, person, now);
         return true;
@@ -135,6 +146,7 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     if (campaign === undefined) return { status: 404 } as const;
     return { status, view: createElement(TrialMember, {
       ...common, member: record, campaign, choices, wallet: !!review,
+      trialRevision: review && campaign ? Number(campaign.version) : common.trialRevision,
       locations: campaign ? await locations(db) : [], alerts: record ? await alerts(db, person) : [],
       // Only the redeem response can reveal an asset in the member review.
       deals: record && !review ? await nearbyDeals(db, record) : [],

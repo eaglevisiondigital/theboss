@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWR
 const port = Number(process.env.PORT ?? 3100);
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535 && !process.env.CODEX_PREVIEW_HOST);
 const origin = "http://127.0.0.1:" + port;
-const keys = resolve(process.env.PORTAL_KEYS_DIR ?? ".next/back-office", "accounts.json");
+const keys = resolve(process.env.PORTAL_KEYS_DIR ?? ".next/member-review", "accounts.json");
 const passcodes = JSON.parse(await readFile(keys, "utf8"));
 const output = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/member-walk");
 await mkdir(output, { recursive: true, mode: 0o700 });
