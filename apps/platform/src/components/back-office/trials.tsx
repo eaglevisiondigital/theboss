@@ -4,7 +4,6 @@ import { Money } from "./common";
 import { Header } from "./shell";
 
 type MemberFrame = MemberProps & { wallet?: boolean };
-type AdminFrame = AdminProps & { wallet?: boolean };
 type Frame = Pick<MemberProps, "name" | "csrf" | "trialRevision" | "error">;
 type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal";
 const statusLabels = { trial: "Active trial", cancelled: "Trial cancelled", premium: "Premium active", expired: "Expired" };
@@ -56,7 +55,7 @@ function Zip() {
   return <label>ZIP code<input name="zip" inputMode="numeric" pattern="[0-9]{5}" title="Five-digit ZIP code" maxLength={5} required /></label>;
 }
 
-function Signup({ frame, campaign }: { frame: MemberFrame; campaign: Campaign }) {
+function Signup({ frame, campaign }: { frame: MemberProps; campaign: Campaign }) {
   return <>
     <div className="trial-intro">
       <p className="eyebrow">Boss Bucks Discounts · {campaign.city}</p>
@@ -99,8 +98,7 @@ function Signup({ frame, campaign }: { frame: MemberFrame; campaign: Campaign })
         <h2>Unlock premium</h2>
         <p>Make a single donation of <Money cents={2500} /> or more to your chosen organization or team
           before the first anniversary of your trial start.</p>
-        <p>{frame.wallet ? "Your benefit year starts on the first day of your trial. Premium lasts for the rest of that year." :
-          "Premium lasts one full year from your first qualifying donation."}</p>
+        <p>Premium lasts one full year from your first qualifying donation.</p>
         <p className="muted">This is a TEST preview. You cannot make a payment here.</p>
       </aside>
     </div>
@@ -117,10 +115,10 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
       <h1>{member.choiceName}</h1>
       <dl>
         <div><dt>Trial start</dt><dd><DateStamp value={member.start} /></dd></div>
-        {member.premiumAt && !frame.wallet ?
+        {member.premiumAt ?
           <div><dt>Premium activated</dt><dd><DateStamp value={member.premiumAt} /></dd></div> :
           <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>}
-        <div><dt>{frame.wallet ? "Benefit year end" : member.premiumAt ? "Premium end" : "Activation deadline"}</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
+        <div><dt>{member.premiumAt ? "Premium end" : "Activation deadline"}</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
       </dl>
     </section>
     <div className="trial-layout">
@@ -153,10 +151,7 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
       <div className="stack">
         <section className="panel stack">
           <h2>Membership</h2>
-          {frame.wallet ? (member.premiumAt ?
-            <p>Premium activated on <DateStamp value={member.premiumAt} /> and ends on the anniversary of your trial start.</p> :
-            <p>A single donation of <Money cents={2500} /> or more to {member.choiceName} unlocks premium for the rest of your benefit year.</p>
-          ) : member.premiumAt ? <>
+          {member.premiumAt ? <>
             <p>Your first qualifying donation unlocked one full year of premium from the donation date.</p>
             <p>Original trial end <DateStamp value={member.trialEnd} /></p>
           </> : <p>Your first donation of <Money cents={2500} /> or more to {member.choiceName} before the activation deadline
@@ -249,7 +244,7 @@ function Locations({ frame }: { frame: AdminProps }) {
   </section>;
 }
 
-function Donations({ frame }: { frame: AdminFrame }) {
+function Donations({ frame }: { frame: AdminProps }) {
   return <section className="panel stack">
     <h2>TEST donation</h2>
     {!frame.members.length ? <p>Create a trial membership first.</p> :
@@ -262,10 +257,8 @@ function Donations({ frame }: { frame: AdminFrame }) {
         </label>
         <label>Amount in dollars<input name="amount" type="number" min="0.01" step="0.01" max="99999999.99" required /></label>
         <label>TEST reference<input name="reference" maxLength={100} required /></label>
-        {frame.wallet ? <p className="muted">A TEST donation of <Money cents={2500} /> or more unlocks premium
-          for the rest of the original benefit year. No funds move.</p> :
-          <p className="muted">The first TEST donation of <Money cents={2500} /> or more within a year of trial signup starts
-          one full year of premium. Later donations do not extend it. No funds move.</p>}
+        <p className="muted">The first TEST donation of <Money cents={2500} /> or more within a year of trial signup starts
+          one full year of premium. Later donations do not extend it. No funds move.</p>
         <button className="btn">Record TEST donation</button>
       </TrialForm>}
   </section>;
@@ -293,7 +286,7 @@ function Deals({ frame }: { frame: AdminProps }) {
   </section>;
 }
 
-export function TrialAdmin(props: AdminFrame) {
+export function TrialAdmin(props: AdminProps) {
   return <Page frame={props}>
     <div className="page-title">
       <div><p className="eyebrow">Platform administrator · TEST</p><h1>Boss Bucks trials</h1></div>

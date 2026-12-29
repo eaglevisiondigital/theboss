@@ -8,7 +8,15 @@ import { memberRoute } from "../scripts/member/route";
 import { memberDeals, publishMemberDealAlerts } from "../src/lib/member/deals";
 import { wallet } from "../src/lib/member/wallet";
 import { personId } from "../src/lib/trials/identity";
-import { donate } from "../src/lib/trials/lifecycle";
+import { donate, member, signup as enroll } from "../src/lib/trials/lifecycle";
+
+function membershipDates(html: string) {
+  const times = html.matchAll(/<dt>([^<]+)<\/dt><dd><time datetime="([^"]+)">([^<]+)<\/time><\/dd>/gi);
+  return Array.from(times, ([, label, instant, date]) => {
+    assert.equal(date, instant.slice(0, 10));
+    return [label, instant];
+  });
+}
 
 test("the local member review refuses production and hosted processes", async () => {
   const env: Record<string, string | undefined> = process.env;
@@ -56,6 +64,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
     const user = await login(account, "/trial/austin");
     assert.equal((await user.get("/wallet")).status, 403);
     const html = await (await user.get("/trial/austin")).text();
+    assert.match(html, /Premium lasts one full year from your first qualifying donation\./);
     const trialRevision = html.match(/name="trialRevision" value="(\d+)"/)?.[1];
     assert.ok(trialRevision);
     const enrolled = await user.post({
@@ -86,6 +95,13 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   assert.equal((await changed()).status, 409);
   assert.equal((await activePerson(db, "serving"))?.choice, null);
   const id = personId("trial-one");
+  const enrolled = await member(db, id, now());
+  assert.ok(enrolled);
+  assert.deepEqual(membershipDates(await (await owner.get("/membership")).text()), [
+    ["Trial start", enrolled.start], [enrolled.days + "-day trial end", enrolled.trialEnd], ["Activation deadline", enrolled.benefitEnd],
+  ]);
+  const admin = await login("platform-admin");
+  assert.match(await (await admin.get("/trial-admin")).text(), /one full year of premium\. Later donations do not extend it\./);
   const deal = (await memberDeals(db, id, now())).find(row => row.city === "Dallas");
   assert.ok(deal);
   const detail = "/wallet/deal/" + deal.dealId.split(":")[0];
@@ -99,7 +115,15 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   const action = { action: "member-redeem", dealId: deal.dealId, requestId: randomUUID() };
   assert.equal((await owner.post(action)).status, 403);
 
-  await donate(db, { person: id, choiceId: "owls", cents: 2500, reference: "TEST-member" }, now());
+  const donatedAt = now();
+  await donate(db, { person: id, choiceId: "owls", cents: 2500, reference: "TEST-member" }, donatedAt);
+  const premium = await member(db, id, now());
+  assert.ok(premium && premium.premiumAt === donatedAt);
+  const membership = await (await owner.get("/membership")).text();
+  assert.match(membership, /one full year of premium from the donation date\./);
+  assert.deepEqual(membershipDates(membership), [
+    ["Trial start", enrolled.start], ["Premium activated", donatedAt], ["Premium end", premium.benefitEnd],
+  ]);
   const pages = ["/", "/membership", "/wallet", detail, coupon];
   async function inspect() {
     let html = "";
@@ -159,4 +183,26 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   await db.query("update public.user_accounts set account_status = 'inactive' where person_id = $1", [id]);
   assert.equal(await activePerson(db, "trial-one"), null);
   assert.equal((await returning.get(receipt)).status, 403);
+
+  await t.test("the last eligible millisecond on leap day gives a full premium year", async () => {
+    const person = personId("trial-three");
+    const start = "2023-03-01T00:00:00.000Z";
+    const activation = "2024-02-29T23:59:59.999Z";
+    const end = "2025-02-28T23:59:59.999Z";
+    await enroll(db, person, {
+      campaignId: "austin", firstName: "Test", lastName: "Leap", mobile: "5125550105",
+      email: "leap@example.invalid", zip: "78701", address: null, choiceId: "owls", emailAlerts: false, textAlerts: false,
+    }, start);
+    const gift = { person, choiceId: "owls", cents: 2500, reference: "TEST-leap" };
+    await assert.rejects(donate(db, gift, "2024-03-01T00:00:00.000Z"), /activation deadline/);
+    await donate(db, gift, activation);
+    assert.equal((await member(db, person, "2025-02-28T23:59:59.998Z"))?.status, "premium");
+    assert.equal((await member(db, person, end))?.status, "expired");
+    const user = await login("trial-three");
+    const archived = await (await user.get("/membership")).text();
+    assert.match(archived, /Your membership has expired\./);
+    assert.deepEqual(membershipDates(archived), [
+      ["Trial start", start], ["Premium activated", activation], ["Premium end", end],
+    ]);
+  });
 });

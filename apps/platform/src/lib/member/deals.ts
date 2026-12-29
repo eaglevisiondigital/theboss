@@ -59,11 +59,12 @@ export async function memberDeals(db: Db, person: string, now: string, dealId?: 
       o.usage_limit as "limit", o.reset_period as period,
       case when o.usage_limit is not null then greatest(0, o.usage_limit -
         boss_private.merchant_usage(p.id,o.family_id,o.usage_window))::int end as remaining,
-      (p.trial_status = 'premium' and p.trial_premium_at <= $2
+      (p.trial_status = 'premium'
         and boss_private.merchant_membership_source(p.id,o.location_id) is not null) as "canRedeem"
     from boss_private.member_offers o join public.people p on p.id = $1 and p.id <> o.clerk
-    where boss_private.rails_actor_current(p.id) and p.trial_start <= $2 and $2 < p.trial_benefit_end
-      and (p.trial_status = 'premium' or (p.trial_status = 'trial' and $2 < p.trial_end))
+    where boss_private.rails_actor_current(p.id)
+      and ((p.trial_status = 'premium' and p.trial_premium_at <= $2 and $2 < p.trial_premium_end)
+        or (p.trial_status = 'trial' and p.trial_start <= $2 and $2 < p.trial_end))
     order by o.merchant, o.location, o.revision_id`, [person, now]);
   return result.rows.map(row => {
     if (!validMerchantTerms(row.terms)) throw Error("Check the merchant offer terms.");

@@ -42,10 +42,10 @@ function placement(row: Placement, premium: boolean): MemberDeal {
 // Fetch all placements for a deal before the device sorts by distance.
 export async function merchantFeed(db: Db, person: string, now: string, dealId?: string) {
   const { rows } = await db.query<{ premium: boolean }>(`
-    select p.trial_status = 'premium' and p.trial_premium_at <= $2 as premium
+    select p.trial_status = 'premium' as premium
     from public.people p where p.id = $1 and p.id = boss_private.current_person_id()
-      and p.trial_start <= $2 and $2 < p.trial_benefit_end
-      and (p.trial_status = 'premium' or (p.trial_status = 'trial' and $2 < p.trial_end))`, [person, now]);
+      and ((p.trial_status = 'premium' and p.trial_premium_at <= $2 and $2 < p.trial_premium_end)
+        or (p.trial_status = 'trial' and p.trial_start <= $2 and $2 < p.trial_end))`, [person, now]);
   if (!rows.length) return [];
   const offers: MemberDeal[] = [];
   type Page = { page: { deals: Placement[]; has_more: boolean } };

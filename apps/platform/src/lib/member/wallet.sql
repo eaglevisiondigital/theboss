@@ -1,6 +1,6 @@
 -- Isolated TEST records only. A row carries both sides of one noncash posting.
 -- No household grants, donations or provider balances fund this journal.
-create table boss_private.member_wallet_entries (
+create table if not exists boss_private.member_wallet_entries (
   id uuid primary key default gen_random_uuid(),
   person uuid not null references public.people(id),
   entry_no bigint not null check (entry_no > 0),
@@ -20,7 +20,7 @@ create table boss_private.member_wallet_entries (
     or (kind = 'redemption' and cents = 0))
 );
 
-create function boss_private.guard_member_wallet() returns trigger
+create or replace function boss_private.guard_member_wallet() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 declare
   prior boss_private.member_wallet_entries%rowtype;
@@ -35,9 +35,12 @@ begin
   perform 1 from public.people p join public.user_accounts a on a.person_id = p.id
     where p.id = new.person and p.status = 'active'
       and a.account_status = 'active' and a.auth_user_id is not null
-      and p.trial_start <= new.recorded_at and new.recorded_at < p.trial_benefit_end
-      and ((p.trial_status = 'premium' and p.trial_premium_at <= new.recorded_at)
-        or (p.trial_status = 'trial' and new.recorded_at < p.trial_end and new.kind <> 'redemption'))
+      -- The signup anniversary limits the first gift. The registry sets the
+      -- premium anniversary from that gift, even when the trial already ended.
+      and ((p.trial_status = 'premium' and p.trial_premium_at <= new.recorded_at
+            and new.recorded_at < p.trial_premium_end)
+        or (p.trial_status = 'trial' and p.trial_start <= new.recorded_at
+            and new.recorded_at < p.trial_end and new.kind <> 'redemption'))
     for no key update of p for share of a;
   if not found then
     raise exception 'Check the membership and benefit dates' using errcode = '23514';
@@ -65,14 +68,14 @@ begin
 end;
 $$;
 
-create trigger member_wallet_post before insert on boss_private.member_wallet_entries
+create or replace trigger member_wallet_post before insert on boss_private.member_wallet_entries
   for each row execute function boss_private.guard_member_wallet();
-create trigger member_wallet_keep before update or delete or truncate on boss_private.member_wallet_entries
+create or replace trigger member_wallet_keep before update or delete or truncate on boss_private.member_wallet_entries
   for each statement execute function boss_private.guard_member_wallet();
 
 -- Trusted TEST sources supply the event reference and magnitude, never a browser.
 -- An exact retry returns the original entry even if its balance was later spent.
-create function boss_private.post_member_wallet(
+create or replace function boss_private.post_member_wallet(
   p_person uuid, p_kind text, p_reference text, p_label text, p_cents bigint, p_recorded_at timestamptz
 ) returns uuid language plpgsql security invoker set search_path = '' as $$
 declare

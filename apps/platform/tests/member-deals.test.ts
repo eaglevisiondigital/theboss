@@ -222,15 +222,27 @@ test("private operations and counter information stay outside the API", async ()
     [first, randomUUID(), now]), "23514");
 });
 
-
-test("a later TEST gift unlocks premium only until the member's original signup anniversary", async () => {
-  const gift = "2027-06-15T12:00:00.000Z";
-  const end = "2027-12-29T11:00:00.000Z";
-  await donate(db, { person: first, reference: "late", choiceId: "owls", cents: 2500 }, gift);
-  const active = await member(db, first, "2027-12-29T10:59:59.999Z");
-  assert.equal(active?.status, "premium");
-  assert.equal(active?.benefitEnd, end);
+test("premium offers and redemption last through the final millisecond of the first qualifying gift year", async () => {
+  const gift = "2027-06-15T12:00:00.123Z";
+  const deadline = "2027-12-29T11:00:00.000Z";
+  const last = "2028-06-15T12:00:00.122Z";
+  const end = "2028-06-15T12:00:00.123Z";
+  const input = { person: first, reference: "qualifying", choiceId: "owls", cents: 2500 };
+  await donate(db, { ...input, reference: "small", cents: 2499 }, now);
+  await donate(db, input, gift);
+  await donate(db, input, "2027-07-01T12:00:00.000Z");
+  await donate(db, { ...input, reference: "later", cents: 5000 }, "2027-11-01T12:00:00.000Z");
+  assert.deepEqual(await memberDeals(db, first, "2027-06-15T12:00:00.122Z"), []);
+  for (const at of [gift, deadline, last]) {
+    const active = await member(db, first, at);
+    assert.deepEqual([active?.status, active?.premiumAt, active?.benefitEnd], ["premium", gift, end]);
+    assert.equal((await memberDeals(db, first, at)).filter(o => o.canRedeem).length, 5);
+  }
+  const offer = (await memberDeals(db, first, last)).find(o => o.city === "Dallas")!;
+  const receipt = await redeemDeal(db, first, offer.dealId, randomUUID(), last);
+  assert.equal(receipt.remaining, 3);
   assert.equal((await member(db, first, end))?.status, "expired");
   assert.deepEqual(await memberDeals(db, first, end), []);
-  await denied(() => postWallet(db, first, { kind: "earn", cents: 1, label: "TEST", reference: "late" }, end), "23514");
+  await denied(() => redeemDeal(db, first, offer.dealId, randomUUID(), end), "PT403");
+  assert.equal((await wallet(db, first, end))?.entries.length, 1);
 });

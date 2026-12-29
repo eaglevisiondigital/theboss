@@ -102,6 +102,23 @@ async function submit(page, action, fields = {}) {
   await click(page, form.locator("button"));
 }
 
+function anniversary(start) {
+  const date = new Date(start);
+  const month = date.getUTCMonth();
+  date.setUTCFullYear(date.getUTCFullYear() + 1);
+  if (date.getUTCMonth() !== month) date.setUTCDate(0);
+  return date.toISOString();
+}
+
+// Signup and the TEST donation may share a calendar date. Check UTC
+// timestamps to distinguish the two anniversaries even on the same day.
+async function stamp(time) {
+  const value = await time.getAttribute("datetime");
+  assert.equal(new Date(value).toISOString(), value);
+  assert.equal(await time.innerText(), value.slice(0, 10));
+  return value;
+}
+
 async function membership(page, i, status) {
   const { city, days } = cities[i];
   const team = i % 2 === 0 ? "Owls Basketball" : "Lake District";
@@ -114,16 +131,24 @@ async function membership(page, i, status) {
   assert.equal(await overview.locator("h1").innerText(), team);
   assert.equal(await overview.locator(".badge").innerText(), status);
   assert.ok((await overview.locator(".eyebrow").textContent()).includes(city));
-  const dates = await overview.locator("time").allTextContents();
-  assert.equal(dates.length, 3);
-  const [start, trialEnd, benefitEnd] = dates;
-  const anniversary = new Date(start);
-  anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
-  if (start.endsWith("-02-29")) anniversary.setUTCDate(0);
-  assert.equal(trialEnd, new Date(Date.parse(start) + days * 86400000).toISOString().slice(0, 10));
-  assert.equal(benefitEnd, anniversary.toISOString().slice(0, 10));
-  if (report.signups[i]) assert.deepEqual(dates, report.signups[i].dates);
-  return { account: people[i], city, days, team, status, dates };
+  const premium = status === "Premium active";
+  const trialLabel = status === "Trial cancelled" ? "Original trial end" : days + "-day trial end";
+  assert.deepEqual(await overview.locator("dt").allTextContents(), [
+    "Trial start", premium ? "Premium activated" : trialLabel, premium ? "Premium end" : "Activation deadline",
+  ]);
+  const times = overview.locator("time");
+  assert.equal(await times.count(), 3);
+  const start = await stamp(times.nth(0));
+  const trialEnd = await stamp(premium ? page.locator("p").filter({ hasText: "Original trial end" }).locator("time") : times.nth(1));
+  const premiumAt = premium ? await stamp(times.nth(1)) : null;
+  const benefitEnd = await stamp(times.nth(2));
+  assert.equal(trialEnd, new Date(Date.parse(start) + days * 86400000).toISOString());
+  assert.equal(benefitEnd, anniversary(premiumAt ?? start));
+  if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));
+  assert.match(await body(page), /one full year of premium from the donation date/i);
+  const prior = report.signups[i];
+  if (prior) assert.deepEqual([start, trialEnd], [prior.start, prior.trialEnd]);
+  return { account: people[i], city, days, team, status, start, trialEnd, premiumAt, benefitEnd };
 }
 
 async function signup(i) {
@@ -134,6 +159,7 @@ async function signup(i) {
   assert.equal(await form.locator("input[name=campaignId]").inputValue(), city.id);
   assert.ok((await page.locator("h1").innerText()).includes(city.days + "-day"));
   assert.match(await body(page), /cancel at any time/i);
+  assert.match(await body(page), /one full year from your first qualifying donation/i);
   const fields = { firstName: "Test", lastName: "Member " + (i + 1), email: account + "@example.invalid",
     mobile: "512555010" + i, zip: city.zip };
   const names = await form.locator("input,select,textarea").evaluateAll(inputs => inputs.map(input => input.name).sort());
@@ -345,14 +371,21 @@ try {
     await signOut(page);
   }
   await visit(admin, "/trial-admin");
-  const choice = trialForm(admin, "donation").locator("select[name=person]");
+  const donation = trialForm(admin, "donation");
+  assert.match(await donation.innerText(), /one full year of premium\. Later donations do not extend it\./);
+  const choice = donation.locator("select[name=person]");
   const label = await choice.locator("option").filter({ hasText: "trial-one" }).innerText();
   assert.ok(label.includes("Owls Basketball"));
   await choice.selectOption({ label });
+  const submittedAt = Date.now();
   await submit(admin, "donation", { amount: "25.00", reference: "TEST-MEMBER-25" });
+  const recordedBy = Date.now();
+  assert.match(await admin.locator("tbody tr").filter({ hasText: "trial-one" }).innerText(), /Premium active/);
   await signOut(admin);
   const premium = await signIn(people[0]);
   report.premium = await membership(premium, 0, "Premium active");
+  const activation = Date.parse(report.premium.premiumAt);
+  assert.ok(submittedAt <= activation && activation <= recordedBy);
   await shot(premium, "premium");
   await wallet(premium);
   await signOut(premium);

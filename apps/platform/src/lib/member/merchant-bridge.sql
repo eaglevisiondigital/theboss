@@ -22,7 +22,7 @@ $$;
 -- Receipt refresh is read-only. Keep the token out of the journal, and
 -- recover it only for this account's current, unconfirmed issue. Retired
 -- versions, expired codes and changes to the coverage source fail closed.
-create function boss_private.member_receipt(person uuid, request_id uuid, at_time timestamptz)
+create or replace function boss_private.member_receipt(person uuid, request_id uuid, at_time timestamptz)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare
   receipt jsonb;
@@ -38,7 +38,7 @@ begin
     'mode', case when i.terms->>'redemption_method' = 'app' then 'show' else i.terms->>'redemption_method' end,
     'instructions', i.terms->>'instructions', 'asset', boss_private.deal_code(i.seed),
     'redeemedAt', to_char(i.redeemed_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-    'expiresAt', to_char(i.expires_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+    'expiresAt', to_char(least(i.expires_at, p.trial_premium_end) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'limit', d.total_limit, 'remaining', counts.value->'remaining_total',
     'dailyLimit', d.daily_limit, 'dailyRemaining', counts.value->'remaining_today',
     'globalLimit', d.usage_limit, 'globalRemaining', counts.value->'remaining_global',
@@ -52,7 +52,7 @@ begin
   join boss_private.merchant_discount_placements site on site.deal_id = i.deal_id and site.location_id = i.location_id
   cross join lateral (select boss_private.deal_remaining(d,i.person_id,clock_timestamp()) as value) counts
   where i.person_id = member_receipt.person and i.request_id = member_receipt.request_id
-    and p.trial_status = 'premium' and p.trial_premium_at <= at_time and at_time < p.trial_benefit_end
+    and p.trial_status = 'premium' and p.trial_premium_at <= at_time and at_time < p.trial_premium_end
     and w.recorded_at <= at_time and date_trunc('milliseconds', i.expires_at) > greatest(at_time, clock_timestamp())
     and boss_private.merchant_membership_source(i.person_id,i.location_id) = i.source_id
     and not exists (select 1 from boss_private.merchant_discount_confirmations c where c.intent_id = i.id);
@@ -60,7 +60,7 @@ begin
 end;
 $$;
 
-create function boss_private.member_issue(person uuid, deal uuid, location uuid, version integer,
+create or replace function boss_private.member_issue(person uuid, deal uuid, location uuid, version integer,
   request_id uuid, at_time timestamptz)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare
@@ -78,7 +78,7 @@ begin
   -- its shared identity locks and the journal takes the posting lock.
   perform pg_advisory_xact_lock(hashtextextended('boss-member-issue:' || person,0));
   if not exists (select 1 from public.people p where p.id = member_issue.person
-      and p.trial_status = 'premium' and p.trial_premium_at <= at_time and at_time < p.trial_benefit_end) then
+      and p.trial_status = 'premium' and p.trial_premium_at <= at_time and at_time < p.trial_premium_end) then
     raise exception 'Active premium membership required' using errcode = 'PT403';
   end if;
 

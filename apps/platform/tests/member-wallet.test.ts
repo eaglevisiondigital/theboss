@@ -4,7 +4,7 @@ import test, { type TestContext } from "node:test";
 import { postWallet, wallet } from "../src/lib/member/wallet";
 import type { Db } from "../src/lib/trials/database";
 import { personId } from "../src/lib/trials/identity";
-import { cancel, donate, signup } from "../src/lib/trials/lifecycle";
+import { cancel, donate, expireTrials, member, signup } from "../src/lib/trials/lifecycle";
 import { testDatabase } from "./trial-fixture";
 
 const first = personId("first");
@@ -19,10 +19,10 @@ const signupData = {
   mobile: "512-555-0101", zip: "78701", address: null, choiceId: "owls", emailAlerts: false, textAlerts: false,
 };
 
-async function prepare(t: TestContext) {
+async function prepare(t: TestContext, signupAt = start) {
   const db = await testDatabase(t, ["first", "second"]);
   await db.exec(readFileSync("src/lib/member/wallet.sql", "utf8"));
-  await signup(db, first, signupData, start);
+  await signup(db, first, signupData, signupAt);
   return db;
 }
 
@@ -83,7 +83,7 @@ test("the active login, person and trial or premium term control each posting", 
   assert.equal((await wallet(db, first, later))?.balanceCents, earn.cents);
   await donate(db, { person: first, choiceId: "owls", cents: 2500, reference: "gift" }, later);
   await rejected(db, () => postWallet(db, first, spend, start));
-  await rejected(db, () => postWallet(db, first, spend, "2027-01-01T10:00:00Z"));
+  await rejected(db, () => postWallet(db, first, spend, "2027-01-02T10:00:00Z"));
   await postWallet(db, first, spend, later);
   await db.query("update public.user_accounts set account_status='inactive' where person_id=$1", [first]);
   assert.equal(await wallet(db, first, later), null);
@@ -92,6 +92,43 @@ test("the active login, person and trial or premium term control each posting", 
   await db.query("update public.people set status='suspended' where id=$1", [first]);
   assert.equal(await wallet(db, first, later), null);
   await rejected(db, () => postWallet(db, first, earn, later));
+});
+
+test("premium posting follows the first qualifying gift even after the signup anniversary", async t => {
+  const db = await prepare(t);
+  const gift = { person: first, choiceId: "owls", cents: 2500, reference: "first-gift" };
+  const activation = "2026-07-12T02:03:04.123Z";
+  const end = "2027-07-12T02:03:04.123Z";
+  await expireTrials(db, "2026-02-01T10:00:00Z");
+  await donate(db, { ...gift, cents: 2499, reference: "small" }, "2026-03-01T10:00:00Z");
+  await rejected(db, () => postWallet(db, first, earn, activation));
+  await donate(db, gift, activation);
+  await postWallet(db, first, earn, activation);
+  await donate(db, { ...gift, reference: "another" }, "2026-08-01T10:00:00Z");
+  await donate(db, gift, "2026-09-01T10:00:00Z");
+  await expireTrials(db, "2027-01-01T10:00:00Z");
+  const before = "2027-07-12T02:03:04.122Z";
+  const record = await member(db, first, before);
+  assert.deepEqual([record?.premiumAt, record?.benefitEnd, record?.status], [activation, end, "premium"]);
+  await postWallet(db, first, spend, before);
+  await rejected(db, () => postWallet(db, first, { ...spend, reference: "late" }, end));
+  assert.equal((await member(db, first, end))?.status, "expired");
+  const account = await wallet(db, first, end);
+  assert.deepEqual([account?.balanceCents, account?.varianceCents, account?.entries.length], [1751, 0, 2]);
+});
+
+test("a February 29 premium gift permits posting up to its February 28 UTC anniversary", async t => {
+  const db = await prepare(t, "2024-02-01T00:00:00Z");
+  await db.exec("set local time zone 'America/Los_Angeles'");
+  await donate(db, { person: first, choiceId: "owls", cents: 2500, reference: "leap-gift" },
+    "2024-02-29T00:15:59.012Z");
+  const before = "2025-02-28T00:15:59.011Z";
+  const end = "2025-02-28T00:15:59.012Z";
+  assert.equal((await member(db, first, before))?.benefitEnd, end);
+  await postWallet(db, first, earn, before);
+  await rejected(db, () => postWallet(db, first, spend, end));
+  await rejected(db, () => postWallet(db, first, spend, "2025-03-01T00:00:00Z"));
+  assert.equal((await wallet(db, first, end))?.balanceCents, earn.cents);
 });
 
 test("wallet entries use exact positive integer amounts and a trusted event type", async t => {

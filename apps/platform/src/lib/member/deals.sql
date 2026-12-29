@@ -2,12 +2,12 @@
 -- clerk assignment. No assignment, method, role or limit comes from a member.
 -- The merchant schema supplies lifetime limits. These TEST-only extensions
 -- fill the missing daily cap, BOSS display mode and location-specific copy.
-create table boss_private.member_test_rules (
+create table if not exists boss_private.member_test_rules (
   family_id uuid primary key references public.merchant_offer_families(id),
   daily_limit integer not null check (daily_limit between 1 and 1000000),
   mode text not null check (mode in ('show','code','barcode','qr'))
 );
-create table boss_private.member_test_counters (
+create table if not exists boss_private.member_test_counters (
   assignment_id uuid not null references public.merchant_access_assignments(id),
   revision_id uuid not null,
   location_id uuid not null,
@@ -24,7 +24,7 @@ alter table boss_private.member_test_counters enable row level security;
 -- participating locations reach the same home. Keep both location records.
 -- Only native revision/location pairs are covered. Existing trial-only
 -- discounts continue to use the registry's original delivery key.
-create function boss_private.member_alert_once() returns trigger
+create or replace function boss_private.member_alert_once() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 begin
   if exists (
@@ -38,12 +38,12 @@ begin
   return new;
 end;
 $$;
-create trigger member_alert_once before insert on boss_private.trial_test_inbox
+create or replace trigger member_alert_once before insert on boss_private.trial_test_inbox
   for each row execute function boss_private.member_alert_once();
 
 -- Use the merchant family's day, even across locations, revisions and DST.
 -- Restored allowances follow the same correction rule as merchant_usage.
-create function boss_private.member_daily_uses(actor uuid, family uuid, p_zone text,
+create or replace function boss_private.member_daily_uses(actor uuid, family uuid, p_zone text,
   at_time timestamptz default clock_timestamp()) returns integer
 language sql volatile security invoker set search_path = '' as $$
   select count(*)::int from public.merchant_redemptions r
@@ -55,7 +55,7 @@ $$;
 
 -- Use the canonical merchant inventory and its exact location, publication,
 -- local schedule and eligibility checks. No second offer or allowance store.
-create view boss_private.member_offers with (security_invoker = true) as
+create or replace view boss_private.member_offers with (security_invoker = true) as
   select m.id as merchant_id, m.name as merchant, l.id as location_id, l.name as location,
     m.description as merchant_description, m.logo_ref, l.address, l.city, g.region, l.postal_code, l.phone,
     c.latitude, c.longitude, r.starts_at, r.ends_at, t.variant,
@@ -78,7 +78,7 @@ create view boss_private.member_offers with (security_invoker = true) as
     and boss_private.merchant_can(a.person_id,'merchant_redemptions.manage',m.id,l.id);
 
 -- A receipt joins the canonical redemption and its noncash wallet entry.
-create table boss_private.member_deal_receipts (
+create table if not exists boss_private.member_deal_receipts (
   person uuid not null references public.people(id),
   request_id uuid not null,
   redemption_id uuid not null unique references public.merchant_redemptions(id),
@@ -98,12 +98,12 @@ create table boss_private.member_deal_receipts (
   foreign key (person,entry_id,kind) references boss_private.member_wallet_entries(person,id,kind)
 );
 alter table boss_private.member_deal_receipts enable row level security;
-create trigger keep_member_receipts before update or delete or truncate on boss_private.member_deal_receipts
+create or replace trigger keep_member_receipts before update or delete or truncate on boss_private.member_deal_receipts
   for each statement execute function boss_private.reject_audit_rewrite();
 
 -- Even a direct call to the private wallet function cannot post a made-up
 -- redemption, another person's receipt or a duplicate merchant event.
-create function boss_private.check_member_redemption() returns trigger
+create or replace function boss_private.check_member_redemption() returns trigger
 language plpgsql security invoker set search_path = '' as $$
 begin
   if not exists (select 1 from public.merchant_redemptions r
@@ -113,10 +113,10 @@ begin
   return new;
 end;
 $$;
-create trigger check_member_redemption before insert on boss_private.member_wallet_entries
+create or replace trigger check_member_redemption before insert on boss_private.member_wallet_entries
   for each row when (new.kind = 'redemption') execute function boss_private.check_member_redemption();
 
-create function boss_private.redeem_member_deal(p_person uuid, p_revision uuid, p_location uuid,
+create or replace function boss_private.redeem_member_deal(p_person uuid, p_revision uuid, p_location uuid,
   p_request uuid, p_now timestamptz) returns boolean
 language plpgsql security invoker set search_path = '' as $$
 declare
@@ -132,7 +132,7 @@ begin
   -- Check the current signed-in account under the same lock as wallet posts.
   -- The trial grants browsing. Showing a deal needs the qualifying TEST gift.
   perform 1 from public.people p where p.id = p_person and p.trial_status = 'premium'
-    and p.trial_premium_at <= p_now and p_now < p.trial_benefit_end
+    and p.trial_premium_at <= p_now and p_now < p.trial_premium_end
     and boss_private.rails_actor_current(p.id) for no key update;
   if not found then
     raise exception 'Active premium membership required' using errcode = 'PT403';

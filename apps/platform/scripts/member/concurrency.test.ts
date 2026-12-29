@@ -19,6 +19,7 @@ import { merchantMigration, seedDiscounts } from "./merchant-fixture";
 import { localMemberSession, memberSchema } from "./preview";
 
 const person = personId("trial-one");
+const leapDonor = personId("trial-two");
 const clerk = personId("merchant");
 const races = Array.from({ length: 16 }, () => randomUUID());
 const earn = { kind: "earn", reference: "TEST-earn", label: "TEST credit", cents: 1375 } as const;
@@ -34,7 +35,7 @@ function database(handle: Pick<Pool, "query">): Db {
 
 async function seed(db: Db, now: string) {
   for (const sql of localMigrations()) await db.exec(sql);
-  await seedPeople(db, ["trial-one", "merchant"]);
+  await seedPeople(db, ["trial-one", "trial-two", "merchant"]);
   await db.exec("update auth.users set email_confirmed_at = now()");
   for (const sql of memberSchema().proposed) await db.exec(sql);
   await seedCampaigns(db);
@@ -42,7 +43,7 @@ async function seed(db: Db, now: string) {
     campaignId: "austin", firstName: "TEST", lastName: "Member", email: "race@example.invalid",
     mobile: "5125550101", zip: "78701", address: null, choiceId: "owls", emailAlerts: true, textAlerts: false,
   }, now);
-  await seedMemberDeals(db, clerk, now, [person]);
+  await seedMemberDeals(db, clerk, now, [person, leapDonor]);
 }
 
 async function privateCluster(check: (pool: Pool) => Promise<void>) {
@@ -261,5 +262,29 @@ test("native member races on private PostgreSQL 17", async t => privateCluster(a
     assert.equal(account?.entries.filter(e => e.kind === "redemption").length, 3 + 5);
     assert.equal(account?.balanceCents, 625);
     assert.equal(account?.varianceCents, 0);
+  });
+
+  await t.test("merchant access lasts to the leap-day gift anniversary, beyond the signup anniversary", async () => {
+    await signup(db, leapDonor, {
+      campaignId: "austin", firstName: "TEST", lastName: "Leap", email: "leap@example.invalid",
+      mobile: "5125550102", zip: "78701", address: null, choiceId: "owls", emailAlerts: false, textAlerts: false,
+    }, "2024-01-10T12:00:00.000Z");
+    const gift = { person: leapDonor, choiceId: "owls", cents: 2500 };
+    await donate(db, { ...gift, reference: "TEST-leap" }, "2024-02-29T23:59:59.123Z");
+    await donate(db, { ...gift, reference: "TEST-later" }, "2024-03-10T12:00:00.000Z");
+    const before = "2025-02-28T23:59:59.122Z";
+    const end = "2025-02-28T23:59:59.123Z";
+    const id = site("Dallas");
+    const key = randomUUID();
+    await signed(leapDonor, async tx => {
+      assert.ok((await memberDeals(tx, leapDonor, before)).find(o => o.dealId === id)?.canRedeem);
+      const issued = await redeemDeal(tx, leapDonor, id, key, before);
+      assert.equal(issued.expiresAt, end);
+      assert.equal((await redemption(tx, leapDonor, key, before))?.id, issued.id);
+      assert.equal((await memberDeals(tx, leapDonor, end)).length, 0);
+      assert.ok(await redemption(tx, leapDonor, key, end) === null);
+    });
+    await assert.rejects(signed(leapDonor, tx => redeemDeal(tx, leapDonor, id, randomUUID(), end)),
+      { code: "PT403", message: "Active premium membership required" });
   });
 }));
