@@ -15,7 +15,7 @@ import type { Db } from "../../src/lib/trials/database";
 import { personId } from "../../src/lib/trials/identity";
 import { cancel, donate, signup } from "../../src/lib/trials/lifecycle";
 import { seedCampaigns, seedPeople } from "../back-office/accounts";
-import { schema } from "../back-office/schema";
+import { memberSchema } from "./preview";
 
 const person = personId("trial-one");
 const clerk = personId("merchant");
@@ -35,8 +35,7 @@ async function seed(db: Db, now: string) {
   for (const sql of localMigrations()) await db.exec(sql);
   await seedPeople(db, ["trial-one", "merchant"]);
   await db.exec("update auth.users set email_confirmed_at = now()");
-  for (const sql of schema().proposed) await db.exec(sql);
-  for (const name of ["wallet", "deals"]) await db.exec(readFileSync("src/lib/member/" + name + ".sql", "utf8"));
+  for (const sql of memberSchema().proposed) await db.exec(sql);
   await seedCampaigns(db);
   await signup(db, person, {
     campaignId: "austin", firstName: "TEST", lastName: "Member", email: "race@example.invalid",

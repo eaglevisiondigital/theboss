@@ -135,7 +135,7 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     const common = { csrf, trialRevision: rows[0].revision, error, name: actor.name };
     const status = error ? 422 : 200;
     if (admin) return { status, view: createElement(TrialAdmin, {
-      ...common, campaigns: await campaigns(db), locations: await locations(db), deals: await deals(db),
+      ...common, wallet: !!review, campaigns: await campaigns(db), locations: await locations(db), deals: await deals(db),
       members: (await members(db, now)).map(({ person, city, choiceId, choiceName, status }) =>
         ({ person, city, choiceId, choiceName, status,
           account: directory.people.find(row => personId(row.id) === person)?.id ?? person })),

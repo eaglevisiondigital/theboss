@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { after, afterEach, before, beforeEach, test } from "node:test";
 import { openPortal } from "../scripts/back-office/accounts";
-import { schema } from "../scripts/back-office/schema";
+import { memberSchema } from "../scripts/member/preview";
 import { dealsSchema, seedMemberDeals } from "../src/lib/member/deals-fixture";
 import { memberDeals, publishMemberDealAlerts, redeemDeal, redemption } from "../src/lib/member/deals";
 import { postWallet, wallet } from "../src/lib/member/wallet";
 import { addLocation, alerts } from "../src/lib/trials/alerts";
 import { personId } from "../src/lib/trials/identity";
-import { cancel, donate, signup } from "../src/lib/trials/lifecycle";
+import { cancel, donate, member, signup } from "../src/lib/trials/lifecycle";
 
 const now = "2026-12-29T11:00:00.000Z";
 const first = personId("trial-one");
@@ -19,8 +18,7 @@ const betweenStores = personId("trial-three");
 let db: Awaited<ReturnType<typeof openPortal>>;
 
 before(async () => {
-  const sql = ["wallet", "deals"].map(name => readFileSync("src/lib/member/" + name + ".sql", "utf8"));
-  db = await openPortal({ ...schema(), identity: dealsSchema(), proposed: [...schema().proposed, ...sql] },
+  db = await openPortal({ ...memberSchema(), identity: dealsSchema() },
     { people: ["trial-one", "trial-two", "trial-three", "merchant"] });
   await db.exec("update auth.users set email_confirmed_at = now()");
   for (const [person, mobile] of [[first, "5125550101"], [second, "5125550102"]]) {
@@ -222,4 +220,17 @@ test("private operations and counter information stay outside the API", async ()
   await activate();
   await denied(() => db.query(`select boss_private.post_member_wallet($1,'redemption',$2,'TEST',0,$3)`,
     [first, randomUUID(), now]), "23514");
+});
+
+
+test("a later TEST gift unlocks premium only until the member's original signup anniversary", async () => {
+  const gift = "2027-06-15T12:00:00.000Z";
+  const end = "2027-12-29T11:00:00.000Z";
+  await donate(db, { person: first, reference: "late", choiceId: "owls", cents: 2500 }, gift);
+  const active = await member(db, first, "2027-12-29T10:59:59.999Z");
+  assert.equal(active?.status, "premium");
+  assert.equal(active?.benefitEnd, end);
+  assert.equal((await member(db, first, end))?.status, "expired");
+  assert.deepEqual(await memberDeals(db, first, end), []);
+  await denied(() => postWallet(db, first, { kind: "earn", cents: 1, label: "TEST", reference: "late" }, end), "23514");
 });

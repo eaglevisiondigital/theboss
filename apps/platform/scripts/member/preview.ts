@@ -24,8 +24,14 @@ export function memberAssets(assets: Map<string, Asset>) {
   assets.set("/assets/" + art, { type: "image/png", body: new Uint8Array(read(art)) });
 }
 
-export function memberSql() {
-  return ["wallet", "deals"].map(name => readFileSync("src/lib/member/" + name + ".sql", "utf8"));
+// The back-office draft has a different term for premium. Only the isolated
+// member review selects the signup-based end for all reads, alerts and writes.
+export function memberSchema() {
+  const base = schema();
+  const read = (name: string) => readFileSync("src/lib/member/" + name + ".sql", "utf8");
+  const premium = read("benefit-year");
+  const proposed = base.proposed.map(sql => sql === base.premium ? premium : sql);
+  return { ...base, premium, proposed: [...proposed, read("wallet"), read("deals")] };
 }
 
 // Add missing campaign rows only. Keep the registry's terms if an operator
@@ -53,7 +59,7 @@ export async function openMemberPortal(dir?: string) {
   if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL || process.env.CODEX_PREVIEW_HOST) {
     throw Error("Use the member review on loopback only.");
   }
-  const pg = await openPortal({ ...schema(), identity: dealsSchema(), proposed: [...schema().proposed, ...memberSql()] }, { dir });
+  const pg = await openPortal({ ...memberSchema(), identity: dealsSchema() }, { dir });
   try {
     await pg.transaction(async db => {
       await seedIntake(db);
