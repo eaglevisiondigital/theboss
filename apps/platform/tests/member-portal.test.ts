@@ -5,7 +5,7 @@ import { activePerson } from "../scripts/back-office/accounts";
 import { initialSnapshot, portal, type Adapter } from "../scripts/back-office/app";
 import { memberAccounts, openMemberPortal, sampleHistory } from "../scripts/member/preview";
 import { memberRoute } from "../scripts/member/route";
-import { memberDeals } from "../src/lib/member/deals";
+import { memberDeals, publishMemberDealAlerts } from "../src/lib/member/deals";
 import { wallet } from "../src/lib/member/wallet";
 import { personId } from "../src/lib/trials/identity";
 import { donate } from "../src/lib/trials/lifecycle";
@@ -31,7 +31,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   const state = initialSnapshot();
   const store: Adapter = {
     origin, revision: "test", asset: () => undefined, verify: (_, code) => code === "fixture",
-    member: { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory },
+    member: { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts },
     async load() {
       return { state, database: async () => db, save: async () => true };
     },

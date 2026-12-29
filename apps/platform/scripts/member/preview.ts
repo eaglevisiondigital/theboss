@@ -1,5 +1,8 @@
 // This adapter belongs only to the loopback TEST review. It never accepts a DB URL.
 import { readFileSync } from "node:fs";
+import { merchantMigration, seedDiscounts } from "./merchant-fixture";
+import { merchantAvailable } from "../../src/lib/member/merchant-feed";
+import { publishMemberDealAlerts } from "../../src/lib/member/deals";
 import { openPortal } from "../back-office/accounts";
 import { schema } from "../back-office/schema";
 import { directory } from "../../src/lib/back-office/fixtures";
@@ -20,6 +23,7 @@ export function memberAssets(assets: Map<string, Asset>) {
   assets.set("/portal.css", { type: "text/css",
     body: new Uint8Array(Buffer.concat([assets.get("/portal.css")!.body, read("member.css")])) });
   assets.set("/assets/location.js", { type: "text/javascript", body: new Uint8Array(read("location.js")) });
+  assets.set("/assets/expiry.js", { type: "text/javascript", body: new Uint8Array(read("expiry.js")) });
   const art = "boss-bucks-wallet-approved.png";
   assets.set("/assets/" + art, { type: "image/png", body: new Uint8Array(read(art)) });
 }
@@ -55,20 +59,43 @@ export async function sampleHistory(db: Db, person: string, now: string) {
     label: "Sample team gear", cents: 2450 }, now);
 }
 
+// The isolated preview has only synthetic identities. Resolve the already
+// verified portal account inside this transaction, never from form values.
+export async function localMemberSession(db: Db, person: string) {
+  if (!await merchantAvailable(db)) return;
+  await db.query(`select set_config('request.jwt.claims',jsonb_build_object(
+      'role','authenticated','sub',a.auth_user_id,'session_id',s.id)::text,true)
+    from public.user_accounts a join auth.sessions s on s.user_id=a.auth_user_id
+    where a.person_id=$1 and a.account_status='active' limit 1`, [person]);
+}
+
 export async function openMemberPortal(dir?: string) {
   if (process.env.NODE_ENV === "production" || process.env.NETLIFY || process.env.VERCEL || process.env.CODEX_PREVIEW_HOST) {
     throw Error("Use the member review on loopback only.");
   }
-  const pg = await openPortal({ ...memberSchema(), identity: dealsSchema() }, { dir });
+  const merchant = merchantMigration();
+  const sql = memberSchema();
+  if (merchant) sql.proposed.push(merchant, readFileSync("src/lib/member/merchant-bridge.sql", "utf8"));
+  const pg = await openPortal({ ...sql, identity: dealsSchema() }, { dir });
   try {
     await pg.transaction(async db => {
+      if (Boolean(merchant) !== await merchantAvailable(db)) {
+        throw Error("Use a new local review directory when switching the merchant draft.");
+      }
       await seedIntake(db);
       const { rows } = await db.query("select 1 from boss_private.member_test_counters limit 1");
-      if (rows.length) return;
+      if (rows.length) {
+        await publishMemberDealAlerts(db, new Date().toISOString());
+        return;
+      }
       const adults = directory.people.filter(row => !row.minor && !row.tags.includes("merchant")).map(row => row.id);
       await db.query("update auth.users set email_confirmed_at = now() where id = any($1::uuid[])",
         [[...adults, "merchant"].map(name => personId("auth:" + name))]);
       await seedMemberDeals(db, personId("merchant"), new Date().toISOString(), adults.map(personId));
+      if (merchant) {
+        await seedDiscounts(db);
+        await publishMemberDealAlerts(db, new Date().toISOString());
+      }
     });
     return pg;
   } catch (error) {

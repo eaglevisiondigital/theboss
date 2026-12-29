@@ -2,16 +2,11 @@ import { randomUUID } from "node:crypto";
 import { createElement } from "react";
 import { MemberWallet } from "../../src/components/member/wallet";
 import { uuid } from "../../src/lib/communications/input";
-import { memberDeals, redeemDeal, redemption } from "../../src/lib/member/deals";
+import { memberDeals, redeemDeal, redemption, selectedDeal } from "../../src/lib/member/deals";
 import { wallet } from "../../src/lib/member/wallet";
 import { member } from "../../src/lib/trials/lifecycle";
 import type { Accounts } from "../back-office/accounts";
-
-function selectedDeal(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  const [revision, location, extra] = value.split(":");
-  return uuid(revision) && uuid(location) && extra === undefined;
-}
+import { localMemberSession } from "./preview";
 
 // The caller has validated the session, account and CSRF token. Only a POST
 // consumes a use. All signed-in entry points share these pages and receipts.
@@ -28,7 +23,10 @@ export async function memberRoute(engine: Accounts, account: { id: string; name:
         [...form.keys()].length !== fields.length || fields.some(k => form.getAll(k).length !== 1) ||
         !selectedDeal(deal) || !uuid(key)) return { status: 403 } as const;
     try {
-      await engine.transaction(db => redeemDeal(db, person, deal, key, now));
+      await engine.transaction(async db => {
+        await localMemberSession(db, person);
+        return redeemDeal(db, person, deal, key, now);
+      });
       return { status: 303, location: "/wallet/receipt/" + key + "#receipt" } as const;
     } catch (cause) {
       const code = cause instanceof Error && "code" in cause ? cause.code : null;
@@ -47,12 +45,13 @@ export async function memberRoute(engine: Accounts, account: { id: string; name:
       (request && !uuid(request))) return { status: 404 } as const;
 
   return engine.transaction(async db => {
+    await localMemberSession(db, person);
     const active = await db.query("select 1 where boss_private.rails_actor_current($1)", [person]);
     if (!active.rows.length) return { status: 403 } as const;
     const record = await member(db, person, now);
     const history = await wallet(db, person, now);
     if (!record || !history) return { status: 403 } as const;
-    const offers = await memberDeals(db, person, now);
+    const offers = await memberDeals(db, person, now, revision ?? coupon?.split(":")[0]);
     if (revision && !offers.some(o => o.dealId.startsWith(revision + ":"))) return { status: 404 } as const;
     if (coupon && !offers.some(o => o.dealId === coupon)) return { status: 404 } as const;
     const receipt = request ? await redemption(db, person, request, now) : null;

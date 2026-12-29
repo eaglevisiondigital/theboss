@@ -10,6 +10,7 @@ import { schema } from "./schema";
 import { portalAssets } from "./assets";
 import { openBoardDatabase } from "./board-database";
 import { memberAccounts, memberAssets, openMemberPortal, sampleHistory } from "../member/preview";
+import { publishMemberDealAlerts } from "../../src/lib/member/deals";
 import { memberRoute } from "../member/route";
 import { boardRoute } from "./board-route";
 import { initializeFundraising } from "./fundraising-store";
@@ -75,7 +76,7 @@ async function serve(req: IncomingMessage) {
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
     origin, engageOrigin, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
-    member: memberMode ? { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory } : undefined,
+    member: memberMode ? { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts } : undefined,
     verify(id, passcode) {
       const code = credentials.get(id);
       return !!code && Buffer.byteLength(code) === Buffer.byteLength(passcode) &&

@@ -8,14 +8,15 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { Client, Pool } from "pg";
-import { memberDeals, redeemDeal } from "../../src/lib/member/deals";
+import { memberDeals, redeemDeal, redemption } from "../../src/lib/member/deals";
 import { localMigrations, seedMemberDeals } from "../../src/lib/member/deals-fixture";
 import { postWallet, wallet } from "../../src/lib/member/wallet";
 import type { Db } from "../../src/lib/trials/database";
 import { personId } from "../../src/lib/trials/identity";
 import { cancel, donate, signup } from "../../src/lib/trials/lifecycle";
 import { seedCampaigns, seedPeople } from "../back-office/accounts";
-import { memberSchema } from "./preview";
+import { merchantMigration, seedDiscounts } from "./merchant-fixture";
+import { localMemberSession, memberSchema } from "./preview";
 
 const person = personId("trial-one");
 const clerk = personId("merchant");
@@ -165,6 +166,100 @@ test("native member races on private PostgreSQL 17", async t => privateCluster(a
     assert.deepEqual(readback.map(o => [o.remaining, o.dailyRemaining, o.canRedeem]), [[2, 0, false], [2, 0, false]]);
     const account = await wallet(db, person, now);
     assert.equal(account?.entries.filter(e => e.kind === "redemption").length, 3);
+    assert.equal(account?.varianceCents, 0);
+  });
+
+  const migration = merchantMigration();
+  if (!migration) return;
+  await db.exec(migration);
+  await db.exec(readFileSync("src/lib/member/merchant-bridge.sql", "utf8"));
+  await seedDiscounts(db);
+
+  // One connection per request. The synthetic identity must end with the transaction.
+  async function signed<T>(actor: string, run: (tx: Db) => Promise<T>) {
+    const client = await pool.connect();
+    try {
+      await client.query("begin");
+      const tx = database(client);
+      await localMemberSession(tx, actor);
+      const result = await run(tx);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally { client.release(); }
+  }
+  const at = new Date().toISOString();
+  const feed = (id?: string) => signed(person, tx => memberDeals(tx, person, at, id));
+  const issue = (id: string, key = randomUUID()) => signed(person, tx => redeemDeal(tx, person, id, key, at));
+  const specials = (await feed()).filter(o => o.dailyLimit !== null);
+  const site = (city: string) => specials.find(o => o.city === city)!.dealId;
+
+  await t.test("merchant RPC retries share one expiring receipt, then the clerk closes it once", async () => {
+    assert.equal(specials.length, 5);
+    assert.ok(specials.every(o => !("asset" in o || "instructions" in o || "token" in o)));
+    const id = site("Austin");
+    const key = randomUUID();
+    const receipts = await Promise.all(races.map(() => issue(id, key)));
+    const [first] = receipts;
+    assert.equal(new Set(receipts.map(r => r.id)).size, 1);
+    assert.equal(new Set(receipts.map(r => r.asset)).size, 1);
+    assert.equal(receipts.filter(r => r.replayed).length, 15);
+    assert.deepEqual([first.mode, first.dailyRemaining, first.remaining, first.globalRemaining], ["show", 0, 0, 99]);
+    const lookup = (actor: string, time: string) => signed(actor, tx => redemption(tx, person, key, time));
+    assert.ok(first.expiresAt && Date.parse(first.expiresAt) - Date.parse(first.redeemedAt) === 300000);
+    assert.ok((await lookup(person, at))?.asset === first.asset);
+    assert.ok(await lookup(clerk, at) === null);
+    assert.ok(await lookup(person, first.expiresAt) === null);
+    await assert.rejects(issue(id), { code: "PT409", message: "Use limit reached" });
+    const confirmed = await signed(clerk, tx => tx.query(`
+      select public.boss_merchant_discounts($1::jsonb)->>'redemption_id' as id`, [JSON.stringify({
+      action: "redeem", location_id: id.split(":")[1], request_id: randomUUID(), token: first.asset,
+    })]));
+    assert.deepEqual(confirmed.rows, [{ id: first.id }]);
+    assert.ok(await lookup(person, at) === null);
+    await assert.rejects(issue(id, key), { code: "PT409", message: "Code unavailable" });
+  });
+
+  await t.test("merchant variants share daily, total and global counters during competing issues", async () => {
+    const road = site("Dallas");
+    const trail = site("Fort Worth");
+    const [deal] = road.split(":");
+    const key = randomUUID();
+    const first = await issue(road, key);
+    assert.deepEqual([first.mode, first.variant, first.dailyLimit, first.limit, first.globalLimit],
+      ["code", "Dallas road shoes", 2, 4, 100]);
+    await assert.rejects(issue(trail, key), { code: "PT409" });
+    await assert.rejects(issue(trail.replace(/:\d+$/, ":999")), { code: "PT409", message: "Refresh this offer" });
+    await assert.rejects(signed(clerk, tx => redeemDeal(tx, person, trail, randomUUID(), at)), { code: "PT403" });
+    const results = await Promise.allSettled(races.map(() => issue(trail)));
+    assert.equal(results.filter(r => r.status === "fulfilled" && r.value.variant === "Fort Worth trail shoes").length, 1);
+    assert.equal(results.filter(r => r.status === "rejected" &&
+      r.reason.code === "PT409" && r.reason.message === "Use limit reached").length, 15);
+    const sites = await feed(deal);
+    assert.deepEqual(sites.map(o => [o.dailyRemaining, o.remaining, o.globalRemaining, o.canRedeem]),
+      [[0, 2, 98, false], [0, 2, 98, false]]);
+  });
+
+  await t.test("ledger failure rolls back the issue and permits a retry, global exhaustion denies the next use", async () => {
+    const key = randomUUID();
+    const id = site("El Paso");
+    await assert.rejects(signed(person, async tx => {
+      await tx.exec("alter table boss_private.member_wallet_entries add constraint fail_test check (kind <> 'redemption') not valid");
+      return redeemDeal(tx, person, id, key, at);
+    }), { code: "23514", constraint: "fail_test" });
+    const retried = await issue(id, key);
+    assert.deepEqual([retried.mode, retried.replayed, retried.remaining, retried.globalRemaining], ["qr", false, 1, 99]);
+    const houston = site("Houston");
+    // Model 99 prior uses by other shoppers in this disposable market.
+    await db.query("update boss_private.merchant_discount_deals set redemptions = 99 where id = $1", [houston.split(":")[0]]);
+    const last = await issue(houston);
+    assert.deepEqual([last.mode, last.dailyRemaining, last.remaining, last.globalRemaining], ["barcode", 1, 2, 0]);
+    await assert.rejects(issue(houston), { code: "PT409", message: "Deal limit reached" });
+    const account = await wallet(db, person, at);
+    assert.equal(account?.entries.filter(e => e.kind === "redemption").length, 3 + 5);
+    assert.equal(account?.balanceCents, 625);
     assert.equal(account?.varianceCents, 0);
   });
 }));

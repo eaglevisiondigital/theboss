@@ -117,3 +117,71 @@ test("formatting retains every cent at the journal maximum", () => {
   } });
   assert.match(page, /90,071,992,547,409\.91/);
 });
+
+// Same one-pixel WebP as the merchant rollback fixture.
+const media = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vfwgAA=";
+const placement = {
+  ...deal, terms: undefined, logo: media, photo: media, dealId: "offer:one:7", title: "Lunch specials.",
+  offerType: "percentage_off" as const, discountBps: 1250, maximumMinor: 2035, usageTimezone: "America/Chicago",
+  exclusions: "Lunch only.", globalLimit: 1000, globalRemaining: 430,
+};
+
+test("versioned placements show the current media and terms, replacing the wording only at the chosen branch", () => {
+  const deals = [placement];
+  const card = render({ deals });
+  assert.equal(card.split(media).length - 1, 2);
+  assert.match(card, /12\.5% off, up to <sup>\$<\/sup>20\.35/);
+  const detail = render({ deals, revision: "offer" });
+  assert.equal(detail.split("Lunch specials.").length - 1, 1);
+  assert.match(detail, /All members.*430 of 1,000 left.*midnight in America\/Chicago.*Lunch only\./);
+  assert.match(detail, /href="\/wallet\/coupon\/offer:one:7"/);
+  const coupon = render({ deals, coupon: placement.dealId });
+  assert.match(coupon, /Downtown lunch.*Lunch only.*name="dealId" value="offer:one:7"/);
+  assert.doesNotMatch(coupon, /Lunch specials|bucks-asset|Cannot be combined/);
+  for (const logo of ["https://invalid.test/logo", "data:image/svg+xml;base64,AA==", "data:image/webp;base64,QUJD"]) {
+    const fallback = render({ deals: [{ ...placement, logo, photo: logo }] });
+    assert.ok(!fallback.includes(logo));
+  }
+});
+
+test("standing offers remain available, and a zero across all members prevents redemption", () => {
+  const standing = {
+    ...placement, variant: "", dailyLimit: null, dailyRemaining: null,
+    limit: null, remaining: null, globalLimit: null, globalRemaining: null,
+  };
+  const coupon = placement.dealId;
+  const unlimited = render({ deals: [standing], coupon });
+  assert.equal(unlimited.match(/Unlimited/g)?.length, 3);
+  assert.match(unlimited, /Lunch specials.*member-redeem/);
+  assert.doesNotMatch(unlimited, /null|undefined|midnight|bucks-dots/);
+  const exhausted = render({ deals: [{ ...placement, globalRemaining: 0 }], coupon });
+  assert.match(exhausted, /0 of 1,000 left.*No uses left for any member/);
+  assert.doesNotMatch(exhausted, /member-redeem/);
+});
+
+test("all merchant offer headlines preserve their purchase requirements and custom wording", () => {
+  for (const [offerType, pattern] of [
+    ["fixed_amount_off", /<sup>\$<\/sup>5 off when you spend <sup>\$<\/sup>20/],
+    ["buy_one", /Buy one, get one free/],
+    ["buy_two", /Buy two, get one free/],
+    ["free_item", /Free item with purchase/],
+    ["other", /Lunch specials/],
+  ] as const) {
+    const offer = { ...placement, offerType, discountBps: null, maximumMinor: null, amountMinor: 500, minimumMinor: 2000 };
+    assert.match(render({ deals: [offer] }), pattern);
+  }
+});
+
+test("a time-limited receipt shows the confirmation deadline and hides expired codes", () => {
+  const receipt: NonNullable<Props["receipt"]> = {
+    id: "recorded", dealId: placement.dealId, merchant: placement.merchant, location: placement.location,
+    title: placement.title, variant: placement.variant, redeemedAt: recordedAt, expiresAt: "2099-01-01T12:05:20.000Z",
+    mode: "code", asset: "012345ABCDEF", instructions: "Tell the cashier your code.", replayed: false,
+    dailyLimit: null, dailyRemaining: null, limit: null, remaining: null, globalLimit: 100, globalRemaining: 74,
+  };
+  assert.match(render({ receipt }), /src="\/assets\/expiry.js"/);
+  assert.match(render({ receipt }), /012345ABCDEF.*data-expiry="" dateTime="2099-01-01T12:05:20.000Z".*12:05:20.*74 of 100 left/);
+  const expired = render({ receipt: { ...receipt, expiresAt: "2000-01-01T12:05:20.000Z" } });
+  assert.match(expired, /expired.*use was recorded/);
+  assert.doesNotMatch(expired, /012345ABCDEF|Ask the cashier/);
+});

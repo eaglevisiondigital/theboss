@@ -179,9 +179,9 @@
 .bucks-asset strong { font-family: monospace; font-size: clamp(1.45rem, 6vw, 2rem); letter-spacing: .075em }
 .bucks-asset svg { max-width: 100%; height: auto }
 .bucks-qr { width: 203px }
-.bucks-barcode { width: 402px }
+.bucks-barcode { width: 374px }
 @media (max-width: 500px) {
-  .bucks-barcode { width: 201px }
+  .bucks-barcode { width: 187px }
   .bucks-mark { width: 2.35rem; height: 2.35rem; border-radius: .64rem }
   .bucks-card .bucks-brand { font-size: .88rem; gap: .45rem }
   .bucks-card > span { font-size: .8rem }
@@ -191,3 +191,9 @@
 @media (max-width: 370px) {
   .bucks-card .bucks-brand { flex-direction: column; align-items: start }
 }
+.bucks-photo { display: block; width: 100%; height: auto; border-radius: .7rem }
+.bucks-mark .bucks-logo { width: 100%; height: 100%; background: white; border-radius: inherit; padding: .2rem }
+.bucks-uses > div { gap: .5rem; flex-wrap: wrap }
+.bucks-uses > div > span { margin-left: auto }
+.bucks .bucks-expiry { padding-top: 0; font-size: .94rem; text-align: center }
+.bucks-expiry time { font-weight: 800 }

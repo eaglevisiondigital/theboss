@@ -32,6 +32,7 @@ export type Adapter = {
     route: typeof import("../member/route").memberRoute;
     accounts: readonly string[];
     onSignup: typeof import("../member/preview").sampleHistory;
+    onActivity: typeof import("../../src/lib/member/deals").publishMemberDealAlerts;
   };
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
@@ -163,6 +164,10 @@ export async function portal(request: Request, store: Adapter): Promise<Response
 
   const account = await activePerson(engine, session.person);
   if (!account) return stop();
+  // Sweep newly available placements before signup or a change in consent.
+  // Only the isolated member preview has a local TEST inbox.
+  const publish = store.member?.onActivity;
+  if (publish) await engine.transaction(db => publish(db, new Date().toISOString()));
   if (store.board && (boardPath(url.pathname) || (typeof action === "string" && action.startsWith("mission-")))) {
     const local = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
     if (!local || !canUseTrials(local.actor) || url.search || (post && returnTo)) return stop();

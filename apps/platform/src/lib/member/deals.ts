@@ -1,3 +1,4 @@
+import { merchantAvailable, merchantFeed } from "./merchant-feed";
 import { uuid } from "../communications/input";
 import { validMerchantTerms, type Offer, type Terms } from "../merchants/contracts";
 import { addDeal } from "../trials/alerts";
@@ -6,16 +7,20 @@ import type { Point } from "../trials/types";
 
 export type MemberDeal = {
   dealId: string; merchant: string; location: string; title: string; description: string;
-  terms: Terms; remaining: number | null; limit: Offer["usage_limit"]; period: Offer["reset_period"];
+  terms?: Terms; exclusions?: string; photo?: string; usageTimezone?: string; offerType?: string;
+  discountBps?: number | null; maximumMinor?: number | null; amountMinor?: number | null;
+  minimumMinor?: number | null; remaining: number | null; limit: Offer["usage_limit"]; period: Offer["reset_period"];
   canRedeem: boolean; merchantDescription: string; logo: string;
   address: string; city: string; state: string; zip: string; phone: string;
   latitude: number; longitude: number; startsAt: string; endsAt: string; variant: string;
-  dailyLimit: number; dailyRemaining: number;
+  dailyLimit: number | null; dailyRemaining: number | null;
+  globalRemaining?: number | null; globalLimit?: number | null;
 };
 
 export type Redemption = {
   id: string; dealId: string; merchant: string; title: string; redeemedAt: string;
-  remaining: number | null; replayed: boolean; limit: number; dailyLimit: number; dailyRemaining: number;
+  remaining: number | null; replayed: boolean; expiresAt?: string; limit: number | null; dailyLimit: number | null; dailyRemaining: number | null;
+  globalRemaining?: number | null; globalLimit?: number | null;
   mode: "show" | "code" | "barcode" | "qr"; asset: string; instructions: string;
   location: string; variant: string;
 };
@@ -24,7 +29,14 @@ export type Redemption = {
 // The existing TEST outbox deduplicates by revision, member and
 // channel. No capability or merchant secret enters the trial projection.
 export async function publishMemberDealAlerts(db: Db, now: string) {
-  const { rows } = await db.query<Point & { id: string; title: string }>(`
+  const published = await merchantAvailable(db);
+  const { rows } = await db.query<Point & { id: string; title: string }>(published ? `
+    select p.deal_id || ':' || p.location_id as id, left(d.description,120) as title, p.latitude, p.longitude
+    from boss_private.merchant_discount_placements p
+    join boss_private.merchant_discount_deals d on d.id=p.deal_id
+    where not exists (select 1 from boss_private.trial_deals t
+      where t.id = p.deal_id || ':' || p.location_id)
+    order by p.deal_id, p.location_id` : `
     select o.revision_id || ':' || o.location_id as id, o.terms->>'title' as title, o.latitude, o.longitude
     from boss_private.member_offers o
     where not exists (select 1 from boss_private.trial_deals t
@@ -33,8 +45,9 @@ export async function publishMemberDealAlerts(db: Db, now: string) {
   for (const row of rows) await addDeal(db, { ...row, code: "Member coupon" }, now);
 }
 
-export async function memberDeals(db: Db, person: string, now: string): Promise<MemberDeal[]> {
+export async function memberDeals(db: Db, person: string, now: string, dealId?: string): Promise<MemberDeal[]> {
   if (!uuid(person)) return [];
+  if (await merchantAvailable(db)) return merchantFeed(db, person, now, dealId);
   const result = await db.query<Omit<MemberDeal, "title" | "description">>(`
     select o.revision_id || ':' || o.location_id as "dealId", o.merchant, o.location, o.terms,
       o.merchant_description as "merchantDescription", o.logo_ref as logo, o.variant, o.address, o.city,
@@ -55,7 +68,7 @@ export async function memberDeals(db: Db, person: string, now: string): Promise<
   return result.rows.map(row => {
     if (!validMerchantTerms(row.terms)) throw Error("Check the merchant offer terms.");
     return { ...row, title: row.terms.title, description: row.terms.description,
-      canRedeem: row.canRedeem && row.remaining !== 0 && row.dailyRemaining > 0 };
+      canRedeem: row.canRedeem && row.remaining !== 0 && row.dailyRemaining !== 0 };
   });
 }
 
@@ -63,6 +76,11 @@ export async function memberDeals(db: Db, person: string, now: string): Promise<
 // number is evidence of past use and confers no further redemption rights.
 export async function redemption(db: Db, person: string, requestId: string, now: string): Promise<Redemption | null> {
   if (!uuid(person) || !uuid(requestId)) return null;
+  if (await merchantAvailable(db)) {
+    const result = await db.query<{ receipt: Redemption | null }>(
+      "select boss_private.member_receipt($1,$2,$3) as receipt", [person, requestId, now]);
+    return result.rows[0].receipt;
+  }
   const { rows } = await db.query<Redemption>(`
     select r.id, r.revision_id || ':' || r.location_id as "dealId", b.merchant, b.remaining,
       b.location, b.variant, b.mode, b.asset, b.instructions, b.total_limit as "limit",
@@ -77,11 +95,26 @@ export async function redemption(db: Db, person: string, requestId: string, now:
   return rows[0] ?? null;
 }
 
+export function selectedDeal(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const [revision, location, version, extra] = value.split(":");
+  return uuid(revision) && uuid(location) && extra === undefined &&
+    (version === undefined || (/^[1-9][0-9]{0,9}$/.test(version) && Number(version) <= 2147483647));
+}
+
 export async function redeemDeal(db: Db, person: string, dealId: string, requestId: string, now: string) {
-  const [revision, location, extra] = dealId.split(":");
-  if (!uuid(person) || !uuid(requestId) || !uuid(revision) || !uuid(location) || extra !== undefined) {
+  if (!uuid(person) || !uuid(requestId) || !selectedDeal(dealId)) {
     throw Error("Check the selected deal.");
   }
+  const [revision, location, version] = dealId.split(":");
+  if (await merchantAvailable(db)) {
+    if (!version) throw Object.assign(Error("Refresh the offer."), { code: "PT409" });
+    const result = await db.query<{ receipt: Redemption }>(
+      "select boss_private.member_issue($1,$2,$3,$4,$5,$6) as receipt",
+      [person, revision, location, Number(version), requestId, now]);
+    return result.rows[0].receipt;
+  }
+  if (version) throw Object.assign(Error("Refresh the offer."), { code: "PT409" });
   const { rows } = await db.query<{ replayed: boolean }>(
     "select boss_private.redeem_member_deal($1,$2,$3,$4,$5) as replayed",
     [person, revision, location, requestId, now]);
