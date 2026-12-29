@@ -104,7 +104,7 @@ function Signup({ frame, campaign }: { frame: MemberProps; campaign: Campaign })
   </>;
 }
 
-function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
+function Membership({ member, frame }: { member: Member; frame: MemberProps & { wallet?: boolean } }) {
   const active = member.status === "trial" || member.status === "premium";
   return <>
     <section className="trial-overview">
@@ -122,7 +122,14 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
     </section>
     <div className="trial-layout">
       <div className="stack">
-        {active && <section className="panel stack">
+        {frame.wallet ? <section className="panel stack">
+          <h2>Boss Bucks</h2>
+          <p>Check your balance and recent activity.{active && " Browse deals and choose a location to see its coupon."}</p>
+          <div className="actions">
+            <a className="btn" href="/wallet">Open wallet</a>
+            {active && <a className="btn secondary" href="/wallet#deals">Browse deals</a>}
+          </div>
+        </section> : active && <section className="panel stack">
           <h2>Nearby deals</h2>
           {frame.deals.length ? frame.deals.map(deal => <article className="trial-row" key={deal.id}>
             <h3><OfferText value={deal.title} /></h3>
@@ -172,7 +179,7 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
   </>;
 }
 
-export function TrialMember(props: MemberProps) {
+export function TrialMember(props: MemberProps & { wallet?: boolean }) {
   return <Page frame={props}>
     {props.member ? <Membership frame={props} member={props.member} /> :
       props.campaign ? <Signup frame={props} campaign={props.campaign} /> :

@@ -1,3 +1,4 @@
+import type { Adapter } from "./app";
 import type { Accounts } from "./accounts";
 import type { Db } from "../../src/lib/trials/database";
 import { personId } from "../../src/lib/trials/identity";
@@ -18,8 +19,8 @@ export function canUseTrials(actor: PortalAccess) {
   return !actor.minor && directory.people.some(row => row.id === actor.personId && !row.tags.includes("merchant"));
 }
 
-export async function landing(db: Accounts, id: string) {
-  return (await campaigns(db)).find(c => c.id === id);
+export async function landing(db: Db, id: string) {
+  return (await db.query<Campaign>("select id, city, days from boss_private.trial_campaigns where id = $1", [id])).rows[0];
 }
 
 const base = ["action", "csrf", "trialRevision"];
@@ -86,7 +87,7 @@ async function update(db: Db, form: FormData, person: string, now: string) {
 }
 
 export async function trialScreen(engine: Accounts, actor: PortalAccess, person: string, csrf: string,
-  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean) {
+  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean, review?: Adapter["member"]) {
   const now = new Date().toISOString();
   const admin = form ? staff.has(String(form.get("action"))) : isAdminPath;
   if (!canUseTrials(actor) || (admin && !actor.staff.some(s => s.role === "platform-admin"))) {
@@ -107,6 +108,7 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
           where revision::text = $1 returning revision`, [form.get("trialRevision")]);
         if (!rows.length) return false;
         await update(db, form, person, now);
+        if (review && action === "trial-signup") await review.onSignup(db, person, now);
         return true;
       });
       if (!accepted) return { status: 409 } as const;
@@ -129,12 +131,13 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     }) } as const;
 
     const record = await member(db, person, now);
-    const campaign = !record && campaignId ? (await campaigns(db)).find(c => c.id === campaignId) : null;
+    const campaign = !record && campaignId ? await landing(db, campaignId) : null;
     if (campaign === undefined) return { status: 404 } as const;
     return { status, view: createElement(TrialMember, {
-      ...common, member: record, campaign, choices,
+      ...common, member: record, campaign, choices, wallet: !!review,
       locations: campaign ? await locations(db) : [], alerts: record ? await alerts(db, person) : [],
-      deals: record ? await nearbyDeals(db, record) : [],
+      // Only the redeem response can reveal an asset in the member review.
+      deals: record && !review ? await nearbyDeals(db, record) : [],
     }) } as const;
   });
 }

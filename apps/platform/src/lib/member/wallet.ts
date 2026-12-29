@@ -1,0 +1,75 @@
+import type { Db } from "../trials/database";
+
+export type WalletEntry = {
+  id: string;
+  kind: "earn" | "spend" | "redemption";
+  label: string;
+  cents: number;
+  balanceCents: number;
+  recordedAt: string;
+};
+
+export type Wallet = {
+  balanceCents: number;
+  earnedCents: number;
+  spentCents: number;
+  varianceCents: number;
+  entries: WalletEntry[];
+};
+
+type Posting = { kind: "earn" | "spend"; reference: string; label: string; cents: number };
+
+function clock(now: string) {
+  const date = new Date(now);
+  if (!Number.isFinite(date.getTime()) || date.toISOString() !== now.replace(/:([0-9]{2})Z$/, ":$1.000Z")) {
+    throw Error("Use a UTC timestamp.");
+  }
+  return now;
+}
+
+// Only for trusted, noncash TEST events. Resolve person from the session or
+// recorder, and amounts and references from the event, never from member input.
+export async function postWallet(db: Db, person: string, event: Posting, now: string) {
+  const { kind, reference, label, cents } = event;
+  if ((kind !== "earn" && kind !== "spend") || !Number.isSafeInteger(cents) || cents <= 0 ||
+      ![reference, label].every(value => typeof value === "string" && value.trim() && value.trim() === value &&
+        value.length <= 160 && !/[\p{Cc}\p{Cf}\u2014]/u.test(value))) {
+    throw Error("Check the TEST wallet entry.");
+  }
+  const { rows } = await db.query<{ id: string }>(
+    "select boss_private.post_member_wallet($1, $2, $3, $4, $5, $6) as id",
+    [person, kind, reference, label, cents, clock(now)]);
+  return rows[0].id;
+}
+
+// One snapshot. Window totals cover the entire journal before the activity
+// limit. Compare the latest recorded balance to the independent clearing side.
+// Cancelled and expired members retain their own history while signed in.
+export async function wallet(db: Db, person: string, now: string): Promise<Wallet | null> {
+  if (!person) return null;
+  type Row = Pick<WalletEntry, "id" | "kind" | "label" | "recordedAt"> & {
+    cents: string; balance: string | null; earned: string; spent: string; clearing: string;
+  };
+  const { rows } = await db.query<Row>(`
+    select e.id, e.kind, e.label, e.cents::text, e.balance_cents::text as balance,
+      to_char(e.recorded_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "recordedAt",
+      sum(greatest(e.cents, 0)) over () as earned,
+      sum(greatest(-e.cents, 0)) over () as spent,
+      coalesce(sum(e.clearing_cents) over (), 0) as clearing
+    from public.people p join public.user_accounts a on a.person_id = p.id
+    left join boss_private.member_wallet_entries e on e.person = p.id
+    where p.id = $1 and p.status = 'active' and p.trial_start <= $2
+      and a.account_status = 'active' and a.auth_user_id is not null
+    order by e.entry_no desc limit 50`, [person, clock(now)]);
+  if (!rows.length) return null;
+  const first = rows[0];
+  const balanceCents = Number(first.balance ?? 0);
+  return {
+    balanceCents,
+    earnedCents: Number(first.earned),
+    spentCents: Number(first.spent),
+    varianceCents: balanceCents + Number(first.clearing),
+    entries: first.id ? rows.map(({ id, kind, label, cents, recordedAt, balance }) =>
+      ({ id, kind, label, cents: Number(cents), recordedAt, balanceCents: Number(balance) })) : [],
+  };
+}

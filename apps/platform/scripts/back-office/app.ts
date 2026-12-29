@@ -28,6 +28,11 @@ export type Adapter = {
   revision: string;
   engageOrigin?: string;
   fundraising?: boolean;
+  member?: {
+    route: typeof import("../member/route").memberRoute;
+    accounts: readonly string[];
+    onSignup: typeof import("../member/preview").sampleHistory;
+  };
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
@@ -84,7 +89,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin", "X-Robots-Tag": "noindex, nofollow, noarchive",
     "X-Portal-Revision": store.revision,
-    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" + (store.board ? "; script-src 'self'" : ""),
+    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" + (store.board || store.member ? "; script-src 'self'" : ""),
   });
   function send(body: BodyInit | null, type: string, status = 200) {
     headers.set("Content-Type", type);
@@ -123,7 +128,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     return html(createElement(Login, { returnTo, trial, failed }), failed ? 401 : 200);
   };
   if (action === "login") {
-    if (url.search || !accounts.includes(person) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
+    if (url.search || (!accounts.includes(person) && !store.member?.accounts.includes(person)) || !store.verify(person, String(form?.get("passcode") ?? ""))) {
       return loginPage(true);
     }
   } else if (!cookie) return loginPage();
@@ -166,6 +171,14 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
   }
+  if (store.member && (url.pathname === "/wallet" || url.pathname.startsWith("/wallet/") || action === "member-redeem")) {
+    const access = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
+    if (!access || !canUseTrials(access.actor) || !account.choice || url.search || (post && returnTo)) return stop();
+    const reply = await store.member.route(engine, account, session.csrf, url.pathname, form);
+    if (reply.status === 303) return commit(reply.location, undefined, true);
+    if ("view" in reply) return html(reply.view, reply.status);
+    return stop(reply.status);
+  }
   const isAdminPath = url.pathname === "/trial-admin";
   const trialPost = typeof action === "string" && action.startsWith("trial-");
   const membership = url.pathname === "/membership";
@@ -188,7 +201,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session.trialCampaign = campaignId;
       if (!await save()) return stop(409);
     }
-    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath);
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member);
     if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
