@@ -32,7 +32,10 @@ export default function PlatformLandingPage() {
       </main>
       <footer className="public-footer container">
         <span>The Boss</span>
-        <Link href="/es/merchants" lang="es" hrefLang="es">Para comercios en español</Link>
+        <nav className="spanish-links" aria-label="Páginas en español" lang="es">
+          <Link href="/es/merchants" lang="es" hrefLang="es">Para comercios en español</Link>
+          <Link href="/es/trial" lang="es" hrefLang="es">Prueba de Boss Bucks en español</Link>
+        </nav>
         <Link href="/shop">BOSS merch</Link>
         <span>One account. Many possibilities.</span>
       </footer>

@@ -1,0 +1,122 @@
+.trial-es {
+  --ink: #080c0d;
+  --orange: #ff4f00;
+  --accent: #b33b00;
+  --line: #e2e7ec;
+  min-height: 100svh;
+  background: #f6f7f9;
+  color: var(--ink);
+  font: 400 1rem/1.45 "Boss Inter", Arial, sans-serif;
+  letter-spacing: -.015em;
+
+  & header, & nav, & footer { display: flex; align-items: center; gap: 1.25rem; }
+  & header { padding: 1rem 2rem; border-bottom: 1px solid var(--orange); background: var(--ink); color: white; }
+  & .brand { margin-right: auto; font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 800; letter-spacing: -.04em; }
+  & .brand-mark { width: clamp(40px, 3.5vw, 58px); }
+  & nav { font-size: .95rem; font-weight: 500; }
+  & nav a:hover { color: #ff9b69; }
+  & main { max-width: 1130px; padding: clamp(1rem, 4vw, 3rem); margin: auto; overflow-wrap: anywhere; }
+  & main, & .trial-panel, & form { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  & main { gap: 1.4rem; }
+  & h1 { margin: .7rem 0 1rem; max-width: 68%; font-size: clamp(2.15rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -.055em; font-weight: 900; text-wrap: balance; }
+  & h2 { font-weight: 800; font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.15; letter-spacing: -.045em; }
+  & strong { font-weight: 800; }
+  & .eyebrow { display: block; margin-bottom: .42rem; font-size: .9rem; color: var(--accent); font-weight: 800; letter-spacing: .045em; }
+  & :is(a, button, input, select, summary):focus-visible { outline: 3px solid #2277c8; outline-offset: 3px; }
+  & footer { flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: #555e6a; font-size: .875rem; }
+  & footer a { color: var(--accent); font-weight: 800; }
+
+  & .trial-intro {
+    padding: clamp(1.3rem, 3vw, 2.6rem);
+    border-radius: 12px;
+    border-bottom: 4px solid var(--orange);
+    background: linear-gradient(90deg, #080c0d 8%, #080c0df5 42%, #080c0d24),
+      var(--ink) url("/images/approved/hero-team-single-b.webp") center 38% / cover no-repeat;
+    color: white;
+  }
+  & .trial-intro p { max-width: min(60%, 450px); }
+  & .trial-intro p + p { margin-top: .8rem; }
+  & .trial-intro .eyebrow, & em { color: #ff702f; font-style: normal; }
+  & .trial-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr); gap: 1.4rem; align-items: start; }
+  & .trial-panel { padding: clamp(1rem, 2vw, 1.65rem); border: 1px solid var(--line); border-radius: 12px; background: white; scroll-margin-top: 1rem; }
+  & .trial-notice { padding: .9rem 1rem; border-left: 3px solid var(--orange); background: #fff3ea; font-size: .92rem; }
+  & .trial-hint { font-size: .9rem; color: #555e6a; }
+  & .trial-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  & label { display: flex; flex-direction: column; gap: .5rem; font-size: .95rem; font-weight: 800; min-width: 0; }
+  & input:not([type="checkbox"]), & select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: .65rem .75rem;
+    font: 400 1rem/1.4 "Boss Inter", Arial, sans-serif;
+    color: var(--ink);
+    background: white;
+    border: 1px solid #89939d;
+    border-radius: 5px;
+  }
+  & summary { color: var(--accent); font-size: .95rem; font-weight: 800; cursor: pointer; }
+  & details[open] summary { margin-bottom: .5rem; }
+  & details p { font-size: .875rem; }
+  & fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  & legend { font-size: 1.12rem; letter-spacing: -.02em; font-weight: 800; padding: 0; margin-bottom: .35rem; }
+  & fieldset .trial-pair { margin-top: .75rem; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); }
+  & fieldset label {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: .65rem .75rem;
+    background: #f5f6f7;
+    border-radius: 7px;
+  }
+  & input[role="switch"] {
+    appearance: none;
+    flex: none;
+    display: flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 12px;
+    background: #686f76;
+    cursor: pointer;
+  }
+  & input[role="switch"]:checked { background: #c13c00; justify-content: flex-end; }
+  & input[role="switch"]::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: white; }
+  & button {
+    align-self: start;
+    padding: .75rem 1rem;
+    min-height: 44px;
+    background: #c63b00;
+    color: white;
+    font-size: .95rem;
+    font-weight: 800;
+    border: 0;
+    border-radius: 6px;
+  }
+  & button:hover { background: #ab3300; }
+}
+
+@media (max-width: 850px) {
+  .trial-es {
+    & header { padding: .8rem 1rem; }
+    & .trial-layout { grid-template-columns: minmax(0, 1fr); }
+    & .trial-intro { background-image: linear-gradient(90deg, #080c0dfa, #080c0d99), url("/images/approved/hero-team-single-b.webp"); }
+    & .trial-intro p, & h1 { max-width: 100%; }
+  }
+}
+
+@media (max-width: 550px) {
+  .trial-es {
+    & main, & .trial-layout { gap: 1rem; }
+    & nav a[href="#premium"] { display: none; }
+    & .trial-pair { grid-template-columns: minmax(0, 1fr); }
+    & button { width: 100%; }
+  }
+}
+
+@media (forced-colors: active) {
+  .trial-es input[role="switch"] { appearance: auto; }
+  .trial-es input[role="switch"]::before { content: none; }
+}

@@ -96,6 +96,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .landing-note .eyebrow { color: var(--muted); flex-shrink: 0; }
 .landing-note > p:last-child { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .public-footer { display: flex; justify-content: space-between; gap: 24px; padding-block: 30px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.spanish-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.spanish-links a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .public-footer:has(.spanish-links) { flex-wrap: wrap; }
+  .spanish-links { order: -1; flex-basis: 100%; font-size: 13px; }
+}
 
 .login-main { flex: 1; display: flex; align-items: center; padding-block: 24px 48px; }
 .login-shell { width: 100%; min-height: 554px; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
