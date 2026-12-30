@@ -30,6 +30,10 @@ export function merchantQuery(value: Record<string, string | string[] | undefine
  const result: Record<string, Json> = { mode };
  for (const key of ["merchant_id", "location_id", "market_id", "after", "after_location_id", "market_after", "directory_after"]) { const v = value[key]; if (v !== undefined && v !== "") { if (!uuid(v)) return null; result[key] = v; } }
  for (const key of ["category", "search", "market_search", "offer_type"]) { const v = value[key]; if (v !== undefined && v !== "") { if (typeof v !== "string" || v.length > 80 || hasControlCharacters(v) || /[%_<>]/.test(v) && ["search", "market_search"].includes(key)) return null; result[key] = v; } }
+ if (value.staff_page !== undefined) {
+  if (mode !== "portal" || !result.merchant_id || typeof value.staff_page !== "string" || !/^[1-9][0-9]{0,5}$/.test(value.staff_page)) return null;
+  result.staff_page = Number(value.staff_page);
+ }
  if (value.favorites !== undefined) result.favorites = value.favorites === "true";
  return result;
 }
