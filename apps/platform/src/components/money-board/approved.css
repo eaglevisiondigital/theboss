@@ -389,9 +389,9 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
   }
 }
 
-/* The five-column tablet layout has no sidebar. Measure each amount against
-   its own card so that only icons without enough room move to the label. */
-@media (600px < width <= 850px) {
+/* Narrow cards also occur just after the sidebar appears. Move only icons
+   that cannot clear the amount on their own card. */
+@media (600px < width <= 850px), (851px <= width <= 871px) {
   .money-board .tile { container-type: inline-size; anchor-scope: --board-amount; }
   .money-board .tile-amount { anchor-name: --board-amount; max-width: none; }
   /* The icon needs its rendered width plus its right inset and 2px of

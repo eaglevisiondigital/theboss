@@ -2,6 +2,7 @@
 // Isolated rendering of the actual grouped board with the platform stylesheet.
 // From apps/platform, run once with --original and BOSS_TEST_OUTPUT set to a baseline folder.
 // Run again with a fresh BOSS_TEST_OUTPUT and BOSS_BOARD_BASELINE set to the baseline folder.
+// Add --sidebar-only to both runs for the 840 through 890 px comparison alone.
 // All requests are intercepted. Only a synthetic cart read is allowed.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -15,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWR
 const dir = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/board-mobile");
 const baseline = process.env.BOSS_BOARD_BASELINE;
 const original = process.argv.includes("--original");
-const base = process.env.BOSS_BOARD_BASE ?? "c8e90ffec9150bd301f526155ec63a80617fa1ae";
+const base = process.env.BOSS_BOARD_BASE ?? "cca660d43cd0e01b88744795f65dd77f07be2a72";
 assert.match(base, /^[0-9a-f]{40}$/);
 const revision = execFileSync("git", ["rev-parse", original ? base : "HEAD"], { encoding: "utf8" }).trim();
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -189,21 +190,23 @@ async function shot(page, name) {
   await writeFile(resolve(dir, file), bytes);
   log.screenshots.push(file);
   const { width } = page.viewportSize();
-  const tablet = width > 600 && width <= 850;
+  const sidebar = width >= 851 && width <= 871;
+  const prior = (previous ?? log).checks.find((row) => row.width === width && row.name === name);
+  const selectors = (prior?.crowdedTiles ?? []).map((n) => `.money-board .tile[data-ordinal="${n}"]::after`);
   const withoutIcons = () => page.screenshot({
     animations: "disabled", caret: "hide",
-    style: ".money-board .tile::after { visibility: hidden !important; }",
+    style: selectors.join(",") + " { visibility: hidden !important; }",
   });
-  if (original && tablet) await writeFile(resolve(dir, "no-icons-" + file), await withoutIcons());
+  if (original && sidebar && selectors.length) {
+    await writeFile(resolve(dir, "no-icons-" + file), await withoutIcons());
+  }
   if (!previous) return;
   if (bytes.equals(await readFile(resolve(baseline, file)))) {
     log.exactMatches.push(file);
     return;
   }
-  // A changed image requires a measured collision before the fix. Hide only
-  // the icons and require every other pixel to match the same baseline.
-  const prior = previous.checks.find((row) => row.width === width && row.name === name);
-  assert.ok(tablet && prior?.iconConflicts > 0, "Unexpected change: " + file);
+  // Hide only the icons that lacked clearance in the original render.
+  assert.ok(sidebar && selectors.length, "Unexpected change: " + file);
   const expected = await readFile(resolve(baseline, "no-icons-" + file));
   assert.ok((await withoutIcons()).equals(expected), "Change outside icons: " + file);
   log.iconOnly.push(file);
@@ -266,6 +269,7 @@ function measure() {
     ).length,
     clipped: [...new Set(clipped.map((e) => e.className))],
     iconConflicts: conflicts.length,
+    crowdedTiles: conflicts.map((tile) => tile.dataset.ordinal),
     navVisible: nav.bottom <= innerHeight + 1 && nav.top >= 0,
     navLinks: el(".bottom-nav").children.length,
     brandOffset: Math.round(brand.x + brand.width / 2 - innerWidth / 2),
@@ -287,6 +291,24 @@ function measure() {
   };
 }
 try {
+  const sidebarOnly = process.argv.includes("--sidebar-only");
+  if (sidebarOnly || !process.argv.includes("--quick")) {
+    // Show all 50 tiles, including the last rows below a normal fold.
+    const height = 1600;
+    const page = await render(840, height, "board");
+    for (let width = 840; width <= 890; width++) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.querySelector(".tiles").scrollIntoView({ block: "center" }));
+      const metrics = await page.evaluate(measure);
+      assert.equal(metrics.columns, width <= 850 ? 5 : 4);
+      assert.equal(metrics.rows, Math.ceil(50 / metrics.columns), JSON.stringify(metrics));
+      assert.equal(metrics.overflow, 0);
+      if (!original) assert.equal(metrics.iconConflicts, 0, JSON.stringify({ width, ...metrics }));
+      log.checks.push({ width, height, name: "sidebar", ...metrics });
+      await shot(page, "sidebar");
+    }
+    await page.close();
+  }
   for (const [width, height] of [
     [320, 568],
     [360, 800],
@@ -305,6 +327,7 @@ try {
     [1366, 900],
     [1440, 900],
   ]) {
+    if (sidebarOnly) break;
     if (process.argv.includes("--quick") && ![320, 390, 430].includes(width)) continue;
     const modes = [599, 602, 713, 714].includes(width) ? ["board"] : ["board", "cart", "large", "hold"];
     for (const mode of modes) {
