@@ -72,6 +72,8 @@ node scripts/back-office/trial-walk.mjs
 node --import tsx scripts/back-office/verify-accounts.ts local
 ```
 
+For date and trial-copy comparisons, use the [isolated signup walkthrough](TRIAL-CHECKS.md#matching-campaign-dates-and-signup-copy). Pass `--trial-proof` to both the local server and the browser script. It uses the same UTC signup time as the database proof for all three campaign terms.
+
 Set `BOSS_TEST_PLAYWRIGHT_MODULE` if Playwright Core is outside the module search path. Use the same `PORT` and `PORTAL_KEYS_DIR` as the local server. Use different `BOSS_TEST_OUTPUT` directories for the two browser scripts or use their separate defaults under `.next/`. The account proof uses a fresh isolated engine and prints synthetic before, during and after rows. The browser walks require an installed Playwright Core and Chromium.
 
 For the team creation and copying proof use a fresh `PORTAL_KEYS_DIR` with `npm run preview:back-office`. In another terminal run the commands below from the same checkout, with the same directory, port and Chromium path. The second pass uses the original records with fresh login codes.

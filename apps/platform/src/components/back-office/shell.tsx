@@ -35,6 +35,7 @@ export function Login({ failed, returnTo, trial }: { failed?: boolean; returnTo?
     <main><section><p className="eyebrow">Private preview</p><h1>My <em>BOSS</em></h1>
       {trial && <div className="trial-intro">
         <h2>{trial.city} · Boss Bucks Discounts</h2>
+        <p>Use your existing BOSS account. Your city campaign sets your trial length.</p>
         <p>Start your free {trial.days}-day trial. Cancel at any time. No card required.</p>
       </div>}
       <form method="post" action="/" className="stack">

@@ -28,6 +28,7 @@ export type Adapter = {
   revision: string;
   engageOrigin?: string;
   fundraising?: boolean;
+  trialClock?: () => string;
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
@@ -188,7 +189,8 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session.trialCampaign = campaignId;
       if (!await save()) return stop(409);
     }
-    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath);
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form,
+      isAdminPath, store.trialClock?.());
     if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);

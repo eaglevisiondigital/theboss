@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { accounts, initialSnapshot, limit, portal } from "./app";
 import { openPortal } from "./accounts";
 import { schema } from "./schema";
+import schedule from "./trial-schedule.fixture.json";
 import { portalAssets } from "./assets";
 import { openBoardDatabase } from "./board-database";
 import { boardRoute } from "./board-route";
@@ -22,6 +23,13 @@ const allowed = new Set(["http://127.0.0.1:" + port, "http://localhost:" + port]
 if (host) allowed.add("https://" + host);
 const assets = portalAssets();
 const boardMode = process.argv.includes("--local-board");
+const trialProof = process.argv.includes("--trial-proof");
+if (trialProof && (host || boardMode || !process.env.PORTAL_KEYS_DIR)) {
+  throw Error("Use an isolated local trial proof with a dedicated code directory.");
+}
+// Only this disposable proof has a fixed schedule. The app clock, session
+// expiry, hosted review and ordinary local preview keep their actual clocks.
+const trialClock = trialProof ? () => schedule.start : undefined;
 if (boardMode) {
   if (host) throw Error("Use the Money Board review on loopback only.");
   const file = (name: string) => readFileSync("scripts/back-office/" + name);
@@ -40,7 +48,7 @@ for (const person of accounts) credentials.set(person, randomBytes(24).toString(
 // sessions use a new disposable cluster, including a fresh set of accounts.
 const cluster = boardMode ? openBoardDatabase() : undefined;
 const sql = schema();
-const local = cluster ? undefined : openPortal(sql, { dir: resolve(keyDir, "boss") });
+const local = cluster ? undefined : openPortal(sql, trialProof ? {} : { dir: resolve(keyDir, "boss") });
 const database = (cluster ? cluster.then(pg => pg.database) : local!)
   .then(async engine => {
     await initializeFundraising(engine, sql.fundraising);
@@ -66,7 +74,7 @@ async function serve(req: IncomingMessage) {
   for (const [key, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(key, v);
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
-    origin, engageOrigin, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
+    origin, engageOrigin, trialClock, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
     verify(id, passcode) {
       const code = credentials.get(id);
       return !!code && Buffer.byteLength(code) === Buffer.byteLength(passcode) &&
@@ -96,7 +104,7 @@ const server = createServer((req, res) => {
 });
 let closing = false;
 void database.then(() => !closing && server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
-  writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600 });
+  writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600, flag: trialProof ? "wx" : "w" });
   console.info("Synthetic back office ready. Test account codes are in " + keyFile);
 }));
 

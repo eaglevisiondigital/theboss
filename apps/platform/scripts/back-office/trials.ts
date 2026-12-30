@@ -86,8 +86,7 @@ async function update(db: Db, form: FormData, person: string, now: string) {
 }
 
 export async function trialScreen(engine: Accounts, actor: PortalAccess, person: string, csrf: string,
-  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean) {
-  const now = new Date().toISOString();
+  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean, now = new Date().toISOString()) {
   const admin = form ? staff.has(String(form.get("action"))) : isAdminPath;
   if (!canUseTrials(actor) || (admin && !actor.staff.some(s => s.role === "platform-admin"))) {
     return { status: 403 } as const;
@@ -123,8 +122,8 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     const status = error ? 422 : 200;
     if (admin) return { status, view: createElement(TrialAdmin, {
       ...common, campaigns: await campaigns(db), locations: await locations(db), deals: await deals(db),
-      members: (await members(db, now)).map(({ person, city, choiceId, choiceName, status }) =>
-        ({ person, city, choiceId, choiceName, status,
+      members: (await members(db, now)).map(({ person, city, campaignId, days, choiceId, choiceName, status }) =>
+        ({ person, city, campaignId, days, choiceId, choiceName, status,
           account: directory.people.find(row => personId(row.id) === person)?.id ?? person })),
     }) } as const;
 

@@ -59,11 +59,12 @@ function Signup({ frame, campaign }: { frame: MemberProps; campaign: Campaign })
     <div className="trial-intro">
       <p className="eyebrow">Boss Bucks Discounts · {campaign.city}</p>
       <h1>Start your <em>{campaign.days}-day</em> trial</h1>
-      <p>Find local deals and support a team you care about. You can cancel at any time.</p>
+      <p>Your city campaign sets your trial length. Choose an organization or team to support. You can cancel at any time.</p>
     </div>
     <div className="trial-layout">
       <section className="panel stack">
         <h2>Your details</h2>
+        <p>Your trial and premium status stay on your existing BOSS account.</p>
         <p className="muted">Use sample information only. All fields are required except your address and alert preferences.</p>
         <TrialForm frame={frame} action="signup">
           <input type="hidden" name="campaignId" value={campaign.id} />
@@ -114,11 +115,13 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
       <h1>{member.choiceName}</h1>
       <dl>
         <div><dt>Trial start</dt><dd><DateStamp value={member.start} /></dd></div>
-        {member.premiumAt ?
-          <div><dt>Premium activated</dt><dd><DateStamp value={member.premiumAt} /></dd></div> :
-          <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>}
-        <div><dt>{member.premiumAt ? "Premium end" : "Activation deadline"}</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
+        <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>
+        <div><dt>Benefit year end</dt><dd><DateStamp value={member.trialBenefitEnd} /></dd></div>
       </dl>
+      {member.premiumAt && <dl>
+        <div><dt>Premium activated</dt><dd><DateStamp value={member.premiumAt} /></dd></div>
+        <div><dt>Premium end</dt><dd><DateStamp value={member.benefitEnd} /></dd></div>
+      </dl>}
     </section>
     <div className="trial-layout">
       <div className="stack">
@@ -143,11 +146,14 @@ function Membership({ member, frame }: { member: Member; frame: MemberProps }) {
       <div className="stack">
         <section className="panel stack">
           <h2>Membership</h2>
-          {member.premiumAt ? <>
-            <p>Your first qualifying donation unlocked one full year of premium from the donation date.</p>
-            <p>Original trial end <DateStamp value={member.trialEnd} /></p>
-          </> : <p>Your first donation of <Money cents={2500} /> or more to {member.choiceName} before the activation deadline
-            unlocks one full year of premium from the donation date.</p>}
+          <p>Your benefit year ends one year after your trial starts.</p>
+          {member.premiumAt ?
+            <p>Your first qualifying donation unlocked one full year of premium from the donation date.</p> :
+            <>
+              <p><strong>Activation deadline</strong> <DateStamp value={member.trialBenefitEnd} /></p>
+              <p>Your first donation of <Money cents={2500} /> or more to {member.choiceName} before that deadline
+                unlocks one full year of premium from the donation date.</p>
+            </>}
           {member.cancelledAt && <p>Your trial stopped on <DateStamp value={member.cancelledAt} />.</p>}
           {member.status === "expired" && <p>Your membership has expired.</p>}
           {member.status === "trial" && <>
@@ -239,7 +245,7 @@ function Locations({ frame }: { frame: AdminProps }) {
 function Donations({ frame }: { frame: AdminProps }) {
   return <section className="panel stack">
     <h2>TEST donation</h2>
-    {!frame.members.length ? <p>Create a trial membership first.</p> :
+    {!frame.members.length ? <p>Members appear here when they start a trial on their BOSS account.</p> :
       <TrialForm frame={frame} action="donation">
         <label>Member and chosen organization or team
           <select name="person" defaultValue="" required>
@@ -287,10 +293,12 @@ export function TrialAdmin(props: AdminProps) {
     </div>
     <section className="panel stack">
       <h2>Trial members ({props.members.length})</h2>
-      {props.members.length ? <div className="table-wrap"><table>
-        <thead><tr><th>Account</th><th>City</th><th>Supporting</th><th>Status</th></tr></thead>
+      <p>One record per person across all cities. Trial and premium status stay on the same BOSS account.</p>
+      {props.members.length ? <div className="table-wrap"><table aria-label="Trial members">
+        <thead><tr><th>Account</th><th>City</th><th>Campaign</th><th>Trial length</th><th>Supporting</th><th>Status</th></tr></thead>
         <tbody>{props.members.map(m => <tr key={m.person}>
-          <th scope="row">{m.account}</th><td>{m.city}</td><td>{m.choiceName}</td><td>{statusLabels[m.status]}</td>
+          <th scope="row">{m.account}</th><td>{m.city}</td><td>{m.campaignId}</td><td>{m.days} days</td>
+          <td>{m.choiceName}</td><td>{statusLabels[m.status]}</td>
         </tr>)}</tbody>
       </table></div> : <p className="muted">No trial members yet.</p>}
     </section>
