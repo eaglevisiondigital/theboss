@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWR
 const dir = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/board-mobile");
 const baseline = process.env.BOSS_BOARD_BASELINE;
 const original = process.argv.includes("--original");
-const base = process.env.BOSS_BOARD_BASE ?? "57087973e2e3cd8ab9715883dca6495ab1d6f306";
+const base = process.env.BOSS_BOARD_BASE ?? "098f5a56f2956c9281363b319d3428e9c271eb47";
 assert.match(base, /^[0-9a-f]{40}$/);
 const revision = execFileSync("git", ["rev-parse", original ? base : "HEAD"], { encoding: "utf8" }).trim();
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -133,7 +133,7 @@ const browser = await chromium.launch({
   args: ["--disable-partial-raster"],
   executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE,
 });
-const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], wrappedNames: [], violations: [] };
+const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], wrappedNames: [], progress: [], wrappedCards: [], violations: [] };
 const previous = baseline ? JSON.parse(await readFile(resolve(baseline, "results.json"), "utf8")) : null;
 if (previous) assert.equal(previous.revision, base);
 async function render(width, height, mode) {
@@ -205,6 +205,18 @@ async function shot(page, name) {
   if (!previous) return;
   if (bytes.equals(await readFile(resolve(baseline, file)))) {
     log.exactMatches.push(file);
+    return;
+  }
+  if (width >= 601 && width <= 736 && prior?.overflow > 0 && ["large", "long-amounts", "supporters"].includes(name)) {
+    // Revert just the wrapping layout and return to the same scroll target.
+    const grid = await page.addStyleTag({ content: ".money-board .hero { display: grid; }" });
+    if (name === "long-amounts") await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
+    if (name === "supporters") await page.evaluate(() => document.querySelector(".activity").scrollIntoView({ block: "center" }));
+    const control = await page.screenshot({ animations: "disabled", caret: "hide" });
+    await grid.evaluate((node) => node.remove());
+    assert.ok(control.equals(await readFile(resolve(baseline, file))), "Change outside progress layout: " + file);
+    await writeFile(resolve(dir, "control-" + file), control);
+    log.wrappedCards.push(file);
     return;
   }
   if (prior?.amountOverrun > 0 && ["large", "long-amounts", "supporters"].includes(name)) {
@@ -315,6 +327,25 @@ function measure() {
     dialogOverflow: el("dialog").open ? el("dialog").scrollWidth - el("dialog").clientWidth : 0,
   };
 }
+function measureProgress() {
+  const card = document.querySelector(".progress-card");
+  const box = card.getBoundingClientRect();
+  const texts = [...card.querySelectorAll("strong, span")].map((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  });
+  const visible = texts.length === 6 && texts.every((r) =>
+    r.width > 0 && r.height > 0 && r.left >= Math.max(0, box.left) && r.right <= Math.min(innerWidth, box.right) &&
+    r.top >= Math.max(0, box.top) && r.bottom <= Math.min(innerHeight, box.bottom));
+  const overlap = texts.some((r, i) => texts.slice(i + 1).some((s) =>
+    r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top));
+  return {
+    width: innerWidth, visible, overlap,
+    overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth, box.right - innerWidth,
+      -box.left, card.scrollWidth - card.clientWidth),
+  };
+}
 try {
   const sidebarOnly = process.argv.includes("--sidebar-only");
   if (sidebarOnly || !process.argv.includes("--quick")) {
@@ -398,6 +429,16 @@ try {
         await check("activity");
       }
       if (mode === "large") {
+        if (width === 601) {
+          for (let target = 601; target <= 736; target++) {
+            await page.setViewportSize({ width: target, height });
+            const row = await page.evaluate(measureProgress);
+            log.progress.push(row);
+            assert.equal(row.width, target);
+            if (!original) assert.ok(row.visible && !row.overlap && !row.overflow, JSON.stringify(row));
+          }
+          await page.setViewportSize({ width, height });
+        }
         await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
         await check("long-amounts");
         await page.evaluate(() => document.querySelector(".activity").scrollIntoView({ block: "center" }));
@@ -447,9 +488,7 @@ try {
       assert.ok(row.supporterFits, JSON.stringify(row));
       if (row.name === "supporters") {
         assert.ok(row.navVisible && !row.cartOverlap, JSON.stringify(row));
-        // The oversized campaign total has its own layout. A name must never add page overflow.
-        const prior = previous?.checks.find((r) => r.name === row.name && r.width === row.width);
-        if (prior) assert.ok(row.overflow <= prior.overflow, JSON.stringify(row));
+        assert.equal(row.overflow, 0, JSON.stringify(row));
       }
     }
     for (const row of log.checks.filter((r) => r.width > 600 && r.width <= 850)) {

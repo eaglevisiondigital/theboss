@@ -393,6 +393,12 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
   }
 }
 
+/* Start both panels equally and let an oversized total take its own row. */
+@media (601px <= width <= 736px) {
+  .money-board .hero { display: flex; flex-wrap: wrap; }
+  .money-board .hero > div { flex: 1 1 25%; }
+}
+
 /* Narrow cards also occur just after the sidebar appears. Move only icons
    that cannot clear the amount on their own card. */
 @media (600px < width <= 850px), (851px <= width <= 871px) {
