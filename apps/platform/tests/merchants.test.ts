@@ -162,3 +162,86 @@ test("company managers get merchant method settings and separate eligibility ins
  assert.match(renderToStaticMarkup(createElement(MerchantRedemptionInstructions, { method: { kind: "numeric", code: "0042" } })), /<strong>0042<\/strong>/);
  assert.match(renderToStaticMarkup(createElement(MerchantRedemptionInstructions, { method: { kind: "honor" } })), /honors the offer without a code/);
 });
+
+const recognition = {
+  page: 1, has_more: false,
+  rows: [{ name: "Sam", confirmed: 32 }, { name: "Riley", confirmed: 3 }],
+};
+const staffPortal: MerchantData = {
+  mode: "portal", merchant: { id, name: "Synthetic bakery", status: "active" },
+  can_view_staff_recognition: true, staff_recognition: recognition,
+};
+
+test("staff recognition is limited to an authorized merchant portal", () => {
+  assert.ok(validMerchantData(staffPortal));
+  for (const change of [
+    { mode: "consumer" }, { mode: "sales" }, { mode: "public" }, { merchant: undefined },
+    { can_view_staff_recognition: false, can_redeem: true }, { can_view_staff_recognition: undefined },
+    { restricted: true }, { unavailable: true },
+  ]) {
+    const data = { ...staffPortal, ...change };
+    assert.equal(validMerchantData(data), false);
+    const html = render(createElement(MerchantPortal, { data, merchantId: id }));
+    assert.doesNotMatch(html, /Staff recognition|Riley/);
+  }
+  assert.equal(validMerchantData({ items: [{ ...staffPortal.merchant, staff_recognition: recognition }] }), false);
+  assert.equal(validMerchantReceipt({ action: "token.redeem", replayed: false, staff_recognition: recognition }, "token.redeem"), false);
+});
+
+test("staff recognition rejects private fields, unsafe labels and invalid counts or pages", () => {
+  const row = recognition.rows[0];
+  for (const change of [
+    ...[0, -1, 1.5, "2", Number.MAX_SAFE_INTEGER + 1].map(confirmed => ({ confirmed })),
+    ...["", " ", "x".repeat(121), "<tag>", "Sam\n", "person@example.invalid", "555-0100"].map(name => ({ name })),
+    ...["clerk_id", "person_id", "member_id", "capability", "phone", "terms"].map(key => ({ [key]: id })),
+  ]) {
+    assert.equal(validMerchantData({ ...staffPortal, staff_recognition: { ...recognition, rows: [{ ...row, ...change }] } }), false);
+  }
+  for (const change of [{ page: 0 }, { page: 1000000 }, { has_more: true }, { has_more: "yes" }, { rows: Array(26).fill(row) }, { member_id: id }]) {
+    assert.equal(validMerchantData({ ...staffPortal, staff_recognition: { ...recognition, ...change } }), false);
+  }
+});
+
+test("the workspace shows clerk counts in ledger order, independently of recent history", () => {
+  const html = render(createElement(MerchantPortal, {
+    data: { ...staffPortal, redemptions: [], can_redeem: true }, merchantId: id,
+  }));
+  assert.match(html, /href="#staff-recognition">Staff recognition/);
+  assert.match(html, /All locations · All time/);
+  assert.match(html, /Corrected redemptions are excluded/);
+  assert.match(html, /<th scope="col">Confirmed redemptions<\/th>/);
+  assert.match(html, /<th scope="row">Sam<\/th><td>32<\/td>.*<th scope="row">Riley<\/th><td>3<\/td>/);
+  assert.doesNotMatch(html, /Next page|Previous page/);
+});
+
+test("empty recognition and missing recognition are different portal states", () => {
+  const data = { ...staffPortal, staff_recognition: { ...recognition, rows: [] } };
+  assert.ok(validMerchantData(data));
+  assert.match(render(createElement(MerchantPortal, { data, merchantId: id })), /No confirmed redemptions to show yet/);
+  const legacy = { mode: "portal", merchant: staffPortal.merchant, can_redeem: true };
+  assert.ok(validMerchantData(legacy));
+  assert.doesNotMatch(render(createElement(MerchantPortal, { data: legacy, merchantId: id })), /Staff recognition/);
+});
+
+test("staff pages retain the selected merchant and location and reject invalid page requests", () => {
+  const data = {
+    ...staffPortal, locations: [{ id: other, name: "West bakery", address: "1 Example St", city: "Sample", postal_code: "00000", timezone: "UTC" }],
+    staff_recognition: { page: 2, has_more: true, rows: Array(25).fill(recognition.rows[0]) },
+  };
+  assert.ok(validMerchantData(data));
+  const html = render(createElement(MerchantPortal, { data, merchantId: id, locationId: other }));
+  assert.match(html, /West bakery · All time/);
+  for (const page of [1, 3]) {
+    assert.ok(html.includes(`?merchant_id=${id}&amp;location_id=${other}&amp;staff_page=${page}#staff-recognition`));
+  }
+  const company = render(createElement(MerchantPortal, { data, merchantId: id }));
+  assert.ok(company.includes(`?merchant_id=${id}&amp;staff_page=3#staff-recognition`));
+  const input = { merchant_id: id, location_id: other, staff_page: "2" };
+  assert.deepEqual(merchantQuery(input, "portal"), { ...input, mode: "portal", staff_page: 2 });
+  for (const staff_page of ["0", "-1", "1.5", "1e2", "1000000", ["2"]]) {
+    assert.equal(merchantQuery({ ...input, staff_page }, "portal"), null);
+  }
+  assert.equal(merchantQuery({ staff_page: "1" }, "portal"), null);
+  assert.equal(merchantQuery(input, "consumer"), null);
+  assert.equal(merchantQuery(input, "sales"), null);
+});
