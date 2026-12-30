@@ -186,7 +186,7 @@ async function render(width, height, mode) {
 async function shot(page, name) {
   await page.mouse.move(0, 0);
   // Let the fixed navigation finish painting after viewport changes.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.evaluate(() => new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done))));
   const file = name + "-" + page.viewportSize().width + ".png";
   const bytes = await page.screenshot({ animations: "disabled", caret: "hide" });
   await writeFile(resolve(dir, file), bytes);
