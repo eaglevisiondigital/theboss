@@ -185,6 +185,8 @@ async function render(width, height, mode) {
 }
 async function shot(page, name) {
   await page.mouse.move(0, 0);
+  // Let the fixed navigation finish painting after viewport changes.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const file = name + "-" + page.viewportSize().width + ".png";
   const bytes = await page.screenshot({ animations: "disabled", caret: "hide" });
   await writeFile(resolve(dir, file), bytes);
@@ -205,7 +207,19 @@ async function shot(page, name) {
     log.exactMatches.push(file);
     return;
   }
-  if (name === "supporters" && prior?.amountOverrun > 0) {
+  if (prior?.amountOverrun > 0 && ["large", "long-amounts", "supporters"].includes(name)) {
+    // A taller activity row also scales the gradient behind the board.
+    // Restore just the original name layout and require the entire frame to match.
+    const originalName = await page.addStyleTag({
+      content: ".money-board .activity li > div > strong { display:inline; overflow-wrap:normal; }",
+    });
+    if (name === "supporters") {
+      await page.evaluate(() => document.querySelector(".activity").scrollIntoView({ block: "center" }));
+    }
+    const control = await page.screenshot({ animations: "disabled", caret: "hide" });
+    await originalName.evaluate((node) => node.remove());
+    assert.ok(control.equals(await readFile(resolve(baseline, file))), "Change outside supporter wrapping: " + file);
+    await writeFile(resolve(dir, "control-" + file), control);
     log.wrappedNames.push(file);
     return;
   }
