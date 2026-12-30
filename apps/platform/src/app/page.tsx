@@ -32,6 +32,7 @@ export default function PlatformLandingPage() {
       </main>
       <footer className="public-footer container">
         <span>The Boss</span>
+        <Link href="/es/merchants" lang="es" hrefLang="es">Para comercios en español</Link>
         <Link href="/shop">BOSS merch</Link>
         <span>One account. Many possibilities.</span>
       </footer>
