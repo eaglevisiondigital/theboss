@@ -18,3 +18,18 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Only the back office draft review uses the standalone synthetic function.
+[context.deploy-preview]
+  command = "node --import tsx scripts/back-office/build-preview.ts"
+  publish = "back-office-output/site"
+  functions = "back-office-output/functions"
+
+[context.deploy-preview.environment]
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# Keep the embedded PostgreSQL runtime and its data files in the draft
+# function package. They are never copied into the static publish directory.
+[functions.back-office]
+  external_node_modules = ["@electric-sql/pglite"]
+  included_files = ["node_modules/@electric-sql/pglite/dist/*.wasm", "node_modules/@electric-sql/pglite/dist/*.data"]

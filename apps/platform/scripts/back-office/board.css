@@ -1,0 +1,95 @@
+.support-board .board-progress{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.board-progress h2{font-size:clamp(1.7rem,2.3vw,2.3rem)}
+.board-progress>div:last-child{text-align:end}
+.board-progress>div:last-child strong{font-size:1.3rem;letter-spacing:-.04em}
+.board-progress>div:last-child p{font-size:.9rem;color:var(--grey)}
+.board-body{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(255px,1fr);gap:var(--pad);align-items:start}
+.board-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.45rem,.85vw,.8rem)}
+.board-tiles button{
+  border:1px solid #ccd4db;border-radius:9px;background:white;display:grid;place-content:center;gap:.2rem;
+  min-height:6.15rem;width:100%;padding:.35rem .15rem;box-shadow:0 2px 1px #0000000a;color:var(--ink)
+}
+.board-tiles button strong{font-size:clamp(1.05rem,1.65vw,1.45rem);letter-spacing:-.045em}
+.board-tiles button>span{font-size:.8rem;font-weight:500;color:var(--grey)}
+.board-tiles button:enabled:hover,.board-tiles button[aria-pressed=true]{border-color:var(--orange);background:#fff2eb}
+.board-tiles button[aria-pressed=true]{outline:2px solid var(--orange);outline-offset:-2px}
+.board-tiles button[aria-pressed=true]>span{color:#9b3100;font-weight:800}
+.board-tiles button:disabled{cursor:default;box-shadow:none}
+.board-tiles button:disabled:not([data-state=available]){background:#e8ecf0;border-color:#e8ecf0}
+.board-tiles button:disabled[data-state=claimed]{background:var(--ink);border-color:var(--ink);color:white}
+.board-tiles button[data-state=claimed]>span{color:#ff854c}
+.board-cart{border-radius:10px;background:#f4f6f8;padding:clamp(1rem,1.55vw,1.5rem);font-size:.94rem;gap:.8rem}
+.board-cart h3{font-size:1.9rem;letter-spacing:-.045em}
+.board-cart .btn{width:100%}
+.board-cart .board-hold{display:grid;gap:.1rem;border-left:3px solid var(--orange);padding-left:.75rem;font-variant-numeric:tabular-nums}
+.board-hold strong{font-size:1.25rem}
+.board-hold span{font-size:.87rem;color:var(--grey)}
+@media(max-width:960px){.board-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.board-body{grid-template-columns:minmax(0,1fr)}.board-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:565px){
+  .board-progress>div:last-child{text-align:start}
+  .board-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .board-tiles button{min-height:4.5rem}
+}
+@media(max-width:365px){.board-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.board-tiles.large-amounts{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr))}
+.board-tiles.large-amounts button strong{font-size:1.08rem}
+.board-cart h3.large-amount{font-size:1.25rem}
+
+/* Only the supporter board expands to the phone edges inside the mission page. */
+@media (max-width:600px){
+  .missions .support-board{
+    margin-inline:calc(-1 * clamp(1rem,4vw,3rem));padding:1rem clamp(.75rem,4vw,1.5rem);
+    gap:.8rem;border:0;border-radius:0;background:var(--ink);color:white
+  }
+  .support-board .board-progress{gap:.6rem}
+  .support-board .board-progress .eyebrow{color:#ff7435;font-size:.76rem}
+  .support-board .board-progress h2{font-weight:900;letter-spacing:-.055em}
+  .support-board .board-progress>div:last-child{
+    display:flex;align-items:center;justify-content:space-between;gap:.3rem .65rem;flex-wrap:wrap;
+    text-align:left;flex:1 1 100%;border-top:2px solid var(--orange);padding-top:.5rem
+  }
+  .support-board .board-progress>div:last-child strong{font-size:1.15rem}
+  .support-board .board-progress>div:last-child p{color:#d6dbdd;font-size:.8rem}
+  .support-board .board-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+  .support-board .board-tiles.large-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .support-board .board-tiles button{
+    min-height:3.8rem;place-content:center stretch;text-align:left;border:1px solid white;gap:.2rem;
+    line-height:1.1;padding:.45rem clamp(.4rem,2vw,.8rem);border-radius:8px;opacity:1
+  }
+  .support-board .board-tiles button strong{font-size:clamp(1rem,5vw,1.4rem);font-weight:900}
+  .support-board .board-tiles.large-amounts button strong{font-size:clamp(.85rem,4.3vw,1.2rem)}
+  .support-board .board-tiles button>span{
+    display:flex;align-items:center;justify-content:space-between;min-height:1rem;
+    text-transform:uppercase;font-size:clamp(.6rem,2.65vw,.73rem);font-weight:800
+  }
+  .support-board .board-tiles [data-state=available]>span{color:#08673c}
+  .support-board .board-tiles [data-state=available]:enabled[aria-pressed=false]>span::after{
+    content:"";width:.36rem;height:.36rem;transform:rotate(45deg);margin-right:.2rem;
+    border-top:2px solid var(--ink);border-right:2px solid var(--ink)
+  }
+  .support-board .board-tiles button:disabled[data-state=claimed]{
+    background:#c8ccce;border-color:#c8ccce;color:var(--ink)
+  }
+  .support-board .board-tiles button[data-state=claimed]>span{color:#343b3d}
+  .support-board .board-tiles [data-state=claimed]>span::after{
+    content:"✓" / "";background:#343b3d;color:white;display:grid;place-items:center;
+    width:1rem;height:1rem;border-radius:50%;font-size:.7rem
+  }
+  .support-board .board-tiles button[data-state=reserved],
+  .support-board .board-tiles button[data-state=payment_pending]{
+    background:#292f32;border-color:#677073;color:white
+  }
+  .support-board .board-tiles button[data-state=payment_pending]{outline:2px solid var(--orange);outline-offset:-2px}
+  .support-board .board-tiles button[data-state=reserved]>span,
+  .support-board .board-tiles button[data-state=payment_pending]>span{color:white}
+  .support-board .board-tiles button[data-state=available][aria-pressed=true]{background:var(--orange);color:var(--ink)}
+  .support-board .board-tiles button[data-state=available][aria-pressed=true]>span{color:var(--ink)}
+  .support-board .board-tiles button:focus-visible{outline:3px solid white;outline-offset:1px}
+  .support-board .board-cart{color:var(--ink);gap:.65rem}
+  .support-board .board-cart>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem}
+  .support-board .board-cart .eyebrow{width:100%;font-size:.76rem}
+  .support-board .board-cart h3{font-size:1.5rem}
+  .support-board .board-cart h3.large-amount{font-size:1.15rem}
+  .support-board .board-cart a{display:flex;align-items:center;justify-content:center;min-height:44px}
+}

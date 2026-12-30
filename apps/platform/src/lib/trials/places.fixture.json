@@ -1,0 +1,11 @@
+{
+  "campaigns": [
+    { "id": "austin", "city": "Austin", "days": 30 },
+    { "id": "dallas", "city": "Dallas", "days": 90 }
+  ],
+  "locations": [
+    { "zip": "78701", "address": null, "latitude": 30.2672, "longitude": -97.7431 },
+    { "zip": "75201", "address": null, "latitude": 32.7767, "longitude": -96.797 },
+    { "zip": "78701", "address": "100 Sample Street, Austin, TX 78701", "latitude": 30.25, "longitude": -97.7431 }
+  ]
+}

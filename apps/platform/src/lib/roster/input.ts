@@ -79,7 +79,7 @@ export function parseRosterCommand(value: unknown): RosterCommand | null {
   return null;
 }
 
-function csvRecords(csv: string): string[][] | null {
+export function csvRecords(csv: string): string[][] | null {
   const records: string[][] = [];
   let row: string[] = [];
   let field = "";

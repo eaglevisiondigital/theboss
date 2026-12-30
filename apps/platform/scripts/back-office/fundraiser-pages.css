@@ -1,0 +1,68 @@
+/* Shared fundraiser pages and the Family Hub fundraising tab */
+.fr-page main{max-width:1150px;padding-top:clamp(1.15rem,3vw,2.5rem)}
+.fr-page .back{display:inline-block;margin-bottom:1rem;font-weight:500}
+.fr-page footer{border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem;font-size:.875rem;color:var(--grey)}
+.fundraiser{gap:clamp(1.4rem,2.4vw,2rem);overflow-wrap:anywhere}
+.fr-dollar{font-size:.55em;vertical-align:.55em;line-height:0;margin-right:.055em}
+.fundraiser .fr-cover{background:var(--ink);color:white;overflow:hidden;border-radius:14px;border-bottom:4px solid var(--orange)}
+.fundraiser .fr-intro{
+  background:linear-gradient(90deg,#080c0d 2%,#080c0dfa 23%,#080c0dc9 45%,#080c0d1a 83%),
+    url("/assets/hero-team-single-b.webp") center 39%/cover no-repeat;
+  min-height:clamp(220px,20vw,270px);padding:clamp(1.4rem,3.3vw,2.8rem);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center
+}
+.fundraiser .fr-intro>*{max-width:58%}
+.fundraiser .fr-intro .eyebrow{color:#ff7435;font-size:clamp(.8rem,1.1vw,1rem)}
+.fundraiser .fr-intro :is(h1,h2){font-size:clamp(2.3rem,4.3vw,4rem);letter-spacing:-.055em;font-weight:900;margin:.45rem 0 0;text-wrap:balance;line-height:1}
+.fundraiser .fr-intro .fr-team{color:white;font-weight:500;margin-top:.75rem;text-underline-offset:4px}
+.fundraiser .fr-date{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;font-size:.9rem;font-weight:500}
+.fundraiser .fr-intro .fr-date{margin-top:1.4rem}
+.fundraiser .fr-intro .badge{color:var(--ink);background:var(--orange)}
+.fundraiser .fr-progress{padding:1.35rem clamp(1.25rem,3.3vw,2.8rem);background:#121618}
+.fundraiser .fr-figures,.fundraiser .fr-row,.fundraiser .fr-caption{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.fundraiser .fr-figures>div,.fundraiser .fr-row>div{display:grid;gap:.2rem;font-size:.9rem;color:#cbd1d4}
+.fundraiser .fr-figures>div:nth-child(2){text-align:center}
+.fundraiser .fr-figures>div:last-child,.fundraiser .fr-row>div:last-child{text-align:right}
+.fundraiser .fr-figures strong{color:white;font-size:clamp(1.45rem,2.6vw,2.25rem);line-height:1.1;letter-spacing:-.04em}
+.fundraiser progress{display:block;appearance:none;width:100%;height:.65rem;background:#41474a;border:0;border-radius:8px;margin:1rem 0 .6rem;overflow:hidden}
+.fundraiser progress::-webkit-progress-bar{background:#41474a}
+.fundraiser progress::-webkit-progress-value{background:var(--orange);border-radius:8px}
+.fundraiser progress::-moz-progress-bar{background:var(--orange);border-radius:8px}
+.fundraiser .fr-caption{font-size:.85rem;color:#d5d9db;gap:.4rem}
+.fundraiser .fr-caption strong{color:#ff8047}
+.fundraiser .fr-about{max-width:78ch;line-height:1.6}
+.fundraiser .fr-about p{white-space:pre-line;margin-top:.55rem}
+.fundraiser .fr-about a{display:inline-block;font-weight:800;margin-top:.9rem}
+.fundraiser .fr-columns,.fundraiser .fr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem;align-items:start}
+.fundraiser .fr-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.fundraiser .fr-cards h3,.fundraiser .fr-columns h3{font-size:1.2rem}
+.fundraiser .fr-row{padding:.9rem 0;border-block:1px solid var(--line)}
+.fundraiser .fr-row>div{color:var(--grey)}
+.fundraiser .fr-row strong{font-size:1.35rem;color:var(--ink);letter-spacing:-.035em}
+.fundraiser details summary{font-size:1rem}
+.fundraiser details p+p{margin-top:.5rem}
+.fundraiser .fr-ranking,.fundraiser .fr-deals{list-style:none;margin:0;padding:0}
+.fundraiser .fr-ranking li,.fundraiser .fr-deals li,.fundraiser .fr-challenge{display:flex;align-items:center;gap:.75rem}
+.fundraiser .fr-ranking li{padding:1rem 0}
+.fundraiser .fr-ranking li+li,.fundraiser .fr-deals li+li{border-top:1px solid var(--line)}
+.fundraiser .fr-ranking li:last-child{padding-bottom:0}
+.fundraiser .fr-rank{display:grid;place-items:center;min-width:2rem;min-height:2rem;background:#f1f3f5;border-radius:50%;font-weight:800;font-size:.9rem}
+.fundraiser .fr-ranking li:first-child .fr-rank{background:var(--orange)}
+.fundraiser .fr-score{margin-left:auto;text-align:right}
+.fundraiser .fr-ranking small{display:block;margin-top:.1rem}
+.fundraiser .fr-deals li{padding:.65rem 0}
+.fundraiser .fr-deals li::before{content:"";width:.55rem;height:.55rem;border-radius:2px;background:var(--orange);flex-shrink:0;transform:rotate(45deg)}
+.fundraiser .fr-deals li:first-child{padding-top:0}
+.fundraiser .fr-deals li:last-child{padding-bottom:0}
+.fundraiser .fr-challenge .badge{flex-shrink:0}
+@media(max-width:620px){
+  .fundraiser .fr-intro{background-position:57% center;background-image:linear-gradient(90deg,#080c0dfc 3%,#080c0de8 38%,#080c0d99 83%),url("/assets/hero-team-single-b.webp")}
+  .fundraiser .fr-intro>*{max-width:94%}
+  .fundraiser .fr-figures{gap:.55rem}
+  .fundraiser .fr-figures>div{font-size:.77rem}
+  .fundraiser .fr-figures strong{font-size:clamp(1.06rem,4.7vw,1.4rem)}
+  .fundraiser .fr-caption{font-size:.78rem}
+  .fundraiser .fr-progress{padding:1rem .85rem}
+  .fundraiser .fr-ranking li{gap:.55rem;font-size:.93rem}
+  .fundraiser .fr-rank{min-width:1.55rem;min-height:1.55rem;font-size:.8rem}
+}

@@ -123,6 +123,10 @@
 .money-board .activity .supporter { min-width:0; flex:1; font-size:12px; line-height:1.25; }
 .money-board .activity .supporter small { margin-top:4px; font-size:9px; line-height:1.4; color:#aebbc0; }
 .money-board .activity li > strong { flex:none; font-size:24px; line-height:1; font-variant-numeric:tabular-nums; }
+/* Let long names wrap independently of the confirmation label and amount. */
+@media (width > 600px) {
+  .money-board .activity li > div > strong { display:inline-block; overflow-wrap:anywhere; }
+}
 
 .money-board .demo-info-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
 .money-board .demo-info-grid .demo-profile {
@@ -239,89 +243,6 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
   font-weight: 800;
 }
 
-@media (max-width: 600px) {
-  .money-board .hero {
-    padding-block: 4px 7px;
-  }
-
-  .money-board .hero > div:first-child {
-    background: linear-gradient(145deg, #0a0d10 44%, #271710 80%, #66300e);
-    text-align: center;
-  }
-
-  .money-board h1 {
-    font: 900 clamp(26px, 10vw, 55px)/.95 MoneyBoardInter, Arial, sans-serif;
-    letter-spacing: -.07em;
-  }
-
-  .money-board h1 small {
-    margin: 0 0 3px 7%;
-    text-align: left;
-  }
-
-  .money-board .progress-card {
-    position: relative;
-    padding: 9px 12px 24px;
-    background: #101518;
-    border-color: #4b5153;
-  }
-
-  .money-board .raised-row {
-    align-items: start;
-  }
-
-  .money-board .raised,
-  .money-board .goal strong {
-    margin-top: 0;
-    color: white;
-    font-size: clamp(16px, 5vw, 26px);
-    line-height: 1.15;
-  }
-
-  .money-board .progress-track {
-    position: absolute;
-    inset: auto 27% 7px;
-  }
-
-  .money-board progress {
-    height: 14px;
-    border-radius: 999px;
-    margin: 0;
-  }
-
-  .money-board .progress-label {
-    justify-content: center;
-    margin-top: 3px;
-    text-transform: uppercase;
-  }
-
-  .money-board .progress-label > span {
-    display: none;
-  }
-
-  .money-board .mode-control button {
-    border-radius: 12px;
-  }
-
-  .money-board .mode-control #donate-mode[aria-pressed="true"] .mode-content svg {
-    fill: currentColor;
-  }
-
-  .money-board .tiles {
-    gap: 6px;
-  }
-
-  .money-board .tile {
-    min-height: 56px;
-    border-radius: 11px;
-  }
-
-  .money-board .tile[data-state="available"]::after {
-    top: 50%;
-    transform: translateY(-50%);
-  }
-}
-
 .money-board:has(> .preview-ribbon) {
   margin: 0;
   padding: 0;
@@ -338,15 +259,177 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
   font-size: 1.1em;
 }
 
+/* Only the full grouped board has this ribbon. Keep the embedded board independent. */
 @media (max-width: 600px) {
-  .money-board .mode-control .mode-heading,
-  .money-board .tile-amount {
-    font-family: MoneyBoardInter, Arial, sans-serif;
-    font-weight: 900;
-    letter-spacing: -.05em;
-  }
+  .money-board:has(> .preview-ribbon) {
+    --nav-height: 62px;
 
-  .money-board .tile-state {
-    max-width: 100%;
+    .preview-ribbon { min-height: 22px; padding: 4px 8px; font-size: 9px; }
+    .app-header { padding: 3px 8px; }
+    .brand { font-size: clamp(21px, 6vw, 26px); }
+    .brand small { font-size: .305em; margin-top: 4px; }
+    .brand .brand-mark { width: 1.4em; height: 1.4em; font-size: 1em; }
+    .app-header svg { width: 26px; height: 26px; }
+    main { padding-inline: 10px; }
+    .hero { padding: 3px 0 6px; }
+    .hero::before { left: -10px; width: calc(100% + 20px); }
+    .hero > div:first-child {
+      padding: 4px 0 5px;
+      text-align: center;
+      background:
+        linear-gradient(137deg, transparent 68%, #0004 68% 75%, transparent 75% 81%, #0003 81%),
+        radial-gradient(ellipse at right top, #a13c07, transparent 50%),
+        linear-gradient(145deg, #0a0d10 25%, #271710 55%, #0a0d10 80%);
+    }
+    h1 {
+      font: 900 clamp(32px, 12vw, 66px)/.94 MoneyBoardInter, Arial, sans-serif;
+      letter-spacing: -.065em;
+    }
+    h1 small { font-size: .4em; margin: 0 0 0 11%; text-align: left; }
+    .intro { margin-top: 4px; font-size: clamp(10px, 3vw, 14px); line-height: 1.15; letter-spacing: .04em; color: white; }
+
+    /* Values use the full top row. The labels flank the meter on its own row. */
+    .progress-card {
+      display: grid;
+      grid-template-columns: 24% 26% 26% 24%;
+      row-gap: 3px;
+      margin-top: 3px;
+      padding: 5px 12px;
+      background: #101518;
+      border-color: #4b5153;
+      border-radius: 11px;
+    }
+    .raised-row, .raised-row > div { display: contents; }
+    .raised, .goal strong {
+      grid-area: 1 / 1 / 2 / 3;
+      margin: 0;
+      color: white;
+      font-size: clamp(17px, 5.5vw, 27px);
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+    .goal strong { grid-column: 3 / 5; }
+    .label { grid-area: 2 / 1; font-size: clamp(8px, 2.3vw, 11px); letter-spacing: .02em; line-height: 16px; }
+    .goal .label { grid-column: 4; }
+    .progress-track { grid-area: 2 / 2 / 3 / 4; }
+    .progress-track progress { height: 16px; border-radius: 999px; margin: 0; }
+    .progress-label { justify-content: center; margin-top: 3px; text-transform: uppercase; line-height: 1.1; }
+    .progress-label > span { display: none; }
+
+    .mode-control { margin-bottom: 4px; }
+    .mode-control button { min-height: 53px; border-radius: 11px; padding: 6px 4px; }
+    .mode-control #donate-mode[aria-pressed="true"] svg { fill: currentColor; }
+    .mode-control .mode-heading, .tile-amount {
+      font: 900 clamp(18px, 5.65vw, 26px)/1.05 MoneyBoardInter, Arial, sans-serif;
+      letter-spacing: -.05em;
+    }
+    .mode-control .mode-copy small { font-size: clamp(8px, 2.22vw, 10px); }
+    .mode-control .mode-content svg { width: 27px; height: 27px; flex-basis: 27px; }
+
+    /* Put the page summary with the pager. Keep the input and button order intact. */
+    .board-section { display: flex; flex-direction: column; }
+    .board-title-row h2 { font-size: 14px; }
+    .board-help { margin: 2px 0 5px; line-height: 1.2; }
+    .legend, .board-settings { order: 2; }
+    .range-caption, .pagination { order: 1; }
+    .range-caption { margin: 6px 0 0; }
+    .legend { justify-content: space-evenly; margin-block: 14px; font-size: 10px; gap: 6px; }
+    .amount-navigation { border: 0; padding: 0; margin-bottom: 6px; }
+    .jump-row input, .page-jump input, dialog .field input { font-size: 16px; }
+
+    .tiles { gap: 5px; }
+    .tile {
+      min-height: 54px;
+      padding: 3px 4px 3px clamp(6px, 2.5vw, 14px);
+      gap: 1px;
+      border-radius: 11px;
+      text-align: left;
+    }
+    .tile-state { max-width: 100%; font-size: clamp(9px, 2.55vw, 11px); line-height: 1.1; }
+    .tile-attribution { font-size: clamp(8px, 2.3vw, 10px); line-height: 1.1; }
+    .tile[data-state="payment_pending"] .tile-state { letter-spacing: 0; font-size: clamp(8px, 2.2vw, 10px); }
+    .tile[data-state="payment_pending"] .tile-attribution { color: #f2cfbc; }
+    .tile[data-state="available"]::after {
+      right: 5px;
+      width: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+    .tile[data-state="selected"]::after { content: none; }
+    .tile[data-state="claimed"]::after {
+      top: 6px;
+      right: 4px;
+      width: 17px;
+      height: 17px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .tile.large-amount { padding-inline: 4px; }
+    /* Retain the component's length-based font sizing. Use the full line for long values. */
+    .tile.large-amount .tile-amount { zoom: 1.24; }
+    .tile.large-amount::after { top: auto; bottom: 7px; transform: none; font-size: 15px; }
+    .tile.large-amount[data-state="claimed"]::after { bottom: 12px; font-size: 11px; height: 14px; width: 14px; }
+    .tile.large-amount[data-state="claimed"] .tile-attribution { max-width: calc(100% - 14px); }
+
+    .bottom-nav { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; }
+    .bottom-nav a:nth-child(3) { min-width: 76px; font-size: 10px; }
+    .bottom-nav svg { width: 22px; height: 22px; }
+    .more-cue { border-radius: 12px; gap: 16px; font-size: 11px; margin: 6px 0 0; }
+    /* Keep the cue clear of the cart, open controls and keyboard focus. */
+    @media (min-height: 700px) {
+      &:has(#sticky-cart[hidden]) .board-section:not(:has(#spin-mode[aria-pressed="true"], #jump-toggle[aria-expanded="true"], :focus-visible)) .more-cue {
+        position: sticky;
+        bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 4px);
+        box-shadow: 0 8px 10px 5px var(--ink);
+      }
+    }
+    .more-cue span { color: white; font-size: 16px; }
+    .activity ul { grid-template-columns: minmax(0, 1fr); }
+    .activity li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .activity li > div span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    dialog .field > span:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+    dialog .field input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-height: 20px; margin: 0; padding: 0; }
+  }
+}
+
+/* Start both panels equally and let an oversized total take its own row. */
+@media (601px <= width <= 736px) {
+  .money-board .hero { display: flex; flex-wrap: wrap; }
+  .money-board .hero > div { flex: 1 1 25%; }
+}
+
+/* Narrow cards also occur just after the sidebar appears. Move only icons
+   that cannot clear the amount on their own card. */
+@media (600px < width <= 850px), (851px <= width <= 871px) {
+  .money-board .tile { container-type: inline-size; anchor-scope: --board-amount; }
+  .money-board .tile-amount { anchor-name: --board-amount; max-width: none; }
+  /* The icon needs its rendered width plus its right inset and 2px of
+     clearance, less the 4px of padding already outside the content box.
+     Recompute on resize so a previous fallback never sticks. */
+  .money-board .tile[data-state]::after {
+    position-anchor: --board-amount;
+    --crowded: max(0, sign(anchor-size(width) + var(--icon-space) - 100cqi));
+    top: calc(var(--icon-top) + var(--crowded) * (anchor(bottom) + 3px - var(--icon-top)));
+    display: grid;
+    place-items: center;
+    align-content: center;
+  }
+  .money-board .tile[data-state="available"]::after {
+    --icon-space: 19.53px;
+    --icon-top: 11px;
+    height: calc(30px - 14px * var(--crowded));
+  }
+  .money-board .tile[data-state="claimed"]::after {
+    --icon-space: 29px;
+    --icon-top: 10px;
+    width: calc(24px - 8px * var(--crowded));
+    height: calc(24px - 8px * var(--crowded));
+  }
+  .money-board .tile[data-state="selected"]::after {
+    --icon-space: 22.77px;
+    --icon-top: 9px;
+    height: calc(23px - 7px * var(--crowded));
+    right: calc(8px - 4px * var(--crowded));
   }
 }
