@@ -1,0 +1,356 @@
+/* global DOMMatrix, document, window, getComputedStyle, innerWidth, innerHeight */
+// Isolated rendering of the actual grouped board with the platform stylesheet.
+// From apps/platform, run once with --original and BOSS_TEST_OUTPUT set to a baseline folder.
+// Run again with a fresh BOSS_TEST_OUTPUT and BOSS_BOARD_BASELINE set to the baseline folder.
+// All requests are intercepted. Only a synthetic cart read is allowed.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import process from "node:process";
+import { build } from "esbuild";
+
+const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWRIGHT_MODULE ?? "playwright-core");
+const dir = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/board-mobile");
+const baseline = process.env.BOSS_BOARD_BASELINE;
+const original = process.argv.includes("--original");
+const base = process.env.BOSS_BOARD_BASE ?? "fe85309da95c9b634724f296d0730be1ba804e63";
+assert.match(base, /^[0-9a-f]{40}$/);
+const revision = execFileSync("git", ["rev-parse", original ? base : "HEAD"], { encoding: "utf8" }).trim();
+await mkdir(dir, { recursive: true, mode: 0o700 });
+const css = (
+  await Promise.all(
+    ["src/app/globals.css", "src/components/money-board/approved.css"].map((path) =>
+      original
+        ? execFileSync("git", ["show", revision + ":apps/platform/" + path], { encoding: "utf8" })
+        : readFile(path, "utf8"),
+    ),
+  )
+).join("\n");
+const result = await build({
+  bundle: true,
+  write: false,
+  platform: "browser",
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
+  stdin: {
+    resolveDir: process.cwd(),
+    loader: "tsx",
+    contents: `
+    import {createRoot} from "react-dom/client";
+    import {GroupedMoneyBoard} from "./src/components/money-board/portal";
+    import {safeBoard, safeCart} from "./src/lib/money-board/contracts";
+    const {initial,data,cart} = window.fixture;
+    if(!safeBoard(initial) || !safeCart(cart)) throw Error("Bad fixture");
+    createRoot(document.body).render(<><a className="skip-link" href="#main-content">Skip to content</a>
+      <GroupedMoneyBoard initial={initial} data={data} path="local-board"/></>);`,
+  },
+});
+const uuid = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const origin = "http://127.0.0.1:3196";
+const html =
+  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><body><script src="/board.js"></script></body></html>';
+function fixture(mode) {
+  const large = mode === "large";
+  const hold = mode === "hold";
+  const increment = large ? 1234567 : 500;
+  const tiles = Array.from({ length: 50 }, (_, i) => ({
+    ordinal: i + 1,
+    id: uuid(i + 1),
+    amount_minor: (i + 1) * increment,
+    state:
+      i === 3 || i === 10
+        ? "claimed"
+        : i === 4 || (hold && !i)
+          ? "reserved"
+          : i === 5
+            ? "payment_pending"
+            : "available",
+    display_name: i === 3 ? "Oak Street Family" : i === 10 ? "River & Jane" : null,
+  }));
+  const net = large ? 875432198 : 842500;
+  const initial = {
+    version: 2,
+    board_id: uuid(600),
+    generation_id: uuid(601),
+    title: "Community field trip",
+    payment_available: false,
+    goal_minor: large ? 999999999 : 1500000,
+    start_minor: increment,
+    increment_minor: increment,
+    tile_count: 300,
+    currency: "USD",
+    reservation_seconds: 600,
+    max_tiles: 50,
+    tiles,
+    progress: {
+      scope: "money_board",
+      verified_gross_minor: net,
+      confirmed_corrections_minor: 0,
+      net_raised_minor: net,
+      claimed_count: 10,
+      reserved_count: hold ? 3 : 2,
+      available_count: hold ? 287 : 288,
+      pending_checkout_minor: 6 * increment,
+    },
+  };
+  const items =
+    mode === "board" ? [] : [{ tile_id: uuid(1), ordinal: 1, amount_minor: increment, available: !hold }];
+  const cart = {
+    version: 1,
+    state: hold ? "reserved" : "selection",
+    currency: "USD",
+    items,
+    max_tiles: 50,
+    max_total_minor: 1000000000,
+    subtotal_minor: items.length ? increment : 0,
+    session_expires_at: "2035-01-01",
+    reservation_expires_at: hold ? "2030-01-01T00:10:00Z" : null,
+    payment_available: false,
+  };
+  const data = {
+    campaign: {
+      name: "Community field trip",
+      organization_name: "Lake District",
+      allow_anonymous: true,
+      allow_fee_cover: true,
+      currency: "USD",
+    },
+    supporters: [
+      {
+        display_name: large ? "AnExtraordinarilyLongSupporterNameWithoutSpaces" : "West Family",
+        amount_minor: increment,
+      },
+    ],
+  };
+  return { initial, cart, data };
+}
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE,
+});
+const log = { revision, baseline: original, checks: [], screenshots: [], desktopMatches: [], violations: [] };
+async function render(width, height, mode) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: width <= 600,
+    hasTouch: width <= 600,
+    serviceWorkers: "block",
+  });
+  const data = fixture(mode);
+  await page.clock.setFixedTime(new Date("2030-01-01T00:00:00Z"));
+  await page.addInitScript((value) => {
+    window.fixture = value;
+  }, data);
+  page.on("pageerror", (e) => log.violations.push(e.message));
+  await page.route("**/*", async (route) => {
+    const request = route.request();
+    const path = request.url().slice(origin.length);
+    if (request.url().startsWith(origin + "/")) {
+      if (request.method() === "GET") {
+        if (path === "/") return route.fulfill({ body: html, contentType: "text/html" });
+        if (path === "/board.js")
+          return route.fulfill({ body: result.outputFiles[0].text, contentType: "application/javascript" });
+        if (path === "/style.css") return route.fulfill({ body: css, contentType: "text/css; charset=utf-8" });
+        if (/^\/money-board\/inter-(400|500|800|900)\.woff2$/.test(path))
+          return route.fulfill({ path: "public" + path, contentType: "font/woff2" });
+      }
+      if (
+        path === "/fundraise/local-board/cart" &&
+        request.method() === "POST" &&
+        request.postDataJSON().action === "open"
+      ) {
+        return route.fulfill({ json: { cart: data.cart } });
+      }
+    }
+    log.violations.push("Unexpected request");
+    return route.abort();
+  });
+  await page.goto(origin);
+  await page
+    .locator(mode === "board" ? ".tile:enabled" : "#sticky-cart:not([hidden])")
+    .first()
+    .waitFor({ state: "attached", timeout: 7000 });
+  await page.evaluate(async () => {
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  });
+  return page;
+}
+async function shot(page, name) {
+  await page.mouse.move(0, 0);
+  const file = name + "-" + page.viewportSize().width + ".png";
+  const bytes = await page.screenshot({ animations: "disabled", caret: "hide" });
+  await writeFile(resolve(dir, file), bytes);
+  log.screenshots.push(file);
+  if (baseline && page.viewportSize().width > 600) {
+    assert.ok(bytes.equals(await readFile(resolve(baseline, file))), "Desktop changed: " + file);
+    log.desktopMatches.push(file);
+  }
+}
+function measure() {
+  const el = (s) => document.querySelector(s);
+  const rect = (s) => el(s).getBoundingClientRect();
+  const grid = rect(".tiles"),
+    nav = rect(".bottom-nav");
+  const bottom = Math.min(rect(".more-cue").top, el("#sticky-cart").hidden ? nav.top : rect("#sticky-cart").top);
+  const clipped = [
+    ...document.querySelectorAll(
+      ".tile-amount,.tile-state,.raised,.goal strong,.mode-content,.activity li,.page-jump,.pagination,.range-caption,.spin-panel,.sticky-cart,.review-total",
+    ),
+  ].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1);
+  const labels = [...document.querySelectorAll(".tile")];
+  const conflicts = labels.filter((tile) => {
+    const icon = getComputedStyle(tile, "::after");
+    if (icon.content === "none") return false;
+    const amount = tile.querySelector(".tile-amount");
+    const range = document.createRange();
+    range.selectNodeContents(amount);
+    const text = range.getBoundingClientRect(),
+      box = tile.getBoundingClientRect();
+    const dy = icon.transform === "none" ? 0 : new DOMMatrix(icon.transform).m42;
+    const iconTop = box.top + tile.clientTop + parseFloat(icon.top) + dy;
+    const iconLeft = box.right - tile.clientLeft - parseFloat(icon.right) - parseFloat(icon.width);
+    return text.bottom > iconTop && text.top < iconTop + parseFloat(icon.height) && text.right > iconLeft - 2;
+  });
+  const checkboxes = [...document.querySelectorAll("dialog[open] input[type=checkbox]")];
+  const checkboxFits = checkboxes.every(
+    (input) => input.clientWidth <= 24 && input.closest("label").clientHeight >= 44,
+  );
+  const navTargets = [...el(".bottom-nav").children].every(
+    (link) => link.clientWidth >= 44 && link.clientHeight >= 44,
+  );
+  const brand = rect(".brand");
+  const tileTargets = labels.every((t) => t.clientHeight >= 44 && t.clientWidth >= 44);
+  const available = el('.tile[data-state="available"]');
+  const claimed = el('.tile[data-state="claimed"]');
+  const stateMarks =
+    getComputedStyle(available, "::after").content.includes("›") &&
+    getComputedStyle(claimed, "::after").content.includes("✓") &&
+    getComputedStyle(claimed).opacity === "1" &&
+    getComputedStyle(el('.tile[data-state="payment_pending"]')).borderColor === "rgb(255, 79, 0)";
+  return {
+    viewport: innerWidth,
+    stateMarks,
+    tileTargets,
+    checkboxFits,
+    navTargets,
+    overflow: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth,
+    columns: getComputedStyle(el(".tiles")).gridTemplateColumns.split(" ").length,
+    gridTop: Math.round(grid.top),
+    rows: labels.filter(
+      (t) =>
+        t.getBoundingClientRect().top >= 0 &&
+        t.getBoundingClientRect().bottom <= bottom + 0.5 &&
+        t.getBoundingClientRect().left === grid.left,
+    ).length,
+    clipped: [...new Set(clipped.map((e) => e.className))],
+    iconConflicts: conflicts.length,
+    navVisible: nav.bottom <= innerHeight + 1 && nav.top >= 0,
+    navLinks: el(".bottom-nav").children.length,
+    brandOffset: Math.round(brand.x + brand.width / 2 - innerWidth / 2),
+    minPagerTarget: Math.round(
+      Math.min(
+        ...[...document.querySelectorAll(".pagination button")].map((e) => e.getBoundingClientRect().width),
+      ),
+    ),
+    progressOverlap:
+      rect(".progress-track").top >= Math.max(rect(".raised").bottom, rect(".goal strong").bottom)
+        ? 0
+        : Math.max(
+            0,
+            Math.round(rect(".raised").right - rect(".progress-track").left),
+            Math.round(rect(".progress-track").right - rect(".goal strong").left),
+          ),
+    cartOverlap: el("#sticky-cart").hidden ? 0 : Math.max(0, Math.round(rect("#sticky-cart").bottom - nav.top)),
+    dialogOverflow: el("dialog").open ? el("dialog").scrollWidth - el("dialog").clientWidth : 0,
+  };
+}
+try {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 800],
+    [375, 812],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+    [600, 900],
+    [601, 900],
+    [768, 1024],
+    [1280, 900],
+    [1366, 900],
+    [1440, 900],
+  ]) {
+    if (process.argv.includes("--quick") && ![320, 390, 430].includes(width)) continue;
+    for (const mode of ["board", "cart", "large", "hold"]) {
+      const page = await render(width, height, mode);
+      const check = async (name) => {
+        const metrics = await page.evaluate(measure);
+        log.checks.push({ width, height, name, ...metrics });
+        if (width <= 600 || width === 1366 || name === "board") await shot(page, name);
+      };
+      await check(mode);
+      if (mode === "board") {
+        await page.locator("#spin-mode").click();
+        await check("spin");
+        await page.locator("#donate-mode").click();
+        await page.locator("#jump-toggle").click();
+        await check("jump");
+        await page.locator("#range").click();
+        await page.locator(".range-popover").waitFor();
+        await check("range");
+        await page.keyboard.press("Escape");
+        await page.locator(".pagination").scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.querySelector(".pagination").scrollIntoView({ block: "center" }));
+        await check("paging");
+        await page.evaluate(() => document.querySelector(".activity").scrollIntoView({ block: "center" }));
+        await check("activity");
+      }
+      if (mode === "large") {
+        await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
+        await check("long-amounts");
+      }
+      if (mode === "cart" || mode === "hold") {
+        await page.locator(".sticky-cart button:visible, .cart-panel .primary:visible").click();
+        await page.locator("dialog[open]").waitFor();
+        if (mode === "hold") await page.getByRole("timer").getByText("10:00").waitFor({ timeout: 3000 });
+        await check(mode === "cart" ? "review" : "reserved");
+        if (mode === "hold") {
+          await page.evaluate(() => document.querySelector("dialog form").scrollIntoView({ block: "center" }));
+          await check("options");
+        }
+      }
+      await page.close();
+    }
+    process.stdout.write(width + " checked\n");
+  }
+  assert.deepEqual(log.violations, []);
+  if (!original)
+    for (const row of log.checks.filter((r) => r.width <= 600)) {
+      assert.equal(row.viewport, row.width, JSON.stringify(row));
+      assert.ok(
+        Math.abs(row.brandOffset) <= 1 &&
+          row.minPagerTarget >= 44 &&
+          row.navTargets &&
+          row.tileTargets &&
+          row.checkboxFits &&
+          row.stateMarks,
+        JSON.stringify(row),
+      );
+      assert.equal(row.progressOverlap, 0, JSON.stringify(row));
+      if (row.name === "board") assert.ok(row.rows >= (row.width === 390 ? 6 : 2), JSON.stringify(row));
+      assert.equal(row.overflow, 0, JSON.stringify(row));
+      assert.equal(row.columns, 3);
+      assert.deepEqual(row.clipped, [], JSON.stringify(row));
+      assert.equal(row.iconConflicts, 0, JSON.stringify(row));
+      assert.ok(
+        row.navVisible && row.navLinks === 5 && row.cartOverlap === 0 && row.dialogOverflow === 0,
+        JSON.stringify(row),
+      );
+    }
+  if (!original) log.passed = true;
+} finally {
+  await browser.close();
+  await writeFile(resolve(dir, "results.json"), JSON.stringify(log, null, 2) + "\n");
+}
