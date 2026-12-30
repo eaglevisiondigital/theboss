@@ -389,26 +389,37 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
   }
 }
 
-/* In the five-column tablet grid only, move an icon to the status line if it
-   cannot clear its own amount. Keep the card, amount and label in place. */
+/* The five-column tablet layout has no sidebar. Measure each amount against
+   its own card so that only icons without enough room move to the label. */
 @media (600px < width <= 850px) {
-  @position-try --board-beside-status {
-    left: auto;
-    right: 5px;
-    top: calc(anchor(bottom) + 3px);
-    width: 16px;
-    height: 16px;
-  }
-  .money-board .tile { anchor-scope: --board-amount; }
+  .money-board .tile { container-type: inline-size; anchor-scope: --board-amount; }
   .money-board .tile-amount { anchor-name: --board-amount; max-width: none; }
-  .money-board .tile:is([data-state="available"], [data-state="selected"])::after { width: max-content; }
+  /* The icon needs its rendered width plus its right inset and 2px of
+     clearance, less the 4px of padding already outside the content box.
+     Recompute on resize so a previous fallback never sticks. */
   .money-board .tile[data-state]::after {
     position-anchor: --board-amount;
-    left: calc(anchor(right) + 2px);
-    justify-self: end;
+    --crowded: max(0, sign(anchor-size(width) + var(--icon-space) - 100cqi));
+    top: calc(var(--icon-top) + var(--crowded) * (anchor(bottom) + 3px - var(--icon-top)));
     display: grid;
     place-items: center;
     align-content: center;
-    position-try-fallbacks: --board-beside-status;
+  }
+  .money-board .tile[data-state="available"]::after {
+    --icon-space: 19.53px;
+    --icon-top: 11px;
+    height: calc(30px - 14px * var(--crowded));
+  }
+  .money-board .tile[data-state="claimed"]::after {
+    --icon-space: 29px;
+    --icon-top: 10px;
+    width: calc(24px - 8px * var(--crowded));
+    height: calc(24px - 8px * var(--crowded));
+  }
+  .money-board .tile[data-state="selected"]::after {
+    --icon-space: 22.77px;
+    --icon-top: 9px;
+    height: calc(23px - 7px * var(--crowded));
+    right: calc(8px - 4px * var(--crowded));
   }
 }

@@ -128,6 +128,8 @@ function fixture(mode) {
 }
 const browser = await chromium.launch({
   headless: true,
+  // Repaint the entire surface for byte comparisons, including dialog backdrops.
+  args: ["--disable-partial-raster"],
   executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE,
 });
 const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], violations: [] };
@@ -304,17 +306,31 @@ try {
     [1440, 900],
   ]) {
     if (process.argv.includes("--quick") && ![320, 390, 430].includes(width)) continue;
-    for (const mode of ["board", "cart", "large", "hold"]) {
+    const modes = [599, 602, 713, 714].includes(width) ? ["board"] : ["board", "cart", "large", "hold"];
+    for (const mode of modes) {
       const page = await render(width, height, mode);
       const check = async (name) => {
         const metrics = await page.evaluate(measure);
         log.checks.push({ width, height, name, ...metrics });
-        if (width <= 600 || width === 1366 || name === "board" || name === "grid") await shot(page, name);
+        if (width <= 601 || width === 1366 || name === "board" || name === "grid") await shot(page, name);
       };
       await check(mode);
       if (mode === "board" && width >= 599 && width <= 850) {
         await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
         await check("grid");
+        if (width === 601) {
+          // Exercise a live resize as well as clean page loads at these widths.
+          for (const target of [658, 714, 601]) {
+            await page.setViewportSize({ width: target, height });
+            const metrics = await page.evaluate(measure);
+            if (!original) assert.equal(metrics.iconConflicts, 0);
+            if (!original && target === 714) {
+              const badge = await page.locator('.tile[data-state="claimed"]').first()
+                .evaluate((t) => getComputedStyle(t, "::after").width);
+              assert.equal(badge, "24px", "Claimed icon did not return to its original size");
+            }
+          }
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
       }
       if (mode === "board") {
