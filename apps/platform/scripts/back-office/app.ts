@@ -9,6 +9,7 @@ import { updateBooks } from "../../src/lib/back-office/books";
 import { updateAgreement, payoutRows } from "../../src/lib/back-office/agreements";
 import { earningsRows, rosterRows, updateCampaign } from "../../src/lib/back-office/campaign";
 import { updateGroups, withGroups } from "../../src/lib/back-office/groups";
+import { updateSponsors } from "../../src/lib/back-office/sponsors";
 import { recordTestSale } from "../../src/lib/back-office/fundraising-receipts";
 import { readFundraising, saveFundraising } from "./fundraising-store";
 import { activePerson, type Accounts } from "./accounts";
@@ -220,6 +221,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     switch (ctx.page) {
       case "books": case "family": updateBooks(ctx, form); break;
       case "payouts": updateAgreement(ctx, form); break;
+      case "sponsors": updateSponsors(ctx, form); break;
       case "groups": destination = updateGroups(ctx, form); break;
       case "overview":
         if (action === "record-test-sale") recordTestSale(ctx, form);
