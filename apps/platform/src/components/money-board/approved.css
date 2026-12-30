@@ -388,3 +388,27 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
     dialog .field input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-height: 20px; margin: 0; padding: 0; }
   }
 }
+
+/* In the five-column tablet grid only, move an icon to the status line if it
+   cannot clear its own amount. Keep the card, amount and label in place. */
+@media (600px < width <= 850px) {
+  @position-try --board-beside-status {
+    left: auto;
+    right: 5px;
+    top: calc(anchor(bottom) + 3px);
+    width: 16px;
+    height: 16px;
+  }
+  .money-board .tile { anchor-scope: --board-amount; }
+  .money-board .tile-amount { anchor-name: --board-amount; max-width: none; }
+  .money-board .tile:is([data-state="available"], [data-state="selected"])::after { width: max-content; }
+  .money-board .tile[data-state]::after {
+    position-anchor: --board-amount;
+    left: calc(anchor(right) + 2px);
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    position-try-fallbacks: --board-beside-status;
+  }
+}

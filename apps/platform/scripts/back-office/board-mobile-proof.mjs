@@ -15,7 +15,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWR
 const dir = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/board-mobile");
 const baseline = process.env.BOSS_BOARD_BASELINE;
 const original = process.argv.includes("--original");
-const base = process.env.BOSS_BOARD_BASE ?? "fe85309da95c9b634724f296d0730be1ba804e63";
+const base = process.env.BOSS_BOARD_BASE ?? "c8e90ffec9150bd301f526155ec63a80617fa1ae";
 assert.match(base, /^[0-9a-f]{40}$/);
 const revision = execFileSync("git", ["rev-parse", original ? base : "HEAD"], { encoding: "utf8" }).trim();
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -130,7 +130,9 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE,
 });
-const log = { revision, baseline: original, checks: [], screenshots: [], desktopMatches: [], violations: [] };
+const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], violations: [] };
+const previous = baseline ? JSON.parse(await readFile(resolve(baseline, "results.json"), "utf8")) : null;
+if (previous) assert.equal(previous.revision, base);
 async function render(width, height, mode) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -184,10 +186,25 @@ async function shot(page, name) {
   const bytes = await page.screenshot({ animations: "disabled", caret: "hide" });
   await writeFile(resolve(dir, file), bytes);
   log.screenshots.push(file);
-  if (baseline && page.viewportSize().width > 600) {
-    assert.ok(bytes.equals(await readFile(resolve(baseline, file))), "Desktop changed: " + file);
-    log.desktopMatches.push(file);
+  const { width } = page.viewportSize();
+  const tablet = width > 600 && width <= 850;
+  const withoutIcons = () => page.screenshot({
+    animations: "disabled", caret: "hide",
+    style: ".money-board .tile::after { visibility: hidden !important; }",
+  });
+  if (original && tablet) await writeFile(resolve(dir, "no-icons-" + file), await withoutIcons());
+  if (!previous) return;
+  if (bytes.equals(await readFile(resolve(baseline, file)))) {
+    log.exactMatches.push(file);
+    return;
   }
+  // A changed image requires a measured collision before the fix. Hide only
+  // the icons and require every other pixel to match the same baseline.
+  const prior = previous.checks.find((row) => row.width === width && row.name === name);
+  assert.ok(tablet && prior?.iconConflicts > 0, "Unexpected change: " + file);
+  const expected = await readFile(resolve(baseline, "no-icons-" + file));
+  assert.ok((await withoutIcons()).equals(expected), "Change outside icons: " + file);
+  log.iconOnly.push(file);
 }
 function measure() {
   const el = (s) => document.querySelector(s);
@@ -275,8 +292,12 @@ try {
     [390, 844],
     [412, 915],
     [430, 932],
+    [599, 900],
     [600, 900],
     [601, 900],
+    [602, 900],
+    [713, 900],
+    [714, 900],
     [768, 1024],
     [1280, 900],
     [1366, 900],
@@ -288,9 +309,14 @@ try {
       const check = async (name) => {
         const metrics = await page.evaluate(measure);
         log.checks.push({ width, height, name, ...metrics });
-        if (width <= 600 || width === 1366 || name === "board") await shot(page, name);
+        if (width <= 600 || width === 1366 || name === "board" || name === "grid") await shot(page, name);
       };
       await check(mode);
+      if (mode === "board" && width >= 599 && width <= 850) {
+        await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
+        await check("grid");
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
       if (mode === "board") {
         await page.locator("#spin-mode").click();
         await check("spin");
@@ -349,7 +375,14 @@ try {
         JSON.stringify(row),
       );
     }
-  if (!original) log.passed = true;
+  if (!original) {
+    for (const row of log.checks.filter((r) => r.width > 600 && r.width <= 850)) {
+      assert.equal(row.columns, 5);
+      assert.equal(row.iconConflicts, 0, JSON.stringify(row));
+      assert.ok(!row.clipped.includes("tile-amount"), JSON.stringify(row));
+    }
+    log.passed = true;
+  }
 } finally {
   await browser.close();
   await writeFile(resolve(dir, "results.json"), JSON.stringify(log, null, 2) + "\n");
