@@ -123,6 +123,10 @@
 .money-board .activity .supporter { min-width:0; flex:1; font-size:12px; line-height:1.25; }
 .money-board .activity .supporter small { margin-top:4px; font-size:9px; line-height:1.4; color:#aebbc0; }
 .money-board .activity li > strong { flex:none; font-size:24px; line-height:1; font-variant-numeric:tabular-nums; }
+/* Let long names wrap independently of the confirmation label and amount. */
+@media (width > 600px) {
+  .money-board .activity li > div > strong { display:inline-block; overflow-wrap:anywhere; }
+}
 
 .money-board .demo-info-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
 .money-board .demo-info-grid .demo-profile {

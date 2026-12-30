@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.BOSS_TEST_PLAYWR
 const dir = resolve(process.env.BOSS_TEST_OUTPUT ?? ".next/board-mobile");
 const baseline = process.env.BOSS_BOARD_BASELINE;
 const original = process.argv.includes("--original");
-const base = process.env.BOSS_BOARD_BASE ?? "cca660d43cd0e01b88744795f65dd77f07be2a72";
+const base = process.env.BOSS_BOARD_BASE ?? "57087973e2e3cd8ab9715883dca6495ab1d6f306";
 assert.match(base, /^[0-9a-f]{40}$/);
 const revision = execFileSync("git", ["rev-parse", original ? base : "HEAD"], { encoding: "utf8" }).trim();
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -133,7 +133,7 @@ const browser = await chromium.launch({
   args: ["--disable-partial-raster"],
   executablePath: process.env.BOSS_TEST_BROWSER_EXECUTABLE,
 });
-const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], violations: [] };
+const log = { revision, baseline: original, checks: [], screenshots: [], exactMatches: [], iconOnly: [], wrappedNames: [], violations: [] };
 const previous = baseline ? JSON.parse(await readFile(resolve(baseline, "results.json"), "utf8")) : null;
 if (previous) assert.equal(previous.revision, base);
 async function render(width, height, mode) {
@@ -205,6 +205,10 @@ async function shot(page, name) {
     log.exactMatches.push(file);
     return;
   }
+  if (name === "supporters" && prior?.amountOverrun > 0) {
+    log.wrappedNames.push(file);
+    return;
+  }
   // Hide only the icons that lacked clearance in the original render.
   assert.ok(sidebar && selectors.length, "Unexpected change: " + file);
   const expected = await readFile(resolve(baseline, "no-icons-" + file));
@@ -244,6 +248,11 @@ function measure() {
     (link) => link.clientWidth >= 44 && link.clientHeight >= 44,
   );
   const brand = rect(".brand");
+  const contribution = el(".activity li > b");
+  const row = contribution.parentElement;
+  const amount = contribution.getBoundingClientRect();
+  const details = row.querySelector("div");
+  const contentRight = row.getBoundingClientRect().right - row.clientLeft - parseFloat(getComputedStyle(row).paddingRight);
   const tileTargets = labels.every((t) => t.clientHeight >= 44 && t.clientWidth >= 44);
   const available = el('.tile[data-state="available"]');
   const claimed = el('.tile[data-state="claimed"]');
@@ -254,6 +263,8 @@ function measure() {
     getComputedStyle(el('.tile[data-state="payment_pending"]')).borderColor === "rgb(255, 79, 0)";
   return {
     viewport: innerWidth,
+    amountOverrun: Math.max(0, amount.right - contentRight),
+    supporterFits: details.scrollWidth <= details.clientWidth && details.getBoundingClientRect().right < amount.left,
     stateMarks,
     tileTargets,
     checkboxFits,
@@ -335,7 +346,7 @@ try {
       const check = async (name) => {
         const metrics = await page.evaluate(measure);
         log.checks.push({ width, height, name, ...metrics });
-        if (width <= 601 || width === 1366 || name === "board" || name === "grid") await shot(page, name);
+        if (width <= 601 || width === 1366 || ["board", "grid", "supporters"].includes(name)) await shot(page, name);
       };
       await check(mode);
       if (mode === "board" && width >= 599 && width <= 850) {
@@ -375,6 +386,8 @@ try {
       if (mode === "large") {
         await page.evaluate(() => document.querySelector(".tiles").scrollIntoView());
         await check("long-amounts");
+        await page.evaluate(() => document.querySelector(".activity").scrollIntoView({ block: "center" }));
+        await check("supporters");
       }
       if (mode === "cart" || mode === "hold") {
         await page.locator(".sticky-cart button:visible, .cart-panel .primary:visible").click();
@@ -415,6 +428,11 @@ try {
       );
     }
   if (!original) {
+    for (const row of log.checks) {
+      assert.equal(row.amountOverrun, 0, JSON.stringify(row));
+      assert.ok(row.supporterFits, JSON.stringify(row));
+      if (row.name === "supporters") assert.ok(row.navVisible && !row.cartOverlap && !row.overflow, JSON.stringify(row));
+    }
     for (const row of log.checks.filter((r) => r.width > 600 && r.width <= 850)) {
       assert.equal(row.columns, 5);
       assert.equal(row.iconConflicts, 0, JSON.stringify(row));
