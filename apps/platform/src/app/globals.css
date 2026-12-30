@@ -50,6 +50,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .skip-link:focus { transform: translateY(0); }
 
 .public-header { min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.public-links { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 700; }
+.public-links > a:first-child:hover { text-decoration: underline; }
 .brand { display: inline-block; font-size: 25px; font-weight: 900; line-height: 1; letter-spacing: -1.5px; white-space: nowrap; }
 .brand-with-mark { display: inline-flex; align-items: center; gap: .375em; }
 .brand-mark { display: block; flex: none; width: 1.4em; height: auto; }
@@ -204,6 +206,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .login-intro, .login-form-panel { padding: 28px 24px; }
   .public-footer { gap: 16px; }
   .welcome-panel { padding: 28px 24px; }
+}
+
+@media (max-width: 460px) {
+  .public-header:has(.public-links) { flex-wrap: wrap; padding-block: 18px; gap: 12px; }
+  .public-links { flex-basis: 100%; justify-content: space-between; }
 }
 
 @media (prefers-reduced-motion: reduce) {

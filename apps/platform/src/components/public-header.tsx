@@ -6,10 +6,13 @@ export function PublicHeader({ showSignIn = true, previewSurface }: { showSignIn
     <header className="public-header container">
       <Brand previewSurface={previewSurface} />
       {showSignIn ? (
-        <Link className="button button-small button-outline" href="/login">
-          Sign in
-          <span aria-hidden="true">↗</span>
-        </Link>
+        <nav className="public-links" aria-label="Primary navigation">
+          <Link href="/organizers">For Organizers</Link>
+          <Link className="button button-small button-outline" href="/login">
+            Sign In
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </nav>
       ) : (
         <span className="header-label">Your Boss account</span>
       )}
