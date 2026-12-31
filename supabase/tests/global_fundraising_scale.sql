@@ -2,13 +2,21 @@
 begin;set local statement_timeout='8s';
 \ir global/fixture.sql
 -- Structural tenant population is not a production throughput certification.
-insert into public.organizations(id,name,slug)select md5('global-scale-org-'||n)::uuid,'SYNTHETIC scale tenant '||n,'synthetic-global-scale-'||n from generate_series(1,10000)n;
+-- Bound fixture creation only. Keep all 10,000 tenants in the same
+-- transaction before measuring the original projection and isolation checks.
+create function pg_temp.load_scale_tenants(first_id integer) returns void language plpgsql as $$
+begin
+insert into public.organizations(id,name,slug)select md5('global-scale-org-'||n)::uuid,'SYNTHETIC scale tenant '||n,'synthetic-global-scale-'||n from generate_series(first_id,first_id+499)n;
 insert into public.organization_modules(organization_id,module_id,status,configuration,starts_at)
-select md5('global-scale-org-'||n)::uuid,m.id,'active',jsonb_build_object(m.key,true),now()-interval'1 day'from generate_series(1,10000)n cross join public.modules m where m.key in('fundraising','money_board');
+select md5('global-scale-org-'||n)::uuid,m.id,'active',jsonb_build_object(m.key,true),now()-interval'1 day'from generate_series(first_id,first_id+499)n cross join public.modules m where m.key in('fundraising','money_board');
 insert into public.fundraising_campaigns(id,organization_id,name,currency,goal_minor,starts_at,ends_at,scope,channels,created_by)
-select md5('global-scale-campaign-'||n||'-'||k)::uuid,md5('global-scale-org-'||n)::uuid,'SYNTHETIC independent campaign '||k,'USD',10000000,now()-interval'1 day',now()+interval'30 days','organization',array['money_board','direct_support'],pg_temp.f('director')from generate_series(1,10000)n cross join generate_series(1,2)k;
+select md5('global-scale-campaign-'||n||'-'||k)::uuid,md5('global-scale-org-'||n)::uuid,'SYNTHETIC independent campaign '||k,'USD',10000000,now()-interval'1 day',now()+interval'30 days','organization',array['money_board','direct_support'],pg_temp.f('director')from generate_series(first_id,first_id+499)n cross join generate_series(1,2)k;
 insert into public.money_boards(campaign_id,title,goal_minor,start_minor,increment_minor,tile_count,visibility)
-select md5('global-scale-campaign-'||n||'-'||k)::uuid,'SYNTHETIC independent board',10000000,100,100,50,'public'from generate_series(1,10000)n cross join generate_series(1,2)k;
+select md5('global-scale-campaign-'||n||'-'||k)::uuid,'SYNTHETIC independent board',10000000,100,100,50,'public'from generate_series(first_id,first_id+499)n cross join generate_series(1,2)k;
+end
+$$;
+select format('select pg_temp.load_scale_tenants(%s);', n)
+  from generate_series(1, 10000, 500) n \gexec
 select pg_temp.check('10000 independent tenants with two campaigns each','SCALE',(select count(*)=10000 from public.organizations where slug like'synthetic-global-scale-%')and(select count(*)=20000 from public.fundraising_campaigns where name like'SYNTHETIC independent campaign%'));
 select pg_temp.check('cart limit never limits board/campaign/tenant count','SCALE',(select count(*)=20000 from public.money_boards where title='SYNTHETIC independent board'));
 select pg_temp.check('same nominal tile schedules are independently owned','ISOLATION',(select count(distinct campaign_id)=20000 from public.money_boards where title='SYNTHETIC independent board'and start_minor=100 and increment_minor=100));
