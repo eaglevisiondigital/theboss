@@ -59,7 +59,7 @@ function fields(form: FormData) {
   return { action, read: (key: string) => values.get(key) ?? "" };
 }
 
-function plain(value: string, limit: number, multiline = false) {
+export function plain(value: string, limit: number, multiline = false) {
   const line = multiline ? value.replaceAll("\n", " ") : value;
   if (!value || value.length > limit || /[\p{Cc}\p{Cf}\u2014<>@]|benefit\s*hub/iu.test(line) ||
       /:\/\/|\bwww\.|\b[\w-]+\.[a-z]{2,}\b|\b(?:\d[ ().+-]*){9}\d\b/i.test(line)) {

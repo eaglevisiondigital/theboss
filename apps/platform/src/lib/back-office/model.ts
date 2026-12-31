@@ -1,6 +1,7 @@
 import type { PortalAccess } from "../portal/access";
 import type { Agreement, Payout } from "./agreements";
 import type { Books } from "./books";
+import type { Sponsor } from "./sponsors";
 
 export type Sale = {
   id: string;
@@ -34,6 +35,8 @@ export type PageSettings = { story: string; goalCents: number; deals: string[] }
 export type Group = Team & { ownerId: string; settings: PageSettings };
 export type Campaign = {
   settings?: PageSettings;
+  // Recognition belongs to this campaign and is never part of copied page settings.
+  sponsors?: Sponsor[];
   id: string;
   name: string;
   organizationId: string;
@@ -48,7 +51,7 @@ export type Campaign = {
   payout: Payout | null;
 };
 export type State = { groups?: Group[]; teamSettings?: Record<string, PageSettings>; campaigns: Campaign[]; books: Books; revision: number };
-export type Page = "preview" | "groups" | "fundraisers" | "overview" | "challenges" | "roster" | "share" | "payouts" | "family" | "books" | "settlement" | "platform" | "school" | "organization" | "discounts";
+export type Page = "preview" | "groups" | "sponsors" | "fundraisers" | "overview" | "challenges" | "roster" | "share" | "payouts" | "family" | "books" | "settlement" | "platform" | "school" | "organization" | "discounts";
 export type Context = {
   state: State;
   actor: PortalAccess;

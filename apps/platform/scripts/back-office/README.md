@@ -41,6 +41,24 @@ The operator can record a synthetic direct or card receipt. A coach can manage t
 
 The private SQL in `scripts/back-office/fundraising.sql` runs only in the isolated review engines. PostgreSQL stores team and campaign settings, roster rows, receipts and challenges. The page view derives stable paths from row identifiers. A single revision check and transaction cover each staff or Books action. Foreign keys bind each receipt to a participant, team and campaign. The application computes standings and exports from those same rows. The normal server retains its records across restarts. The optional Money Board server recreates the full local cluster on every run. No deployment migration is included.
 
+## Sponsor tiers
+
+Choose a fundraiser and open **Sponsors** as a coordinator or coach assigned to every team on that fundraiser. Enter a sponsor name and choose Bronze, Silver, Gold or Platinum. Use **Edit** to correct the name, change the tier or remove a sponsor. Staff can prepare sponsors before launch and while paused. Ended fundraisers keep a read-only list.
+
+The name and tier appear together on the organization dashboard, the fundraiser and its participant pages. The organization dashboard groups sponsors by fundraiser. The same sponsor may support different campaigns at different tiers. Sponsors are listed by tier, from Platinum to Bronze, then alphabetically. Existing rules still determine who can open each page.
+
+The private PostgreSQL campaign profile holds the assignments. The tier is a recognition label. It has no price, payment, payout or balance attached to it. Duplicating a fundraiser starts a fresh sponsor list.
+
+Run the sponsor checks from `apps/platform` with `node --import tsx --test tests/fundraising-sponsor*.test.ts`. For the signed-in browser check, start a fresh loopback preview with a dedicated `PORTAL_KEYS_DIR`. In a second terminal use the same directory and `PORT`, set the Chromium executable and run the following commands.
+
+```sh
+export EXPECTED_PORTAL_REVISION="$(git rev-parse HEAD)"
+export BOSS_TEST_OUTPUT="$(mktemp -d)"
+node scripts/back-office/sponsor-walk.mjs
+```
+
+Restart that disposable preview with the same private directory. Run `node scripts/back-office/sponsor-walk.mjs --reopen` in the second terminal to verify the saved changes. The browser submits only logins and sponsor forms. It checks both screen widths, the organization dashboard, the campaign, a linked child's page, an unrelated campaign and the parent's management restriction. Keep preview login codes private.
+
 ## Account and trial review
 
 The standalone preview uses the first six platform identity migrations with an embedded PostgreSQL runtime and local Auth stubs. The same `public.people` and `public.user_accounts` joins serve all account sign-ins. Login checks both active statuses. `public.people.trial_status` begins at `none`. The application updates that row throughout enrollment, cancellation and premium activation. It does not replace `people.status`, create another person, or copy a person into a membership table. A row in the TEST donation journal must match the chosen organization or team. The journal trigger and grant update commit together. Small donations do not add up toward the threshold.
@@ -71,6 +89,8 @@ node scripts/back-office/walk.mjs
 node scripts/back-office/trial-walk.mjs
 node --import tsx scripts/back-office/verify-accounts.ts local
 ```
+
+For date and trial-copy comparisons, use the [isolated signup walkthrough](TRIAL-CHECKS.md#matching-campaign-dates-and-signup-copy). Pass `--trial-proof` to both the local server and the browser script. It uses the same UTC signup time as the database proof for all three campaign terms.
 
 Set `BOSS_TEST_PLAYWRIGHT_MODULE` if Playwright Core is outside the module search path. Use the same `PORT` and `PORTAL_KEYS_DIR` as the local server. Use different `BOSS_TEST_OUTPUT` directories for the two browser scripts or use their separate defaults under `.next/`. The account proof uses a fresh isolated engine and prints synthetic before, during and after rows. The browser walks require an installed Playwright Core and Chromium.
 

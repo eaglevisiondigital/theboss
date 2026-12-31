@@ -3,6 +3,7 @@ import type { Campaign as TrialCampaign } from "../../lib/trials/types";
 import type { ReactNode } from "react";
 import { campaignPages, labels, type Office } from "../../lib/back-office/access";
 import { FamilyFundraisers, previewFundraiser, sharedFundraiser } from "./fundraiser-pages";
+import { OrganizationSponsors, SponsorOffice } from "./sponsors";
 import { GroupOffice } from "./groups";
 import { directory } from "../../lib/back-office/fixtures";
 import type { Context, Page } from "../../lib/back-office/model";
@@ -35,6 +36,7 @@ export function Login({ failed, returnTo, trial }: { failed?: boolean; returnTo?
     <main><section><p className="eyebrow">Private preview</p><h1>My <em>BOSS</em></h1>
       {trial && <div className="trial-intro">
         <h2>{trial.city} · Boss Bucks Discounts</h2>
+        <p>Use your existing BOSS account. Your city campaign sets your trial length.</p>
         <p>Start your free {trial.days}-day trial. Cancel at any time. No card required.</p>
       </div>}
       <form method="post" action="/" className="stack">
@@ -56,6 +58,7 @@ const roles = {
 };
 
 const paths: Record<Page, string> = {
+  sponsors: "M12 2l3.1 6.3 7 1-5.1 5 1.2 7L12 18l-6.2 3.3 1.2-7-5.1-5 7-1z",
   groups: "M2 5h8l2 3h10v12H2zM12 11v6m-3-3h6",
   preview: "M3 4h18v16H3zM3 9h18M7 13h10m-10 3h6",
   fundraisers: "M3 21V4m0 1q4-3 9 0t9 0v10q-5 3-9 0t-9 0",
@@ -110,12 +113,14 @@ function Staff({ ctx }: { ctx: Context }) {
       <h2>{s.name}</h2>
       {s.teams.map(t => <p key={t.id}>{t.name}</p>)}
       {s.tools.map(tool => <p key={tool}>{tool}</p>)}
+      {s.role === "org-admin" && <OrganizationSponsors ctx={ctx} organizationId={s.scopeId} />}
     </section>);
 }
 
 async function content(ctx: Context) {
   switch (ctx.page) {
     case "fundraisers": return <FamilyFundraisers ctx={ctx}/>;
+    case "sponsors": return <SponsorOffice ctx={ctx}/>;
     case "groups": return <GroupOffice ctx={ctx}/>;
     case "preview": return previewFundraiser(ctx);
     case "family": case "books": case "settlement": return <BooksView ctx={ctx}/>;

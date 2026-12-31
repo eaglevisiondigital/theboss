@@ -1,6 +1,11 @@
 import type { ComponentProps } from "react";
 import type { Context } from "../../lib/back-office/model";
 
+export function PageText({ value }: { value: string }) {
+  return value.split(/(\$)(?=\d)/).map((part, i) =>
+    part === "$" ? <sup className="fr-dollar" key={i}>$</sup> : part);
+}
+
 export function Money({ cents }: { cents: number }) {
   return <span className="money"><sup>$</sup>{(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>;
 }

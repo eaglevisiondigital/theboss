@@ -3,16 +3,12 @@ import type { Context } from "../../lib/back-office/model";
 import {
   familyFundraisers, fundraiserPage, staffPreview, type FundraiserPage,
 } from "../../lib/back-office/fundraiser-pages";
-import { href, Money } from "./common";
+import { href, Money, PageText as Text } from "./common";
+import { SponsorList } from "./sponsors";
 import { Header } from "./shell";
 
 type Campaign = Extract<FundraiserPage, { kind: "campaign" }>;
 type Card = Extract<FundraiserPage, { kind: "team" }>["cards"][number];
-
-function Text({ value }: { value: string }) {
-  return value.split(/(\$)(?=\d)/).map((part, i) =>
-    part === "$" ? <sup className="fr-dollar" key={i}>$</sup> : part);
-}
 
 function Deadline({ item }: { item: Pick<Card, "status" | "start" | "end"> }) {
   const upcoming = item.status === "Upcoming";
@@ -107,6 +103,10 @@ function Fundraiser({ data, preview = false }: { data: FundraiserPage; preview?:
       <p><Text value={data.settings.story} /></p>
       {data.kind === "participant" && data.campaignLink && <a href={data.campaignLink}>View campaign leaderboard</a>}
     </section>
+    {data.kind !== "team" && data.sponsors.length > 0 && <section className="stack">
+      <h2>Thank you to our sponsors</h2>
+      <SponsorList entries={data.sponsors} />
+    </section>}
     {data.kind === "campaign" && <Rankings data={data} />}
     {data.kind === "team" && <section className="stack">
       <h2>{data.family ? "Your family’s fundraisers" : "Team fundraisers"}</h2>

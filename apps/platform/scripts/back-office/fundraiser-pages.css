@@ -3,7 +3,7 @@
 .fr-page .back{display:inline-block;margin-bottom:1rem;font-weight:500}
 .fr-page footer{border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem;font-size:.875rem;color:var(--grey)}
 .fundraiser{gap:clamp(1.4rem,2.4vw,2rem);overflow-wrap:anywhere}
-.fundraiser .fr-dollar{font-size:.55em;vertical-align:.55em;line-height:0;margin-right:.055em}
+.fr-dollar{font-size:.55em;vertical-align:.55em;line-height:0;margin-right:.055em}
 .fundraiser .fr-cover{background:var(--ink);color:white;overflow:hidden;border-radius:14px;border-bottom:4px solid var(--orange)}
 .fundraiser .fr-intro{
   background:linear-gradient(90deg,#080c0d 2%,#080c0dfa 23%,#080c0dc9 45%,#080c0d1a 83%),

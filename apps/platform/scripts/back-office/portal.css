@@ -126,7 +126,9 @@ thead th{overflow-wrap:normal}
 /* Trial campaign, member account and platform review. */
 .entry .trial-intro{margin-bottom:1.45rem;border-left:3px solid var(--orange);padding-left:1rem}
 .entry .trial-intro h2{margin-bottom:.4rem}
+.entry .trial-intro p+p{margin-top:.5rem}
 .trials .offer-currency{font-size:.55em;vertical-align:.55em;line-height:0;margin-right:.055em}
+.trials table{min-width:42rem}
 .trials main{max-width:1130px;gap:1.4rem;overflow-wrap:anywhere}
 .trials main>.panel,.trials h1,.trials .page-title{margin:0}
 .trials footer{padding-top:1rem;border-top:1px solid var(--line);color:var(--grey);font-size:.87rem}
@@ -170,6 +172,7 @@ thead th{overflow-wrap:normal}
   grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;font-variant-numeric:tabular-nums
 }
 .trials .trial-overview dt{font-size:.91rem;color:#dcdcdc}
+.trials .trial-overview dl+dl{margin-top:1rem}
 .trials .trial-overview dd{font-weight:800;font-size:clamp(1rem,2vw,1.35rem);margin:.2rem 0 0}
 .trials .trial-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
 .trials .trial-row+.trial-row,.trials .trial-alert+.trial-alert{border-top:1px solid var(--line);padding-top:.85rem}
