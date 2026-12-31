@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PlacedDeal } from "../src/lib/merchant-discounts/contracts";
-import { issueReceipt, validFeed, validOffice } from "../src/lib/merchant-discounts/responses";
+import { submissions, issueReceipt, validFeed, validOffice } from "../src/lib/merchant-discounts/responses";
 
 const location = crypto.randomUUID();
 const image = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vfwgAA=";
@@ -51,4 +51,14 @@ test("checkout only returns display fields and never treats an unknown redemptio
   assert.equal(issueReceipt({ ...receipt, redemption_method: "redirect" }), null);
   assert.equal(issueReceipt({ ...receipt, token: "https://example.invalid/" }), null);
   assert.equal(issueReceipt({ ...receipt, remaining_total: -1 }), null);
+});
+
+test("intake receipts retain only the pending business summary", () => {
+  const row = { id: location, business: "Cafe", location: "North", market: "Tulsa",
+    created: "2026-12-30T10:00:00Z", offer: "Lunch", status: "pending" };
+  assert.deepEqual(submissions([{ ...row, phone: "private", logo: image }]), [row]);
+  assert.deepEqual(submissions([]), []);
+  for (const bad of [{ id: "" }, { created: "bad" }, { status: "approved" }, { business: null }])
+    assert.equal(submissions([{ ...row, ...bad }]), null);
+  assert.equal(submissions(Array(11).fill(row)), null);
 });

@@ -4,7 +4,7 @@ import { requireSession } from "../auth/session";
 import { createClient } from "../supabase/server";
 import type { Json } from "../supabase/database.types";
 import { basePath } from "./contracts";
-import { validFeed, validOffice } from "./responses";
+import { submissions, validFeed, validOffice } from "./responses";
 
 export function inDiscountTest() {
   return process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" &&
@@ -31,4 +31,16 @@ export async function loadOffice(id?: string) {
 export async function loadOffers(filters: { market?: string; offset: number }) {
   const result = await discountRequest({ action: "feed", ...filters });
   return !result.error && validFeed(result.data) ? result.data : null;
+}
+
+export async function loadSubmissions() {
+  if (!inDiscountTest()) notFound();
+  await requireSession(basePath);
+  try {
+    const client = await createClient();
+    const { data, error } = await client.rpc("boss_my_discount_submissions");
+    return error ? null : submissions(data);
+  } catch {
+    return null;
+  }
 }
