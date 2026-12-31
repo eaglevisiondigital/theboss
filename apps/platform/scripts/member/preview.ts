@@ -35,7 +35,7 @@ export function memberSchema(merchant?: string) {
   const read = (name: string) => readFileSync("src/lib/member/" + name + ".sql", "utf8");
   const guards = [read("wallet"), read("deals")];
   if (merchant) guards.push(read("merchant-bridge"));
-  const proposed = [...base.proposed, ...(merchant ? [merchant] : []), ...guards];
+  const proposed = [...base.proposed, ...guards];
   return { ...base, guards, proposed };
 }
 
@@ -105,7 +105,7 @@ export async function openMemberPortal(dir?: string) {
   }
   const merchant = merchantMigration();
   const sql = memberSchema(merchant);
-  const pg = await openPortal({ ...sql, identity: dealsSchema() }, { dir });
+  const pg = await openPortal({ ...sql, identity: dealsSchema(merchant) }, { dir });
   try {
     await pg.transaction(async db => {
       if (Boolean(merchant) !== await merchantAvailable(db)) {
