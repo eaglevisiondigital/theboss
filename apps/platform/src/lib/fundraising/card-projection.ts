@@ -25,3 +25,21 @@ export function projectCardSales(input: string) {
     })),
   };
 }
+
+// Mirrors fundraising_card_team_proceeds. No thresholds are inferred.
+export function agreementProfit(input: string, method: string, higherMinimums: string[]) {
+  const sales = projectCardSales(input);
+  if (!sales || !["progressive", "retroactive"].includes(method) ||
+      higherMinimums.length !== CARD_TIERS.length - 1) return null;
+  const starts = [1, ...higherMinimums.map(value => projectCardSales(value)?.cards ?? 0)];
+  if (starts.some((minimum, i) => i > 0 && minimum <= starts[i - 1])) return null;
+
+  let profit = 0;
+  for (const [index, { perCard }] of CARD_TIERS.entries()) {
+    if (sales.cards < starts[index]) break;
+    const last = Math.min(sales.cards, (starts[index + 1] ?? sales.cards + 1) - 1);
+    profit = method === "retroactive" ? sales.cards * perCard :
+      profit + (last - starts[index] + 1) * perCard;
+  }
+  return profit;
+}
