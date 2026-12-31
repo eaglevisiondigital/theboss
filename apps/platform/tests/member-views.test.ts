@@ -185,3 +185,12 @@ test("a time-limited receipt shows the confirmation deadline and hides expired c
   assert.match(expired, /expired.*use was recorded/);
   assert.doesNotMatch(expired, /012345ABCDEF|Ask the cashier/);
 });
+
+test("wallet matches merchant and location together and clears a missed search", () => {
+  for (const search of ["CAFE Austin", "78701", "downtown lunch"])
+    assert.match(render({ search }), /href="\/wallet\/deal\/offer"/);
+  const empty = render({ search: "Tulsa" });
+  assert.match(empty, /Clear search.*No matching member deals/);
+  assert.doesNotMatch(empty, /Lake Café/);
+  assert.doesNotMatch(render({ member: { ...data.member, status: "expired" } }), /role="search"/);
+});

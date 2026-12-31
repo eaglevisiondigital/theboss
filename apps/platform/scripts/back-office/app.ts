@@ -122,9 +122,11 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   const person = String(form?.get("account") ?? "");
   const entry = post ? form?.get("returnTo") : url.pathname;
   // A card or fundraiser can hand off to the same signed-in member flow.
-  const returnTo = store.member && typeof entry === "string" &&
+  const spanish = !!store.member && typeof entry === "string" && entry.startsWith("/es/trial/") &&
+    !!trialPath(entry.slice(3));
+  const returnTo = spanish ? String(entry) : store.member && typeof entry === "string" &&
     /^\/wallet(?:\/deal\/[0-9a-f-]{36})?$/.test(entry) ? entry : entryPath(entry, !!store.board);
-  const campaignId = returnTo && trialPath(returnTo);
+  const campaignId = returnTo && trialPath(spanish ? returnTo.slice(3) : returnTo);
   const loginPage = async (failed = false) => {
     if (!failed && (post || url.search || (!home && !returnTo))) return stop(401);
     const trial = campaignId ? await landing(await (await store.load()).database(), campaignId) : undefined;
@@ -181,8 +183,11 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   }
   if (store.member && (url.pathname === "/wallet" || url.pathname.startsWith("/wallet/") || action === "member-redeem")) {
     const access = resolveOffice(directory, session.person, state, new URL("/", store.origin), session.csrf);
-    if (!access || !canUseTrials(access.actor) || !account.choice || url.search || (post && returnTo)) return stop();
-    const reply = await store.member.route(engine, account, session.csrf, url.pathname, form);
+    const search = url.searchParams.get("find") ?? "";
+    if (url.search && (post || url.pathname !== "/wallet" || url.searchParams.size !== 1 ||
+        !url.searchParams.has("find") || search.length > 80 || /[\p{Cc}\p{Cf}]/u.test(search))) return stop();
+    if (!access || !canUseTrials(access.actor) || !account.choice || (post && returnTo)) return stop();
+    const reply = await store.member.route(engine, account, session.csrf, url.pathname, form, search.trim());
     if (reply.status === 303) return commit(reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
@@ -209,7 +214,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session.trialCampaign = campaignId;
       if (!await save()) return stop(409);
     }
-    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member);
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member, spanish);
     if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
@@ -220,7 +225,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     if (url.pathname === "/app/messages" && ctx.page === "overview" && url.searchParams.has("campaign")) {
       return html(handoff(ctx, store.engageOrigin));
     }
-    const shared = sharedScreen(office, url.pathname);
+    const shared = sharedScreen(office, url.pathname, !!store.member && participant && !!account.choice);
     return shared ? html(shared) : stop();
   }
   if (url.searchParams.has("export")) {
@@ -232,7 +237,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     headers.set("Content-Disposition", 'attachment; filename="' + kind + '.csv"');
     return send(csv(project(ctx)), "text/csv; charset=utf-8");
   }
-  if (!form) return html(await screen(office, undefined, account.choice, !!store.board));
+  if (!form) return html(await screen(office, undefined, account.choice, !!store.board, !!store.member && participant));
   if (form.get("revision") !== String(workspace.revision)) return stop(409);
   let destination = href(ctx);
   try {
@@ -249,7 +254,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     }
   } catch (error) {
     const message = error instanceof Error && error.constructor === Error ? error.message : "Check your entries and try again.";
-    return html(await screen(office, message, account.choice, !!store.board), 422);
+    return html(await screen(office, message, account.choice, !!store.board, !!store.member && participant), 422);
   }
   workspace.revision++;
   if (before && !await saveFundraising(engine, before, workspace)) return stop(409);

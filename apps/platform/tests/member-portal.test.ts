@@ -80,8 +80,14 @@ test("signed-in signup, premium redemption and receipt reload share one member a
 
   const now = () => new Date().toISOString();
   async function cityForm(account: string, id: string, mobile: string) {
-    const user = await login(account, "/trial/" + id);
-    const markup = await (await user.get("/trial/" + id)).text();
+    const path = (id === "niceville" ? "/es/trial/" : "/trial/") + id;
+    const user = await login(account, path);
+    const markup = await (await user.get(path)).text();
+    if (id === "niceville") {
+      assert.match(markup, /Iniciar mi prueba de 60 días/);
+      assert.match(markup, /href="\/trial\/niceville"/);
+      assert.match(markup, /Elige a quién apoyar/);
+    }
     const trialRevision = markup.match(/name="trialRevision" value="(\d+)"/)?.[1];
     assert.ok(trialRevision);
     return () => user.post({ action: "trial-signup", campaignId: id, trialRevision, firstName: "Test",
@@ -124,6 +130,9 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   assert.deepEqual(membershipDates(membership), [
     ["Trial start", enrolled.start], ["Premium activated", donatedAt], ["Premium end", premium.benefitEnd],
   ]);
+  assert.equal((await owner.get("/wallet?find=austin")).status, 200);
+  for (const query of ["find=a&find=b", "find=a&person=x", "find=" + "a".repeat(81)])
+    assert.equal((await owner.get("/wallet?" + query)).status, 403);
   const pages = ["/", "/membership", "/wallet", detail, coupon];
   async function inspect() {
     let html = "";

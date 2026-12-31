@@ -88,7 +88,7 @@ async function update(db: Db, form: FormData, person: string, now: string) {
 }
 
 export async function trialScreen(engine: Accounts, actor: PortalAccess, person: string, csrf: string,
-  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean, review?: Adapter["member"]) {
+  campaignId: string | undefined, form: FormData | null, isAdminPath: boolean, review?: Adapter["member"], spanish = false) {
   const now = new Date().toISOString();
   const admin = form ? staff.has(String(form.get("action"))) : isAdminPath;
   if (!canUseTrials(actor) || (admin && !actor.staff.some(s => s.role === "platform-admin"))) {
@@ -145,7 +145,7 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     const campaign = !record && campaignId ? await landing(db, campaignId) : null;
     if (campaign === undefined) return { status: 404 } as const;
     return { status, view: createElement(TrialMember, {
-      ...common, member: record, campaign, choices, wallet: !!review,
+      ...common, member: record, campaign, choices, wallet: !!review, spanish,
       trialRevision: review && campaign ? Number(campaign.version) : common.trialRevision,
       locations: campaign ? await locations(db) : [], alerts: record ? await alerts(db, person) : [],
       // Only the redeem response can reveal an asset in the member review.
