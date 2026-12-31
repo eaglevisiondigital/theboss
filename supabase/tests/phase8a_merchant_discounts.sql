@@ -21,6 +21,13 @@ $$;
 grant execute on function pg_temp.deals(jsonb), pg_temp.reject_deal(text,jsonb,text),
   pg_temp.use_deal(jsonb,text), pg_temp.confirm_code(jsonb) to authenticated;
 
+select pg_temp.check('only signed users can invoke the intake consent contract', 'ACL', not exists (
+  select 1 from (values ('anon'::name), ('authenticated'), ('service_role'), ('boss_payment_worker'),
+    ('boss_discounts_push_worker')) as checked(role_name)
+  cross join (values ('public.boss_discount_consent(jsonb)'::regprocedure),
+    ('boss_private.boss_discount_consent(jsonb)'::regprocedure)) as entry(fn)
+  where has_function_privilege(role_name, fn, 'EXECUTE') <> (role_name = 'authenticated')
+));
 select pg_temp.check('private records deny raw reads and writes', 'ACL', not exists (
   select 1 from pg_class c cross join unnest(array['anon','authenticated','service_role',
     'boss_payment_worker','boss_discounts_push_worker']) r

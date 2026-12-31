@@ -15,12 +15,14 @@ create table boss_private.discount_intake_events (
   recorded_at timestamptz not null default clock_timestamp()
 );
 create index discount_intake_latest on boss_private.discount_intake_events(actor,intake,position desc);
+create index discount_intake_by_receipt on boss_private.discount_intake_events(intake);
+create index discount_intake_by_revision on boss_private.discount_intake_events(revision);
 alter table boss_private.discount_intake_forms enable row level security;
 alter table boss_private.discount_intake_events enable row level security;
 revoke all on boss_private.discount_intake_forms, boss_private.discount_intake_events
   from public, anon, authenticated, service_role, boss_payment_worker, boss_discounts_push_worker;
 
-create function boss_private.discount_consent(command jsonb) returns jsonb
+create function boss_private.boss_discount_consent(command jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   person uuid;
@@ -90,11 +92,11 @@ end
 $$;
 create function public.boss_discount_consent(command jsonb) returns jsonb
 language sql security invoker set search_path = '' as $$
-  select boss_private.discount_consent(command)
+  select boss_private.boss_discount_consent(command)
 $$;
-revoke all on function public.boss_discount_consent(jsonb), boss_private.discount_consent(jsonb)
+revoke all on function public.boss_discount_consent(jsonb), boss_private.boss_discount_consent(jsonb)
   from public, anon, authenticated, service_role, boss_payment_worker, boss_discounts_push_worker;
-grant execute on function public.boss_discount_consent(jsonb), boss_private.discount_consent(jsonb) to authenticated;
+grant execute on function public.boss_discount_consent(jsonb), boss_private.boss_discount_consent(jsonb) to authenticated;
 
 -- A displayed revision must always identify the same text.
 create function boss_private.discount_consent_immutable() returns trigger
