@@ -1,3 +1,4 @@
+import { agreementProfit } from "../src/lib/fundraising/card-projection";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -68,4 +69,22 @@ test("the calculator labels the live estimate and shows conditional comparisons 
   assert.match(html, /one rate to every card/);
   assert.equal(html.match(/scope="row"/g)?.length, 5);
   assert.doesNotMatch(html, /<form|type="submit"|\u2014/);
+});
+
+test("progressive and retroactive plans include the first card at each new rate", () => {
+  const thresholds = ["11", "21", "31", "41"];
+  for (const [cards, progressive, retroactive] of [[0,0,0],[10,100,100],[11,112,132],
+    [21,234,294],[31,376,496],[41,538,738],[42,556,756]]) {
+    assert.equal(agreementProfit(String(cards), "progressive", thresholds), progressive);
+    assert.equal(agreementProfit(String(cards), "retroactive", thresholds), retroactive);
+  }
+});
+
+test("no quote for incomplete, unordered or unsupported terms", () => {
+  for (const terms of [[], ["1","2","3","4"], ["2","3","3","4"], ["2","4","3","5"],
+    ["2","3","4",""], ["2","3","4","5.5"]])
+    assert.equal(agreementProfit("100", "progressive", terms), null);
+  assert.equal(agreementProfit("100", "", ["2","3","4","5"]), null);
+  assert.equal(agreementProfit("bad", "retroactive", ["2","3","4","5"]), null);
+  assert.match(renderToStaticMarkup(createElement(ProfitCalculator)), /First card at .*18/);
 });
