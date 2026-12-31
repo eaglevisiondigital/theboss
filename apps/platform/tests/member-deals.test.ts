@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, afterEach, before, beforeEach, test } from "node:test";
 import { openPortal } from "../scripts/back-office/accounts";
-import { memberSchema } from "../scripts/member/preview";
+import { alertCoupons, memberSchema } from "../scripts/member/preview";
 import { dealsSchema, seedMemberDeals } from "../src/lib/member/deals-fixture";
 import { memberDeals, publishMemberDealAlerts, redeemDeal, redemption } from "../src/lib/member/deals";
 import { postWallet, wallet } from "../src/lib/member/wallet";
@@ -64,6 +64,18 @@ test("published merchant locations drive the existing 30-mile alerts without lea
   const inbox = await alerts(db, first);
   assert.deepEqual(inbox.map(a => [a.dealId, a.miles, a.channel]), [[(await forCity("Austin")).dealId, 0, "email"]]);
   assert.doesNotMatch(JSON.stringify({ offers, inbox }), /clerk|capability|redemption_method|code|instructions|asset|cashier|https?:/i);
+});
+
+test("the inbox resolves the original location only while eligible and never consumes a use", async () => {
+  await publishMemberDealAlerts(db, now);
+  const [{ dealId }] = await alerts(db, first);
+  const ids = [dealId, "manual", "https://example.invalid"];
+  const links = await alertCoupons(db, first, now, ids);
+  assert.deepEqual([...links], [[dealId, dealId]]);
+  assert.equal((await forCity("Austin")).remaining, 1);
+  assert.equal((await alertCoupons(db, first, "2028-01-01T00:00:00.000Z", ids)).size, 0);
+  await cancel(db, first, now);
+  assert.equal((await alertCoupons(db, first, now, ids)).size, 0);
 });
 
 test("two locations of one deal near the same home send a single alert per opted-in channel", async () => {
