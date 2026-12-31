@@ -44,3 +44,15 @@ export async function loadSubmissions() {
     return null;
   }
 }
+
+export async function consentRequest(command: Record<string, Json>) {
+  if (!inDiscountTest()) notFound();
+  await requireSession(basePath);
+  try {
+    const client = await createClient();
+    const { data, error } = await client.rpc("boss_discount_consent", { command });
+    return { data, error: error?.code };
+  } catch {
+    return { data: null, error: "unknown" };
+  }
+}

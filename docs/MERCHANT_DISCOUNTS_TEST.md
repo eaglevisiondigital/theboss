@@ -58,3 +58,11 @@ The Platform Synthetic run covered pending intake, an owner edit, location creat
 The additional migration exposes the current submitter's ten most recent summaries through `boss_my_discount_submissions()`. A pending receipt does not create a business or grant authorization. No submitted images, phone numbers or addresses are returned. The intake screen keeps the form available and warns if history cannot load.
 
 Run `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/merchant_intake_history.sql` only in a fresh disposable local database with role creation permission. This isolated test stubs the identity boundary and rolls back. It does not exercise the hosted authentication service or the complete migration chain.
+
+## Optional consent after submission
+
+The separate TEST consent step starts empty. The intake form still cannot collect consent, authorize a merchant, create ownership or publish a listing. A signed submitter can review configured text on a pending receipt and explicitly record or withdraw their own acknowledgement. The database retains the actor, receipt, original wording, revision and timestamp of each decision. Older accepted receipts remain accessible after newer submissions and after form retirement. The approval and ownership processes are independent.
+
+Only a trusted operator can add a reviewed version to the private form registry. A new null body retires the form. This draft supplies no approval wording, delivery job, public configuration operation or legal signature. The only example wording lives inside the rollback test. The migration and new functions were exercised on a private PostgreSQL 17 socket with synthetic fixtures.
+
+The Phase 8A merchant discounts SQL test covers absent, active, retired and superseded forms. Application tests in `tests/discount-consent.test.ts` cover missing confirmation, malformed and ambiguous records, and binding withdrawal to the prior event.
