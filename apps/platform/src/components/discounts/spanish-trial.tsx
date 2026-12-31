@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { TrialExample } from "./trial-example";
 
@@ -53,8 +54,8 @@ export function SpanishTrialPage({ campaign }: { campaign?: Campaign }) {
         </section>
 
         <nav className="trial-cities" aria-label="Campañas de ejemplo">
-          {campaign ? <a href="/es/trial">Ver todas las ciudades</a> :
-            trialCampaigns.map(row => <a key={row.id} href={`/es/trial/${row.id}`}>{row.city} · {row.days} días</a>)}
+          {campaign ? <Link href="/es/trial">Ver todas las ciudades</Link> :
+            trialCampaigns.map(row => <Link key={row.id} href={`/es/trial/${row.id}`}>{row.city} · {row.days} días</Link>)}
         </nav>
         <div className="trial-layout">
           <TrialExample key={campaign?.id} days={campaign?.days} example={campaign && examples[campaign.id]} />
