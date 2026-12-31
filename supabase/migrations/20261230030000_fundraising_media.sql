@@ -25,19 +25,23 @@ language sql volatile security definer set search_path='' as $$
       and boss_private.fundraising_module(c.organization_id,'fundraising')
       and boss_private.fundraising_role(boss_private.current_person_id(),'fundraising.manage',c.organization_id))
 $$;
-create function boss_private.campaign_asset(object_name text) returns boolean
+-- Storage evaluates this bound policy without exposing the helper schema.
+-- Anonymous readers never receive execution rights in boss_private.
+create schema boss_campaign_storage;
+revoke all on schema boss_campaign_storage from public,anon,authenticated,service_role;
+create function boss_campaign_storage.campaign_asset(object_name text) returns boolean
 language sql volatile security definer set search_path='' as $$
   select exists(select 1 from public.fundraising_campaigns c
     where c.branding ? 'asset' and c.branding->>'asset'=object_name
       and boss_private.fundraising_active(c))
 $$;
-revoke all on function boss_private.campaign_upload(text),boss_private.campaign_asset(text) from public,anon,authenticated,service_role;
+revoke all on function boss_private.campaign_upload(text),boss_campaign_storage.campaign_asset(text) from public,anon,authenticated,service_role;
 grant execute on function boss_private.campaign_upload(text) to authenticated;
-grant execute on function boss_private.campaign_asset(text) to anon,authenticated;
+grant execute on function boss_campaign_storage.campaign_asset(text) to anon,authenticated;
 create policy campaign_media_insert on storage.objects for insert to authenticated
   with check(bucket_id='fundraiser-media' and boss_private.campaign_upload(name));
 create policy campaign_media_read on storage.objects for select to anon,authenticated
-  using(bucket_id='fundraiser-media' and boss_private.campaign_asset(name)
+  using(bucket_id='fundraiser-media' and boss_campaign_storage.campaign_asset(name)
     and coalesce(current_setting('storage.operation',true),'') not like '%list%');
 
 -- Execute inside fundraising_mutate, after module, management, row lock,
