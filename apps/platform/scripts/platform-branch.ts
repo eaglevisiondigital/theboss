@@ -1,3 +1,4 @@
+import { portalReviewSettings } from "./portal-review";
 import { PLATFORM_BRANCH } from "../src/lib/preview-surfaces";
 import { EnvironmentConfigurationError } from "../src/lib/env/validation";
 
@@ -8,6 +9,8 @@ const candidate = "codex/boss-round3-candidate";
 // exact branch metadata can select these defaults. Never infer them from a URL
 // supplied by the Supabase configuration or an incoming request.
 export function platformBranchSettings(source: Readonly<Record<string, string | undefined>>) {
+  // An independently verified PR build supplies its own pinned TEST settings.
+  if (source.CONTEXT === "deploy-preview" && portalReviewSettings(source)) return undefined;
   // A dedicated preview site may build the same Git branch with its own pins.
   const platformCandidate = source.BRANCH === candidate && (!source.SITE_ID || source.SITE_ID === platformSite);
   if (platformCandidate || source.DEPLOY_PRIME_URL === PLATFORM_BRANCH.BOSS_PLATFORM_ORIGIN) {

@@ -1,3 +1,4 @@
+import { platformBranchSettings } from "../scripts/platform-branch";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { portalReviewSettings, reviewBuildSource, validateBuildEnvironment } from "../scripts/portal-review";
@@ -226,4 +227,12 @@ test("the six PR 100 fixtures are separate from the round 10 identities", async 
   const names = Object.values(review100Identities);
   assert.equal(new Set(names).size, 6);
   for (const name of names) assert.match(name, /^[a-z-]+@pr100-preview\.example\.invalid$/);
+});
+
+test("the PR 100 launcher passes the branch guard only with verified deploy-preview metadata", () => {
+  const input = reviewBuildSource({ ...draft, HEAD: "codex/boss-test-nine-20261231", REVIEW_ID: "100",
+    DEPLOY_PRIME_URL: "https://deploy-preview-100--thebossplatform.netlify.app" });
+  assert.equal(platformBranchSettings(input), undefined);
+  assert.throws(() => platformBranchSettings({ ...input, CONTEXT: "production" }));
+  assert.throws(() => platformBranchSettings({ ...input, REVIEW_ID: "99" }));
 });
