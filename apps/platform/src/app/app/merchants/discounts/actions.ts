@@ -6,7 +6,8 @@ import { headers } from "next/headers";
 import { getServerEnvironment } from "@/lib/env/server";
 import { isRecord, uuid } from "@/lib/communications/input";
 import { basePath, type IssueState, type Confirmation } from "@/lib/merchant-discounts/contracts";
-import { discountRequest } from "@/lib/merchant-discounts/data";
+import { consentCommand } from "@/lib/merchant-discounts/consent";
+import { consentRequest, discountRequest } from "@/lib/merchant-discounts/data";
 import { parseDiscountForm } from "@/lib/merchant-discounts/input";
 import { failure, issueReceipt, notices } from "@/lib/merchant-discounts/responses";
 
@@ -66,4 +67,14 @@ export async function issue(_state: IssueState, form: FormData): Promise<IssueSt
   if (error === "PT409") return { error: "Offer changed, expired or out of uses. Check your remaining uses." };
   if (error === "PT403") return { error: "A current membership for this area is required." };
   return { error: "We could not confirm this use. Try again here to check the same request." };
+}
+
+export async function decideConsent(fields: FormData) {
+  const path = basePath + "/intake";
+  if (!await sameOrigin()) redirect(path + "?status=restricted");
+  const command = consentCommand(fields);
+  if (!command) redirect(path + "?status=conflict");
+  const { data, error } = await consentRequest(command);
+  if (error || !isRecord(data) || !uuid(data.event)) redirect(path + "?status=" + failure(error));
+  redirect(path + "#consent-" + command.intake);
 }

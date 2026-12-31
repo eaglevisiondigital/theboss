@@ -21,6 +21,13 @@ $$;
 grant execute on function pg_temp.deals(jsonb), pg_temp.reject_deal(text,jsonb,text),
   pg_temp.use_deal(jsonb,text), pg_temp.confirm_code(jsonb) to authenticated;
 
+select pg_temp.check('only signed users can invoke the intake consent contract', 'ACL', not exists (
+  select 1 from (values ('anon'::name), ('authenticated'), ('service_role'), ('boss_payment_worker'),
+    ('boss_discounts_push_worker')) as checked(role_name)
+  cross join (values ('public.boss_discount_consent(jsonb)'::regprocedure),
+    ('boss_private.boss_discount_consent(jsonb)'::regprocedure)) as entry(fn)
+  where has_function_privilege(role_name, fn, 'EXECUTE') <> (role_name = 'authenticated')
+));
 select pg_temp.check('private records deny raw reads and writes', 'ACL', not exists (
   select 1 from pg_class c cross join unnest(array['anon','authenticated','service_role',
     'boss_payment_worker','boss_discounts_push_worker']) r
@@ -83,6 +90,46 @@ select pg_temp.check('intake stays pending and preserves the media and location'
     from boss_private.merchant_discount_intake where id = (:'application'::jsonb->>'intake_id')::uuid));
 set local role authenticated;
 select pg_temp.actor('parent');
+
+-- Test-only wording. A form cannot approve the intake or grant ownership.
+select jsonb_build_object('action','accept','intake',:'application'::jsonb->'intake_id',
+  'revision',1,'previous',null) as accept \gset
+select pg_temp.denied('no acceptance without a form',format('select public.boss_discount_consent(%L)', :'accept'),'PT409');
+select pg_temp.check('only the signed submitter sees the receipt','INTAKE',
+  public.boss_my_discount_submissions()->0->'id' = :'application'::jsonb->'intake_id');
+reset role;
+insert into boss_private.discount_intake_forms(body) values ('Synthetic form one');
+set local role authenticated;
+select pg_temp.actor('staff');
+select pg_temp.denied('staff cannot sign for submitter',format('select public.boss_discount_consent(%L)', :'accept'),'PT403');
+select pg_temp.check('other actor has no receipts','INTAKE', public.boss_my_discount_submissions()='[]');
+select pg_temp.actor('parent');
+select pg_temp.check('review displays configured wording','INTAKE',
+  public.boss_discount_consent('{"action":"read"}')->'form'->>'body' = 'Synthetic form one');
+select public.boss_discount_consent(:'accept') as signed \gset
+select pg_temp.denied('replay cannot duplicate acceptance',format('select public.boss_discount_consent(%L)', :'accept'),'PT409');
+select pg_temp.check('current acceptance is visible','INTAKE',
+  public.boss_discount_consent('{"action":"read"}')->'events'->0->'id' = :'signed'::jsonb->'event');
+select pg_temp.actor('staff');
+select pg_temp.check('other actors cannot see the acceptance','INTAKE',
+  public.boss_discount_consent('{"action":"read"}')->'events' = '[]');
+reset role;
+insert into boss_private.discount_intake_forms(body) values (null);
+set local role authenticated;
+select pg_temp.actor('parent');
+select public.boss_discount_consent(:'accept'::jsonb || jsonb_build_object(
+  'action','withdraw','previous',:'signed'::jsonb->'event')) as withdrawn \gset
+select pg_temp.check('withdrawal remains possible after form retirement','INTAKE',
+  public.boss_discount_consent('{"action":"read"}')->'events'->0->>'decision' = 'withdraw');
+reset role;
+insert into boss_private.discount_intake_forms(body) values ('Synthetic form three');
+select pg_temp.check('event history retains exact wording and approval is separate','INTAKE',
+  (select count(*)=2 and bool_and(wording='Synthetic form one') from boss_private.discount_intake_events)
+  and (select status='pending' from boss_private.merchant_discount_intake where id=(:'application'::jsonb->>'intake_id')::uuid));
+set local role authenticated;
+select pg_temp.actor('parent');
+select pg_temp.denied('stale terms cannot be accepted',format('select public.boss_discount_consent(%L)',
+  :'accept'::jsonb || jsonb_build_object('previous',:'withdrawn'::jsonb->'event')),'PT409');
 
 select :'annual'::jsonb || jsonb_build_object('standing',false,'usage_limit',100,'redemption_method','code',
   'daily_limit',1,'total_limit',2,'exclusions','Dine in only',
