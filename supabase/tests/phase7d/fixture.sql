@@ -23,7 +23,7 @@ declare x public.fundraising_intents;cap text:=md5('rails'||label)||md5('rails-s
  i:=(i-'amount_minor')||jsonb_build_object('ordinal',ordinal);end if;
  perform public.boss_fundraising_support(jsonb_build_object('action','intent','request_id',pg_temp.f('intent-'||label),'input',i));
  select *into x from public.fundraising_intents where request_id=pg_temp.f('intent-'||label);
- expiry:=case when short then clock_timestamp()+interval'60 milliseconds'else least(x.expires_at,clock_timestamp()+interval'10 minutes')end;
+ expiry:=case when short then clock_timestamp()+interval'2 seconds'else least(x.expires_at,clock_timestamp()+interval'10 minutes')end;
  insert into public.payment_checkouts(id,organization_id,intent_id,purpose,currency,account_id,routing_id,policy_id,method,principal_minor,external_minor,request_id,command_hash,capability_digest,expires_at)
  values(pg_temp.f('checkout-'||label),pg_temp.f('org'),x.id,'fundraising','USD',pg_temp.f('rails-account'),pg_temp.f('fundraising-route'),pg_temp.f('settlement-policy'),method,x.amount_minor,x.amount_minor,pg_temp.f('checkout-request-'||label),repeat('c',64),x.capability_digest,expiry);
  return pg_temp.f('checkout-'||label);
