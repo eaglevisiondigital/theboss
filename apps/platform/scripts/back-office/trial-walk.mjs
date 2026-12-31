@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import process from "node:process";
-import { URL } from "node:url";
+import { URL, URLSearchParams } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.BOSS_TEST_PLAYWRIGHT_MODULE ?? "playwright-core");
@@ -13,6 +13,9 @@ const port = Number(process.env.PORT ?? 3100);
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
 const host = process.env.CODEX_PREVIEW_HOST;
 const expected = process.env.EXPECTED_PORTAL_REVISION;
+const pinned = process.argv.includes("--trial-proof");
+if (pinned) assert.ok(!host && process.env.PORTAL_KEYS_DIR, "Use a dedicated loopback trial proof.");
+const schedule = JSON.parse(await readFile(new URL("./trial-schedule.fixture.json", import.meta.url), "utf8"));
 if (host) {
   assert.equal(host, "deploy-preview-75--thebossplatform.netlify.app");
   assert.match(expected ?? "", /^[0-9a-f]{40}$/);
@@ -28,16 +31,20 @@ const desktop = { width: 1366, height: 930 };
 const mobile = { width: 390, height: 844 };
 const log = {
   origin, revision: expected, signedIn: [], screenshots: [], submissions: [],
-  landings: [], memberships: [], alerts: [], passed: false,
+  landings: [], memberships: [], registry: [], alerts: [], passed: false,
 };
 const errors = [];
 const austin = {
-  account: "trial-one", city: "Austin", days: 30, team: "Owls Basketball", channel: "emailAlerts",
+  account: "trial-one", campaignId: "austin", city: "Austin", days: 30, team: "Owls Basketball", channel: "emailAlerts",
   fields: { firstName: "Blair", lastName: "West", email: "trial-one@example.invalid", mobile: "5125550101", zip: "78701" },
 };
 const dallas = {
-  account: "trial-two", city: "Dallas", days: 90, team: "Lake District", channel: "textAlerts",
+  account: "trial-two", campaignId: "dallas", city: "Dallas", days: 90, team: "Lake District", channel: "textAlerts",
   fields: { firstName: "River", lastName: "Park", email: "trial-two@example.invalid", mobile: "2145550102", zip: "75201" },
+};
+const third = {
+  account: "trial-three", campaignId: "round-rock", city: "Round Rock", days: 60, team: "Hawks Soccer", channel: null,
+  fields: { firstName: "Harper", lastName: "Evans", email: "trial-three@example.invalid", mobile: "5125550103", zip: "78701" },
 };
 const deal = { id: "trial-round-rock", title: "Round Rock breakfast", code: "TEST-BREAKFAST",
   latitude: "30.6922", longitude: "-97.7431" };
@@ -47,7 +54,15 @@ const body = page => page.locator("body").innerText();
 async function newPage(viewport = desktop) {
   const context = await browser.newContext({ viewport, serviceWorkers: "block" });
   await context.route("**/*", route => {
-    if (new URL(route.request().url()).origin === origin) return route.continue();
+    const request = route.request();
+    if (request.method() === "POST") {
+      const action = new URLSearchParams(request.postData()).get("action");
+      if (action === "logout" || (pinned && !["login", "trial-signup", "trial-campaign"].includes(action))) {
+        errors.push("Unexpected form submission");
+        return route.abort();
+      }
+    }
+    if (new URL(request.url()).origin === origin) return route.continue();
     errors.push("Request outside the selected preview.");
     return route.abort();
   });
@@ -94,12 +109,6 @@ async function signIn(account, start = "/", viewport = desktop) {
   return page;
 }
 
-async function signOut(page) {
-  await click(page, page.getByRole("button", { name: "Sign out" }), "logout");
-  assert.equal(await page.locator("input[name=passcode]").count(), 1);
-  await page.context().close();
-}
-
 async function shot(page, name) {
   await page.mouse.move(0, 0);
   const width = await page.evaluate(async () => {
@@ -113,12 +122,13 @@ async function shot(page, name) {
   process.stdout.write(file + "\n");
 }
 
-async function submit(page, action, values = {}) {
+async function submit(page, action, values = {}, beforeSubmit) {
   const target = form(page, action);
   assert.equal(await target.count(), 1);
   for (const [name, value] of Object.entries(values)) {
     await target.locator('input[name="' + name + '"]').fill(value);
   }
+  if (beforeSubmit) await beforeSubmit();
   await click(page, target.locator("button"), action);
   log.submissions.push(action);
 }
@@ -128,6 +138,8 @@ async function landing(id, city, days, viewport) {
   await visit(page, "/trial/" + id);
   const copy = await page.locator(".trial-intro").innerText();
   assert.ok(copy.includes(city) && copy.includes(days + "-day trial"));
+  assert.match(copy, /Use your existing BOSS account/);
+  assert.match(copy, /Your city campaign sets your trial length/);
   assert.match(copy, /cancel at any time/i);
   log.landings.push({ id, city, days, revision: log.revision });
   await shot(page, id + "-landing");
@@ -162,33 +174,44 @@ async function home(page, person, status, stage) {
   const premium = status === "Premium active";
   const trialLabel = status === "Trial cancelled" ? "Original trial end" : person.days + "-day trial end";
   assert.deepEqual(await overview.locator("dt").allTextContents(), [
-    "Trial start", premium ? "Premium activated" : trialLabel, premium ? "Premium end" : "Activation deadline",
+    "Trial start", trialLabel, "Benefit year end", ...(premium ? ["Premium activated", "Premium end"] : []),
   ]);
   const times = overview.locator("time");
-  assert.equal(await times.count(), 3);
+  assert.equal(await times.count(), premium ? 5 : 3);
   const start = await stamp(times.nth(0));
-  const trialEnd = await stamp(premium ? page.locator("p").filter({ hasText: "Original trial end" }).locator("time") : times.nth(1));
-  const premiumAt = premium ? await stamp(times.nth(1)) : null;
-  const benefitEnd = await stamp(times.nth(2));
+  const trialEnd = await stamp(times.nth(1));
+  const trialBenefitEnd = await stamp(times.nth(2));
+  const premiumAt = premium ? await stamp(times.nth(3)) : null;
+  const benefitEnd = premium ? await stamp(times.nth(4)) : trialBenefitEnd;
+  assert.equal(trialBenefitEnd, anniversary(start));
+  if (pinned) {
+    assert.equal(start, schedule.start);
+    assert.equal(trialEnd, schedule.ends[person.days]);
+    assert.equal(trialBenefitEnd, schedule.signupAnniversary);
+  }
+  assert.match(await body(page), /Your benefit year ends one year after your trial starts/);
   assert.equal(trialEnd, new Date(Date.parse(start) + person.days * 86400000).toISOString());
   assert.equal(benefitEnd, anniversary(premiumAt ?? start));
   if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));
   assert.match(await body(page), /one full year of premium from the donation date/i);
   const prior = log.memberships.findLast(m => m.account === person.account);
   if (prior) {
-    assert.deepEqual([start, trialEnd], [prior.start, prior.trialEnd]);
+    assert.deepEqual([start, trialEnd, trialBenefitEnd], [prior.start, prior.trialEnd, prior.trialBenefitEnd]);
     if (stage === "new sign-in") assert.deepEqual([premiumAt, benefitEnd], [prior.premiumAt, prior.benefitEnd]);
   }
   log.memberships.push({ account: person.account, stage, status, city: person.city, team: person.team,
-    days: person.days, start, trialEnd, premiumAt, benefitEnd });
+    campaignId: person.campaignId, days: person.days, start, trialEnd, trialBenefitEnd, premiumAt, benefitEnd });
 }
 
 async function signup(page, person) {
   const target = form(page, "signup");
   assert.match(await body(page), /cancel at any time/i);
+  assert.match(await body(page), /Your trial and premium status stay on your existing BOSS account/);
+  assert.match(await body(page), /Your city campaign sets your trial length/);
+  assert.match(await body(page), /Choose an organization or team to support/);
   assert.match(await body(page), /one full year from your first qualifying donation/i);
   assert.ok((await page.locator("h1").innerText()).includes(person.days + "-day"));
-  assert.equal(await target.locator("input[name=campaignId]").inputValue(), person.city.toLowerCase());
+  assert.equal(await target.locator("input[name=campaignId]").inputValue(), person.campaignId);
   const names = await target.locator("input, select").evaluateAll(fields => fields.map(f => f.name).sort());
   assert.deepEqual(names, ["action", "csrf", "trialRevision", "campaignId", "choiceId", "address", "emailAlerts",
     "textAlerts", ...Object.keys(person.fields)].sort());
@@ -196,10 +219,9 @@ async function signup(page, person) {
   for (const name of ["emailAlerts", "textAlerts"]) {
     assert.equal(await target.locator("input[name=" + name + "]").isChecked(), false);
   }
-  await shot(page, person.account + "-signup");
   await target.locator("select[name=choiceId]").selectOption({ label: person.team });
-  await target.locator("input[name=" + person.channel + "]").check();
-  await submit(page, "signup", person.fields);
+  if (person.channel) await target.locator("input[name=" + person.channel + "]").check();
+  await submit(page, "signup", person.fields, () => shot(page, person.account + "-signup"));
   await home(page, person, "Active trial", "signup");
   assert.match(await body(page), /cancel at any time/i);
   for (const name of ["emailAlerts", "textAlerts"]) {
@@ -218,7 +240,7 @@ async function checkAlerts(page, person, count) {
   log.alerts.push({ account: person.account, count, messages: await alerts.allInnerTexts() });
 }
 
-try {
+async function walk() {
   await landing("austin", austin.city, austin.days, desktop);
   const one = await signIn(austin.account);
   assert.equal(await form(one, "signup").count(), 0);
@@ -239,7 +261,27 @@ try {
   await campaign.locator("select[name=days]").selectOption("60");
   await submit(admin, "campaign", { city: "Round Rock", id: "round-rock" });
   assert.equal(await roundRock.count(), 1);
-  await landing("round-rock", "Round Rock", 60, mobile);
+  await landing(third.campaignId, third.city, third.days, mobile);
+
+  if (pinned) {
+    const three = await signIn(third.account, "/trial/" + third.campaignId, mobile);
+    await signup(three, third);
+    await visit(admin, "/trial-admin");
+    assert.match(await body(admin), /One record per person across all cities/);
+    const rows = admin.getByRole("table", { name: "Trial members" }).locator("tbody tr");
+    assert.equal(await rows.count(), 3);
+    for (const person of [austin, dallas, third]) {
+      const row = rows.filter({ has: admin.getByRole("rowheader", { name: person.account, exact: true }) });
+      assert.equal(await row.count(), 1);
+      const cells = await row.locator("th,td").allTextContents();
+      assert.deepEqual(cells, [person.account, person.city, person.campaignId, person.days + " days", person.team, "Active trial"]);
+      log.registry.push(cells);
+      const returning = await signIn(person.account);
+      await home(returning, person, "Active trial", "new sign-in");
+    }
+    await shot(admin, "trial-admin");
+    return;
+  }
   await visit(admin, "/trial-admin");
   await submit(admin, "deal", deal);
   await shot(admin, "trial-admin");
@@ -274,9 +316,6 @@ try {
   assert.ok((await one.locator(".trial-code").allTextContents()).includes(deal.code));
   await shot(one, "trial-one-premium");
 
-  await signOut(admin);
-  await signOut(one);
-  await signOut(two);
   const returningOne = await signIn(austin.account, "/", mobile);
   await home(returningOne, austin, "Premium active", "new sign-in");
   assert.ok((await returningOne.locator(".trial-code").allTextContents()).includes(deal.code));
@@ -285,8 +324,10 @@ try {
   await home(returningTwo, dallas, "Trial cancelled", "new sign-in");
   assert.equal(await returningTwo.locator(".trial-code").count(), 0);
   await shot(returningTwo, "trial-two-return");
-  await signOut(returningOne);
-  await signOut(returningTwo);
+}
+
+try {
+  await walk();
   assert.deepEqual(errors, []);
   log.passed = true;
 } finally {

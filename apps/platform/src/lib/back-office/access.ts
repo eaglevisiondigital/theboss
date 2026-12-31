@@ -2,9 +2,9 @@ import { portalAccess, type PortalAccess, type PortalDirectory } from "../portal
 import { portalPreviewTime } from "../portal/fixtures";
 import type { Campaign, Context, Page, State } from "./model";
 
-export const campaignPages: Page[] = ["overview", "roster", "challenges", "share", "payouts", "preview"];
+export const campaignPages: Page[] = ["overview", "roster", "challenges", "sponsors", "share", "payouts", "preview"];
 export const labels: Record<Page, string> = {
-  groups: "Teams & fundraisers", preview: "Fundraiser page", fundraisers: "My fundraisers",
+  sponsors: "Sponsors", groups: "Teams & fundraisers", preview: "Fundraiser page", fundraisers: "My fundraisers",
   overview: "Overview", roster: "Roster", challenges: "Challenges & prizes", share: "Share & message",
   payouts: "Payouts", books: "Team funds", family: "My Funds", discounts: "Boss Bucks Discounts",
   school: "School dashboard", organization: "Organization dashboard", settlement: "Settlement & chargebacks",

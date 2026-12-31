@@ -15,6 +15,36 @@ Run the [standalone review](README.md) with sample data. These checks describe t
 | 9 | Consent controls each channel and only nearby offers trigger delivery. | Check the distance boundary, exact address, ZIP fallback, disabled users, replay and opt-outs in the alert tests. Verify the per-channel TEST inbox and consent history. |
 | 10 | Both simultaneous member journeys are exercised. | Run the browser walkthrough and inspect the account proof. Verify both city terms, cancellation, gift, identity stability, dates, chosen names and one nearby alert versus none outside. Repeat on verified TEST before claiming hosted acceptance. |
 
+## Matching campaign dates and signup copy
+
+Use the same [UTC schedule](trial-schedule.fixture.json) in the database checks and the local signup walk. From `apps/platform`, use a fresh private code directory and an unused loopback port. The following commands use two terminals with the same directory and port.
+
+```sh
+# First terminal. Keep the printed directory private.
+export PORTAL_KEYS_DIR="$(mktemp -d)" PORT=3277
+echo "$PORTAL_KEYS_DIR"
+npm run preview:back-office -- --trial-proof
+```
+
+```sh
+# Second terminal. Supply the directory printed above and the path to Chromium.
+export PORTAL_KEYS_DIR="/path/from/first/terminal" PORT=3277
+export BOSS_TEST_BROWSER_EXECUTABLE="/path/to/chromium"
+export EXPECTED_PORTAL_REVISION="$(git rev-parse HEAD)"
+export BOSS_TEST_OUTPUT="$(mktemp -d)"
+node scripts/back-office/trial-walk.mjs --trial-proof
+```
+
+The flag selects a disposable in-memory database and fixes the trial clock for this local proof only. The browser permits only login, signup and campaign creation. It uses fresh contexts for return visits. Check the registry for one row per account and compare each signed-in home with the campaign and chosen recipient. The user has no control for the term. The 60-day campaign is created during the walk.
+
+| City | Campaign days | Start in UTC | Exclusive end in UTC | Supporting |
+| --- | ---: | --- | --- | --- |
+| Austin | 30 | 2026-12-28 16:30 | 2027-01-27 16:30 | Owls Basketball |
+| Round Rock | 60 | 2026-12-28 16:30 | 2027-02-26 16:30 | Hawks Soccer |
+| Dallas | 90 | 2026-12-28 16:30 | 2027-03-28 16:30 | Lake District |
+
+The [lifecycle tests](../../tests/trial-lifecycle.test.ts) verify the final active millisecond and exact expiry. The [signed-in test](../../tests/back-office-portal.test.ts) verifies that the original benefit-year end of December 28, 2027 remains visible alongside the separate premium end after a later qualifying TEST event. Ordinary previews use server time.
+
 ## One-year premium proof
 
 Run `node --import tsx scripts/back-office/verify-accounts.ts local` from `apps/platform` and inspect `proof.premiumWindow`. The example signs up on December 28, 2026, then records a single $25 TEST donation to Owls Basketball on December 29 at 09:00 UTC. The account is still premium at the original signup anniversary. Its premium code is visible at 08:59:59.999 UTC on December 29, 2027. Access ends at 09:00:00.000 UTC that day.

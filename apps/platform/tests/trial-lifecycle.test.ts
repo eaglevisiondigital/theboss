@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import schedule from "../scripts/back-office/trial-schedule.fixture.json";
 import {
   addCampaign, campaigns, cancel, choices, donate, expireTrials, member, members, preferences, signup,
 } from "../src/lib/trials/lifecycle";
@@ -75,6 +76,34 @@ test("Austin and Dallas retain their campaign terms and leap-day signup eligibil
   assert.equal((await member(db, one, "2024-03-30T11:12:13.456Z"))?.status, "expired");
   assert.equal((await member(db, two, "2024-03-30T11:12:13.456Z"))?.status, "trial");
 });
+
+for (const campaign of [
+  { id: "austin", city: "Austin", days: 30 },
+  { id: "round-rock", city: "Round Rock", days: 60 },
+  { id: "dallas", city: "Dallas", days: 90 },
+] as const) {
+  test(`${campaign.city} TEST signup keeps the full ${campaign.days}-day campaign term to the exact UTC cutoff`, async t => {
+    const db = await testDatabase(t, ["one"]);
+    await db.exec("SET LOCAL TIME ZONE 'Asia/Tokyo'");
+    if (campaign.id === "round-rock") await addCampaign(db, campaign);
+    assert.deepEqual((await campaigns(db)).find(c => c.id === campaign.id), campaign);
+
+    // A different proof day must not silently shift all three expected dates together.
+    assert.equal(schedule.start, "2026-12-28T16:30:00.000Z");
+    const end = schedule.ends[campaign.days];
+    const input = campaign.id === "dallas" ? dallas : austin;
+    await signup(db, one, { ...input, campaignId: campaign.id }, schedule.start);
+    const record = await member(db, one, schedule.start);
+    assert.ok(record);
+    assert.deepEqual([record.campaignId, record.city, record.days, record.start, record.trialEnd, record.status],
+      [campaign.id, campaign.city, campaign.days, schedule.start, end, "trial"]);
+    assert.equal(Date.parse(record.trialEnd) - Date.parse(record.start), campaign.days * 86_400_000);
+
+    const last = new Date(Date.parse(end) - 1).toISOString();
+    assert.equal((await member(db, one, last))?.status, "trial");
+    assert.equal((await member(db, one, end))?.status, "expired");
+  });
+}
 
 test("new city and term rows work at runtime, independent of the home ZIP and later campaign changes", async t => {
   const db = await testDatabase(t, ["one"]);

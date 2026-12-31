@@ -110,6 +110,7 @@ async function read(db: Db, now: string, person?: string) {
     trial_email_alerts AS "emailAlerts", trial_text_alerts AS "textAlerts",
     to_char(trial_start AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS start,
     to_char(trial_end AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "trialEnd",
+    to_char(trial_benefit_end AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "trialBenefitEnd",
     to_char(${benefitEnd} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "benefitEnd",
     to_char(trial_cancelled_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "cancelledAt",
     to_char(trial_premium_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "premiumAt",

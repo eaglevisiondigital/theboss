@@ -4,6 +4,7 @@ import { addDeal, alerts, nearbyDeals } from "../../src/lib/trials/alerts";
 import { cancel, donate, member, signup } from "../../src/lib/trials/lifecycle";
 import type { Db } from "../../src/lib/trials/database";
 import { activePerson } from "./accounts";
+import schedule from "./trial-schedule.fixture.json";
 
 export const subjects = ["trial-one", "trial-two"];
 
@@ -31,10 +32,7 @@ export async function proveAccounts(db: Db) {
   assert.equal(before.rows.length, 2);
   assert.ok(before.rows.every(row => row.state === "none"));
   for (const name of subjects) assert.equal((await activePerson(db, name))?.id, personId(name));
-  const start = "2026-12-28T16:30:00.000Z";
-  const next = "2026-12-29T09:00:00.000Z";
-  const signupAnniversary = "2027-12-28T16:30:00.000Z";
-  const premiumEnd = "2027-12-29T09:00:00.000Z";
+  const { start, next, signupAnniversary, premiumEnd } = schedule;
   await signup(db, one, {
     firstName: "Blair", lastName: "West", email: "trial-one@example.invalid", mobile: "5125550101",
     zip: "78701", address: null, emailAlerts: true, textAlerts: false, campaignId: "austin", choiceId: "owls",
@@ -46,6 +44,13 @@ export async function proveAccounts(db: Db) {
   const during = await identities(db);
   assert.ok(during.rows.every(row => row.state === "trial"));
   assert.ok(during.rows.every(row => row.premium_end === null));
+  for (const [person, days] of [[one, 30], [two, 90]] as const) {
+    const row = during.rows.find(r => r.person === person);
+    assert.ok(row);
+    assert.equal(row.days, days);
+    assert.equal(new Date(String(row.start)).toISOString(), start);
+    assert.equal(new Date(String(row.trial_end)).toISOString(), schedule.ends[days]);
+  }
   const offer = { id: "trial-round-rock", title: "Round Rock breakfast", code: "TEST-BREAKFAST",
     latitude: 30.6922, longitude: -97.7431 };
   await addDeal(db, offer, start);
@@ -98,6 +103,7 @@ export async function proveAccounts(db: Db) {
     assert.ok(record);
     assert.equal(record.person, one);
     assert.equal(record.start, start);
+    assert.equal(record.trialBenefitEnd, signupAnniversary);
     assert.equal(record.premiumAt, next);
     assert.equal(record.benefitEnd, premiumEnd);
     assert.equal(record.status, expected);

@@ -1,5 +1,6 @@
 import { eligibleCampaigns, type Office } from "./access";
 import { campaignStatus, campaignTotals, type CampaignStatus } from "./campaign";
+import { recognition, type Recognition } from "./sponsors";
 import { pageSettings, teamSettings } from "./groups";
 import type { Campaign, Context, PageSettings, Participant, Team } from "./model";
 
@@ -14,6 +15,7 @@ type Card = Receipts & {
 type Standing = Receipts & { name: string; team?: string; link?: string };
 type Page = Receipts & { name: string; settings: PageSettings };
 type Drive = Page & {
+  sponsors: Recognition[];
   status: CampaignStatus;
   start: string;
   end: string;
@@ -73,7 +75,7 @@ function drivePage(ctx: Context, c: Campaign, participantId?: string): Fundraise
   if (!data) return null;
   const current = campaignStatus(c);
   const common = {
-    settings: pageSettings(c), start: c.start, end: c.end, status: current,
+    sponsors: recognition(c), settings: pageSettings(c), start: c.start, end: c.end, status: current,
     challenges: c.challenges.filter(item => !person || item.status === "open" || item.participantId === person.id)
       .map(({ title, prize, status }) => ({ title, prize, status })),
   };

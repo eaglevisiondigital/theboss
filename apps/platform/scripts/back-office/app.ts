@@ -9,6 +9,7 @@ import { updateBooks } from "../../src/lib/back-office/books";
 import { updateAgreement, payoutRows } from "../../src/lib/back-office/agreements";
 import { earningsRows, rosterRows, updateCampaign } from "../../src/lib/back-office/campaign";
 import { updateGroups, withGroups } from "../../src/lib/back-office/groups";
+import { updateSponsors } from "../../src/lib/back-office/sponsors";
 import { recordTestSale } from "../../src/lib/back-office/fundraising-receipts";
 import { readFundraising, saveFundraising } from "./fundraising-store";
 import { activePerson, type Accounts } from "./accounts";
@@ -35,6 +36,7 @@ export type Adapter = {
     onSignup: typeof import("../member/preview").sampleHistory;
     onActivity: typeof import("../../src/lib/member/deals").publishMemberDealAlerts;
   };
+  trialClock?: () => string;
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
   asset: (path: string) => Asset | undefined;
@@ -215,7 +217,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
       session.trialCampaign = campaignId;
       if (!await save()) return stop(409);
     }
-    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member, spanish);
+    const reply = await trialScreen(engine, { ...actor, name: account.name }, account.id, session.csrf, session.trialCampaign, form, isAdminPath, store.member, spanish, store.trialClock?.());
     if (reply.status === 303) return commit(office && reply.location === "/" ? "/membership" : reply.location, undefined, true);
     if ("view" in reply) return html(reply.view, reply.status);
     return stop(reply.status);
@@ -245,6 +247,7 @@ export async function portal(request: Request, store: Adapter): Promise<Response
     switch (ctx.page) {
       case "books": case "family": updateBooks(ctx, form); break;
       case "payouts": updateAgreement(ctx, form); break;
+      case "sponsors": updateSponsors(ctx, form); break;
       case "groups": destination = updateGroups(ctx, form); break;
       case "overview":
         if (action === "record-test-sale") recordTestSale(ctx, form);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
+import schedule from "../scripts/back-office/trial-schedule.fixture.json";
 import { identities } from "../scripts/back-office/proof";
 import { personId } from "../src/lib/trials/identity";
 import { openPortal } from "../scripts/back-office/accounts";
@@ -9,10 +10,10 @@ import { csv, initialSnapshot, portal, type Adapter } from "../scripts/back-offi
 const origin = "https://preview.invalid";
 const engine = openPortal(schema());
 after(async () => (await engine).close());
-function fixture() {
+function fixture(trialClock?: Adapter["trialClock"]) {
   let snapshot = initialSnapshot();
   const store: Adapter = {
-    origin, revision: "test", engageOrigin: "http://localhost:3201", asset: () => undefined,
+    origin, trialClock, revision: "test", engageOrigin: "http://localhost:3201", asset: () => undefined,
     verify: (_, code) => code === "fixture",
     async load() {
       const current = snapshot;
@@ -156,18 +157,21 @@ test("only an eligible adult can follow a trial link, and only platform staff ca
 });
 
 test("two signed-in BOSS accounts retain their identities across trial, cancellation, TEST gift and fresh sessions", async () => {
-  const { login } = fixture();
+  let now = schedule.start;
+  const { login } = fixture(() => now);
   const db = await engine;
   const before = await identities(db);
   const one = await login("trial-one", "/trial/austin");
   const two = await login("trial-two", "/trial/dallas");
   const admin = await login("platform-admin");
   const form = await (await one.get("/trial/austin")).text();
+  assert.match(form, /Your trial and premium status stay on your existing BOSS account/);
+  assert.match(form, /Your city campaign sets your trial length/);
   assert.match(form, /Full home address \(optional\)/);
   assert.doesNotMatch(form, /name="(?:days|city|dob|birth|card|id|amount|person)"/i);
   const signup = { action: "trial-signup", campaignId: "austin", trialRevision: "0", firstName: "Blair",
     lastName: "West", email: "one@example.invalid", mobile: "5125550101", zip: "78701", choiceId: "owls", emailAlerts: "on" };
-  for (const bad of ["person", "days", "city", "trial_start", "birth", "card", "premium", "campaignId"]) {
+  for (const bad of ["person", "days", "city", "trial_start", "trialEnd", "trialClock", "birth", "card", "premium", "campaignId"]) {
     assert.equal((await one.post("/", { ...signup, [bad]: "dallas" })).status, 403);
   }
   assert.equal((await one.post("/", { ...signup, csrf: "" })).status, 403);
@@ -185,6 +189,7 @@ test("two signed-in BOSS accounts retain their identities across trial, cancella
   assert.match(html, /Owls Basketball.*Nearby deal · TEST breakfast/);
   assert.doesNotMatch(html, /TEST-ONLY|Lake District|two@example/);
   assert.doesNotMatch(await (await two.get("/")).text(), /TEST breakfast|Owls Basketball/);
+  now = schedule.next;
   assert.equal((await two.post("/", { action: "trial-cancel", trialRevision: "3" })).status, 303);
   const receipt = { action: "trial-donation", trialRevision: "4", reference: "TEST-75",
     person: personId("trial-one"), amount: "25.00" };
@@ -202,13 +207,20 @@ test("two signed-in BOSS accounts retain their identities across trial, cancella
       }
     }
   }
-  assert.equal((await one.post("/", { action: "logout" })).status, 303);
   const returning = await (await (await login("trial-one")).get("/")).text();
-  assert.match(returning, /Premium active.*Owls Basketball.*Premium activated.*Premium end.*TEST-ONLY/);
+  assert.match(returning, /Premium active.*Owls Basketball.*Benefit year end.*Premium activated.*Premium end.*TEST-ONLY/);
+  for (const stamp of [schedule.start, schedule.ends[30], schedule.signupAnniversary, schedule.next, schedule.premiumEnd]) {
+    assert.ok(returning.includes(stamp), stamp);
+  }
   const cancelled = await (await (await login("trial-two")).get("/")).text();
   assert.match(cancelled, /Trial cancelled.*Lake District.*Activation deadline/);
   assert.doesNotMatch(cancelled, /TEST-ONLY|trial-preferences|Nearby deal ·/);
-  assert.doesNotMatch(await (await admin.get("/trial-admin")).text(), /@example|555010/);
+  assert.ok(cancelled.includes(schedule.ends[90]));
+  const registry = await (await admin.get("/trial-admin")).text();
+  assert.match(registry, /One record per person across all cities/);
+  assert.match(registry, /trial-one.*Austin.*austin.*30 days.*Owls Basketball.*Premium active/);
+  assert.match(registry, /trial-two.*Dallas.*dallas.*90 days.*Lake District.*Trial cancelled/);
+  assert.doesNotMatch(registry, /@example|555010/);
 });
 
 test("an existing coach can use a trial on the same account without losing the coach dashboard", async () => {

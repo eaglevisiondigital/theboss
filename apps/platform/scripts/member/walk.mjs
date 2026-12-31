@@ -134,14 +134,15 @@ async function membership(page, i, status) {
   const premium = status === "Premium active";
   const trialLabel = status === "Trial cancelled" ? "Original trial end" : days + "-day trial end";
   assert.deepEqual(await overview.locator("dt").allTextContents(), [
-    "Trial start", premium ? "Premium activated" : trialLabel, premium ? "Premium end" : "Activation deadline",
+    "Trial start", trialLabel, "Benefit year end", ...(premium ? ["Premium activated", "Premium end"] : []),
   ]);
   const times = overview.locator("time");
-  assert.equal(await times.count(), 3);
+  assert.equal(await times.count(), premium ? 5 : 3);
   const start = await stamp(times.nth(0));
-  const trialEnd = await stamp(premium ? page.locator("p").filter({ hasText: "Original trial end" }).locator("time") : times.nth(1));
-  const premiumAt = premium ? await stamp(times.nth(1)) : null;
-  const benefitEnd = await stamp(times.nth(2));
+  const trialEnd = await stamp(times.nth(1));
+  assert.equal(await stamp(times.nth(2)), anniversary(start));
+  const premiumAt = premium ? await stamp(times.nth(3)) : null;
+  const benefitEnd = await stamp(times.nth(premium ? 4 : 2));
   assert.equal(trialEnd, new Date(Date.parse(start) + days * 86400000).toISOString());
   assert.equal(benefitEnd, anniversary(premiumAt ?? start));
   if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));

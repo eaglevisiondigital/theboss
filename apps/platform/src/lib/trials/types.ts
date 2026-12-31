@@ -7,7 +7,7 @@ export type Signup = {
 };
 export type Member = Signup & {
   person: string; city: string; days: Campaign["days"]; choiceName: string;
-  start: string; trialEnd: string; benefitEnd: string; cancelledAt: string | null;
+  start: string; trialEnd: string; trialBenefitEnd: string; benefitEnd: string; cancelledAt: string | null;
   premiumAt: string | null; status: "trial" | "cancelled" | "premium" | "expired";
 };
 export type Donation = { person: string; choiceId: string; cents: number; reference: string };
@@ -24,6 +24,6 @@ export type MemberProps = FormProps & {
   deals: Deal[]; alerts: Delivery[]; locations: Location[];
 };
 export type AdminProps = FormProps & {
-  members: (Pick<Member,"person"|"city"|"choiceName"|"choiceId"|"status"> & { account: string })[];
+  members: (Pick<Member,"person"|"city"|"campaignId"|"days"|"choiceName"|"choiceId"|"status"> & { account: string })[];
   campaigns: Campaign[]; locations: Location[]; deals: Deal[];
 };

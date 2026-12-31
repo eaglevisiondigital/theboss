@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { accounts, initialSnapshot, limit, portal } from "./app";
 import { openPortal } from "./accounts";
 import { schema } from "./schema";
+import schedule from "./trial-schedule.fixture.json";
 import { portalAssets } from "./assets";
 import { openBoardDatabase } from "./board-database";
 import { alertCoupons, memberAccounts, memberAssets, openMemberPortal, sampleHistory } from "../member/preview";
@@ -30,6 +31,13 @@ if (memberMode) {
   if (host || boardMode) throw Error("Use the member review on loopback only.");
   memberAssets(assets);
 }
+const trialProof = process.argv.includes("--trial-proof");
+if (trialProof && (host || boardMode || memberMode || !process.env.PORTAL_KEYS_DIR)) {
+  throw Error("Use an isolated local trial proof with a dedicated code directory.");
+}
+// Only this disposable proof has a fixed schedule. The app clock, session
+// expiry, hosted review and ordinary local preview keep their actual clocks.
+const trialClock = trialProof ? () => schedule.start : undefined;
 if (boardMode) {
   if (host) throw Error("Use the Money Board review on loopback only.");
   const file = (name: string) => readFileSync("scripts/back-office/" + name);
@@ -49,7 +57,7 @@ for (const person of memberMode ? new Set([...accounts, ...memberAccounts]) : ac
 const cluster = boardMode ? openBoardDatabase() : undefined;
 const sql = schema();
 const dir = resolve(keyDir, "boss");
-const local = cluster ? undefined : memberMode ? openMemberPortal(dir) : openPortal(sql, { dir });
+const local = cluster ? undefined : memberMode ? openMemberPortal(dir) : openPortal(sql, trialProof ? {} : { dir });
 const database = (cluster ? cluster.then(pg => pg.database) : local!)
   .then(async engine => {
     await initializeFundraising(engine, sql.fundraising);
@@ -75,7 +83,7 @@ async function serve(req: IncomingMessage) {
   for (const [key, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(key, v);
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
-    origin, engageOrigin, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
+    origin, engageOrigin, trialClock, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
     member: memberMode ? { route: memberRoute, alertCoupons, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts } : undefined,
     verify(id, passcode) {
       const code = credentials.get(id);
@@ -106,7 +114,7 @@ const server = createServer((req, res) => {
 });
 let closing = false;
 void database.then(() => !closing && server.listen(port, host ? "0.0.0.0" : "127.0.0.1", () => {
-  writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600 });
+  writeFileSync(keyFile, JSON.stringify(Object.fromEntries(credentials), null, 2) + "\n", { mode: 0o600, flag: trialProof ? "wx" : "w" });
   console.info("Synthetic back office ready. Test account codes are in " + keyFile);
 }));
 
