@@ -218,3 +218,10 @@ test("[4] unrelated roles, stale links, invalid records and ambiguous routes fai
   assert.equal(sharedFundraiser(parent, mia), null);
   assert.equal(sharedFundraiser(parent, "/team/owls"), null);
 });
+
+test("only the member preview offers wallet navigation from authorized fundraiser pages", () => {
+  const parent = office("parent");
+  assert.doesNotMatch(render(sharedFundraiser(parent, "/team/owls")), /href="\/wallet/);
+  assert.match(render(sharedFundraiser(parent, "/team/owls", true)), /href="\/wallet#deals"/);
+  assert.equal(sharedFundraiser(parent, "/team/unknown", true), null);
+});

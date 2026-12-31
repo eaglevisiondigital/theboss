@@ -3,7 +3,7 @@ import type { AdminProps, Campaign, Member, MemberProps } from "../../lib/trials
 import { Money } from "./common";
 import { Header } from "./shell";
 
-type MemberFrame = MemberProps & { wallet?: boolean };
+type MemberFrame = MemberProps & { wallet?: boolean; spanish?: boolean };
 type Frame = Pick<MemberProps, "name" | "csrf" | "trialRevision" | "error">;
 type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal";
 const statusLabels = { trial: "Active trial", cancelled: "Trial cancelled", premium: "Premium active", expired: "Expired" };
@@ -39,70 +39,74 @@ function OfferText({ value }: { value: string }) {
     part === "$" ? <sup className="offer-currency" key={i}>$</sup> : part);
 }
 
-function Preferences({ member }: { member?: Member }) {
+function Preferences({ member, es = false }: { member?: Member; es?: boolean }) {
   return <fieldset className="trial-toggles">
-    <legend>Nearby deal alerts</legend>
-    <p className="muted">Choose how to hear about new deals within 30 miles of home. This preview records alerts without sending them.</p>
+    <legend>{es ? "Avisos de ofertas cercanas" : "Nearby deal alerts"}</legend>
+    <p className="muted">{es ? "Elige cómo recibir avisos de ofertas a 30 millas de tu casa. La prueba registra los avisos sin enviarlos." : "Choose how to hear about new deals within 30 miles of home. This preview records alerts without sending them."}</p>
     {member && <p className="muted">Matching from {member.address ? "your home address in" : "the center of ZIP"} {member.zip}.</p>}
     <div className="trial-pair">
-      <label>Email<input type="checkbox" role="switch" name="emailAlerts" defaultChecked={member?.emailAlerts ?? false} /></label>
-      <label>Text message<input type="checkbox" role="switch" name="textAlerts" defaultChecked={member?.textAlerts ?? false} /></label>
+      <label>{es ? "Correo electrónico" : "Email"}<input type="checkbox" role="switch" name="emailAlerts" defaultChecked={member?.emailAlerts ?? false} /></label>
+      <label>{es ? "Mensaje de texto" : "Text message"}<input type="checkbox" role="switch" name="textAlerts" defaultChecked={member?.textAlerts ?? false} /></label>
     </div>
   </fieldset>;
 }
 
-function Zip() {
-  return <label>ZIP code<input name="zip" inputMode="numeric" pattern="[0-9]{5}" title="Five-digit ZIP code" maxLength={5} required /></label>;
+function Zip({ es = false }: { es?: boolean }) {
+  return <label>{es ? "Código postal" : "ZIP code"}<input name="zip" inputMode="numeric" pattern="[0-9]{5}" title={es ? "Cinco dígitos" : "Five-digit ZIP code"} maxLength={5} required /></label>;
 }
 
-function Signup({ frame, campaign }: { frame: MemberProps; campaign: Campaign }) {
-  return <>
+function Signup({ frame, campaign }: { frame: MemberFrame; campaign: Campaign }) {
+  const es = !!frame.spanish;
+  return <div className="stack" lang={es ? "es" : "en"}>
+    {frame.wallet && <a lang={es ? "en" : "es"} href={`${es ? "" : "/es"}/trial/${campaign.id}`}>
+      {es ? "English" : "Español"}
+    </a>}
     <div className="trial-intro">
       <p className="eyebrow">Boss Bucks Discounts · {campaign.city}</p>
-      <h1>Start your <em>{campaign.days}-day</em> trial</h1>
-      <p>Find local deals and support a team you care about. You can cancel at any time.</p>
+      <h1>{es ? <>Prueba gratis de <em>{campaign.days} días</em></> : <>Start your <em>{campaign.days}-day</em> trial</>}</h1>
+      <p>{es ? "Busca ofertas locales y apoya a un equipo. Puedes cancelar en cualquier momento." : "Find local deals and support a team you care about. You can cancel at any time."}</p>
     </div>
     <div className="trial-layout">
       <section className="panel stack">
-        <h2>Your details</h2>
-        <p className="muted">Use sample information only. All fields are required except your address and alert preferences.</p>
+        <h2>{es ? "Tus datos" : "Your details"}</h2>
+        <p className="muted">{es ? "Usa solo datos de ejemplo. La dirección y los avisos son opcionales. La cuenta y los mensajes de error están en inglés." : "Use sample information only. All fields are required except your address and alert preferences."}</p>
         <TrialForm frame={frame} action="signup">
           <input type="hidden" name="campaignId" value={campaign.id} />
           <div className="trial-pair">
-            <label>First name<input name="firstName" maxLength={80} required /></label>
-            <label>Last name<input name="lastName" maxLength={80} required /></label>
-            <label>Email address<input type="email" name="email" maxLength={254} required /></label>
-            <label>Mobile phone<input type="tel" name="mobile" maxLength={32} required /></label>
-            <Zip />
-            <label>Organization or team
+            <label>{es ? "Nombre" : "First name"}<input name="firstName" maxLength={80} required /></label>
+            <label>{es ? "Apellido" : "Last name"}<input name="lastName" maxLength={80} required /></label>
+            <label>{es ? "Correo electrónico" : "Email address"}<input type="email" name="email" maxLength={254} required /></label>
+            <label>{es ? "Celular" : "Mobile phone"}<input type="tel" name="mobile" maxLength={32} required /></label>
+            <Zip es={es} />
+            <label>{es ? "Organización o equipo" : "Organization or team"}
               <select name="choiceId" defaultValue="" required>
-                <option value="" disabled>Choose who to support</option>
+                <option value="" disabled>{es ? "Elige a quién apoyar" : "Choose who to support"}</option>
                 {frame.choices.map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
               </select>
             </label>
           </div>
-          <label>Full home address (optional)
+          <label>{es ? "Dirección completa (opcional)" : "Full home address (optional)"}
             <input name="address" maxLength={240} aria-describedby="address-note" />
           </label>
-          <p className="muted" id="address-note">We use the center of your ZIP code for nearby deals. A full address makes alerts more precise around your home.</p>
+          <p className="muted" id="address-note">{es ? "Usamos el centro de tu código postal para buscar ofertas cercanas. Tu dirección permite mayor precisión." : "We use the center of your ZIP code for nearby deals. A full address makes alerts more precise around your home."}</p>
           {frame.locations.length > 0 && <details className="trial-examples">
-            <summary>Sample ZIP codes and addresses</summary>
+            <summary>{es ? "Códigos postales y direcciones de ejemplo" : "Sample ZIP codes and addresses"}</summary>
             {frame.locations.map(loc => <p key={loc.zip + ":" + loc.address}>{loc.address ?? loc.zip}</p>)}
           </details>}
-          <Preferences />
-          <button className="btn">Start my {campaign.days}-day trial</button>
+          <Preferences es={es} />
+          <button className="btn">{es ? `Iniciar mi prueba de ${campaign.days} días` : `Start my ${campaign.days}-day trial`}</button>
         </TrialForm>
       </section>
       <aside className="panel stack">
-        <p className="eyebrow">Your membership</p>
-        <h2>Unlock premium</h2>
-        <p>Make a single donation of <Money cents={2500} /> or more to your chosen organization or team
-          before the first anniversary of your trial start.</p>
-        <p>Premium lasts one full year from your first qualifying donation.</p>
-        <p className="muted">This is a TEST preview. You cannot make a payment here.</p>
+        <p className="eyebrow">{es ? "Tu membresía" : "Your membership"}</p>
+        <h2>{es ? "Cómo obtener Premium" : "Unlock premium"}</h2>
+        {es ? <p>Haz una sola donación de prueba de <Money cents={2500} /> o más al destinatario elegido antes del primer aniversario de tu prueba.</p> : <p>Make a single donation of <Money cents={2500} /> or more to your chosen organization or team
+          before the first anniversary of your trial start.</p>}
+        <p>{es ? "Premium dura un año completo desde la primera donación que cumpla los requisitos." : "Premium lasts one full year from your first qualifying donation."}</p>
+        <p className="muted">{es ? "Esta es una prueba. No se aceptan pagos." : "This is a TEST preview. You cannot make a payment here."}</p>
       </aside>
     </div>
-  </>;
+  </div>;
 }
 
 function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {

@@ -11,7 +11,7 @@ import { localMemberSession } from "./preview";
 // The caller has validated the session, account and CSRF token. Only a POST
 // consumes a use. All signed-in entry points share these pages and receipts.
 export async function memberRoute(engine: Accounts, account: { id: string; name: string },
-  csrf: string, path: string, form: FormData | null) {
+  csrf: string, path: string, form: FormData | null, search = "") {
   const person = account.id;
   const now = new Date().toISOString();
   let error: string | undefined;
@@ -36,8 +36,10 @@ export async function memberRoute(engine: Accounts, account: { id: string; name:
       error = "This use could not be recorded. Check the limits and your recent activity.";
     }
   }
-  const route = /^\/wallet\/(deal|coupon|receipt)\/([^/]+)$/.exec(path);
+  const route = /^\/wallet\/(deal|coupon|receipt|history)\/([^/]+)$/.exec(path);
   if (!form && path !== "/wallet" && !route) return { status: 404 } as const;
+  const before = route?.[1] === "history" ? route[2] : undefined;
+  if (before && !uuid(before)) return { status: 404 } as const;
   const revision = route?.[1] === "deal" ? route[2] : undefined;
   const coupon = route?.[1] === "coupon" ? route[2] : undefined;
   const request = route?.[1] === "receipt" ? route[2] : undefined;
@@ -49,7 +51,7 @@ export async function memberRoute(engine: Accounts, account: { id: string; name:
     const active = await db.query("select 1 where boss_private.rails_actor_current($1)", [person]);
     if (!active.rows.length) return { status: 403 } as const;
     const record = await member(db, person, now);
-    const history = await wallet(db, person, now);
+    const history = await wallet(db, person, now, before);
     if (!record || !history) return { status: 403 } as const;
     const offers = await memberDeals(db, person, now, revision ?? coupon?.split(":")[0]);
     if (revision && !offers.some(o => o.dealId.startsWith(revision + ":"))) return { status: 404 } as const;
@@ -58,7 +60,7 @@ export async function memberRoute(engine: Accounts, account: { id: string; name:
     if (request && !receipt) return { status: 404 } as const;
     return { status: error ? 409 : 200, view: createElement(MemberWallet, {
       name: account.name, member: record, csrf, wallet: history, deals: offers,
-      revision, coupon, requestId: randomUUID(), receipt, error,
+      search, before, revision, coupon, requestId: randomUUID(), receipt, error,
     }) } as const;
   });
 }

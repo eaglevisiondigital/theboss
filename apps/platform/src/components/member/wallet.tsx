@@ -12,6 +12,8 @@ type Props = {
   wallet: Wallet;
   deals: MemberDeal[];
   requestId: string;
+  search?: string;
+  before?: string;
   revision?: string;
   coupon?: string;
   receipt?: Redemption | null;
@@ -51,9 +53,10 @@ function Balance({ wallet }: Pick<Props, "wallet">) {
   </section>;
 }
 
-function History({ entries }: { entries: WalletEntry[] }) {
+function History({ entries, before, older }: { entries: WalletEntry[]; before?: string; older?: string }) {
   return <section id="history">
-    <h2>Recent activity</h2>
+    <h2>{before ? "Earlier activity" : "Recent activity"}</h2>
+    {before && <a href="/wallet#history">Latest activity</a>}
     {!entries.length ? <p className="muted">Your earnings, spending and redeemed deals will appear here.</p> :
       <ol>{entries.map(row => <li key={row.id} className={Math.abs(row.cents) >= 1e10 ? "large" : undefined}>
         <div className="bucks-label">
@@ -68,10 +71,11 @@ function History({ entries }: { entries: WalletEntry[] }) {
         <small><Timestamp value={row.recordedAt} /></small>
         <small>Balance <Money cents={row.balanceCents} /></small>
       </li>)}</ol>}
+    {older && <a className="btn secondary" href={`/wallet/history/${older}#history`}>Older activity</a>}
   </section>;
 }
 
-function Screen({ member, wallet, deals, requestId, receipt, revision, coupon, csrf }: Props) {
+function Screen({ search = "", before, member, wallet, deals, requestId, receipt, revision, coupon, csrf }: Props) {
   const active = member.status === "premium" || member.status === "trial";
   if (receipt) return <Receipt receipt={receipt} />;
   if (revision || coupon) {
@@ -81,6 +85,12 @@ function Screen({ member, wallet, deals, requestId, receipt, revision, coupon, c
       <Coupon deal={rows[0]} premium={member.status === "premium"} csrf={csrf} requestId={requestId} /> :
       <DealDetail locations={rows} />;
   }
+  const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = fold(search).split(/\s+/);
+  const matches = search ? deals.filter(row => {
+    const text = fold([row.merchant, row.location, row.city, row.state, row.zip, row.title, row.variant].join(" "));
+    return words.every(word => text.includes(word));
+  }) : deals;
   return <>
     <div className="bucks-overview">
       <Balance wallet={wallet} />
@@ -97,9 +107,18 @@ function Screen({ member, wallet, deals, requestId, receipt, revision, coupon, c
     <div className="bucks-columns">
       <section id="deals">
         <h2>Member deals</h2>
-        {active ? <DealGrid deals={deals} /> : <p>Your membership is inactive.</p>}
+        {active ? <>
+          <form className="actions" role="search" action="/wallet#deals" method="get">
+            <label>Find a business, deal, city or ZIP
+              <input type="search" name="find" defaultValue={search} maxLength={80} />
+            </label>
+            <button className="btn">Search</button>
+            {search && <a href="/wallet#deals">Clear search</a>}
+          </form>
+          {search && !matches.length ? <p role="status">No matching member deals.</p> : <DealGrid deals={matches} />}
+        </> : <p>Your membership is inactive.</p>}
       </section>
-      <History entries={wallet.entries} />
+      <History entries={wallet.entries} before={before} older={wallet.older} />
     </div>
   </>;
 }

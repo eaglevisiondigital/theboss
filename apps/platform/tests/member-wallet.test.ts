@@ -158,6 +158,13 @@ test("lifetime totals reconcile even when the activity list is bounded", async t
   assert.ok(account);
   assert.deepEqual([account.entries.length, account.balanceCents, account.earnedCents,
     account.spentCents, account.varianceCents], [50, 2450, 2501, 51, 0]);
+  assert.equal(account.older, account.entries[49].id);
+  await postWallet(db, first, { ...earn, reference: "issuer:02" }, later);
+  const older = await wallet(db, first, later, account.older);
+  assert.ok(older);
+  assert.deepEqual(older.entries.map(row => row.cents), [-1, 2501]);
+  assert.deepEqual([older.older, older.balanceCents, older.varianceCents], [undefined, 4951, 0]);
+  assert.equal(await wallet(db, first, later, second), null);
 });
 
 test("immutable TEST history stays private and rollback discards the entire posting", async t => {

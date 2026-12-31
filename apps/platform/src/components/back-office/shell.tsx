@@ -133,7 +133,7 @@ async function content(ctx: Context) {
   }
 }
 
-export async function screen(office: Office, alert?: string, choice?: string | null, boards = false) {
+export async function screen(office: Office, alert?: string, choice?: string | null, boards = false, wallet = false) {
   const { ctx, pages } = office;
   const isCampaign = campaignPages.includes(ctx.page);
   return <div className="shell">
@@ -158,6 +158,7 @@ export async function screen(office: Office, alert?: string, choice?: string | n
       {choice && <section className="panel actions">
         <span>You support <strong>{choice}</strong></span>
         <a className="btn secondary" href="/membership">My Boss Bucks Discounts</a>
+        {wallet && <a className="btn" href="/wallet">Open wallet</a>}
       </section>}
       {boards && (ctx.role === "coordinator" || ctx.role === "platform-admin") &&
         <a className="btn secondary" href="/missions">Individual missions trips</a>}

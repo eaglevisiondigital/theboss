@@ -14,6 +14,7 @@ export type Wallet = {
   earnedCents: number;
   spentCents: number;
   varianceCents: number;
+  older?: string;
   entries: WalletEntry[];
 };
 
@@ -45,13 +46,15 @@ export async function postWallet(db: Db, person: string, event: Posting, now: st
 // One snapshot. Window totals cover the entire journal before the activity
 // limit. Compare the latest recorded balance to the independent clearing side.
 // Cancelled and expired members retain their own history while signed in.
-export async function wallet(db: Db, person: string, now: string): Promise<Wallet | null> {
+export async function wallet(db: Db, person: string, now: string, before?: string): Promise<Wallet | null> {
   if (!person) return null;
   type Row = Pick<WalletEntry, "id" | "kind" | "label" | "recordedAt"> & {
-    cents: string; balance: string | null; earned: string; spent: string; clearing: string;
+    current_balance: string | null; cents: string; balance: string | null; earned: string; spent: string; clearing: string;
   };
   const { rows } = await db.query<Row>(`
-    select e.id, e.kind, e.label, e.cents::text, e.balance_cents::text as balance,
+    with journal as (
+    select e.entry_no, first_value(e.balance_cents) over (order by e.entry_no desc) as current_balance,
+      e.id, e.kind, e.label, e.cents::text, e.balance_cents::text as balance,
       to_char(e.recorded_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "recordedAt",
       sum(greatest(e.cents, 0)) over () as earned,
       sum(greatest(-e.cents, 0)) over () as spent,
@@ -60,16 +63,20 @@ export async function wallet(db: Db, person: string, now: string): Promise<Walle
     left join boss_private.member_wallet_entries e on e.person = p.id
     where p.id = $1 and p.status = 'active' and p.trial_start <= $2
       and a.account_status = 'active' and a.auth_user_id is not null
-    order by e.entry_no desc limit 50`, [person, clock(now)]);
+    )
+    select * from journal
+    where $3::uuid is null or entry_no < (select entry_no from journal where id = $3)
+    order by entry_no desc limit 51`, [person, clock(now), before ?? null]);
   if (!rows.length) return null;
   const first = rows[0];
-  const balanceCents = Number(first.balance ?? 0);
+  const balanceCents = Number(first.current_balance ?? 0);
   return {
     balanceCents,
     earnedCents: Number(first.earned),
     spentCents: Number(first.spent),
     varianceCents: balanceCents + Number(first.clearing),
-    entries: first.id ? rows.map(({ id, kind, label, cents, recordedAt, balance }) =>
+    ...(rows.length > 50 ? { older: rows[49].id } : {}),
+    entries: first.id ? rows.slice(0, 50).map(({ id, kind, label, cents, recordedAt, balance }) =>
       ({ id, kind, label, cents: Number(cents), recordedAt, balanceCents: Number(balance) })) : [],
   };
 }

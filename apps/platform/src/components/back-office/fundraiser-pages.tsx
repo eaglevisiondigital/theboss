@@ -131,7 +131,7 @@ function Fundraiser({ data, preview = false }: { data: FundraiserPage; preview?:
   </div>;
 }
 
-export function sharedFundraiser(office: Office, path: string) {
+export function sharedFundraiser(office: Office, path: string, wallet = false) {
   const data = fundraiserPage(office, path);
   if (!data) return null;
   const { ctx } = office;
@@ -141,6 +141,10 @@ export function sharedFundraiser(office: Office, path: string) {
     <main id="content">
       {ctx.role === "parent" && <a className="back" href={href(ctx, "fundraisers")}>‹ Family fundraisers</a>}
       <Fundraiser data={data} />
+      {wallet && <nav className="actions" aria-label="Boss Bucks">
+        <a className="btn" href="/wallet#deals">Browse my member deals</a>
+        <a className="btn secondary" href="/wallet#history">My wallet activity</a>
+      </nav>}
       <footer>Private preview · Sample records only. Payments are off.</footer>
     </main>
   </div>;
