@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { merchantMigration, seedDiscounts } from "./merchant-fixture";
 import { merchantAvailable } from "../../src/lib/member/merchant-feed";
-import { publishMemberDealAlerts } from "../../src/lib/member/deals";
+import { memberDeals, publishMemberDealAlerts, selectedDeal } from "../../src/lib/member/deals";
 import { openPortal } from "../back-office/accounts";
 import { schema } from "../back-office/schema";
 import { directory } from "../../src/lib/back-office/fixtures";
@@ -83,6 +83,20 @@ export async function localMemberSession(db: Db, person: string) {
       'role','authenticated','sub',a.auth_user_id,'session_id',s.id)::text,true)
     from public.user_accounts a join auth.sessions s on s.user_id=a.auth_user_id
     where a.person_id=$1 and a.account_status='active' limit 1`, [person]);
+}
+
+// Inbox IDs are historical. Only the current feed can supply a coupon path,
+// including the current merchant version. Never copy the alert text into a URL.
+export async function alertCoupons(db: Db, person: string, now: string, ids: string[]) {
+  const wanted = new Set(ids.filter(id => selectedDeal(id) && id.split(":").length === 2));
+  const coupons = new Map<string, string>();
+  if (!wanted.size) return coupons;
+  await localMemberSession(db, person);
+  for (const { dealId } of await memberDeals(db, person, now)) {
+    const id = dealId.split(":", 2).join(":");
+    if (wanted.has(id) && selectedDeal(dealId)) coupons.set(id, dealId);
+  }
+  return coupons;
 }
 
 export async function openMemberPortal(dir?: string) {

@@ -3,7 +3,7 @@ import type { AdminProps, Campaign, Member, MemberProps } from "../../lib/trials
 import { Money } from "./common";
 import { Header } from "./shell";
 
-type MemberFrame = MemberProps & { wallet?: boolean; spanish?: boolean };
+type MemberFrame = MemberProps & { wallet?: boolean; spanish?: boolean; coupons?: ReadonlyMap<string, string> };
 type Frame = Pick<MemberProps, "name" | "csrf" | "trialRevision" | "error">;
 type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal";
 const statusLabels = { trial: "Active trial", cancelled: "Trial cancelled", premium: "Premium active", expired: "Expired" };
@@ -149,6 +149,8 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
           {frame.alerts.map(alert => <article key={alert.dealId + ":" + alert.channel} className="trial-alert">
             <p><OfferText value={alert.message} /></p>
             <small>{alert.channel === "text" ? "Text" : "Email"} · {alert.miles.toFixed(1)} miles · <DateStamp value={alert.sentAt} /></small>
+            {frame.coupons?.has(alert.dealId) &&
+              <a className="btn secondary" href={"/wallet/coupon/" + frame.coupons.get(alert.dealId)}>View current coupon</a>}
           </article>)}
         </section>
       </div>

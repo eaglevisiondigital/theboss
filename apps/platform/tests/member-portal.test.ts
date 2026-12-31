@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { activePerson } from "../scripts/back-office/accounts";
 import { initialSnapshot, portal, type Adapter } from "../scripts/back-office/app";
-import { memberAccounts, openMemberPortal, sampleHistory } from "../scripts/member/preview";
+import { alertCoupons, memberAccounts, openMemberPortal, sampleHistory } from "../scripts/member/preview";
 import { memberRoute } from "../scripts/member/route";
 import { memberDeals, publishMemberDealAlerts } from "../src/lib/member/deals";
 import { wallet } from "../src/lib/member/wallet";
@@ -39,7 +39,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   const state = initialSnapshot();
   const store: Adapter = {
     origin, revision: "test", asset: () => undefined, verify: (_, code) => code === "fixture",
-    member: { route: memberRoute, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts },
+    member: { route: memberRoute, alertCoupons, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts },
     async load() {
       return { state, database: async () => db, save: async () => true };
     },
@@ -214,4 +214,50 @@ test("signed-in signup, premium redemption and receipt reload share one member a
       ["Trial start", start], ["Premium activated", activation], ["Premium end", end],
     ]);
   });
+});
+
+test("a restarted local portal recovers the wallet and both opted-in channels without backfilling earlier offers", async t => {
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { alerts, addDeal } = await import("../src/lib/trials/alerts");
+  const { cancel } = await import("../src/lib/trials/lifecycle");
+  const dir = await mkdtemp(join(tmpdir(), "boss-member-recovery-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const person = personId("trial-one");
+  const now = new Date().toISOString();
+  const initial = await openMemberPortal(dir);
+  try {
+    await initial.transaction(async db => {
+      await enroll(db, person, {
+        campaignId: "austin", firstName: "Test", lastName: "Member", email: "member@example.invalid",
+        mobile: "5125550100", zip: "78701", address: null, choiceId: "owls", emailAlerts: true, textAlerts: true,
+      }, now);
+      await sampleHistory(db, person, now);
+      assert.deepEqual(await alerts(db, person), []);
+      await addDeal(db, { id: "nearby", title: "Breakfast", code: "sample",
+        latitude: 30.2672, longitude: -97.7431 }, now);
+      await publishMemberDealAlerts(db, now);
+    });
+  } finally {
+    await initial.close();
+  }
+  const reopened = await openMemberPortal(dir);
+  try {
+    await reopened.transaction(async db => {
+      await publishMemberDealAlerts(db, now);
+      const inbox = await alerts(db, person);
+      assert.deepEqual(inbox.map(row => row.channel), ["email", "text"]);
+      const ids = inbox.map(row => row.dealId);
+      const links = await alertCoupons(db, person, now, [...ids, "unrelated"]);
+      assert.equal(links.size, 0);
+      const history = await wallet(db, person, now);
+      assert.deepEqual([history?.balanceCents, history?.varianceCents, history?.entries.length], [7550, 0, 2]);
+      await cancel(db, person, now);
+      assert.equal((await alertCoupons(db, person, now, ids)).size, 0);
+      assert.deepEqual(await alerts(db, person), inbox);
+    });
+  } finally {
+    await reopened.close();
+  }
 });

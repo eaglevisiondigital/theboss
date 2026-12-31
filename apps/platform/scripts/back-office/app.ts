@@ -31,6 +31,7 @@ export type Adapter = {
   member?: {
     route: typeof import("../member/route").memberRoute;
     accounts: readonly string[];
+    alertCoupons: typeof import("../member/preview").alertCoupons;
     onSignup: typeof import("../member/preview").sampleHistory;
     onActivity: typeof import("../../src/lib/member/deals").publishMemberDealAlerts;
   };

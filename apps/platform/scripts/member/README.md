@@ -44,3 +44,5 @@ All proposed SQL belongs to the review harness. No application migration, hosted
 With the member review enabled, open `/es/trial/niceville` and sign in with a fresh sample account. The English and Spanish signup screens share the same campaign binding, choices, consent flags and version check. The account, login and validation messages are in English. The public Spanish examples run separately and never post to this server.
 
 An enrolled adult with dashboard access can open the wallet from that dashboard or an authorized fundraiser page. The page's featured text does not establish eligibility. The wallet always reloads offers for the signed-in member.
+
+The signed inbox links a delivery to its exact eligible deal and location using the current feed version. The coupon view checks access again. Manual TEST notices and unavailable offers stay readable without a link. No receipt, token, phone number or email address is added to alert content. The inbox remains the only destination.
