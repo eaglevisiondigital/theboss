@@ -68,7 +68,7 @@ export function CampaignMedia({campaign, busy, act}: {
 }
 
 export function SupporterMedia({branding}: {branding: Record<string, Json>}) {
-  const { asset, youtube_id: video } = branding;
+  const { asset, youtube_id: video } = branding ?? {};
   const [source,setSource] = useState<{key:string;url:string}>();
   useEffect(() => {
     if (typeof asset !== "string" || !/^[a-f0-9]{32}\.(jpg|png|mp4)$/.test(asset)) return;
