@@ -28,12 +28,12 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     (input.after !== undefined && !statUuid(input.after))))) {
     return <p role="status">Review the organization and fundraising filters.</p>;
   }
+  if (!family && input.media === "requests") query.media_requests = true;
   if (!family && !query.team_id && !query.unit_id) query.scopes_only = true;
   if (moneyBoard) {
     query.limit = campaignPageSize;
     if (statUuid(input.after)) query.after = input.after;
   }
-  if (!family && input.media === "requests") query.media_requests = true;
   const data = await loadFundraising(query, trace);
   const scope = new URLSearchParams();
   if (query.media_requests) scope.set("media", "requests");
