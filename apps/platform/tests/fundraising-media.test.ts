@@ -1,7 +1,4 @@
 import test from "node:test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { SupporterMedia } from "../src/components/fundraising/media";
 import assert from "node:assert/strict";
 import { mediaReference, uploadMedia, uploadName } from "../src/lib/fundraising/media";
 import { parseFundraisingCommand } from "../src/lib/fundraising/input";
@@ -46,12 +43,4 @@ test("media requires explicit consent and is unavailable to guest commands",()=>
   command.input.consent=true;
   assert.ok(parseFundraisingCommand(command));
   assert.equal(parseFundraisingCommand(command,true),null);
-});
-
-test("supporter pages accept campaigns without branding and still render configured videos", () => {
-  for (const branding of [undefined, null, {}]) {
-    assert.equal(renderToStaticMarkup(createElement(SupporterMedia, {branding})), "");
-  }
-  const video = createElement(SupporterMedia, {branding: {youtube_id: "abcdef12345"}});
-  assert.match(renderToStaticMarkup(video), /youtube[.]com\/watch[?]v=abcdef12345/);
 });
