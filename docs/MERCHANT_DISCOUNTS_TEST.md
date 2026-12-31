@@ -52,3 +52,9 @@ The local suite covers all six offer shapes, placement, exclusions, access bound
 For a rollback-only SQL review, inspect the migration and [synthetic SQL proof](../supabase/tests/preview/merchant-discounts-rollback.sql) together. Use a fresh synthetic transaction with short timeouts and the transaction-local marker `boss.preview_environment = 'merchant-discounts-rollback'`. The proof rolls back its own sample rows. The outer transaction must roll back the migration as well. Keep local bootstrap scripts off hosted databases.
 
 The Platform Synthetic run covered pending intake, an owner edit, location creation, the standing rule, a draft, scoped card data, limits, QR issuance and confirmation. The expanded four-mode SQL proof and the browser checks ran locally. The browser checks used synthetic request context and local database transport. They do not establish hosted browser acceptance or physical POS compatibility.
+
+## Local intake receipt check
+
+The additional migration exposes the current submitter's ten most recent summaries through `boss_my_discount_submissions()`. A pending receipt does not create a business or grant authorization. No submitted images, phone numbers or addresses are returned. The intake screen keeps the form available and warns if history cannot load.
+
+Run `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/merchant_intake_history.sql` only in a fresh disposable local database with role creation permission. This isolated test stubs the identity boundary and rolls back. It does not exercise the hosted authentication service or the complete migration chain.

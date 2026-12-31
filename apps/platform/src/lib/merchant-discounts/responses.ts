@@ -95,3 +95,21 @@ export const notices = {
   pending: "Test submission saved. Merchant authorization is still pending.",
   draft: "Draft saved. Nothing was sent.",
 };
+
+type Submission = {
+  id: string; created: string; status: "pending"; business: string;
+  location: string; market: string; offer: string;
+};
+
+export function submissions(data: unknown): Submission[] | null {
+  if (!Array.isArray(data) || data.length > 10) return null;
+  const result: Submission[] = [];
+  for (const row of data) {
+    if (!isRecord(row)) return null;
+    const { id, created, status, business, location, market, offer } = row;
+    if (!uuid(id) || !text(created) || !date(created) || status !== "pending" ||
+        !text(business) || !text(location) || !text(market) || !text(offer)) return null;
+    result.push({ id, created, status, business, location, market, offer });
+  }
+  return result;
+}

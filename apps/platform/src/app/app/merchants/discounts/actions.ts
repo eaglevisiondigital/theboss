@@ -31,6 +31,7 @@ export async function save(form: FormData) {
   const status = !saved ? failure(error) : intake ? "pending" : command.action === "push.save" ? "draft" : "saved";
   const merchant = saved && isRecord(data) ? data.merchant_id : command.merchant_id;
   const query = new URLSearchParams({ status });
+  if (intake && saved && isRecord(data) && uuid(data.intake_id)) query.set("receipt", data.intake_id);
   if (!intake && uuid(merchant)) query.set("merchant_id", merchant);
   const generated = saved && isRecord(data) && command.action === "deal.save" && uuid(data.deal_id);
   if (generated) query.set("preview", String(data.deal_id));
