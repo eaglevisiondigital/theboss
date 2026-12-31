@@ -28,6 +28,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     (input.after !== undefined && !statUuid(input.after))))) {
     return <p role="status">Review the organization and fundraising filters.</p>;
   }
+  if (!family && input.media === "requests") query.media_requests = true;
   if (!family && !query.team_id && !query.unit_id) query.scopes_only = true;
   if (moneyBoard) {
     query.limit = campaignPageSize;
@@ -35,6 +36,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
   }
   const data = await loadFundraising(query, trace);
   const scope = new URLSearchParams();
+  if (query.media_requests) scope.set("media", "requests");
   if (organizationId !== null) scope.set("org", organizationId);
   for (const name of ["team", "unit", "child", "campaign"] as const) {
     const id = input[name];
@@ -60,6 +62,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     </nav>
     <form method="get" className="fundraising-filters">
       {moneyBoard && <input type="hidden" name="surface" value="money-board" />}
+      {!family && !moneyBoard && <label className="fundraising-check"><input type="checkbox" name="media" value="requests" defaultChecked={!!query.media_requests} />YouTube help requests only</label>}
       <label>Organization<select name="org" defaultValue={organizationId ?? ""}><option value="">Choose organization</option>{admin.organizations.map(org => <option value={org.id} key={org.id}>{org.label}</option>)}</select></label>
       <label>Team<select name="team" defaultValue={typeof input.team === "string" ? input.team : ""}><option value="">All authorized teams</option>{data.catalog?.teams.map(team => <option value={team.id} key={team.id}>{team.name}</option>)}</select></label>
       <label>Program<select name="unit" defaultValue={typeof input.unit === "string" ? input.unit : ""}><option value="">All authorized programs</option>{data.catalog?.units.map(unit => <option value={unit.id} key={unit.id}>{unit.name}</option>)}</select></label>

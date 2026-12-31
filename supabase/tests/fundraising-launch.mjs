@@ -64,3 +64,51 @@ test("immediate launch uses server time and replays safely",async()=>{
   await assert.rejects(run(command),{code:"PT409"});
 });
 test.after(() => db.close());
+
+test("install media policies against local storage fixtures", async () => {
+  const reads = sql("20261007000503_phase7a_fundraising_reads_notifications");
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create role service_role;
+    create schema auth;
+    create function auth.uid() returns uuid language sql as 'select id from public.people';
+    create schema storage;
+    create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create table storage.objects(bucket_id text,name text,metadata jsonb,owner_id text default auth.uid()::text);
+    create function boss_private.fundraising_active(c public.fundraising_campaigns) returns boolean language sql as
+      $$select c.public_visible and c.status='active'$$;
+    ${reads.slice(reads.indexOf("create function boss_private.fundraising_read("),reads.indexOf("create function public.boss_fundraising_read("))}
+    ${sql("20261230030000_fundraising_media")}
+  `);
+});
+function media(campaign_id, expected_version, kind, value, consent=true) {
+  return run({action:"campaign.media",request_id:crypto.randomUUID(),input:{campaign_id,expected_version,kind,value,consent}});
+}
+test("assistance data stays private and is cleared by YouTube completion",async()=>{
+  const {campaign_id:id,version} = await run(create("approval"));
+  const email="organizer@example.org";
+  await assert.rejects(media(id,version,"assist",email,false),{code:"PT422"});
+  await assert.rejects(media(id,version,"assist","https://invalid.example/"),{code:"PT422"});
+  const request=await media(id,version,"assist",email);
+  assert.ok(!JSON.stringify(request).includes(email));
+  const state=async()=> (await db.query("select branding,handoff from fundraising_campaigns c left join boss_private.campaign_media m on c.id=m.campaign_id where c.id=$1",[id])).rows[0];
+  assert.deepEqual(await state(),{branding:{},handoff:email});
+  await assert.rejects(media(id,version,"remove","remove"),{code:"PT409"});
+  await media(id,request.version,"youtube","abcdef12345");
+  assert.deepEqual(await state(),{branding:{youtube_id:"abcdef12345"},handoff:null});
+});
+test("only verified objects attach, drafts remain private and removal revokes access",async()=>{
+  const {campaign_id:id,version} = await run(create("approval"));
+  const key=crypto.randomUUID().replaceAll("-","")+".jpg";
+  const allowed=async()=> (await db.query("select boss_private.campaign_asset($1) as ok",[key])).rows[0].ok;
+  await media(id,version,"prepare",key);
+  await assert.rejects(media(id,version,"attach",key),{code:"PT422"});
+  await db.query("insert into storage.objects values('fundraiser-media',$1,$2)",[key,JSON.stringify({mimetype:"image/jpeg",size:2200})]);
+  const done=await media(id,version,"attach",key);
+  assert.equal(await allowed(),false);
+  const active=await run({action:"campaign.publish",request_id:crypto.randomUUID(),input:{campaign_id:id,expected_version:done.version}});
+  assert.equal(await allowed(),true);
+  await media(id,active.version,"remove","remove");
+  assert.equal(await allowed(),false);
+});
