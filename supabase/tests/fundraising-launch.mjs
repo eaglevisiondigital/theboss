@@ -80,6 +80,9 @@ test("install media policies against local storage fixtures", async () => {
       $$select c.public_visible and c.status='active'$$;
     ${reads.slice(reads.indexOf("create function boss_private.fundraising_read("),reads.indexOf("create function public.boss_fundraising_read("))}
     ${sql("20261230030000_fundraising_media")}
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to anon, authenticated;
+    grant select on storage.objects to anon, authenticated;
   `);
 });
 function media(campaign_id, expected_version, kind, value, consent=true) {
@@ -101,7 +104,19 @@ test("assistance data stays private and is cleared by YouTube completion",async(
 test("only verified objects attach, drafts remain private and removal revokes access",async()=>{
   const {campaign_id:id,version} = await run(create("approval"));
   const key=crypto.randomUUID().replaceAll("-","")+".jpg";
-  const allowed=async()=> (await db.query("select boss_private.campaign_asset($1) as ok",[key])).rows[0].ok;
+  const allowed = async (role = "anon", operation = "download") => {
+    await db.exec(`set role ${role}; set storage.operation = '${operation}'`);
+    try {
+      const result = await db.query("select name from storage.objects where name=$1", [key]);
+      return result.rows.length === 1;
+    } finally {
+      await db.exec("reset role; reset storage.operation");
+    }
+  };
+  const privileges = await db.query(`select
+    has_schema_privilege('anon','boss_campaign_storage','usage') as direct_access,
+    has_function_privilege('anon','boss_private.campaign_upload(text)','execute') as upload`);
+  assert.deepEqual(privileges.rows, [{direct_access:false,upload:false}]);
   await media(id,version,"prepare",key);
   await assert.rejects(media(id,version,"attach",key),{code:"PT422"});
   await db.query("insert into storage.objects values('fundraiser-media',$1,$2)",[key,JSON.stringify({mimetype:"image/jpeg",size:2200})]);
@@ -109,6 +124,8 @@ test("only verified objects attach, drafts remain private and removal revokes ac
   assert.equal(await allowed(),false);
   const active=await run({action:"campaign.publish",request_id:crypto.randomUUID(),input:{campaign_id:id,expected_version:done.version}});
   assert.equal(await allowed(),true);
+  assert.equal(await allowed("authenticated"),true);
+  assert.equal(await allowed("anon","list"),false);
   await media(id,active.version,"remove","remove");
   assert.equal(await allowed(),false);
 });
