@@ -7,6 +7,7 @@ import { loadFundraising } from "@/lib/fundraising/data";
 import { fundraisingQuery } from "@/lib/fundraising/input";
 import { FundraisingConsole } from "@/components/fundraising/console";
 import { MoneyBoardWorkspace } from "@/components/fundraising/money-board-workspace";
+import { campaignPage, participantCursor } from "@/lib/fundraising/pages";
 import { statUuid } from "@/lib/stat-intelligence/input";
 
 export const metadata: Metadata = { title: "Fundraising & Digital Money Board" };
@@ -24,15 +25,14 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
   const family = input.view === "family";
   const moneyBoard = input.surface === "money-board";
   const query = fundraisingQuery({ ...input, org: organizationId ?? undefined }, family);
-  if (!query || (moneyBoard && ((input.board !== undefined && !statUuid(input.board)) ||
+  const page = campaignPage(input);
+  if (!page || !query || (moneyBoard && ((input.board !== undefined && !statUuid(input.board)) ||
     (input.after !== undefined && !statUuid(input.after))))) {
     return <p role="status">Review the organization and fundraising filters.</p>;
   }
   if (!family && !query.team_id && !query.unit_id) query.scopes_only = true;
-  if (moneyBoard) {
-    query.limit = campaignPageSize;
-    if (statUuid(input.after)) query.after = input.after;
-  }
+  query.limit = campaignPageSize;
+  Object.assign(query, page);
   const data = await loadFundraising(query, trace);
   const scope = new URLSearchParams();
   if (organizationId !== null) scope.set("org", organizationId);
@@ -41,6 +41,13 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     if (statUuid(id)) scope.set(name, id);
   }
   if (family) scope.set("view", "family");
+
+  if (page.campaign_status) scope.set("status", page.campaign_status);
+  function pageHref(extra: Record<string, string>) {
+    const params = new URLSearchParams(scope);
+    for (const [key, value] of Object.entries(extra)) params.set(key, value);
+    return `${route}?${params}`;
+  }
 
   function boardHref(board?: string, after = typeof input.after === "string" ? input.after : undefined) {
     const params = new URLSearchParams(scope);
@@ -63,6 +70,10 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
       <label>Organization<select name="org" defaultValue={organizationId ?? ""}><option value="">Choose organization</option>{admin.organizations.map(org => <option value={org.id} key={org.id}>{org.label}</option>)}</select></label>
       <label>Team<select name="team" defaultValue={typeof input.team === "string" ? input.team : ""}><option value="">All authorized teams</option>{data.catalog?.teams.map(team => <option value={team.id} key={team.id}>{team.name}</option>)}</select></label>
       <label>Program<select name="unit" defaultValue={typeof input.unit === "string" ? input.unit : ""}><option value="">All authorized programs</option>{data.catalog?.units.map(unit => <option value={unit.id} key={unit.id}>{unit.name}</option>)}</select></label>
+      <label>Campaign status<select name="status" defaultValue={page.campaign_status ?? ""}>
+        <option value="">All statuses</option><option value="draft">Awaiting approval</option>
+        <option value="scheduled">Scheduled</option><option value="active">Active</option>
+      </select></label>
       <label>View<select name="view" defaultValue={family ? "family" : "organization"}><option value="organization">Organization / team</option><option value="family">Whole Family</option></select></label>
       <button className="button button-outline">Apply filters</button>
     </form>
@@ -76,5 +87,16 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
         </div>}
     </> : <FundraisingConsole diagnosticId={trace.correlationId} data={data} organizationId={organizationId} family={family}
       teamId={statUuid(input.team) ? input.team : undefined} unitId={statUuid(input.unit) ? input.unit : undefined} />}
+    {!moneyBoard && <nav aria-label="Fundraising pages" className="fundraising-share">
+      {(page.after || page.fundraiser_after) && <Link href={pageHref({})}>First page</Link>}
+      {data.campaigns.length === campaignPageSize && lastCampaign &&
+        <Link href={pageHref({after: lastCampaign})}>Next campaign page</Link>}
+      {data.campaigns.map(c => {
+        const cursor = participantCursor(c.fundraisers);
+        return cursor && <Link key={c.id} href={pageHref({campaign:c.id, participants:cursor})}>
+          More participants for {c.name}
+        </Link>;
+      })}
+    </nav>}
   </>;
 }
