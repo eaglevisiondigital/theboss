@@ -19,6 +19,9 @@ import { athleteProfilesNavigationAvailable } from "@/lib/athlete-profiles/data"
 import { fundraisingNavigationAvailable } from "@/lib/fundraising/data";
 import { tournamentsNavigationAvailable } from "@/lib/tournaments/data";
 
+// Never prerender an anonymous redirect for authenticated routes.
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

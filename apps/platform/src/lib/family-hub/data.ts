@@ -1,4 +1,5 @@
 import "server-only";
+import { integratedReview } from "../portal-review";
 import { emptyBucks } from "../boss-bucks/contracts";
 import { loadBucks } from "../boss-bucks/data";
 import { createClient } from "../supabase/server";
@@ -15,6 +16,12 @@ async function readHousehold(
       p_to: selection.to,
       ...(selection.householdId ? { p_household_id: selection.householdId } : {}),
     });
+    // The pinned TEST database predates the schedule-only RPC. Only a
+    // missing function may use its existing guardian-scoped combined read.
+    if (integratedReview() && method === "boss_family_schedule_read" && error?.code === "PGRST202") {
+      const combined = await readHousehold("boss_family_hub_read", selection);
+      return { ...combined, wallet_ids: [] };
+    }
     if (error || !data || typeof data !== "object" || Array.isArray(data)
       || !Array.isArray(data.households) || !Array.isArray(data.occurrences)
       || !Array.isArray(data.wallet_ids)) {
