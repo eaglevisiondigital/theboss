@@ -2,17 +2,34 @@ import { readFileSync, readdirSync } from "node:fs";
 import { publishMemberDealAlerts } from "./deals";
 import type { Db } from "../trials/database";
 
-export function localMigrations() {
-  const dir = "../../supabase/migrations/";
-  return readdirSync(dir).filter(file => file.endsWith(".sql")).sort().map(file => readFileSync(dir + file, "utf8"));
+const discountRpc = "20261229111340_merchant_discounts.sql";
+const discountDraft = new Set([discountRpc, "20261230110000_merchant_intake_history.sql",
+  "20261230113000_discount_intake_consent.sql"]);
+
+// A standalone fixture must start without the merchant RPC. The native race
+// test installs it later, after exercising the original counter path.
+export function fixtureMigrations(files: string[], reviewed?: string, read = (file: string) =>
+  readFileSync("../../supabase/migrations/" + file, "utf8")) {
+  const includeDraft = reviewed !== undefined;
+  const names = files.filter(file => file.endsWith(".sql") && (includeDraft || !discountDraft.has(file)));
+  if (includeDraft && !names.includes(discountRpc)) names.push(discountRpc);
+  return names.sort().map(file => {
+    if (file !== discountRpc || reviewed === undefined) return read(file);
+    if (files.includes(file) && read(file) !== reviewed) throw Error("Merchant migration differs from the reviewed SQL.");
+    return reviewed;
+  });
+}
+
+export function localMigrations(reviewed?: string) {
+  return fixtureMigrations(readdirSync("../../supabase/migrations/"), reviewed);
 }
 
 // Local PGlite only. Its postgres role already exists. Use every platform
-// migration, including the merchant tables, eligibility, windows and triggers.
-export function dealsSchema(): string[] {
+// migration for the chosen mode, including eligibility, windows and triggers.
+export function dealsSchema(reviewed?: string): string[] {
   return [
     readFileSync("../../supabase/tests/local-bootstrap.sql", "utf8").replace(/create role postgres [^;]+;/, ""),
-    ...localMigrations(),
+    ...localMigrations(reviewed),
   ];
 }
 

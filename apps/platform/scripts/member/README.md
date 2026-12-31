@@ -4,7 +4,7 @@ Run from `apps/platform` using the platform's Node 24 setup. No payment, checkou
 
 ## Reproduce
 
-Use the merchant draft for the full review. From the repository root, fetch its branch if needed and export its reviewed, unmodified migration to a temporary file. The runner checks its SHA-256 before loading it. This does not change either branch.
+Use the merchant draft for the full review. On a combined checkout set `BOSS_TEST_MERCHANT_SQL` to the absolute path of `supabase/migrations/20261229111340_merchant_discounts.sql`. The preview verifies the reviewed file, applies the migration once in chronological order and includes intake history and consent when present. The standalone fixture omits those three migrations so the original counter remains testable. This choice only affects fresh local fixtures. From the repository root, fetch its branch if needed and export its reviewed, unmodified migration to a temporary file. The runner checks its SHA-256 before loading it. This does not change either branch.
 
 ```sh
 git fetch origin codex/merchant-discounts-backend
