@@ -120,3 +120,22 @@
   .trial-es input[role="switch"] { appearance: auto; }
   .trial-es input[role="switch"]::before { content: none; }
 }
+
+.trial-es .trial-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: 1rem clamp(1rem, 5vw, 5rem);
+}
+.trial-es .trial-cities a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .6rem .9rem;
+  border: 1px solid #bbb;
+  border-radius: .5rem;
+  color: #202020;
+  background: white;
+  font-weight: 700;
+}
+.trial-es .trial-cities a:is(:focus-visible, :hover) { outline: 3px solid #bf3e00; color: #202020; }

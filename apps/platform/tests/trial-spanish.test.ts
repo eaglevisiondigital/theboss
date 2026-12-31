@@ -31,7 +31,8 @@ test("the member preview keeps the approved team photo, Boss Plus mark and signu
 
 test("the city campaign fixes the trial length and survives the language switch", () => {
   assert.match(html, /campaña de tu ciudad determina si la prueba dura 30, 60 o 90 días/);
-  const expected = { austin: 30, "round-rock": 60, dallas: 90 };
+  const expected = { austin: 30, "round-rock": 60, dallas: 90, manhattan: 60, pensacola: 30,
+    navarre: 60, "fort-walton-beach": 90, destin: 30, niceville: 60 };
   assert.equal(trialCampaigns.length, Object.keys(expected).length);
   for (const campaign of trialCampaigns) {
     const page = renderToStaticMarkup(createElement(SpanishTrialPage, { campaign }));
@@ -72,4 +73,16 @@ test("the preview cannot submit personal data or request a payment", () => {
   assert.match(html, /BOSS aún no está en funcionamiento ni procesa pagos/);
   assert.match(html, /No se envían correos ni mensajes de texto/);
   assert.doesNotMatch(html, /<(form|button|input|select)[^>]* (name|action|formAction)=|\/checkout|\/auth\/|\/mutate/i);
+});
+
+test("all campaign examples are reachable and show local ZIP guidance when available", () => {
+  for (const campaign of trialCampaigns) {
+    assert.ok(html.includes(`href="/es/trial/${campaign.id}"`));
+    const page = renderToStaticMarkup(createElement(SpanishTrialPage, { campaign }));
+    assert.match(page, /href="\/es\/trial">Ver todas las ciudades/);
+    if (campaign.id === "fort-walton-beach") {
+      assert.match(page, /32548 · Fort Walton Beach/);
+      assert.doesNotMatch(page, /78701/);
+    }
+  }
 });

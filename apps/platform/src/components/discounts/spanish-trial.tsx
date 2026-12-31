@@ -6,7 +6,26 @@ export const trialCampaigns = [
   { id: "austin", city: "Austin", days: 30 },
   { id: "round-rock", city: "Round Rock", days: 60 },
   { id: "dallas", city: "Dallas", days: 90 },
+  { id: "manhattan", city: "Manhattan, KS", days: 60 },
+  { id: "pensacola", city: "Pensacola", days: 30 },
+  { id: "navarre", city: "Navarre", days: 60 },
+  { id: "fort-walton-beach", city: "Fort Walton Beach", days: 90 },
+  { id: "destin", city: "Destin", days: 30 },
+  { id: "niceville", city: "Niceville", days: 60 },
 ] as const;
+
+// ZIP examples follow the member TEST fixtures. Round Rock uses the
+// original back-office campaign without a dedicated member ZIP fixture.
+const examples: Record<string, string> = {
+  "austin": "78701 · Austin",
+  "dallas": "75201 · Dallas",
+  "manhattan": "66502 · Manhattan, KS",
+  "pensacola": "32502 · Pensacola",
+  "navarre": "32566 · Navarre",
+  "fort-walton-beach": "32548 · Fort Walton Beach",
+  "destin": "32541 · Destin",
+  "niceville": "32578 · Niceville",
+};
 
 type Campaign = typeof trialCampaigns[number];
 
@@ -33,8 +52,12 @@ export function SpanishTrialPage({ campaign }: { campaign?: Campaign }) {
           <p><strong>Puedes cancelar la prueba en cualquier momento.</strong> No necesitas tarjeta. Donar es opcional.</p>
         </section>
 
+        <nav className="trial-cities" aria-label="Campañas de ejemplo">
+          {campaign ? <a href="/es/trial">Ver todas las ciudades</a> :
+            trialCampaigns.map(row => <a key={row.id} href={`/es/trial/${row.id}`}>{row.city} · {row.days} días</a>)}
+        </nav>
         <div className="trial-layout">
-          <TrialExample key={campaign?.id} days={campaign?.days} />
+          <TrialExample key={campaign?.id} days={campaign?.days} example={campaign && examples[campaign.id]} />
           <aside className="trial-panel" id="premium" aria-labelledby="membresia">
             <div>
               <p className="eyebrow">Tu membresía</p>
