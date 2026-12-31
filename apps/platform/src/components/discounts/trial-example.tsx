@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-export function TrialExample({ days }: { days?: 30 | 60 | 90 }) {
+export function TrialExample({ days, example }: { days?: 30 | 60 | 90; example?: string }) {
   const [stage, setStage] = useState<"details" | "review" | "cancelled">("details");
   const [recipient, setRecipient] = useState("");
   const [email, setEmail] = useState(false);
@@ -36,7 +36,7 @@ export function TrialExample({ days }: { days?: 30 | 60 | 90 }) {
             <label>Correo electrónico<input required type="email" maxLength={254} defaultValue="ana@example.invalid" /></label>
             <label>Celular<input required type="tel" maxLength={32} defaultValue="512-555-0101" /></label>
             <label>Código postal
-              <input required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} title="Escribe los cinco dígitos del código postal" defaultValue="78701" />
+              <input required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} title="Escribe los cinco dígitos del código postal" defaultValue={example?.split(" ")[0] ?? "78701"} />
             </label>
             <label>Equipo u organización
               <select required value={recipient}
@@ -57,9 +57,11 @@ export function TrialExample({ days }: { days?: 30 | 60 | 90 }) {
           <p className="trial-hint" id="direccion">El código postal serviría para buscar ofertas en tu zona. Con tu dirección, la búsqueda sería más precisa.</p>
           <details>
             <summary>Códigos postales y dirección de ejemplo</summary>
+            {example ? <p>{example}</p> : <>
             <p>78701 · Austin, TX</p>
             <p>75201 · Dallas, TX</p>
             <p>100 Sample Street, Austin, TX 78701</p>
+            </>}
           </details>
           <fieldset>
             <legend>Avisos de ofertas cercanas</legend>
