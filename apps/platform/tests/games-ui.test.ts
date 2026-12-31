@@ -3,6 +3,9 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { unitFields } from "../src/components/admin/fields";
+import { emptyAdminView } from "../src/lib/admin/contracts";
+import { parseAdminInput } from "../src/lib/admin/input";
 import { GameConsole } from "../src/components/games/console";
 import { GameHub } from "../src/components/games/hub";
 import { calendarGameHref, currentCalendarKey, GameCard } from "../src/components/games/presentation";
@@ -175,4 +178,44 @@ test("a signed scoreboard viewer can see a published score without staff control
   assert.match(html, /Falcons/);
   assert.match(html, /External opponent/);
   assert.doesNotMatch(html, /Publish game summary|Record score summary|Game operator assignments/);
+});
+
+test("league, school and season choices describe the authorized live game without the Stats add-on", () => {
+  const league = "00000000-0000-4000-8000-000000000011";
+  const school = "00000000-0000-4000-8000-000000000012";
+  const season = "00000000-0000-4000-8000-000000000013";
+  const filters = {
+    units: [{ id: school, label: "Calvary", unit_type: "school", league_id: league },
+      { id: league, label: "Coast", unit_type: "league" }],
+    teams: [{ id: team, label: "Basketball", unit_id: school, season_id: season }],
+    seasons: [{ id: season, label: "Winter" }],
+  };
+  const html = render(createElement(GameConsole, {
+    data: data(filters),
+    query: { ...query, unit_id: league, team_id: team, season_id: season },
+  }));
+  assert.match(html, /League · Coast/);
+  assert.match(html, /School · Calvary · Coast/);
+  assert.match(html, /Basketball · Calvary · Winter/);
+  assert.match(html, /Record score summary/);
+  assert.match(html, /Falcons 10, External opponent 8/);
+  const partial = data({ ...filters, units: [filters.units[0]], seasons: [] });
+  assert.deepEqual(partial.units, [{ id: school, label: "School · Calvary" }]);
+  assert.deepEqual(partial.teams, [{ id: team, label: "Basketball · Calvary" }]);
+  assert.deepEqual(data({ teams: [{ id: team, label: "Basketball" }] }).teams,
+    [{ id: team, label: "Basketball" }]);
+});
+
+test("the organization unit editor can add a league and a school beneath it", () => {
+  const fields = unitFields({ ...emptyAdminView, records: { units: [
+    { id, label: "Coast", fields: { unit_type: "league" } },
+  ] } });
+  const choices = fields.find(field => field.name === "unit_type")?.options;
+  assert.ok(choices?.some(option => option.value === "league" && option.label === "League"));
+  assert.ok(choices?.some(option => option.value === "school" && option.label === "School"));
+  assert.deepEqual(fields.find(field => field.name === "parent_unit_id")?.options, [{ value: id, label: "Coast" }]);
+  assert.ok(parseAdminInput({ request_id: event, commands: [
+    { ref: "coast", operation: "unit.create", input: { organization_id: team, unit_type: "league", name: "Coast", slug: "coast" } },
+    { operation: "unit.create", input: { organization_id: team, unit_type: "school", name: "Calvary", slug: "calvary", parent_unit_id: { $ref: "coast" } } },
+  ] }));
 });

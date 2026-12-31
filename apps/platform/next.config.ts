@@ -1,3 +1,4 @@
+import { portalReviewSettings } from "./scripts/portal-review";
 import type { NextConfig } from "next";
 import path from "node:path";
 import { SECURITY_HEADERS } from "./src/lib/security-headers";
@@ -7,10 +8,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  // Only public deploy identifiers and fixed branch settings can be inlined.
-  // check-env runs in a separate process. Its defaults do not reach Next.
+  // Only public build identifiers and the validated, fixed preview settings.
   env: {
+    BOSS_PORTAL_REVIEW_ORIGIN: "",
+    BOSS_NINE_REVIEW: "",
     ...platformBranchSettings(process.env),
+    ...portalReviewSettings(process.env),
     BOSS_DIAGNOSTIC_COMMIT: /^[a-f0-9]{40}$/.test(process.env.COMMIT_REF ?? "") ? process.env.COMMIT_REF : "local",
     BOSS_DIAGNOSTIC_DEPLOY: /^[a-f0-9]{24}$/.test(process.env.DEPLOY_ID ?? "") ? process.env.DEPLOY_ID : "local",
   },

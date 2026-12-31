@@ -1,3 +1,4 @@
+import { reviewCommandAllowed } from "../portal-review";
 import { emitFundraisingDiagnostic, fundraisingResult, fundraisingCommandOperation, type FundraisingTrace } from "./diagnostics";
 import { isSameOriginPost } from "../auth/request-security";
 import { readBoundedJson } from "../communications/input";
@@ -11,6 +12,7 @@ async function executeMutation(request: Request, client: FundraisingClient, orig
  if (!isSameOriginPost(request, origin)) return fundraisingFailure("PT403");
  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return fundraisingFailure("PT422");
  const command = parseFundraisingCommand(await readBoundedJson(request, 34_000), guest); if (!command || guest && command.input.path !== path) return fundraisingFailure("PT422");
+ if (!reviewCommandAllowed("/app/fundraising/mutate", command.action)) return fundraisingFailure("PT403");
  try { if (!guest && !await verifiedCommunicationCaller(client)) return fundraisingFailure("PT401"); if(trace) emitFundraisingDiagnostic({...trace,phase:"server-route",stage:"mutation_started",observedAt:"src/lib/fundraising/mutation.ts",operation:fundraisingCommandOperation(command.action,command.input.status)}); const { data, error } = await client.rpc(guest ? "boss_fundraising_support" : "boss_fundraising_mutate", { command }); if (error) return fundraisingFailure(error.code); if (!record(data) || data.action !== command.action || typeof data.replayed !== "boolean") return fundraisingFailure();
  // Guest response is explicitly projected; no donor, private IDs or capabilities.
  const safe = guest ? Object.fromEntries(Object.entries(data).filter(([k]) => ["action", "state", "ordinal", "amount_minor", "currency", "expires_at", "months", "trial_days", "payment_available", "replayed"].includes(k))) : data;

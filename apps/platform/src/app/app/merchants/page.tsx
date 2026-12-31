@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { basePath } from "@/lib/merchant-discounts/contracts";
+import { inDiscountTest } from "@/lib/merchant-discounts/data";
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/session";
 import { loadMerchants } from "@/lib/merchants/data";
@@ -15,5 +18,7 @@ export default async function MerchantPage({ searchParams }: { searchParams: Pro
  await requireSession("/app/merchants");
  const input=await searchParams,query=merchantQuery(input,"portal");
  if(!query)return <p role="status">Review the merchant context.</p>;
- return <><h1>Merchant workspace</h1><MerchantPortal coordinatesAction={saveMerchantCoordinates} diagnosticCorrelation={correlationId} data={await loadMerchants(query,false,correlationId)} merchantId={typeof input.merchant_id==="string" ? input.merchant_id : undefined} locationId={typeof input.location_id==="string" ? input.location_id : undefined} /></>;
+ return <><h1>Merchant workspace</h1>
+   {inDiscountTest() && <Link className="button button-outline" href={basePath}>Merchant discounts · TEST</Link>}
+   <MerchantPortal coordinatesAction={saveMerchantCoordinates} diagnosticCorrelation={correlationId} data={await loadMerchants(query,false,correlationId)} merchantId={typeof input.merchant_id==="string" ? input.merchant_id : undefined} locationId={typeof input.location_id==="string" ? input.location_id : undefined} /></>;
 }

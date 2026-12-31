@@ -19522,6 +19522,10 @@ export type Database = {
         Args: { p_from: string; p_household_id?: string; p_to: string }
         Returns: Json
       }
+      boss_family_schedule_read: {
+        Args: { p_from: string; p_household_id?: string; p_to: string }
+        Returns: Json
+      }
       boss_family_money_status: { Args: { p_household_id?: string }; Returns: Json }
       boss_fundraising_allocation_mutate: {
         Args: { command: Json }
@@ -19542,6 +19546,7 @@ export type Database = {
         Returns: Json
       }
       boss_games_read: { Args: { p_query?: Json }; Returns: Json }
+      boss_merchant_discounts: { Args: { command: Json }; Returns: Json }
       boss_merchants_directory: { Args: { query?: Json }; Returns: Json }
       boss_merchants_mutate: { Args: { command: Json }; Returns: Json }
       boss_merchants_read: { Args: { query?: Json }; Returns: Json }
@@ -19593,6 +19598,7 @@ export type Database = {
         Args: { p_after_game?: string; p_kind: string; p_query: Json }
         Returns: Json
       }
+      boss_stats_video: { Args: { p_game_id: string; p_command: Json }; Returns: Json }
       boss_team_season_read: { Args: { p_query?: Json }; Returns: Json }
       boss_tournament_mutate: { Args: { p_command: Json }; Returns: Json }
       boss_tournament_read: { Args: { p_query?: Json }; Returns: Json }

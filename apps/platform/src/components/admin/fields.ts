@@ -44,7 +44,7 @@ export function windowFields(includeStart = true): AdminField[] {
 
 export function unitFields(data: AdminViewData): AdminField[] {
   return [text("name", "Unit name", true), text("slug", "Slug", true),
-    { name: "unit_type", label: "Unit type", required: true, type: "select", options: ["sport", "program", "campus", "location", "division", "other"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })) },
+    { name: "unit_type", label: "Unit type", required: true, type: "select", options: ["sport", "program", "league", "school", "campus", "location", "division", "other"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })) },
     select("parent_unit_id", "Parent unit", data.records.units, false),
     { name: "sort_order", label: "Display order", type: "number", value: 0 }, status()];
 }

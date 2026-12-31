@@ -1,0 +1,40 @@
+/* Fundraising staff in the private portal. */
+.staff-links{gap:.35rem 1.1rem}
+.staff-links a{display:inline-flex;min-height:44px;align-items:center;font-size:.94rem;font-weight:800}
+.staff-links a:not(.btn){text-underline-offset:.22em}
+.staff-sale .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.staff-sale[open]{border-left:4px solid var(--orange)}
+#leaderboard,#qr{scroll-margin-top:1rem}
+@media(max-width:540px){
+  .staff-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .8rem}
+  .staff-links .btn{grid-column:1/-1;justify-content:center}
+  .staff-links a:not(.btn){font-size:.88rem}
+}
+
+/* Sponsor recognition shares the same badge and ordering on every page. */
+.sponsor-tier{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--ink);color:white;min-width:7.1rem;border-radius:6px;padding:.38rem .6rem;font-weight:800;font-size:.86rem}
+.sponsor-tier svg{color:#ff712e}
+.sponsor-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.85rem}
+.sponsor-list li{border:1px solid var(--line);border-radius:10px;padding:1.15rem;display:flex;align-items:flex-start;flex-direction:column;gap:.85rem;overflow-wrap:anywhere}
+.sponsor-list strong{font-size:1.1rem;letter-spacing:-.03em}
+.org-sponsors{border-top:1px solid var(--line);padding-top:1.25rem;margin-top:.5rem}
+.sponsor-intro{border-top:4px solid var(--orange)}
+.sponsor-form{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(170px,1fr) auto;align-items:end;gap:1rem}
+.sponsor-form .btn{align-self:end;min-height:46px}
+.sponsor-row{border-top:1px solid var(--line);padding-top:1rem}
+.sponsor-line{display:flex;align-items:center;gap:1.1rem;min-height:44px;padding-right:5rem}
+.sponsor-row summary{margin:-44px 0 0 auto;width:4.8rem;text-align:center;font-size:.95rem;line-height:44px;color:#a33400}
+.sponsor-row details[open]{padding-bottom:.5rem}
+.sponsor-office .panel .sponsor-remove{margin-top:1rem}
+@media(max-width:940px){
+  .sponsor-form{grid-template-columns:1fr 1fr}
+  .sponsor-form .btn{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:560px){
+  .sponsor-form{grid-template-columns:minmax(0,1fr)}
+  .sponsor-form .btn{width:100%}
+  .sponsor-line{gap:.7rem}
+  .sponsor-tier{min-width:6.35rem;font-size:.8rem;padding:.35rem}
+  .sponsor-list{grid-template-columns:minmax(0,1fr);gap:.55rem}
+  .sponsor-list li{flex-direction:row;align-items:center;padding:.85rem;gap:.7rem}
+}

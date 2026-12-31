@@ -1,3 +1,4 @@
+import { reviewCommandAllowed } from "../portal-review";
 import type { Json } from "../supabase/database.types";
 import { getVerifiedIdentity } from "../auth/verified-identity";
 import { isSameOriginPost } from "../auth/request-security";
@@ -22,6 +23,7 @@ export async function performRegistrationMutation(request: Request, client: Regi
   if (!isRecord(envelope) || Object.keys(envelope).some(key => !["request_id", "command"].includes(key)) || typeof envelope.request_id !== "string" || !uuidPattern.test(envelope.request_id)) return registrationFailure("PT422");
   const command = parseRegistrationCommand(envelope.command);
   if (!command || ["document.intent", "document.complete", "document.access", "form.access", "emergency.access"].includes(command.operation)) return registrationFailure("PT422");
+  if (!reviewCommandAllowed("/app/registrations/mutate", command.operation)) return registrationFailure("PT403");
   try {
     if (!await verifiedRegistrationCaller(client)) return registrationFailure("PT401");
     const { data, error } = await client.rpc("boss_registration_mutate", { p_request_id: envelope.request_id, p_command: command });

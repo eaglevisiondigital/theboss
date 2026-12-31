@@ -50,6 +50,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .skip-link:focus { transform: translateY(0); }
 
 .public-header { min-height: 112px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.public-links { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 700; }
+.public-links > a:first-child:hover { text-decoration: underline; }
 .brand { display: inline-block; font-size: 25px; font-weight: 900; line-height: 1; letter-spacing: -1.5px; white-space: nowrap; }
 .brand-with-mark { display: inline-flex; align-items: center; gap: .375em; }
 .brand-mark { display: block; flex: none; width: 1.4em; height: auto; }
@@ -96,6 +98,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .landing-note .eyebrow { color: var(--muted); flex-shrink: 0; }
 .landing-note > p:last-child { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .public-footer { display: flex; justify-content: space-between; gap: 24px; padding-block: 30px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.spanish-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.spanish-links a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .public-footer:has(.spanish-links) { flex-wrap: wrap; }
+  .spanish-links { order: -1; flex-basis: 100%; font-size: 13px; }
+}
 
 .login-main { flex: 1; display: flex; align-items: center; padding-block: 24px 48px; }
 .login-shell { width: 100%; min-height: 554px; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
@@ -204,6 +212,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .login-intro, .login-form-panel { padding: 28px 24px; }
   .public-footer { gap: 16px; }
   .welcome-panel { padding: 28px 24px; }
+}
+
+@media (max-width: 460px) {
+  .public-header:has(.public-links) { flex-wrap: wrap; padding-block: 18px; gap: 12px; }
+  .public-links { flex-basis: 100%; justify-content: space-between; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1032,6 +1045,16 @@ html:has(.merchant-sales-workspace) { min-width: 0; }
 .merchant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
 .merchant-panel { padding: 1.25rem; background: var(--color-surface, #fff); border: 1px solid #d8e0e7; border-radius: 1rem; min-width: 0; overflow-wrap: anywhere; }
 .merchant-panel h2, .merchant-panel h3, .merchant-panel h4 { margin-top: 0; }
+.merchant-recognition { scroll-margin-top: 1rem; }
+.merchant-recognition h3 { margin: .25rem 0 .5rem; font-size: 1.4rem; }
+.merchant-recognition p + p { margin-top: .5rem; color: var(--muted); line-height: 1.5; }
+.merchant-recognition table { margin-top: 1rem; width: 100%; table-layout: fixed; border-collapse: collapse; }
+.merchant-recognition th, .merchant-recognition td { padding: .75rem .5rem; text-align: left; }
+.merchant-recognition thead { background: var(--background); font-size: .875rem; }
+.merchant-recognition tbody tr { border-bottom: 1px solid var(--line); }
+.merchant-recognition th:last-child, .merchant-recognition td { text-align: right; }
+.merchant-recognition td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.merchant-recognition nav { margin-top: 1rem; align-items: center; justify-content: space-between; }
 .merchant-form { display: grid; gap: 1rem; min-width: 0; }
 .merchant-form label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
 .merchant-form input, .merchant-form select, .merchant-form textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; padding: .65rem; border: 1px solid #a7b4c1; border-radius: .5rem; font: inherit; background: #fff; color: #182535; }

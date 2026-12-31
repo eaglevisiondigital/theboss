@@ -1,7 +1,9 @@
-import { loadEnvConfig } from "@next/env";
-import { execFileSync } from "node:child_process";
-import { EnvironmentConfigurationError, parsePublicEnvironment, parseServerEnvironment } from "../src/lib/env/validation";
 import { platformBranchSettings } from "./platform-branch";
+import { existsSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { validateBuildEnvironment } from "./portal-review";
+import { loadEnvConfig } from "@next/env";
+import { EnvironmentConfigurationError, parseServerEnvironment } from "../src/lib/env/validation";
 
 // Match Next.js's lifecycle mode before its own CLI has set NODE_ENV. Build/start
 // must validate production files, never an unrelated development configuration.
@@ -14,20 +16,27 @@ if (!process.env.NODE_ENV) {
 // supplied independently of the command. Validate that runtime mode separately.
 loadEnvConfig(process.cwd(), developmentCommand);
 try {
+  const stage = (name: string) => {
+    if (["73", "100"].includes(process.env.REVIEW_ID ?? "") && process.env.CONTEXT === "deploy-preview" &&
+      existsSync(".netlify/review-stage")) writeFileSync(".netlify/review-stage", name);
+  };
+  stage("public target validation");
   const branch = platformBranchSettings(process.env);
-  const source = branch ? { ...process.env, ...branch } : process.env;
-  parsePublicEnvironment(source);
+  const { review, source, runtimeBinding } = validateBuildEnvironment(branch ? { ...process.env, ...branch } : process.env);
+  if (branch && process.env.npm_lifecycle_event === "build" && !/^[0-9a-f]{24}$/.test(process.env.DEPLOY_ID ?? "")) throw new EnvironmentConfigurationError(["Invalid staging deploy ID"]);
+  stage("server origin validation");
   parseServerEnvironment(source);
-  // The branch uses npm run build directly. Retain the protected preview
-  // wrapper's source and deployment checks on this path too.
-  if (branch && process.env.npm_lifecycle_event === "build") {
+  if ((review || branch) && process.env.npm_lifecycle_event === "build") {
+    stage("checkout");
     const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
-    if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== process.env.COMMIT_REF ||
-        !/^[0-9a-f]{24}$/.test(process.env.DEPLOY_ID ?? "")) {
-      throw new EnvironmentConfigurationError(["staging requires a clean matching checkout and Netlify deploy ID"]);
+    if (git("status", "--porcelain", "--", ".") || git("rev-parse", "--verify", "HEAD") !== source.COMMIT_REF) {
+      throw new EnvironmentConfigurationError(["the portal requires a clean matching checkout"]);
     }
+    stage("compilation");
   }
-  console.info("Platform public and server environment validation passed.");
+  console.info(runtimeBinding
+    ? "Protected review target validated. The application requires a Supabase binding at request time."
+    : "Platform public and server environment validation passed.");
 } catch (error) {
   console.error(error instanceof EnvironmentConfigurationError ? error.message : "Platform environment validation failed.");
   process.exitCode = 1;

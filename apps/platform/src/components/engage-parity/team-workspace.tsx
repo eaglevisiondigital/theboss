@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { localDateTime } from "@/lib/calendar/temporal";
+import { teamLinks, eventLinks } from "@/lib/engage-parity/team-links";
 import type { TeamEvent, TeamFile, TeamRoom } from "@/lib/engage-parity/contracts";
 import { operationalSportLabel } from "@/lib/teams/operational-sports";
 import { CalendarSubscription, PushSettings, TeamFileUpload, TeamForm } from "./team-actions";
@@ -27,6 +28,7 @@ export const eventForecastKey = (event: TeamEvent) => event.event_id + "/" + eve
 function EventCard({ room, event, forecast, now, recurring, showMissingWeather }: {
   room: TeamRoom; event: TeamEvent; forecast: string | null; now: number; recurring: boolean; showMissingWeather?: boolean;
 }) {
+  const links = eventLinks(room, event);
   const date = localDateTime(event.start_at, event.timezone).slice(0, 10);
   // A moved single event may carry its original attendance key. Calendar then
   // uses the current date and event ID, while repeated events need the key too.
@@ -54,6 +56,7 @@ function EventCard({ room, event, forecast, now, recurring, showMissingWeather }
     {scheduled && event.capacity !== null && <p>{event.capacity} RSVP {event.capacity === 1 ? "spot" : "spots"}{event.waitlisted !== null ? " · " + event.waitlisted + " waitlisted" : ""}</p>}
     <div className="engage-actions"><Link href={calendar}>Event details</Link>
       {(scheduled || event.status === "completed") && <Link href={rsvp}>{acceptingResponses ? "RSVP and attendance" : "Attendance"}</Link>}
+      {links.volunteers && <Link href={links.volunteers}>Volunteer shifts</Link>}
     </div>
     {event.can_manage_attendance && acceptingResponses && <details className="coordination-editor">
       <summary>RSVP capacity</summary>
@@ -130,13 +133,8 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
     if (seen.has(event.event_id)) repeating.add(event.event_id);
     seen.add(event.event_id);
   }
-  const calendarHref = "/app/calendar?" + new URLSearchParams({
-    scope: "team", org: room.team.organization_id, team: room.team.id,
-  }).toString();
+  const links = teamLinks(room);
   const sport = operationalSportLabel(room.team.operational_sport);
-  const communicationsHref = "/app/messages?" + new URLSearchParams({
-    org: room.team.organization_id, team: room.team.id,
-  }).toString();
   return <div className="engage-workspace">
     <header className="engage-banner">
       {process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform"
@@ -144,14 +142,15 @@ export function TeamWorkspace({ room, files, forecasts, pushPublicKey, gearHref,
         : <Link href={"/app/teams?org=" + room.team.organization_id}>← Teams</Link>}
       <h1>{room.team.name}</h1>
       {sport && <p>{sport}</p>}
-      <div className="engage-actions"><Link href={calendarHref}>Calendar</Link><Link href={communicationsHref}>Messages</Link>
+      <div className="engage-actions"><Link href={links.calendar}>Calendar</Link><Link href={links.messages}>Messages</Link>
+        {links.volunteers && <Link href={links.volunteers}>Volunteers</Link>}
         {gearHref && <Link href={gearHref}>Team gear</Link>}
         <a href="#team-polls">Polls</a><a href="#team-files">Photos and files</a>{watchLive}</div>
     </header>
     <div className="engage-columns">
       <section className="engage-stack" aria-labelledby="team-schedule">
         <div className="engage-actions"><h2 id="team-schedule">Team schedule</h2>
-          <Link className="button button-outline button-small" href={calendarHref}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
+          <Link className="button button-outline button-small" href={links.calendar}>{room.can_manage ? "Manage schedule" : "Open calendar"}</Link></div>
         {room.events.length === 0 && <p>No team events in the schedule window.</p>}
         {room.events.map(event => <EventCard key={event.event_id + "/" + event.occurrence_key} room={room} event={event} now={now}
           showMissingWeather={showMissingWeather} recurring={repeating.has(event.event_id)} forecast={forecasts[eventForecastKey(event)] ?? null} />)}
