@@ -1,0 +1,52 @@
+/* Missions trip intake and supporter page */
+.missions main{max-width:1170px;gap:clamp(1.15rem,2.3vw,1.9rem);overflow-wrap:anywhere}
+.missions h1{margin:0}
+.missions footer{padding-top:1rem;border-top:1px solid var(--line);color:var(--grey);font-size:.87rem}
+.missions .mission-currency{font-size:.55em;vertical-align:.55em;line-height:0}
+.missions .mission-layout,.missions .mission-story{
+  display:grid;gap:clamp(1rem,2vw,1.5rem);grid-template-columns:minmax(0,2fr) minmax(285px,1fr);align-items:start
+}
+.mission-layout aside{grid-column:2;grid-row:1}
+.mission-layout .mission-pair{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mission-layout .mission-pair+p,.mission-layout label+p{margin-top:-.5rem}
+.mission-layout .actions p{margin:0}
+.mission-layout nav ul{list-style:none;padding:0;margin:0}
+.mission-layout nav a{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:.6rem;border-top:1px solid var(--line)}
+.mission-layout nav a span{font-size:1.7rem;color:#c53d00}
+.mission-layout nav a strong{padding:.65rem 0}
+.missions .mission-hero,.missions .mission-sponsor{
+  border-radius:12px;background:var(--ink);color:white;padding:var(--pad);border-bottom:4px solid var(--orange)
+}
+.missions .mission-sponsor h2{margin:.35rem 0 .8rem}
+.missions .mission-sponsor .eyebrow,.missions .mission-hero .eyebrow{color:#ff6926;font-size:.85rem}
+.missions .mission-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) 29%;align-items:center;overflow:hidden;
+  padding:clamp(1.4rem,3.2vw,2.6rem);position:relative
+}
+.mission-hero h1{margin:.65rem 0 .9rem;text-wrap:balance;font-size:clamp(2.25rem,4.1vw,3.75rem)}
+.mission-hero .mission-route{position:absolute;width:30%;right:0;bottom:0}
+.mission-hero .mission-person{font-size:clamp(1.05rem,1.8vw,1.4rem)}
+.mission-hero .actions{margin-top:1.5rem;gap:clamp(.8rem,2vw,1.55rem)}
+.mission-hero .actions div{display:grid;gap:.1rem;font-size:.93rem;color:#c5cace}
+.mission-hero .actions strong{font-size:1.1rem;letter-spacing:-.025em;color:white}
+.mission-hero .actions .btn{align-self:center;background:var(--orange);color:var(--ink)}
+.mission-hero .actions .btn:hover{background:#ff7538}
+.mission-story{padding:0 .15rem}
+.mission-story h2{margin-bottom:.65rem}
+.mission-story section+section{padding-left:var(--pad);border-left:1px solid var(--line)}
+.mission-story p{line-height:1.6;white-space:pre-line}
+.mission-story p+p{margin-top:.5rem;line-height:1.4}
+.missions #mission-board{scroll-margin-top:1rem}
+@media(max-width:800px){
+  .missions .mission-layout,.missions .mission-story{grid-template-columns:minmax(0,1fr)}
+  .mission-layout aside{grid-column:1;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));display:grid}
+  .mission-story section+section{padding:1rem 0 0;border-left:0;border-top:1px solid var(--line)}
+  .missions .mission-hero{display:block}
+  .mission-hero .mission-route{display:none}
+}
+@media(max-width:540px){
+  .mission-layout .mission-pair{grid-template-columns:minmax(0,1fr)}
+  .mission-layout aside .panel{gap:.5rem}
+  .mission-hero .actions{margin-top:1.2rem}
+  .mission-hero .actions .btn,.mission-layout .actions .btn{width:100%}
+}

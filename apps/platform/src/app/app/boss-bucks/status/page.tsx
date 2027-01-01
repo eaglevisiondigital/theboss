@@ -1,3 +1,5 @@
+import { ChildWallet } from "@/components/boss-bucks/child-wallet";
+import { integratedReview } from "@/lib/portal-review";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FamilyMoneyStatusView } from "@/components/family-hub/money-status";
@@ -13,7 +15,8 @@ export default async function FamilyMoneyStatusPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireSession(familyMoneyStatusPath);
-  const { household } = await searchParams;
+  const { household, child, account } = await searchParams;
+  if (integratedReview()) return <ChildWallet child={child} account={account} />;
   const householdId = parseFamilyHouseholdId(household);
   if (householdId === null) return <>
     <h1>Boss Bucks family account</h1>

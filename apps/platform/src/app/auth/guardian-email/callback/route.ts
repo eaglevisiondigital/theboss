@@ -1,3 +1,4 @@
+import { signInOptions } from "@/lib/auth/preview";
 import { type NextRequest, NextResponse } from "next/server";
 import {
   completeGuardianEmail, guardianEmailCode, guardianEmailPath, type GuardianEmailRpc,
@@ -10,6 +11,9 @@ import { createRouteClient } from "@/lib/supabase/route-client";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
+  if (!signInOptions(process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE).guardianEmail) {
+    return preventAuthCaching(new NextResponse(null, { status: 403 }));
+  }
   const origin = getRequestOrigin(request, getServerEnvironment().platformOrigin);
   const unavailable = NextResponse.redirect(new URL("/login?guardian=verification-required", origin), 303);
   const code = guardianEmailCode(request.nextUrl.searchParams);

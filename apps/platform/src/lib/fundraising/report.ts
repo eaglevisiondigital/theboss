@@ -89,3 +89,18 @@ export function fundraisingReportCsv(data: unknown): { body: string; next?: stri
     next: statUuid(data.next_cursor) ? data.next_cursor : undefined,
   };
 }
+
+// A continuation can advance the cursor, but never change the authorized scope.
+export function reportContinuation(current: string, link: string | null) {
+  if (link === null) return null;
+  const target = /^<([^>]+)>; rel="next"$/.exec(link)?.[1];
+  const read = (url: string) => url.startsWith(reportPath + "?")
+    ? parseFundraisingReportFilters(new URLSearchParams(url.slice(reportPath.length + 1))) : null;
+  const before = read(current);
+  const next = target && read(target);
+  if (!before || !next || !next.after || next.after === before.after ||
+    (["org", "campaign", "team", "unit"] as const).some(key => before[key] !== next[key])) {
+    throw new Error("Invalid fundraising report continuation");
+  }
+  return fundraisingReportHref(next);
+}

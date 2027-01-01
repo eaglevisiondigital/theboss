@@ -1,0 +1,26 @@
+{
+  "reference": "TEST-WINTER-01",
+  "card": {
+    "method": "progressive",
+    "priceCents": 2500,
+    "tiers": [
+      { "from": 1, "teamCents": 1000 },
+      { "from": 10, "teamCents": 1200 },
+      { "from": 20, "teamCents": 1400 },
+      { "from": 30, "teamCents": 1600 },
+      { "from": 40, "teamCents": 1800 }
+    ],
+    "repCents": 100,
+    "managerCents": 50
+  },
+  "direct": {
+    "team": { "kind": "percent", "value": 9000 },
+    "rep": { "kind": "dollars", "value": 25 },
+    "manager": { "kind": "dollars", "value": 0 }
+  },
+  "board": {
+    "team": { "kind": "percent", "value": 9500 },
+    "rep": { "kind": "dollars", "value": 0 },
+    "manager": { "kind": "dollars", "value": 0 }
+  }
+}

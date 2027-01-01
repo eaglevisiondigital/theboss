@@ -1,0 +1,19 @@
+.group-office{margin-top:1.2rem}
+.group-tabs,.group-row-title{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.group-tabs a{display:block;padding:.7rem 1rem;border:1px solid var(--line);border-radius:7px;font-weight:800}
+.group-tabs a:hover{border-color:var(--orange)}
+.group-tabs a[aria-current]{background:var(--ink);border-color:var(--ink);color:white;text-decoration:none}
+.group-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);gap:1.2rem;align-items:start}
+.group-office .group-settings,.group-office .group-setup{border-top:4px solid var(--orange)}
+.group-setup h2{margin:.35rem 0 .65rem}
+.group-office details{border-top:1px solid var(--line);padding-top:.75rem}
+.group-office summary{min-height:32px;line-height:1.5}
+.group-office .panel.stack details form{margin-top:.8rem}
+.group-office .group-row{border-top:1px solid var(--line);padding:1rem 0;gap:.7rem}
+.group-row-title{justify-content:space-between}
+.group-row-title .badge{text-transform:capitalize}
+.group-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr));gap:1rem}
+@media(max-width:1030px){
+  .group-columns{grid-template-columns:minmax(0,1fr)}
+  .group-setup{grid-row:1}
+}

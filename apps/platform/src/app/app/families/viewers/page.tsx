@@ -4,6 +4,7 @@ import { HouseholdViewerPanel } from "@/components/engage-family/access";
 import { requireSession } from "@/lib/auth/session";
 import { uuid } from "@/lib/communications/input";
 import { decodeHouseholdViewers, decodeViewerSchedule, familyViewersPath, type FamilyAccessRpc } from "@/lib/engage-family/contracts";
+import { previewViewerAccess } from "@/lib/engage-family/viewer-preview";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Family viewer access" };
@@ -20,9 +21,12 @@ export default async function FamilyViewersPage({ searchParams }: {
   ]);
   const data = viewer.error ? null : decodeHouseholdViewers(viewer.data);
   const events = schedule === undefined ? undefined : viewSchedule && !viewSchedule.error ? decodeViewerSchedule(viewSchedule.data) : null;
+  const display = data && process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform"
+    ? previewViewerAccess(data, events, schedule)
+    : { access: data, events };
   return <>
     <Link href="/app/families">Family Hub</Link>
-    {data ? <HouseholdViewerPanel access={data} events={events} notice={typeof notice === "string" ? notice : undefined} /> :
+    {display.access ? <HouseholdViewerPanel access={display.access} events={display.events} notice={typeof notice === "string" ? notice : undefined} /> :
       <><h1>Family viewer access</h1><p role="status">Family viewer access is unavailable.</p></>}
   </>;
 }

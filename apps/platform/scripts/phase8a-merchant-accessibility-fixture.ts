@@ -57,6 +57,12 @@ const sales: MerchantData = {
 };
 
 const portal: MerchantData = {
+  mode: "portal",
+  can_view_staff_recognition: true,
+  staff_recognition: {
+    page: 1, has_more: false,
+    rows: [{ name: "Sam", confirmed: 32 }, { name: "Riley", confirmed: 3 }],
+  },
   merchant: { id: merchantId, name: "Synthetic bakery", status: "active", claim_state: "claimed" },
   locations: [{
     id: locationId,

@@ -31,6 +31,15 @@ test("standings table uses team totals and registration uses a controlled top-le
   assert.doesNotMatch(registration, /<form|checkout/);
 });
 
+test("standings preserve signed whole adjustments and distinguish missing values from zero", async () => {
+  const html = await renderWidget({ organization_id, origin, kind: "standings", label: "Synthetic division",
+    items: [{ label: "Owls", rank: 1, wins: -1, losses: 0, ties: null },
+      { label: "Falcons", rank: null, wins: true, losses: 1.5 }] }).text();
+  assert.match(html, /<td>-1<\/td><td>0<\/td><td>Unavailable<\/td>/);
+  assert.equal(html.match(/<td>Unavailable<\/td>/g)?.length, 5);
+  assert.doesNotMatch(html, /NaN/);
+});
+
 test("unknown or improperly scoped widgets cannot be framed", () => {
   for (const invalid of ["https://*.example.org", "https://example.org/path", "https://example.org;script-src *", "https://example..org", "http://example.org"]) {
     assert.equal(widgetOrigin(invalid), null);

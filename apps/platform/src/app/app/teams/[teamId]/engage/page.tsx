@@ -1,3 +1,4 @@
+import { isSyntheticEngage } from "@/lib/engage-parity/synthetic";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TeamWorkspace } from "@/components/engage-parity/team-workspace";
@@ -9,6 +10,7 @@ import { engagePushConfig } from "@/lib/engage-parity/push";
 import type { TeamEvent } from "@/lib/engage-parity/contracts";
 import { getOutdoorForecasts } from "@/lib/engage-parity/weather";
 import { loadTeamGearName } from "@/lib/engage-family/team-gear";
+import "@/components/engage-parity/workspace.css";
 
 export const metadata: Metadata = { title: "Team space" };
 export const dynamic = "force-dynamic";
@@ -35,7 +37,7 @@ export default async function EngageTeamPage({ params }: { params: Promise<{ tea
     return venue.events.map(event => [event.event_id + "/" + event.start_at, byStart.get(event.start_at) ?? null] as const);
   }));
   const forecasts = Object.fromEntries(forecastGroups.flat());
-  return <TeamWorkspace {...response} forecasts={forecasts}
+  return <TeamWorkspace {...response} forecasts={forecasts} now={now} showMissingWeather={isSyntheticEngage()}
     gearHref={teamGearName ? `/app/teams/${teamId}/engage/gear` : null}
     pushPublicKey={engagePushConfig()?.publicKey ?? null} watchLive={<TeamWatchLink teamId={teamId} />} />;
 }

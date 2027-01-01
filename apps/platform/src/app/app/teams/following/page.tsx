@@ -16,6 +16,6 @@ export default async function TeamFollowingPage({ searchParams }: {
   const result = await client.rpc("boss_engage_team_follow", { p_action: "read" });
   return <>
     <Link href="/app/teams">Teams</Link>
-    <TeamFollowingPanel teams={result.error ? null : decodeFollowTeams(result.data)} notice={typeof notice === "string" ? notice : undefined} />
+    <TeamFollowingPanel previewSurface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} teams={result.error ? null : decodeFollowTeams(result.data)} notice={typeof notice === "string" ? notice : undefined} />
   </>;
 }

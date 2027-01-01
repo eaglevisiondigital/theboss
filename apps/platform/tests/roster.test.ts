@@ -1,9 +1,9 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RosterWorkspace } from "../src/components/roster/workspace";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { parseRosterSelection, projectRosterData } from "../src/lib/roster/contracts";
 import { parseRosterCommand, parseRosterCsv } from "../src/lib/roster/input";
 import { performRosterMutation, type RosterMutationClient } from "../src/lib/roster/mutation";
@@ -27,7 +27,7 @@ function mock() {
   const client: RosterMutationClient = {
     auth: {
       getClaims: async () => ({ data: { claims: {
-        sub: actor, iss: BOSS_SUPABASE_URL + "/auth/v1", role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120,
+        sub: actor, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 120,
       } }, error: null }),
       getUser: async () => ({ data: { user: { id: actor, is_anonymous: false } }, error: null }),
     },

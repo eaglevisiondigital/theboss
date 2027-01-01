@@ -1,9 +1,10 @@
+import { archiveCandidates } from "@/lib/engage-video/preview";
 import { type NextRequest, NextResponse } from "next/server";
 import { uuidPattern } from "@/lib/admin/input";
 import { getRequestOrigin } from "@/lib/auth/request-origin";
 import { isSameOriginPost, readLoginForm } from "@/lib/auth/request-security";
 import { getVerifiedIdentity } from "@/lib/auth/verified-identity";
-import { fetchYouTubeFeedVideoIds, parseYouTubeArchiveChange } from "@/lib/engage-video/youtube-archive";
+import { parseYouTubeArchiveChange } from "@/lib/engage-video/youtube-archive";
 import { readYouTubeSettings, type YoutubeClient } from "@/lib/engage-video/youtube-data";
 import { getServerEnvironment } from "@/lib/env/server";
 import { preventAuthCaching } from "@/lib/supabase/response";
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (change.revision !== settings.revision) return result("stale");
     if (change.action === "archive") {
       if (!settings.channelId || settings.rights !== "confirmed" || !change.value) return result("invalid");
-      const videoIds = await fetchYouTubeFeedVideoIds(settings.channelId);
+      const videoIds = await archiveCandidates(settings.channelId);
       if (!videoIds) return result("feed-unavailable");
       if (!videoIds.includes(change.value)) return result("invalid");
     }

@@ -1,0 +1,7 @@
+@font-face { font-family: "Boss Inter"; font-weight: 400; font-display: swap; src: url("/money-board/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "Boss Inter"; font-weight: 500; font-display: swap; src: url("/money-board/inter-500.woff2") format("woff2"); }
+@font-face { font-family: "Boss Inter"; font-weight: 800; font-display: swap; src: url("/money-board/inter-800.woff2") format("woff2"); }
+@font-face { font-family: "Boss Inter"; font-weight: 900; font-display: swap; src: url("/money-board/inter-900.woff2") format("woff2"); }
+
+/* Both Spanish pages have their own localized skip link. */
+body:has([lang="es"] > .skip-link) > .skip-link { display: none; }

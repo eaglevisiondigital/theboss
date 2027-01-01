@@ -7,9 +7,15 @@ export const PUBLIC_ENVIRONMENT_FIXTURE = {
   NODE_ENV: "test",
 };
 
+// Simulate the issuer of the selected test project without accepting foreign claims.
+const testProject = process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF;
+export const TEST_AUTH_ISSUER = process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE
+  ? `https://${testProject}.supabase.co/auth/v1`
+  : `${BOSS_SUPABASE_URL}/auth/v1`;
+
 export const VERIFIED_CLAIMS_FIXTURE = {
   sub: "12345678-1234-4123-8123-123456789abc",
-  iss: `${BOSS_SUPABASE_URL}/auth/v1`,
+  iss: TEST_AUTH_ISSUER,
   role: "authenticated",
   exp: Math.floor(Date.now() / 1000) + 3600,
   is_anonymous: false,

@@ -4,8 +4,8 @@ import { operationalSportLabel } from "@/lib/teams/operational-sports";
 
 type TeamChoice = Pick<TeamRoom["team"], "id" | "name" | "operational_sport">;
 
-export function EngageTeamChooser({ teams }: { teams: readonly TeamChoice[] }) {
-  if (teams.length < 2) return null;
+export function EngageTeamChooser({ teams, showSingle = false }: { teams: readonly TeamChoice[]; showSingle?: boolean }) {
+  if (!teams.length || (!showSingle && teams.length === 1)) return null;
 
   const nameCounts = new Map<string, number>();
   for (const team of teams) {
@@ -28,4 +28,17 @@ export function EngageTeamChooser({ teams }: { teams: readonly TeamChoice[] }) {
       </ul>
     </nav>
   );
+}
+
+export function EngageHub({ teams }: { teams: readonly TeamChoice[] }) {
+  return <>
+    <header className="page-heading admin-page-heading">
+      <p className="eyebrow muted">Team spaces</p>
+      <h1>Boss Engage</h1>
+      <p>Open a team to check the schedule, respond to events, read messages and find shared files.</p>
+    </header>
+    {teams.length ? <EngageTeamChooser teams={teams} showSingle /> :
+      <p className="form-notice" role="status">No team spaces are available for this account right now.</p>}
+    <Link className="button button-outline button-small" href="/app/teams">Teams</Link>
+  </>;
 }

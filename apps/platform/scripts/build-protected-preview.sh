@@ -7,6 +7,13 @@ case "${NEXT_PUBLIC_BOSS_PREVIEW_SURFACE-}" in
   *) echo 'An explicit BOSS preview surface is required.' >&2; exit 1 ;;
 esac
 
+# For the portal review, check-env validates the site, branch, review ID,
+# exact URL, checkout and staging project together before Next starts.
+if [[ "${CONTEXT-}" == deploy-preview && "${NEXT_PUBLIC_BOSS_PREVIEW_SURFACE-}" == platform &&
+      ( "${HEAD:-${BRANCH-}}" == codex/boss-hosted-acceptance-20261225 || "${HEAD:-${BRANCH-}}" == codex/boss-portal-structure ) ]]; then
+  exec npm run build
+fi
+
 if [[ "${NETLIFY-}" == true && "${BOSS_PLATFORM_ORIGIN-}" != "https://$expected_host" ]]; then
   echo "The protected preview requires https://$expected_host." >&2
   exit 1

@@ -175,6 +175,35 @@ try {
     }
 
     for (const width of widths) {
+      await t.test(`expanded Sales controls leave room for the focus outline at ${width}px`, async context => {
+        const page = await open(context, salesPath, width);
+        for (const label of ["Reassign opportunity", "Platform sales assignments"]) {
+          const summary = page.getByText(label, { exact: true });
+          await summary.press("Enter");
+          await expectFocus(summary);
+          const clearance = await summary.evaluate(element => {
+            const next = element.closest("details[open]")?.querySelector("label");
+            if (!next) throw new Error("Expected the first label in the expanded section");
+            const style = element.ownerDocument.defaultView.getComputedStyle(element);
+            const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+            return next.getBoundingClientRect().top - element.getBoundingClientRect().bottom - outline;
+          });
+          assert.ok(clearance >= 0, `${label} overlaps its first field at ${width}px`);
+        }
+      });
+      await t.test(`staff recognition is readable at ${width}px`, async context => {
+        const page = await open(context, portalPath, width);
+        await page.getByRole("link", { name: "Staff recognition" }).click();
+        const panel = page.getByRole("region", { name: "Staff recognition" });
+        const table = panel.getByRole("table", { name: "Staff recognition" });
+        await table.getByRole("columnheader", { name: "Confirmed redemptions" }).waitFor();
+        assert.deepEqual(await table.getByRole("rowheader").allTextContents(), ["Sam", "Riley"]);
+        assert.deepEqual(await table.getByRole("cell").allTextContents(), ["32", "3"]);
+        const bounds = await table.boundingBox();
+        assert.ok(bounds && bounds.y >= 0 && bounds.y < 900 && bounds.x >= 0 && bounds.x + bounds.width <= width);
+        assert.ok(await panel.evaluate(element => element.scrollWidth <= element.clientWidth));
+      });
+
       await t.test(`populated Sales fits the measured ${width}px viewport`, async context => {
         const page = await open(context, salesPath, width);
         await page.getByText("Reassign opportunity", { exact: true }).press("Enter");

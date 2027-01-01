@@ -12,6 +12,9 @@ export function AppNavigation({ navigation = [], calendarAvailable = false, regi
   const labels: Record<AdminNavigation, string> = { organizations: "Organizations", people: "People", families: "Family Hub", teams: "Teams", access: "Access", audit: "Audit" };
   const destinations = [
     { href: "/app", label: "Home" },
+    ...(process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform"
+      ? [{ href: "/app/engage", label: "Boss Engage" }, { href: "/app/fan-experience", label: "Fan Experience" }]
+      : []),
     { href: "/app/families", label: labels.families },
     { href: "/app/achievements", label: "Awards & achievements" },
     { href: "/app/boss-bucks", label: "Boss Bucks Wallet" },
@@ -40,7 +43,7 @@ export function AppNavigation({ navigation = [], calendarAvailable = false, regi
       {destinations.map(({ href, label }) => (
         <Link
           key={href}
-          href={`${href}${href === "/app/account" ? "" : context}`}
+          href={`${href}${href === "/app/account" || href === "/app/engage" ? "" : context}`}
           className="navigation-link"
           aria-current={pathname === href ? "page" : undefined}
         >

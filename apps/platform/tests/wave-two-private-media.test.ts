@@ -1,6 +1,6 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 import { expectedMediaPath, mediaControl, projectMediaRead, MEDIA_BUCKET, type MediaCommand } from "../src/lib/private-media/contracts";
 import { performPrivateMediaFile, validMediaBytes } from "../src/lib/private-media/files";
 
@@ -28,7 +28,7 @@ function mock() {
   const storageCalls: { method: string; bucket: string; path: string }[] = [];
   const client: Parameters<typeof performPrivateMediaFile>[1] = {
     auth: { getClaims: async () => ({ data: { claims: {
-      sub: sessionActor, role: "authenticated", iss: BOSS_SUPABASE_URL + "/auth/v1",
+      sub: sessionActor, role: "authenticated", iss: TEST_AUTH_ISSUER,
       exp: Math.floor(Date.now() / 1000) + 120,
     } }, error: null }) },
     rpc: async (_name, command) => {

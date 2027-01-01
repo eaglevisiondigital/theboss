@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
@@ -11,7 +12,6 @@ import { defaultFeatures, emptyCalendar, type CalendarData, type EventInput, typ
 import { parseCalendarCommand, projectCalendarData, projectCalendarMutation, projectCalendarPreview, readCalendarInput } from "../src/lib/calendar/input";
 import { performCalendarMutation, type CalendarMutationClient } from "../src/lib/calendar/mutation";
 import { addDays, displayDays, groupOccurrences, localDateTime, localToInstant, occurrenceOnDate, parseSelection } from "../src/lib/calendar/temporal";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
@@ -23,7 +23,7 @@ const envelope = { command,request_id: third };
 function request(value: unknown = envelope, headers: Record<string,string> = {}) { return new Request(`${origin}/app/calendar/mutate`,{ method: "POST",headers: { "content-type": "application/json",host: "calendar.boss.invalid",origin,"sec-fetch-site": "same-origin",...headers },body: JSON.stringify(value) }); }
 function mock() {
   let calls = 0;
-  const client: CalendarMutationClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id,iss: `${BOSS_SUPABASE_URL}/auth/v1`,role: "authenticated",exp: Math.floor(Date.now()/1000)+120 } },error: null }),getUser: async () => ({ data: { user: { id,is_anonymous: false } },error: null }) },rpc: async name => { calls++; return { data: name === "boss_calendar_preview" ? { conflicts: [],has_conflicts: false,can_override: false } : { request_id: third,resource_type: "event",resource_id: other,version: 1,sql_detail: "PRIVATE_SQL" },error: null }; } };
+  const client: CalendarMutationClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id,iss: TEST_AUTH_ISSUER,role: "authenticated",exp: Math.floor(Date.now()/1000)+120 } },error: null }),getUser: async () => ({ data: { user: { id,is_anonymous: false } },error: null }) },rpc: async name => { calls++; return { data: name === "boss_calendar_preview" ? { conflicts: [],has_conflicts: false,can_override: false } : { request_id: third,resource_type: "event",resource_id: other,version: 1,sql_detail: "PRIVATE_SQL" },error: null }; } };
   return { client,calls: () => calls };
 }
 function occurrence(overrides: Partial<Occurrence> = {}): Occurrence { return { ...input,event_id: other,occurrence_key: "2026-10-15T16:00:00",targets: [{ target_type: "team",target_id: other,label: "Team A" }],is_exception: false,exception_id: null,version: 2,series_start_at: input.start_at,series_end_at: input.end_at,series_arrival_at: null,series_title: input.title,series_instructions: null,series_status: "scheduled",capabilities: { manage: true,publish: true,override_conflict: false },...overrides }; }

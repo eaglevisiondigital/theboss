@@ -1,0 +1,88 @@
+/* PR 65 portal.css, scoped to the review. The platform already ships its
+   original four Inter files, brand image and global border-box reset. */
+@font-face{font-family:"Boss Inter";font-weight:400;src:url("/money-board/inter-400.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Boss Inter";font-weight:500;src:url("/money-board/inter-500.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Boss Inter";font-weight:800;src:url("/money-board/inter-800.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Boss Inter";font-weight:900;src:url("/money-board/inter-900.woff2") format("woff2");font-display:swap}
+
+.review-portal {
+  --ink:#080c0d;
+  --orange:#ff4f00;
+  --line:#e2e7ec;
+  --grey:#555e6a;
+  --pad:clamp(1rem,2vw,1.65rem);
+  background:white;
+  color:#0b0c0e;
+  font:400 1rem/1.42 "Boss Inter",Arial,sans-serif;
+  letter-spacing:-.015em;
+}
+
+.review-portal :is(button,input,select){font:inherit;color:inherit;letter-spacing:inherit}
+.review-portal :is(a,button,input,select):focus-visible{outline:3px solid #2277c8;outline-offset:2px}
+.review-portal h1{font-size:clamp(2rem,3.3vw,3.25rem);line-height:1.05;letter-spacing:-.055em;font-weight:900;margin:0 0 1.45rem}
+.review-portal h2{font-size:clamp(1.25rem,1.8vw,1.7rem);line-height:1.15;letter-spacing:-.045em;font-weight:800;margin:0 0 .9rem}
+.review-portal h3{letter-spacing:-.03em;margin:0}
+.review-portal :is(strong,b){font-weight:800}
+.review-portal p+p,.review-portal .tabs:not(:first-child){margin-top:.8rem}
+.review-portal .eyebrow{display:block;font-size:.9rem;color:#b33b00;font-weight:800;letter-spacing:.045em;text-transform:uppercase;margin-bottom:.42rem;line-height:inherit}
+.review-portal .muted{font-size:.9rem;color:var(--grey);font-weight:400}
+
+.review-portal.shell{min-height:100dvh;display:grid;grid-template-columns:clamp(232px,20vw,288px) minmax(0,1fr);grid-template-rows:auto 1fr}
+.review-portal>header{color:white;display:flex;align-items:center;gap:1.3rem;grid-column:1/-1;background:var(--ink);padding:0 clamp(1rem,2.2vw,2rem);height:clamp(72px,6vw,88px);border-bottom:1px solid var(--orange)}
+.review-portal>header>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.review-portal .brand{display:flex;align-items:center;gap:.62rem;margin-right:auto;letter-spacing:-.04em;font-size:clamp(1.4rem,2vw,2rem);font-weight:800;white-space:nowrap;line-height:1}
+.review-portal .brand img{width:clamp(40px,3.5vw,58px);height:auto;display:block;object-fit:contain}
+.review-portal .logout{padding:.6rem .9rem;border:1px solid #899093;border-radius:6px;color:white;background:none;font-size:.9rem;white-space:nowrap}
+.review-portal .logout:hover,.review-portal .rail>a:hover{background:#25282a}
+.review-portal .rail{background:var(--ink);padding-top:1.55rem;color:#fafafa}
+.review-portal .rail>a{display:flex;gap:1rem;align-items:center;padding:1rem 1.25rem;font-weight:500;line-height:1.15;border-left:5px solid transparent;min-height:58px}
+.review-portal .icon{display:block;width:1.5rem;height:1.5rem;flex-shrink:0}
+.review-portal .rail>[aria-current]{background:linear-gradient(90deg,#272a2c,#161819);border-left-color:var(--orange);color:#ff6926}
+.review-portal.shell>main{width:100%;align-self:start;max-width:1320px;padding:clamp(1.4rem,3.4vw,3.25rem);overflow-wrap:anywhere}
+.review-portal.shell footer{margin:2.25rem 0 0;border-top:1px solid var(--line);padding:1.25rem 0 0;color:var(--grey);font-size:.85rem}
+
+/* Existing read-only reports use the same panels and tabs as the portal. */
+.review-portal :is(.panel,.bucks-shell,.bucks-card){border:1px solid var(--line);border-radius:12px;background:white;min-width:0;padding:var(--pad);overflow-wrap:anywhere}
+.review-portal main>.panel,.review-portal main>p:not(.eyebrow),.review-portal main>.tabs{margin-bottom:1.25rem}
+.review-portal .bucks-shell h2:not(:first-child){margin-top:1.45rem}
+.review-portal :is(.tabs,.bucks-tabs){display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.review-portal :is(.tabs,.bucks-tabs)>a,.review-portal :is(.primary,.secondary,.bucks-form button){display:inline-flex;gap:.5rem;align-items:center;justify-content:center;padding:.65rem 1rem;min-height:44px;border-radius:6px;font-weight:500;font-size:.95rem;line-height:1.2;cursor:pointer}
+.review-portal :is(.tabs,.bucks-tabs)>a,.review-portal .secondary{background:white;color:#222;border:1px solid #ced5da}
+.review-portal :is(.tabs,.bucks-tabs)>a[aria-current],.review-portal :is(.primary,.bucks-form button){background:#d54200;color:#fff;border:1px solid transparent;font-weight:800}
+.review-portal :is(.primary,.bucks-form button):hover{background:#b33700}
+.review-portal :is(.tabs,.bucks-tabs)>a:hover,.review-portal .secondary:hover{border-color:var(--orange)}
+.review-portal .stack{display:flex;flex-direction:column;align-items:stretch;gap:1rem}
+.review-portal .stack h2,.review-portal .stack p{margin:0}
+.review-portal .stack .form-field,.review-portal .bucks-form label{display:flex;flex-direction:column;gap:8px;font-size:.95rem;font-weight:800;min-width:0}
+.review-portal .form-field label{font:inherit}
+.review-portal .stack input:not([type=hidden]),.review-portal .bucks-form select{max-width:100%;width:100%;min-height:46px;padding:11px 12px;border:1px solid #b9c1c9;background:#fff;border-radius:5px;font-size:1rem;font-weight:400;color:#171717}
+
+.review-portal.entry{background:var(--ink);color:#fff;min-height:100dvh}
+.review-portal.entry main{background:linear-gradient(90deg,#080c0d 3%,#080c0de5 29%,#080c0d11 78%),url("/assets/hero-team-single-b.webp") center center/cover no-repeat;display:flex;align-items:center;min-height:calc(100dvh - 90px);padding:6vw}
+.review-portal.entry section{width:min(400px,100%)}
+.review-portal.entry h1{font-size:clamp(3.6rem,6.4vw,6rem);letter-spacing:-.06em;line-height:.96;margin-bottom:2rem}
+.review-portal.entry .eyebrow,.review-portal.entry em{font-style:normal;color:var(--orange)}
+.review-portal.entry .primary{background:#ff4f00;font-size:1.1rem;padding:.85rem}
+.review-portal.entry .stack p{color:#eee;font-size:.9rem}
+
+@media(max-width:760px) {
+  .review-portal.shell{display:flex;flex-direction:column}
+  .review-portal>header{height:62px;gap:.5rem}
+  .review-portal.shell>header>span{display:none}
+  .review-portal .brand img{width:37px}
+  .review-portal.shell>main{flex:1;padding:1.3rem 1rem}
+  .review-portal .rail{display:flex;order:2;position:sticky;bottom:0;z-index:5;justify-content:space-evenly;padding:0 .2rem env(safe-area-inset-bottom);background:white;border-top:1px solid var(--line);color:#303338}
+  .review-portal .rail>a:only-child{width:100%}
+  .review-portal .rail>a,.review-portal .rail>[aria-current]{flex:0 0 auto;min-height:68px;flex-direction:column;gap:.32rem;padding:.73rem .55rem .55rem;font-size:.85rem;border:0;border-bottom:3px solid transparent;background:white;color:#363d44}
+  .review-portal .rail .icon{width:1.35rem;height:1.35rem}
+  .review-portal .rail>a:hover,.review-portal .rail>[aria-current]{background:#fff;color:#c13900;border-bottom-color:var(--orange)}
+  .review-portal :is(.tabs,.bucks-tabs){gap:.4rem}
+  .review-portal :is(.tabs,.bucks-tabs)>a{font-size:.85rem;padding:.6rem .7rem}
+  .review-portal.entry main{background-position:65% center;background-image:linear-gradient(0deg,#080c0d 2%,#080c0dca 53%,#080c0d22),url("/assets/hero-team-single-b.webp");align-items:end;padding:2.2rem 1.3rem;min-height:calc(100dvh - 62px)}
+}
+@media(max-width:370px) {
+  .review-portal.shell>header{gap:.25rem;padding-inline:.8rem}
+}
+@media(max-width:360px) {
+  .review-portal :is(.tabs,.bucks-tabs){gap:.32rem}
+}

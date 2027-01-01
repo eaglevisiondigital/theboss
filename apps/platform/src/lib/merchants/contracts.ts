@@ -7,7 +7,15 @@ export type Terms = { title: string; description: string; offer_type: string; di
 export type Offer = { id?: string; revision_id?: string; merchant_id?: string; merchant_name?: string; location_id?: string; location_name?: string; presentation_note?: string; family_id: string; revision?: number; state?: string; terms: Terms; weekly_special: boolean; weekdays: number[]; timezone?: string; local_start?: string | null; local_end?: string | null; starts_at: string; ends_at: string; usage_limit: number | null; reset_period: string; remaining_uses?: number | null; availability?: string; can_redeem?: boolean; can_global_edit?: boolean };
 export type Evidence = { id: string; location_id: string; title: string; created_at: string; corrected: boolean };
 export type Lead = { id: string; name: string; market_id: string; state: string; source: string; rep_id: string; manager_id: string | null; merchant_id: string | null; version: number; can_reassign?: boolean; activities: { id: string; kind: string; note: string; due_at: string | null }[] };
-export type MerchantData = { mode?: string; unavailable?: boolean; restricted?: boolean; items?: Merchant[]; merchants?: Merchant[]; merchant?: Merchant; redemption_method?: MerchantRedemptionMethod; markets?: Market[]; categories?: { key: string; name: string }[]; availability?: string; locations?: Location[]; offers?: Offer[]; families?: { id: string; usage_limit: number | null; reset_period: string; usage_timezone: string; status: string }[]; claims?: { id: string; state: string; statement: string; person_id: string; created_at: string }[]; assignments?: { id: string; person_id: string; role: string; location_id: string | null; status: string; ends_at: string | null }[]; redemptions?: Evidence[]; history?: Evidence[]; analytics?: { location_id: string; family_id: string; day: string; redemptions: number }[]; leads?: Lead[]; membership_required?: boolean; has_more?: boolean; offers_has_more?: boolean; can_market?: boolean; can_manage?: boolean; can_access?: boolean; can_locations?: boolean; can_offers?: boolean; can_review?: boolean; can_configure?: boolean; can_redeem?: boolean; can_create?: boolean; can_assign?: boolean };
+export type StaffRecognition = {
+  page: number;
+  has_more: boolean;
+  rows: { name: string; confirmed: number }[];
+};
+export type MerchantData = {
+ can_view_staff_recognition?: boolean;
+ staff_recognition?: StaffRecognition;
+ mode?: string; unavailable?: boolean; restricted?: boolean; items?: Merchant[]; merchants?: Merchant[]; merchant?: Merchant; redemption_method?: MerchantRedemptionMethod; markets?: Market[]; categories?: { key: string; name: string }[]; availability?: string; locations?: Location[]; offers?: Offer[]; families?: { id: string; usage_limit: number | null; reset_period: string; usage_timezone: string; status: string }[]; claims?: { id: string; state: string; statement: string; person_id: string; created_at: string }[]; assignments?: { id: string; person_id: string; role: string; location_id: string | null; status: string; ends_at: string | null }[]; redemptions?: Evidence[]; history?: Evidence[]; analytics?: { location_id: string; family_id: string; day: string; redemptions: number }[]; leads?: Lead[]; membership_required?: boolean; has_more?: boolean; offers_has_more?: boolean; can_market?: boolean; can_manage?: boolean; can_access?: boolean; can_locations?: boolean; can_offers?: boolean; can_review?: boolean; can_configure?: boolean; can_redeem?: boolean; can_create?: boolean; can_assign?: boolean };
 export function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
 const text = (value: unknown, max = 1500): value is string => typeof value === "string" && value.length <= max && !hasControlCharacters(value) && !/[<>]/.test(value);
 const number = (value: unknown, min = 0) => typeof value === "number" && Number.isSafeInteger(value) && value >= min;
@@ -18,7 +26,7 @@ function privateMaterial(value: unknown, depth = 0): boolean {
  if (depth > 8) return true;
  if (Array.isArray(value)) return value.some(v => privateMaterial(v, depth + 1));
  if (!record(value)) return false;
- return Object.entries(value).some(([k,v]) => /(?:password|credential|session|auth_token|access_token|refresh_token|secret|capability|email|birth|dob|household|guardian|sports|wallet|payment|billing|redemption_method|redemption_code)/i.test(k) || privateMaterial(v, depth + 1));
+ return Object.entries(value).some(([k,v]) => /(?:password|credential|session|auth_token|access_token|refresh_token|secret|capability|email|birth|dob|household|guardian|sports|wallet|payment|billing|staff_recognition|redemption_method|redemption_code)/i.test(k) || privateMaterial(v, depth + 1));
 }
 export function validMerchantTerms(v: unknown): v is Terms {
  if (!record(v) || privateMaterial(v) || !text(v.title,120) || !text(v.description) || !text(v.exclusions,1000) || !["none","minimum_amount","item"].includes(String(v.qualification)) || !["none","merchant_promotions","reviewed_policy"].includes(String(v.stacking))) return false;
@@ -32,9 +40,24 @@ export function validMerchantTerms(v: unknown): v is Terms {
 const location = (v: Record<string,unknown>) => uuid(v.id) && text(v.name,120) && text(v.address,250) && text(v.city,100) && text(v.postal_code,24) && text(v.timezone,80) && optional(v.market_id,uuid) && optional(v.version,x=>number(x,1));
 const merchant = (v: Record<string,unknown>) => uuid(v.id) && text(v.name,120) && optional(v.status,x=>text(x,40)) && optional(v.version,x=>number(x,1)) && optional(v.preferred_location_id,uuid) && optional(v.website,x=>typeof x === "string" && /^https:\/\/[^\s<>]+$/.test(x)) && (v.locations === undefined || collection(v.locations,location,30));
 const evidence = (v: Record<string,unknown>) => uuid(v.id) && uuid(v.location_id) && text(v.title,120) && date(v.created_at) && typeof v.corrected === "boolean";
+function validStaffRecognition(value: unknown): value is StaffRecognition {
+  if (!record(value) || Object.keys(value).some(key => !["page", "has_more", "rows"].includes(key)) ||
+    !number(value.page, 1) || Number(value.page) > 999999 || typeof value.has_more !== "boolean" ||
+    !Array.isArray(value.rows) || (value.has_more && value.rows.length !== 25)) return false;
+  return collection(value.rows, row =>
+    Object.keys(row).every(key => key === "name" || key === "confirmed") &&
+    typeof row.name === "string" && row.name.trim().length > 0 && [...row.name].length <= 120 &&
+    !/[<>@\p{Cc}]/u.test(row.name) && !/(?:[0-9][^0-9]*){7}/.test(row.name) &&
+    number(row.confirmed, 1), 25);
+}
+
 export function validMerchantData(value: unknown): value is MerchantData {
  if (!record(value)) return false;
- const { redemption_method: method, ...projection } = value;
+ const { redemption_method: method, staff_recognition: recognition, can_view_staff_recognition: canViewStaff, ...projection } = value;
+ if (canViewStaff === true || Object.hasOwn(value, "staff_recognition")) {
+  if (canViewStaff !== true || value.mode !== "portal" || !record(value.merchant) ||
+    value.restricted || value.unavailable || !validStaffRecognition(recognition)) return false;
+ }
  if (privateMaterial(projection)) return false;
  if (Object.hasOwn(value, "redemption_method") &&
   (value.mode !== "portal" || value.can_manage !== true || !record(value.merchant) || !validMerchantRedemptionMethod(method))) return false;

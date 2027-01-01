@@ -1,0 +1,10 @@
+[
+  { "id": "austin", "city": "Austin", "days": 30, "zip": "78701", "latitude": 30.2672, "longitude": -97.7431 },
+  { "id": "dallas", "city": "Dallas", "days": 90, "zip": "75201", "latitude": 32.7767, "longitude": -96.797 },
+  { "id": "manhattan", "city": "Manhattan, KS", "days": 60, "zip": "66502", "latitude": 39.1836, "longitude": -96.5717 },
+  { "id": "pensacola", "city": "Pensacola", "days": 30, "zip": "32502", "latitude": 30.4213, "longitude": -87.2169 },
+  { "id": "navarre", "city": "Navarre", "days": 60, "zip": "32566", "latitude": 30.4016, "longitude": -86.8636 },
+  { "id": "fort-walton-beach", "city": "Fort Walton Beach", "days": 90, "zip": "32548", "latitude": 30.4201, "longitude": -86.6170 },
+  { "id": "destin", "city": "Destin", "days": 30, "zip": "32541", "latitude": 30.3935, "longitude": -86.4958 },
+  { "id": "niceville", "city": "Niceville", "days": 60, "zip": "32578", "latitude": 30.5169, "longitude": -86.4822 }
+]

@@ -1,3 +1,4 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseStatAction } from "../src/lib/stat-intelligence/action";
@@ -7,7 +8,7 @@ const action = { operation: "classify", game_id: other, classification: "officia
 function request(body: unknown = { request_id: id, action }, headers = {}) { return new Request(`${origin}/app/statistics/mutate`, { method: "POST", headers: { origin, host: "platform.boss.invalid", "content-type": "application/json", ...headers }, body: JSON.stringify(body) }); }
 function mock() {
   const calls: unknown[] = [];
-  const client: StatClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id, iss: "https://ilykgwgmxtrrikreacrz.supabase.co/auth/v1", role: "authenticated", exp: Math.floor(Date.now()/1000)+60 } }, error: null }), getUser: async () => ({ data: { user: { id } }, error: null }) }, rpc: async (name, args) => { calls.push([name,args]); return { data: { id, version: 1, classification: "official", replayed: false, ignored: "PRIVATE_UNNEEDED" }, error: null }; } };
+  const client: StatClient = { auth: { getClaims: async () => ({ data: { claims: { sub: id, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now()/1000)+60 } }, error: null }), getUser: async () => ({ data: { user: { id } }, error: null }) }, rpc: async (name, args) => { calls.push([name,args]); return { data: { id, version: 1, classification: "official", replayed: false, ignored: "PRIVATE_UNNEEDED" }, error: null }; } };
   return { client, calls };
 }
 test("statistical action parser admits finite native scope only", () => {

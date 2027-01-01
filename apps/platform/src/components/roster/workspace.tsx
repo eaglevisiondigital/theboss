@@ -4,7 +4,8 @@ import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { type RosterData, type RosterMember, type RosterReview } from "@/lib/roster/contracts";
-import { type RosterCommand, parseRosterCsv, rosterMaxBytes } from "@/lib/roster/input";
+import { type RosterCommand, rosterMaxBytes } from "@/lib/roster/input";
+import { parseRosterFile } from "@/lib/roster/file";
 
 export function rosterHref(organization: string, team: string, page = 0) {
   return `/app/teams/roster?org=${organization}&team=${team}${page ? `&page=${page}` : ""}`;
@@ -77,6 +78,9 @@ export function RosterWorkspace({ data, organization, team, page }: {
   const request = useRef<{ id: string; fingerprint: string } | null>(null);
   const inFlight = useRef(false);
   const router = useRouter();
+  const surface = process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE;
+  const platform = surface === "platform";
+  const [reading, setReading] = useState(false);
 
   async function submit(command: RosterCommand, next?: string): Promise<boolean> {
     if (inFlight.current) return false;
@@ -119,15 +123,17 @@ export function RosterWorkspace({ data, organization, team, page }: {
 
   async function importFile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (reading || inFlight.current) return;
     const form = event.currentTarget;
     const file = new FormData(form).get("roster");
-    if (!(file instanceof File) || file.size > rosterMaxBytes || !/\.csv$/i.test(file.name)) {
+    if (!(file instanceof File)) {
       setNotice("");
-      setError("Select a CSV file under 48 KB.");
+      setError("Select a roster file.");
       return;
     }
+    setReading(true);
     try {
-      const result = parseRosterCsv(await file.text());
+      const result = await parseRosterFile(file, surface);
       if ("error" in result) {
         setNotice("");
         setError(result.error);
@@ -138,7 +144,9 @@ export function RosterWorkspace({ data, organization, team, page }: {
       }
     } catch {
       setNotice("");
-      setError("The CSV file could not be read.");
+      setError("The roster file could not be read.");
+    } finally {
+      setReading(false);
     }
   }
 
@@ -147,12 +155,13 @@ export function RosterWorkspace({ data, organization, team, page }: {
     {error && <p className="form-notice" role="alert">{error}</p>}
     <section className="admin-section" aria-labelledby="roster-import-heading">
       <h2 id="roster-import-heading">Stage roster import</h2>
-      <p>Upload a CSV of up to 100 participants with headers <code>reference</code>, <code>name</code> and <code>birth_date</code>. Use an existing source reference for reimports and YYYY-MM-DD for dates.</p>
+      <p>Upload a {platform ? "CSV or XLSX" : "CSV"} of up to 100 participants with headers <code>reference</code>, <code>name</code> and <code>birth_date</code>. Use an existing source reference for reimports and YYYY-MM-DD for dates.</p>
       <p>Optional fields are <code>jersey_number</code>, <code>position_label</code> and <code>guardian_email</code>. Enter a guardian’s address only.</p>
+      {platform && <p>Use only synthetic data. Choose one plain sheet without formulas, macros or links. Keep the file under 48 KB. Your browser reads the workbook and sends only the validated roster rows for staff review.</p>}
       <form className="record-search" onSubmit={importFile}>
-        <label htmlFor="roster-file">Roster CSV</label>
-        <input id="roster-file" name="roster" type="file" accept=".csv,text/csv" required />
-        <button className="button button-primary button-small" disabled={busy}>Stage import</button>
+        <label htmlFor="roster-file">Roster CSV{platform && " or XLSX"}</label>
+        <input id="roster-file" name="roster" type="file" accept={platform ? ".csv,text/csv,.xlsx" : ".csv,text/csv"} disabled={busy || reading} required />
+        <button className="button button-primary button-small" disabled={busy || reading}>{reading ? "Reading roster…" : "Stage import"}</button>
       </form>
     </section>
     <section className="admin-section" aria-labelledby="roster-review-heading">

@@ -1,3 +1,4 @@
+import { reviewCommandAllowed } from "../portal-review";
 import type { Json } from "../supabase/database.types";
 import { isSameOriginPost } from "../auth/request-security";
 import { verifiedCommunicationCaller, type GuardedClient } from "../communications/mutation";
@@ -17,6 +18,7 @@ export async function performCoordinationMutation(request: Request, client: Coor
   const input = await readBoundedJson(request, 24_000);
   if (!isRecord(input) || !finiteKeys(input, ["request_id", "command"]) || !uuid(input.request_id)) return coordinationFailure("PT422");
   const command = parse(input.command); if (!command) return coordinationFailure("PT422");
+  if (!reviewCommandAllowed(`/app/${resource}/mutate`, command.operation)) return coordinationFailure("PT403");
   try {
     if (!await verifiedCommunicationCaller(client)) return coordinationFailure("PT401");
     const { data, error } = await client.rpc(resource === "attendance" ? "boss_attendance_mutate" : "boss_volunteers_mutate", { p_request_id: input.request_id, p_command: command });

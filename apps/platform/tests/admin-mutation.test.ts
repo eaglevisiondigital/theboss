@@ -1,8 +1,8 @@
+import { TEST_AUTH_ISSUER } from "./fixtures";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseAdminInput, readAdminInput, projectMutationResults } from "../src/lib/admin/input";
 import { performAdminMutation, type AdminMutationClient } from "../src/lib/admin/mutation";
-import { BOSS_SUPABASE_URL } from "../src/lib/env/validation";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
@@ -15,7 +15,7 @@ function mock() {
   let calls = 0;
   const client: AdminMutationClient = {
     auth: {
-      getClaims: async () => ({ data: { claims: { sub: id, iss: `${BOSS_SUPABASE_URL}/auth/v1`, role: "authenticated", exp: Math.floor(Date.now()/1000)+120 } }, error: null }),
+      getClaims: async () => ({ data: { claims: { sub: id, iss: TEST_AUTH_ISSUER, role: "authenticated", exp: Math.floor(Date.now()/1000)+120 } }, error: null }),
       getUser: async () => ({ data: { user: { id, is_anonymous: false } }, error: null }),
     },
     rpc: async () => { calls++; return { data: { results: [{ resource_type: "organization", resource_id: other, ignored: "PRIVATE_DETAIL" }] }, error: null }; },

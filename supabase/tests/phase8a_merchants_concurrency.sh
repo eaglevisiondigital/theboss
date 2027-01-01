@@ -92,4 +92,52 @@ setup duplicate_correction "$intent_setup set local role authenticated;select pg
 redemption=$(result rd redemption_id);correction="$(auth admin)$(command redemption.correct "jsonb_build_object('merchant_id','$merchant','redemption_id','$redemption','reason','Synthetic reviewed evidence correction','restore_allowance',true)")"
 race duplicate_correction "$correction" "$correction" 23505
 assert_sql 'one restoration correction cannot inflate allowance' "select count(*)=1 from public.merchant_redemption_corrections where redemption_id='$redemption'"
+
+# Two members at different branches compete for the last use of one deal.
+# Fill the first 99 slots through the member RPC so the ledger and the
+# aggregate counter must agree before and after the race.
+setup deal_slot "$(cat <<'SQL'
+\set image 'data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAQAgCdASoDAAMAAUAmJaACdLoB+AH4AAPIAP7sSd/98Cce6u/3sf/aWQhXX/OcAAA='
+set local role authenticated;
+select pg_temp.actor('parent');
+select public.boss_merchant_discounts(pg_temp.mi('{"action":"office"}'))->'merchant' as shop \gset
+select public.boss_merchant_discounts(pg_temp.mi(jsonb_build_object(
+  'action','merchant.save','request_id',gen_random_uuid(),'version',:'shop'::jsonb->'version',
+  'market',:'shop'::jsonb->'market','name','Synthetic Cafe','category','restaurants','logo',:'image')));
+select public.boss_merchant_discounts(pg_temp.mi(jsonb_build_object(
+  'action','location.save','request_id',gen_random_uuid(),'location_id',pg_temp.mid(branch),'version',1,
+  'market',:'shop'::jsonb->'market','name',branch,'address','1 Example Street','city','Synthetic City',
+  'state','VA','postal_code','00000','phone','2025550101','latitude',38.1,'longitude',-77.3,'timezone','America/New_York')))
+from unnest(array['loc-a','loc-b']) branch;
+select pg_temp.mi(jsonb_build_object('action','deal.save','photo',:'image',
+  'location_ids',jsonb_build_array(pg_temp.mid('loc-a'),pg_temp.mid('loc-b')),
+  'offer_type','percentage_off','discount_bps',1000,'description','10% off',
+  'redemption_method','code','instructions','Show at the register.')) as terms \gset
+select public.boss_merchant_discounts(:'terms'::jsonb || jsonb_build_object(
+  'request_id',gen_random_uuid(),'standing',true));
+select public.boss_merchant_discounts(:'terms'::jsonb || jsonb_build_object(
+  'request_id',gen_random_uuid(),'standing',false,'usage_limit',100))->>'deal_id' as capped \gset
+select public.boss_merchant_discounts(jsonb_build_object('action','issue','deal_id',:'capped',
+  'version',1,'request_id',gen_random_uuid(),'location_id',pg_temp.mid('loc-a')))->'remaining_global'
+from generate_series(1,99);
+select pg_temp.actor('coach');
+select pg_temp.dm('second-trial','trial.start',jsonb_build_object(
+  'revision_id',pg_temp.did('base30','revision_id'),'path',pg_temp.fpath('share')));
+select pg_temp.check('second member sees the last use at branch B','CAP',
+  public.boss_merchant_discounts(jsonb_build_object('action','feed','deal_id',:'capped',
+    'location_id',pg_temp.mid('loc-b')))->'deals'->0->'remaining_global' = '1');
+reset role;
+SQL
+)"
+capped=$(lookup "select id from boss_private.merchant_discount_deals where merchant_id='$merchant' and usage_limit=100 and redemptions=99")
+other_location=$(result loc-b resource_id)
+assert_sql '99 uses recorded before final slot' "select count(*)=99 from boss_private.merchant_discount_intents where deal_id='$capped'"
+issue_at(){
+  printf '%s' "select public.boss_merchant_discounts(jsonb_build_object('action','issue','deal_id','$capped',
+    'location_id','$1','version',1,'request_id',gen_random_uuid()))->'remaining_global';"
+}
+race deal_slot "$(auth parent)$(issue_at "$location")" "$(auth coach)$(issue_at "$other_location")" PT409
+assert_sql 'final slot counted once across branches' "select redemptions=100 from boss_private.merchant_discount_deals where id='$capped'"
+assert_sql 'no receipt issued to the blocked member' "select count(*)=100 and bool_and(person_id=$parent and location_id='$location')
+  from boss_private.merchant_discount_intents where deal_id='$capped'"
 printf 'Phase 8A coordinated concurrency validation passed (%s races).\n' "$race_count"

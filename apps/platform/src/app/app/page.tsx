@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
 import { loadAdminView } from "@/lib/admin/data";
+import { PilotNavigation } from "@/components/pilot-navigation";
 import { AdminConsole } from "@/components/admin/console";
 import { loadAttendance } from "@/lib/attendance/data";
 import { loadVolunteers } from "@/lib/volunteers/data";
@@ -34,7 +35,8 @@ export default async function AppHomePage({ searchParams }: { searchParams: Prom
   ]);
   return <>
     <AdminConsole view="home" data={data} />
-    <EngageTeamChooser teams={engageTeams} />
+    <PilotNavigation surface={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE} data={data} />
+    <EngageTeamChooser teams={engageTeams} showSingle={process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform"} />
     <Link className="button button-outline button-small" href={followTeamsPath}>Follow teams</Link>
     <Link className="button button-outline button-small" href={familyMoneyStatusPath}>Boss Bucks money status</Link>
     <CoordinationHub attendance={attendance} volunteers={volunteers} staff={staff} attendanceQuery={attendanceQuery} volunteerQuery={volunteerQuery} />
