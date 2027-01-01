@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "./brand";
+import { SignInArrow } from "./sign-in-arrow";
 
 export function PublicHeader({ showSignIn = true, previewSurface }: { showSignIn?: boolean; previewSurface?: string }) {
   return (
@@ -10,7 +11,7 @@ export function PublicHeader({ showSignIn = true, previewSurface }: { showSignIn
           <Link href="/organizers">For Organizers</Link>
           <Link className="button button-small button-outline" href="/login">
             Sign In
-            <span aria-hidden="true">↗</span>
+            <SignInArrow />
           </Link>
         </nav>
       ) : (
