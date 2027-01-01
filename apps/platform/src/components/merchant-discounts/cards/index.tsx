@@ -1,11 +1,13 @@
 import type { ConfirmAction, Deal, IssueAction, Location, Merchant, RedemptionMethod } from "@/lib/merchant-discounts/contracts";
+import { BranchActions } from "../../member/branch-actions";
 import { MemberRedemption, Register, Uses } from "./redemption";
 import { ScanSymbol } from "./symbols";
 import styles from "./cards.module.css";
 
 type CardProps = {
   merchant: Pick<Merchant, "name" | "logo">;
-  location: Pick<Location, "id" | "name" | "address" | "city" | "state" | "market" | "postal_code" | "timezone">;
+  location: Pick<Location, "id" | "name" | "address" | "city" | "state" | "market" | "postal_code" | "timezone">
+    & Partial<Pick<Location, "latitude" | "longitude" | "phone">>;
   deal: Deal;
   action?: IssueAction;
 };
@@ -91,6 +93,9 @@ export function DealCard({ deal, merchant, location, action }: CardProps) {
         <div className={styles.address}>
           <strong>{location.name} · {location.market}</strong>
           <p>{location.address}, {location.city}{location.state && `, ${location.state}`} {location.postal_code}</p>
+          {action && location.latitude != null && location.longitude != null && location.phone &&
+            <BranchActions className={styles.directions} latitude={location.latitude}
+              longitude={location.longitude} phone={location.phone} />}
           <p>From <time dateTime={deal.starts_at}>{date.format(Date.parse(deal.starts_at))}</time>
             <br />Until <time dateTime={deal.ends_at}>{date.format(Date.parse(deal.ends_at))}</time></p>
         </div>
