@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { raisedDollar } from "./display-money";
 import { exactMoney, type Tile } from "@/lib/fundraising/contracts";
 import { previewTileLimit } from "@/lib/fundraising/preview";
 
@@ -19,6 +20,8 @@ export function PreviewAmounts({ count, currency, offset, start, increment, tile
   if (!Number.isSafeInteger(count) || count <= 0) return <p>No amounts have been generated.</p>;
   if (offset >= count) return <Link href={href(0)}>Return to the first amount</Link>;
 
+  const format = signed ? (amount: number) => exactMoney(amount, currency)
+    : (amount: number) => raisedDollar(exactMoney(amount, currency));
   const byOrdinal = new Map(tiles.map(tile => [tile.ordinal, tile]));
   const amounts = Array.from({ length: end - offset }, (_, index) => {
     const ordinal = offset + index + 1;
@@ -39,7 +42,7 @@ export function PreviewAmounts({ count, currency, offset, start, increment, tile
     </nav>
     <ul className="money-board-tiles money-board-preview">
       {amounts.map(item => item && <li key={item.ordinal} className={`money-tile tile-${item.state ?? "unknown"}`}>
-        <strong>{exactMoney(item.amount, currency)}</strong>
+        <strong>{format(item.amount)}</strong>
         <span>{item.state ? item.state.replaceAll("_", " ") : "Calculated amount only. Status unavailable."}</span>
       </li>)}
     </ul>

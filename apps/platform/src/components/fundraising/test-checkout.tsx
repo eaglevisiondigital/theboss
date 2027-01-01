@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { raisedDollar } from "./display-money";
 import type { BoardTile } from "@/lib/money-board/contracts";
 
 export function TestCheckout({ path, tile }: { path: string; tile?: BoardTile }) {
@@ -26,11 +27,12 @@ export function TestCheckout({ path, tile }: { path: string; tile?: BoardTile })
   }
   return <section className="panel stack">
     <h2>Supporter checkout · TEST</h2>
-    <p>Tile 5 · $5.00 USD. This simulation uses no real money.</p>
+    <p>{raisedDollar("Tile 5 · $5.00 USD. This simulation uses no real money.")}</p>
     {tile?.amount_minor === 500 && (tile.state === "available" || tile.state === "claimed") &&
       <button className="button button-primary" disabled={busy} onClick={() => confirm(tile.id)}>
-        {busy ? "Checking…" : tile.state === "claimed" ? "View TEST receipt" : "Confirm $5.00 TEST payment"}
+        {busy ? "Checking…" : tile.state === "claimed" ? "View TEST receipt" :
+          <span style={{ font: "inherit" }}>{raisedDollar("Confirm $5.00 TEST payment")}</span>}
       </button>}
-    <p role="status">{message}</p>
+    <p role="status">{raisedDollar(message)}</p>
   </section>;
 }
