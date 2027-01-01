@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/session";
 import { loadAdminView } from "@/lib/admin/data";
 import { AdminConsole } from "@/components/admin/console";
 
+import type { StatQuery } from "@/lib/stat-intelligence/contracts";
 import { loadStats } from "@/lib/stat-intelligence/data";
 import { StatIntelligenceHub } from "@/components/stat-intelligence/hub";
 import { parseStatQuery } from "@/lib/stat-intelligence/input";
@@ -21,7 +23,6 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
     loadEngageTeams(),
   ]);
   const statsQuery = parseStatQuery(query);
-  const stats = statsQuery?.team_id && statsQuery.season_id && data.organizationId ? await loadStats("team_season", { sport_key: statsQuery.sport_key, team_id: statsQuery.team_id, season_id: statsQuery.season_id, organization_id: data.organizationId }) : null;
   return <>
     <Link className="button button-outline button-small" href={followTeamsPath}>Follow teams</Link>
     <Link className="button button-outline button-small" href={`/app/statistics${data.organizationId ? `?org=${data.organizationId}` : ""}`}>Season statistics</Link>
@@ -33,7 +34,17 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
         return <li key={team.id}><Link href={`/app/teams/${team.id}/engage`}>{team.name}</Link>{sport && <> · {sport}</>}</li>;
       })}</ul>
     </section>}
-    {stats && <StatIntelligenceHub data={stats} title="Team season" />}
+    {statsQuery?.team_id && statsQuery.season_id && data.organizationId &&
+      <Suspense fallback={null}>
+        <TeamSeason query={{ sport_key: statsQuery.sport_key, team_id: statsQuery.team_id,
+          season_id: statsQuery.season_id, organization_id: data.organizationId }} />
+      </Suspense>}
     <AdminConsole view="teams" data={data} />
   </>;
+}
+
+// Keep team navigation independent of the optional season read.
+async function TeamSeason({ query }: { query: StatQuery }) {
+  const stats = await loadStats("team_season", query);
+  return <StatIntelligenceHub data={stats} title="Team season" />;
 }
