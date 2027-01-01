@@ -92,3 +92,17 @@ test("S15 accepted viewer retains both events beyond code expiry and loses both 
     assert.match(denied, /schedule is unavailable/);
   }
 });
+
+test("gear prices raise the dollar sign and keep each native menu label intact", () => {
+  const preview = renderToStaticMarkup(createElement(TeamGearCatalog, { team: "Hawks", previewSurface: "platform" }));
+  const list = renderToStaticMarkup(createElement(TeamGearCatalog, { team: "Hawks" }));
+  const raised = /<sup style="font-size:0.5em;vertical-align:super;line-height:0">\$<\/sup>(?:20|18)\.00/g;
+  assert.equal(preview.match(raised)?.length, 2);
+  assert.equal(list.match(raised)?.length, 6);
+  assert.doesNotMatch(preview, /<option[^>]*>[^<]*<sup/);
+  for (const product of catalog) {
+    for (const variant of product.variants) {
+      assert.ok(preview.includes(variant.label + " · $" + (variant.priceMinor / 100).toFixed(2) + "</option>"));
+    }
+  }
+});
