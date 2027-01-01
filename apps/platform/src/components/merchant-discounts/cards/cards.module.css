@@ -86,3 +86,16 @@
 .uses div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; }
 .uses small { color: #ccc; }
 .uses > strong { color: #ff9a4d; }
+
+.directions { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+.directions a, .directions summary {
+  display: block;
+  cursor: pointer;
+  color: #ffab69;
+  font-weight: 700;
+  padding: .75rem 0;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.directions summary { display: list-item; }
+.directions :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

@@ -184,3 +184,15 @@ test("the rendered QR preserves every module and a four-module white border", ()
   }
   assert.equal(render(createElement(ScanSymbol, { code: "invalid", format: "qr" })), "");
 });
+
+test("member directions and call use this branch without publishing a code or placing a call", () => {
+  const branch = { ...location, latitude: 0, longitude: -97.74, phone: "3165550123" };
+  const card = render(createElement(cards.DealCard, { deal, merchant, location: branch, action: async () => ({}) }));
+  assert.match(card, /<summary>Directions<\/summary>/);
+  assert.ok(card.includes('href="https://maps.apple.com/?daddr=0%2C-97.74&amp;dirflg=d" rel="noreferrer"'));
+  assert.ok(card.includes('href="https://www.google.com/maps/dir/?api=1&amp;destination=0%2C-97.74&amp;travelmode=driving" rel="noreferrer"'));
+  assert.match(card, /href="tel:\+13165550123">Call \(316\) 555-0123/);
+  assert.doesNotMatch(card, /<code>|name="token"/);
+  const preview = render(createElement(cards.DealCard, { deal, merchant, location: branch }));
+  assert.doesNotMatch(preview, /maps\.apple|google\.com|tel:/);
+});

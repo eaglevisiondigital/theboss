@@ -1,4 +1,5 @@
 import type { MemberDeal, Redemption } from "../../lib/member/deals";
+import { BranchActions } from "./branch-actions";
 import { RedemptionAsset } from "./asset";
 import { Money, copy, Timestamp } from "./format";
 
@@ -142,20 +143,10 @@ function Address({ deal }: { deal: MemberDeal }) {
 }
 
 function Location({ deal }: { deal: MemberDeal }) {
-  const destination = encodeURIComponent(deal.latitude + "," + deal.longitude);
-  const digits = deal.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-  const phone = digits.replace(/^(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
   return <article data-lat={deal.latitude} data-lon={deal.longitude} className="bucks-place">
     <div><h3>{copy(deal.location)}</h3><span data-distance="" /></div>
     <Address deal={deal} />
-    <div className="bucks-actions">
-      <details>
-        <summary>Directions</summary>
-        <a href={"https://maps.apple.com/?daddr=" + destination + "&dirflg=d"} rel="noreferrer">Apple Maps</a>
-        <a href={"https://www.google.com/maps/dir/?api=1&destination=" + destination + "&travelmode=driving"} rel="noreferrer">Google Maps</a>
-      </details>
-      {digits.length === 10 && <a href={"tel:+1" + digits}>Call {phone}</a>}
-    </div>
+    <BranchActions className="bucks-actions" latitude={deal.latitude} longitude={deal.longitude} phone={deal.phone} />
     <a className="btn" href={"/wallet/coupon/" + deal.dealId}>View Coupon</a>
   </article>;
 }
