@@ -1,4 +1,5 @@
 import { TestCheckout } from "./test-checkout";
+import { raisedDollar } from "./display-money";
 import { exactMoney, type PublicFundraising } from "@/lib/fundraising/contracts";
 import type { MoneyBoard } from "@/lib/money-board/contracts";
 import { PreviewAmounts } from "./preview-amounts";
@@ -19,10 +20,10 @@ export function SupporterPreview({ board, data, path, offset, qr, testCheckout }
     {testCheckout ? <TestCheckout path={path} tile={board.tiles.find(t => t.ordinal === 5)} />
       : <p>Digital Money Board preview. Reservations and payments are disabled.</p>}
     <div className="fundraising-progress">
-      <strong>{exactMoney(progress.net_raised_minor, currency)} confirmed</strong>
-      <span>Goal {exactMoney(goal, currency)}</span>
+      <strong>{raisedDollar(exactMoney(progress.net_raised_minor, currency))} confirmed</strong>
+      <span>Goal {raisedDollar(exactMoney(goal, currency))}</span>
       <progress value={Math.min(progress.net_raised_minor, goal)} max={goal} aria-label="Confirmed board progress" />
-      <span>{exactMoney(progress.pending_checkout_minor, currency)} pending checkout, excluded from confirmed progress.</span>
+      <span>{raisedDollar(exactMoney(progress.pending_checkout_minor, currency))} pending checkout, excluded from confirmed progress.</span>
     </div>
     <h2>Amount preview</h2>
     <PreviewAmounts count={board.tile_count} offset={offset} start={board.start_minor}

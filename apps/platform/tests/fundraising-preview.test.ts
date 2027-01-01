@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PreviewAmounts } from "../src/components/fundraising/preview-amounts";
 import { SupporterPreview } from "../src/components/fundraising/supporter-preview";
@@ -129,9 +130,41 @@ test("supporter preview shows 225 confirmed and 300 pending with no reservation 
     fundraiser: null, board, leaderboard: [], supporters: [], payment_available: false,
   };
   const html = renderToStaticMarkup(createElement(SupporterPreview, { board: grouped, data: publicData, path, offset: 0, qr: false }));
-  assert.match(html, /\$2\.25 confirmed/);
-  assert.match(html, /\$3\.00 pending checkout/);
+  assert.match(html, /<sup[^>]*>\$<\/sup>2\.25 confirmed/);
+  assert.match(html, /<sup[^>]*>\$<\/sup>3\.00 pending checkout/);
+  assert.equal(html.match(/<sup[^>]*>\$<\/sup>/g)?.length, 6);
   assert.match(html, /<progress[^>]*value="225"/);
   assert.equal((html.match(/class="money-tile/g) ?? []).length, 3);
   assert.doesNotMatch(html, /<form|<button|\/cart|\/support|\/mutate/);
+});
+
+test("supporter TEST checkout keeps its fixed price, labels and tile eligibility", () => {
+  const router = { bfcacheId: "preview-test", back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {} };
+  const render = (state: MoneyBoard["tiles"][number]["state"], amount = 500, enabled = true) => {
+    const tiles = Array.from({ length: 5 }, (_, index) => ({
+      id: uuid(index + 1), ordinal: index + 1, amount_minor: index === 4 ? amount : 100 * (index + 1),
+      state: index === 4 ? state : "available" as const, display_name: null,
+    }));
+    const grouped: MoneyBoard = {
+      ...board, version: 2, board_id: uuid(3), generation_id: uuid(77), currency: "USD", max_tiles: 3,
+      tile_count: 5, tiles, payment_available: false,
+      progress: { scope: "money_board", ...board.progress_v2!, claimed_count: 1, reserved_count: 1, available_count: 3 },
+    };
+    const publicData: PublicFundraising = {
+      campaign: { ...campaign, indexable: false, allow_anonymous: false, allow_recurring: false,
+        allow_fee_cover: false, direct_support: false, reward_policy: {}, branding: {} },
+      fundraiser: null, board, leaderboard: [], supporters: [], payment_available: false,
+    };
+    return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router },
+      createElement(SupporterPreview, { board: grouped, data: publicData, path, offset: 0, qr: true, testCheckout: enabled })));
+  };
+  const before = render("available");
+  assert.equal(before.match(/<sup[^>]*>\$<\/sup>/g)?.length, 10);
+  const copy = before.replace(/<[^>]*>/g, "");
+  assert.match(copy, /Tile 5 · \$5\.00 USD. This simulation uses no real money\./);
+  assert.match(copy, /Confirm \$5\.00 TEST payment/);
+  assert.match(render("claimed"), /View TEST receipt/);
+  for (const html of [render("reserved"), render("payment_pending"), render("available", 600), render("available", 500, false)]) {
+    assert.doesNotMatch(html, /<button|View TEST receipt|Confirm .*TEST payment/);
+  }
 });
