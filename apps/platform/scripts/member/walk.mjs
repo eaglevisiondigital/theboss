@@ -134,7 +134,7 @@ async function membership(page, i, status) {
   const premium = status === "Premium active";
   const trialLabel = status === "Trial cancelled" ? "Original trial end" : days + "-day trial end";
   assert.deepEqual(await overview.locator("dt").allTextContents(), [
-    "Trial start", trialLabel, "Benefit year end", ...(premium ? ["Premium activated", "Premium end"] : []),
+    "Trial start", trialLabel, "Qualifying gift deadline", ...(premium ? ["Premium activated", "Premium end"] : []),
   ]);
   const times = overview.locator("time");
   assert.equal(await times.count(), premium ? 5 : 3);
@@ -146,6 +146,7 @@ async function membership(page, i, status) {
   assert.equal(trialEnd, new Date(Date.parse(start) + days * 86400000).toISOString());
   assert.equal(benefitEnd, anniversary(premiumAt ?? start));
   if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));
+  assert.match(await body(page), /Your first qualifying donation starts your benefit year/);
   assert.match(await body(page), /one full year of premium from the donation date/i);
   const prior = report.signups[i];
   if (prior) assert.deepEqual([start, trialEnd], [prior.start, prior.trialEnd]);
