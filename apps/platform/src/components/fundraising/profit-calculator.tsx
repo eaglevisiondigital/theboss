@@ -1,5 +1,6 @@
 "use client";
 
+import { copy } from "@/components/member/format";
 import { useState } from "react";
 import { CARD_PRICE, CARD_TIERS, MAX_CARDS, projectCardSales } from "@/lib/fundraising/card-projection";
 
@@ -30,20 +31,20 @@ export function ProfitCalculator() {
           </div>
           <p id="card-hint" role="status">
             {estimate
-              ? `${usd.format(CARD_PRICE)} per card · ${usd.format(estimate.sales)} in sales`
+              ? copy(`${usd.format(CARD_PRICE)} per card · ${usd.format(estimate.sales)} in sales`)
               : Number(input) > MAX_CARDS
                 ? "That number is too large. Enter fewer cards."
                 : "Enter a whole number of cards, starting at 0."}
           </p>
           <output htmlFor="cards-sold" aria-live="polite" aria-atomic="true">
-            Projected profit at {usd.format(base.perCard)} per card
-            <strong>{estimate ? usd.format(estimate.comparisons[0].profit) : "No estimate"}</strong>
+            Projected profit at {copy(usd.format(base.perCard))} per card
+            <strong>{estimate ? copy(usd.format(estimate.comparisons[0].profit)) : "No estimate"}</strong>
           </output>
         </div>
         <div className="profit-tiers">
           <h3>Compare volume tiers</h3>
           <p>
-            The first tier starts at {usd.format(base.perCard)} per card. Your agreement sets the sales targets
+            The first tier starts at {copy(usd.format(base.perCard))} per card. Your agreement sets the sales targets
             for higher tiers. Each example applies one rate to every card.
           </p>
           <table aria-label="Projected profit if one rate applies to every card">
@@ -55,13 +56,13 @@ export function ProfitCalculator() {
                 const profit = estimate?.comparisons[index].profit;
                 return (
                   <tr key={perCard}>
-                    <th scope="row">{usd.format(perCard)}</th>
+                    <th scope="row">{copy(usd.format(perCard))}</th>
                     <td aria-hidden="true">
                       {profit != null && profit > 0 && (
                         <span className="profit-bar" style={{ width: `${perCard / top.perCard * 100}%` }} />
                       )}
                     </td>
-                    <td>{profit != null ? usd.format(profit) : "N/A"}</td>
+                    <td>{profit != null ? copy(usd.format(profit)) : "N/A"}</td>
                   </tr>
                 );
               })}

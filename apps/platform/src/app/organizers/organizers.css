@@ -12,6 +12,7 @@
   font: 400 1rem/1.5 "Boss Inter", Arial, sans-serif;
 }
 
+.organizers sup { font-size: .5em; vertical-align: .72em; line-height: 0; letter-spacing: 0; margin-right: .06em; }
 .organizers :is(a, button, input):focus-visible { outline: 3px solid #ff9446; outline-offset: 4px; }
 .organizers :is(header, footer) { color: white; background: var(--ink); }
 .organizers header { border-bottom: 1px solid var(--orange); }
