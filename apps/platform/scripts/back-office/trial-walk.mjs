@@ -313,12 +313,14 @@ async function walk() {
   await shot(admin, "trial-admin-after-donation");
   await visit(one, "/");
   await home(one, austin, "Premium active", "TEST donation");
-  assert.ok((await one.locator(".trial-code").allTextContents()).includes(deal.code));
+  assert.ok(!(await one.content()).includes(deal.code));
+  await submit(one, "redeem");
+  assert.deepEqual(await one.locator(".trial-code").allTextContents(), [deal.code]);
   await shot(one, "trial-one-premium");
 
   const returningOne = await signIn(austin.account, "/", mobile);
   await home(returningOne, austin, "Premium active", "new sign-in");
-  assert.ok((await returningOne.locator(".trial-code").allTextContents()).includes(deal.code));
+  assert.ok(!(await returningOne.content()).includes(deal.code));
   await shot(returningOne, "trial-one-return");
   const returningTwo = await signIn(dallas.account);
   await home(returningTwo, dallas, "Trial cancelled", "new sign-in");

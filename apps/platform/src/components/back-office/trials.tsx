@@ -5,7 +5,7 @@ import { Header } from "./shell";
 
 type MemberFrame = MemberProps & { wallet?: boolean; spanish?: boolean; coupons?: ReadonlyMap<string, string> };
 type Frame = Pick<MemberProps, "name" | "csrf" | "trialRevision" | "error">;
-type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal";
+type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal" | "redeem";
 const statusLabels = { trial: "Active trial", cancelled: "Trial cancelled", premium: "Premium active", expired: "Expired" };
 
 function Page({ frame, children }: { frame: Frame; children: ReactNode }) {
@@ -141,9 +141,13 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
           <h2>Nearby deals</h2>
           {frame.deals.length ? frame.deals.map(deal => <article className="trial-row" key={deal.id}>
             <h3><OfferText value={deal.title} /></h3>
-            {member.status === "premium" && deal.code ?
-              <span>Deal code <strong className="trial-code">{deal.code}</strong></span> :
-              <span className="muted">Code available with premium</span>}
+            {member.status !== "premium" ? <span className="muted">Code available with premium</span>
+              : deal.code ? <span role="status">TEST code <strong className="trial-code">{deal.code}</strong></span>
+              : <TrialForm frame={frame} action="redeem">
+                <input type="hidden" name="dealId" value={deal.id} />
+                <small>Sample code only. No merchant use is recorded.</small>
+                <button className="btn" aria-label={"Redeem " + deal.title}>Redeem</button>
+              </TrialForm>}
           </article>) : <p className="muted">No nearby deals yet.</p>}
         </section>}
         <section className="panel stack">
