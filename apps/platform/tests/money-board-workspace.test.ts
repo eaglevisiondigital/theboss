@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { raisedDollar } from "../src/components/fundraising/display-money";
 import { MoneyBoardWorkspace } from "../src/components/fundraising/money-board-workspace";
 import { emptyFundraising, type Board, type Campaign, type FundraisingData } from "../src/lib/fundraising/contracts";
 
@@ -46,6 +47,15 @@ const render = (result: FundraisingData, selectedBoard?: string) => renderToStat
   href: (board) => `/app/fundraising?surface=money-board${board ? `&board=${board}` : ""}`,
 }));
 
+test("raised dollar signs preserve currency, negative balances and exact decimal text", () => {
+  for (const text of ["$90,071,992,547,409.91", "-$3.10", "CA$3.00", "¥100", "Amount unavailable"]) {
+    const html = renderToStaticMarkup(raisedDollar(text));
+    assert.equal(html.replace(/<[^>]+>/g, ""), text);
+    if (text.includes("$")) assert.match(html, /<sup style="font-size:0.5em;line-height:0;vertical-align:0.72em">\$<\/sup>/);
+    else assert.equal(html, text);
+  }
+});
+
 test("organization Money Boards link to signed details without participant or supporter fields", () => {
   const html = render(data);
   assert.match(html, /Equipment/);
@@ -56,7 +66,9 @@ test("organization Money Boards link to signed details without participant or su
 });
 
 test("board detail separates pending checkout from net confirmed progress and renders read-only amounts", () => {
-  const html = render(data, organizationBoard.id);
+  const markup = render(data, organizationBoard.id);
+  assert.equal(markup.match(/<sup[^>]*>\$<\/sup>/g)?.length, 5);
+  const html = markup.replace(/<\/?sup[^>]*>/g, "");
   assert.match(html, /\$22\.00<\/strong> confirmed toward \$30\.00/);
   assert.match(html, /<progress[^>]*value="2200"/);
   assert.match(html, /\$7\.00 pending checkout/);
@@ -90,6 +102,6 @@ test("scope restriction, missing independent Money Board permission and backend 
   ] as const) {
     const html = render(result, organizationBoard.id);
     assert.match(html, message);
-    assert.doesNotMatch(html, /Organization board|Family board|\$22\.00/);
+    assert.doesNotMatch(html, /Organization board|Family board|\$/);
   }
 });

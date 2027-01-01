@@ -64,7 +64,7 @@ test("native allocation report renders explicit monetary metrics and noncash cre
   source_page: [{ checkout_id: id, channel: "money_board", currency: "USD", state: "completed", gross_donation_minor: "2501", net_donation_minor: "2400", product_sale_refunds_minor: "0", net_product_sales_minor: "0", reserved_tile_value_minor: "0", permanently_claimed_tiles: 2, organization_payable_minor: "2000", organization_paid_minor: "0", organization_deficit_minor: "0", noncash_designations: [{ category: "participant_credit", amount_minor: "500" }] }], platform_policies: [], allocation_policies: [], next_after: null })!;
  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(AllocationConsole, { data, scope: { campaign_id: id } })));
  for (const label of ["Net donation principal", "Net product sales", "Prepared checkout reserved tile value", "Permanently claimed tiles", "Organization payable", "Organization paid", "Organization deficit"]) assert.ok(html.includes(label), label);
- assert.match(html, /\$24\.00/);assert.match(html, /\$5\.00.*internal credit/);assert.match(html, /does not create another payable/);assert.doesNotMatch(html, /name="platform_basis_points"/);
+ assert.match(html, /<sup[^>]*>\$<\/sup>24\.00/);assert.match(html, /<sup[^>]*>\$<\/sup>5\.00.*internal credit/);assert.match(html, /does not create another payable/);assert.doesNotMatch(html, /name="platform_basis_points"/);
 });
 test("sandbox card economics keeps each balance separate in the allocation console", async () => {
  const [{ createElement }, { renderToStaticMarkup }, { AppRouterContext }, { AllocationConsole }] = await Promise.all([
@@ -85,7 +85,7 @@ test("sandbox card economics keeps each balance separate in the allocation conso
  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(AllocationConsole, { data, scope: { campaign_id: id, team_id: other } })));
  for (const [label, amount] of [["Team proceeds", "$10.00"], ["Sales rep commission", "$1.00"], ["Regional manager commission", "$0.50"],
   ["Platform revenue before costs", "$13.50"], ["Confirmed refunds", "$25.00"], ["Recognition", "None issued"], ["Wallet value issued", "$0.00"],
-  ["Payout review", "Held"]]) assert.ok(html.includes(`<dt>${label}</dt><dd>${amount}</dd>`), label);
+  ["Payout review", "Held"]]) assert.ok(html.replace(/<\/?sup[^>]*>/g, "").includes(`<dt>${label}</dt><dd>${amount}</dd>`), label);
  assert.match(html, /Payouts are disabled/);
  assert.equal(safeAllocationData({ ...input, sandbox_card_economics: { ...input.sandbox_card_economics, approved: "true" } })?.sandbox_card_economics, undefined);
 });

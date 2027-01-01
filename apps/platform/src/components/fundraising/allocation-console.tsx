@@ -2,7 +2,7 @@
 import { fundraisingFetch, fundraisingClientRendered, fundraisingClientDiagnostic } from "@/lib/fundraising/diagnostics-client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { money } from "@/lib/fundraising/contracts";
+import { money } from "./display-money";
 import type { AllocationCommand, AllocationData, AllocationQuery } from "@/lib/fundraising-allocation/contracts";
 import { parseAllocationCommand } from "@/lib/fundraising-allocation/contracts";
 

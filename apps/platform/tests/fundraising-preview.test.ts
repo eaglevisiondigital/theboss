@@ -108,8 +108,8 @@ test("board amount pages are bounded, exact and never invent a remote tile statu
     count: 103, currency: "USD", start: 1, increment: 3, offset, signed, tiles: [], href: n => "?offset=" + n,
   }));
   const last = render(100, true);
-  assert.match(last, /\$3\.01/);
-  assert.match(last, /\$3\.07/);
+  assert.match(last, /<sup[^>]*>\$<\/sup>3\.01/);
+  assert.match(last, /<sup[^>]*>\$<\/sup>3\.07/);
   assert.equal((last.match(/Status unavailable/g) ?? []).length, 3);
   assert.match(last, /href="\?offset=50"/);
   assert.doesNotMatch(last, /Next amounts|tile-available/);
