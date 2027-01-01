@@ -70,6 +70,42 @@ test("family preview strips staff and sibling details and respects the active sh
   }
 });
 
+test("a published scheduled campaign opens links at its start without republishing", () => {
+  const start = Date.parse(campaign.starts_at);
+  const end = Date.parse(campaign.ends_at);
+  const source = { ...data, campaigns: [{ ...campaign, status: "scheduled" }] };
+  for (const [at, open] of [[start - 1, false], [start, true], [end - 1, true], [end, false]] as const) {
+    const staff = previewFundraisingPage(source, query, at).data.campaigns[0];
+    assert.equal(staff.public_path, open ? path : null);
+    assert.equal(staff.boards[0].public_path, open ? path : undefined);
+    const family = previewFundraisingPage(
+      { ...source, mode: "family" }, { mode: "family", child_id: uuid(4) }, at,
+    ).data.campaigns[0];
+    assert.equal(family.fundraisers[0].can_share, open);
+    assert.equal(family.fundraisers[0].path, open ? path : null);
+    assert.equal(family.public_path, null);
+    assert.equal(family.fundraisers[0].board?.public_path, undefined);
+    assert.equal(family.fundraisers.length, 1);
+  }
+});
+
+test("dates alone do not open links for inactive campaigns or private boards", () => {
+  for (const status of ["draft", "paused", "completed", "canceled", "archived"]) {
+    const source = { ...data, campaigns: [{ ...campaign, status }] };
+    const result = previewFundraisingPage(source, query, now).data.campaigns[0];
+    assert.equal(result.public_path, null);
+    assert.equal(result.boards[0].public_path, undefined);
+    assert.equal(result.fundraisers[0].path, null);
+  }
+  const source = {
+    ...data, campaigns: [{ ...campaign, status: "scheduled", public_path: null,
+      boards: [{ ...board, visibility: "private" }] }],
+  };
+  const result = previewFundraisingPage(source, query, now).data.campaigns[0];
+  assert.equal(result.public_path, null);
+  assert.equal(result.boards[0].public_path, undefined);
+});
+
 test("only a real extra campaign produces the next cursor", () => {
   const campaigns = Array.from({ length: 31 }, (_, n) => ({ ...campaign, id: uuid(n + 1) }));
   const first = previewFundraisingPage({ ...data, campaigns }, query, now);
