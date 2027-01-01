@@ -6,6 +6,18 @@
 
 **Custody note.** This is the January 1 audit as graded. DT supplied the December register after the audit. The historical evidence limits below describe what was available when the January grades were assigned. The two attached tables preserve the accepted [150 checks](register.csv) and [114 open checks](open-checks.csv). Other file names refer to the offline evidence archive. Private message and Library links have been removed.
 
+### Follow-up after DT supplied the register
+
+The [December to January crosswalk](crosswalk.csv) completes the comparison requested in P0.1. The original finding about the missing register below describes the earlier audit. DT's `boss-full-scope-20261229.md` had no row IDs, so D001 to D150 follow the original order. Each row gives the source line, a short title and the original grade. The source file stays with DT.
+
+Of the 150 December rows, 111 link to January checks, one has a location conflict and 38 have no matching check. Those 38 remain unproven. In the other direction, 126 January checks appear against December rows and 24 have their own rows marked **new**. This means the January audit added a check. It says nothing about when the feature was built.
+
+**How to read the crosswalk.** January status assesses the December requirement using the evidence available in January. A link can cover only part of the requirement. For example, D003 concerns the four sponsor tiers, which the local walk verified. J075 also requires signed visibility and removal checks, so its accepted grade remains in progress. The ID, accepted grade and check columns list entries in the same order, separated by a vertical bar. Count distinct January IDs to reproduce the accepted grades. The first 150 rows assess December requirements only. They give 8 done with evidence, 72 in progress, 3 not done and 67 unproven.
+
+**Important differences.** D120's December website label applied only to theboss.biz. J149 did not prove current availability or design fidelity. D060 names Clinton, Missouri, while J134 cites a Minnesota label. D061 asks for a dollar sign around 0.58em on trial pages. The 0.50 measurements in January came from other samples. D144's 68 same-name groups and J148's 66 reported groups cannot be reconciled without the underlying lists. None of these comparisons establishes a launch or a change in production status. BOSS is not live and does not process funds.
+
+### Original audit findings
+
 **First decisions.** Preserve #100’s narrow TEST checkout and recheck the nine role journeys on a reachable authorized build. Review the campaign dates and eligibility changes before broader testing. When eight public readers ran alongside the staff queue, main timed out in all three attempts and draft #98 in two of three. The 6,000 public reads matched the expected results. Capacity remains unproven. The filtered Teams page waited on optional Stats data. The Money Board phone layout and sample amounts also differed from the approved inset. The proposed fixes address individual issues. End-to-end acceptance remains open.
 
 **Historical reconciliation is blocked by the missing row list.** The commission gives the December 29 distribution but contains no row names, stable IDs or per-row prior grades. The supplied register totals alone permit many different assignments. This report publishes **150 independently identified current checks** with evidence and stable January IDs. **Zero of the original 150 identities could be verified one to one.** The January checks do not establish a historical status transition. Do not use their totals to calculate improvement since December 29.
