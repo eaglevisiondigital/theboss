@@ -207,11 +207,20 @@ test("two signed-in BOSS accounts retain their identities across trial, cancella
       }
     }
   }
-  const returning = await (await (await login("trial-one")).get("/")).text();
+  const fresh = await login("trial-one");
+  const initial = await (await fresh.get("/")).text();
+  assert.doesNotMatch(initial, /TEST-ONLY/);
+  assert.match(initial, /trial-redeem/);
+  const request = { action: "trial-redeem", trialRevision: "5", dealId: "test" };
+  assert.equal((await two.post("/", request)).status, 403);
+  assert.equal((await fresh.post("/", { ...request, dealId: "unknown" })).status, 403);
+  assert.equal((await fresh.post("/", { ...request, trialRevision: "3" })).status, 409);
+  const returning = await (await fresh.post("/", request)).text();
   assert.match(returning, /Premium active.*Owls Basketball.*Benefit year end.*Premium activated.*Premium end.*TEST-ONLY/);
   for (const stamp of [schedule.start, schedule.ends[30], schedule.signupAnniversary, schedule.next, schedule.premiumEnd]) {
     assert.ok(returning.includes(stamp), stamp);
   }
+  assert.doesNotMatch(await (await fresh.get("/")).text(), /TEST-ONLY/);
   const cancelled = await (await (await login("trial-two")).get("/")).text();
   assert.match(cancelled, /Trial cancelled.*Lake District.*Activation deadline/);
   assert.doesNotMatch(cancelled, /TEST-ONLY|trial-preferences|Nearby deal ·/);

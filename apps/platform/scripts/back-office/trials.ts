@@ -95,7 +95,14 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     return { status: 403 } as const;
   }
   let error: string | undefined;
-  if (form) {
+  // Manually posted TEST notices have no merchant ledger. Only the
+  // standalone review can request their code. Never issue a wallet use here.
+  const reveal = form?.get("action") === "trial-redeem";
+  if (form && reveal && (review || form.getAll("dealId").length !== 1 ||
+      [...form.keys()].some(key => !base.includes(key) && key !== "dealId"))) {
+    return { status: 403 } as const;
+  }
+  if (form && !reveal) {
     const action = String(form.get("action"));
     const keys = (admin ? staff : personal).get(action);
     if (!keys || [...form.keys()].some(k => !base.includes(k) && !keys.includes(k)) ||
@@ -142,6 +149,10 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
     }) } as const;
 
     const record = await member(db, person, now);
+    const offers = record && !review ? await nearbyDeals(db, record) : [];
+    const selected = reveal ? offers.find(deal => deal.id === form?.get("dealId")) : undefined;
+    if (reveal && (!selected?.code || record?.status !== "premium")) return { status: 403 } as const;
+    if (reveal && form?.get("trialRevision") !== String(common.trialRevision)) return { status: 409 } as const;
     const campaign = !record && campaignId ? await landing(db, campaignId) : null;
     if (campaign === undefined) return { status: 404 } as const;
     const inbox = record ? await alerts(db, person) : [];
@@ -151,8 +162,7 @@ export async function trialScreen(engine: Accounts, actor: PortalAccess, person:
       ...common, member: record, campaign, choices, wallet: !!review, spanish,
       trialRevision: review && campaign ? Number(campaign.version) : common.trialRevision,
       locations: campaign ? await locations(db) : [], alerts: inbox, coupons,
-      // Only the redeem response can reveal an asset in the member review.
-      deals: record && !review ? await nearbyDeals(db, record) : [],
+      deals: offers.map(deal => deal === selected ? deal : { ...deal, code: "" }),
     }) } as const;
   });
 }
