@@ -60,7 +60,11 @@ test("public navigation links to the organizer page and keeps sign-in available"
 });
 
 test("the calculator labels the live estimate and shows conditional comparisons only", () => {
-  const html = renderToStaticMarkup(createElement(ProfitCalculator));
+  const markup = renderToStaticMarkup(createElement(ProfitCalculator));
+  const amounts = markup.match(/<sup>\$<\/sup>(?=\d)/g) ?? [];
+  assert.ok(amounts.length >= 14);
+  assert.equal(amounts.length, markup.match(/\$/g)?.length);
+  const html = markup.replaceAll("<sup>$</sup>", "$");
   assert.match(html, /<label for="cards-sold">Cards sold<\/label>/);
   assert.match(html, /<output for="cards-sold" aria-live="polite"[^>]*>Projected profit at \$10 per card<strong>\$1,000/);
   assert.match(html, /\$25 per card · \$2,500 in sales/);
