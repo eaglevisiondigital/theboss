@@ -62,7 +62,8 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'tier',s.tier,'revision',s.revision)
         order by array_position(array['platinum','gold','silver','bronze'],s.tier),lower(s.name)),'[]')
       from boss_private.review_sponsors s where s.campaign_id=c.id and not s.removed)) order by c.name),'[]')
-      into result from public.fundraising_campaigns c where c.organization_id=org and c.status in('draft','active','scheduled');
+      into result from public.fundraising_campaigns c where c.organization_id=org and c.status in('draft','active','scheduled')
+        and c.ends_at>now();
     return result;
   end if;
   if op is null or op not in ('add','update','remove') or (op<>'remove' and
