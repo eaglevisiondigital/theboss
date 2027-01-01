@@ -212,13 +212,22 @@ test("only the integrated shell accepts selected TEST writes", t => {
     assert.ok(reviewAccess(url, "POST"));
     assert.ok(reviewCommandAllowed(url, op));
     assert.equal(reviewAccess(url, "POST", false), false);
-    for (const denied of ["payment.record_offline", "charge.create", "payment.spend", "campaign.publish",
+    for (const publish of ["campaign.publish", "board.publish"]) {
+      assert.equal(reviewCommandAllowed(url, publish), path === "fundraising");
+    }
+    for (const denied of ["payment.record_offline", "charge.create", "payment.spend", "campaign.status", "board.archive",
       "reminders.prepare", "unknown"]) assert.equal(reviewCommandAllowed(url, denied), false);
   }
   for (const path of ["", "/offers", "/intake"]) assert.ok(reviewAccess("/app/merchants/discounts" + path, "POST"));
   for (const path of ["payments", "boss-bucks", "admin", "merchants"])
     assert.equal(reviewAccess("/app/" + path + "/mutate", "POST"), false);
+  process.env.BOSS_PORTAL_REVIEW_ORIGIN = draft.DEPLOY_PRIME_URL;
+  for (const publish of ["campaign.publish", "board.publish"])
+    assert.equal(reviewCommandAllowed("/app/fundraising/mutate", publish), false);
+  process.env.BOSS_PORTAL_REVIEW_ORIGIN = "https://deploy-preview-100--thebossplatform.netlify.app";
   delete process.env.BOSS_NINE_REVIEW;
+  for (const publish of ["campaign.publish", "board.publish"])
+    assert.equal(reviewCommandAllowed("/app/fundraising/mutate", publish), false);
   assert.equal(reviewCommandAllowed("/app/attendance/mutate", "response.set"), false);
 });
 

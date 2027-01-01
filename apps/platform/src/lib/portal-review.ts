@@ -33,8 +33,8 @@ const commands = new Map<string, readonly string[]>([
   ["/app/volunteers/mutate", ["assignment.signup", "assignment.cancel"]],
   ["/app/registrations/mutate", ["registration.start", "registration.save", "registration.submit",
     "registration.assign_team", "form.answer", "waiver.sign"]],
-  ["/app/fundraising/mutate", ["campaign.create", "board.create", "board.configure",
-    "board.generate", "fundraiser.enroll", "fundraiser.accept"]],
+  ["/app/fundraising/mutate", ["campaign.create", "campaign.publish", "board.create", "board.configure",
+    "board.generate", "board.publish", "fundraiser.enroll", "fundraiser.accept"]],
 ]);
 const discountForms = new Set([
   "/app/merchants/discounts", "/app/merchants/discounts/offers", "/app/merchants/discounts/intake",
@@ -42,6 +42,8 @@ const discountForms = new Set([
 
 export function reviewCommandAllowed(path: string, operation: string) {
   if (!isPortalReview()) return true;
+  if ((operation === "campaign.publish" || operation === "board.publish") &&
+      process.env.BOSS_PORTAL_REVIEW_ORIGIN !== "https://deploy-preview-100--thebossplatform.netlify.app") return false;
   return integratedReview() && commands.get(path)?.includes(operation) === true;
 }
 
