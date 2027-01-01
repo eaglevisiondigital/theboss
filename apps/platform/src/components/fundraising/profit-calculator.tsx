@@ -1,13 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import { CARD_PRICE, CARD_TIERS, MAX_CARDS, projectCardSales } from "@/lib/fundraising/card-projection";
+import { agreementProfit, CARD_PRICE, CARD_TIERS, MAX_CARDS, projectCardSales } from "@/lib/fundraising/card-projection";
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0,
 });
 const base = CARD_TIERS[0];
 const top = CARD_TIERS[CARD_TIERS.length - 1];
+
+function Agreement({ cards }: { cards: string }) {
+  const [method, setMethod] = useState("");
+  const [minimums, setMinimums] = useState(CARD_TIERS.slice(1).map(() => ""));
+  const profit = agreementProfit(cards, method, minimums);
+  return <details className="agreement-estimate">
+    <summary>Use your agreement’s sales targets</summary>
+    <p>Enter the first card number for each higher rate. These estimates stay on this page.</p>
+    <label>Tier method
+      <select value={method} onChange={event => setMethod(event.target.value)}>
+        <option value="">Choose your agreement method</option>
+        <option value="progressive">Progressive (each tier separately)</option>
+        <option value="retroactive">Retroactive (one rate for all cards)</option>
+      </select>
+    </label>
+    {CARD_TIERS.slice(1).map(({ perCard }, i) =>
+      <label key={perCard}><span>First card at <sup>$</sup>{perCard}</span>
+        <input inputMode="numeric" value={minimums[i]} onChange={event => {
+          const value = event.target.value;
+          setMinimums(previous => previous.map((old, j) => j === i ? value : old));
+        }} />
+      </label>)}
+    <p role="status">{profit !== null ? <>Estimated profit under these terms is <sup>$</sup>{profit.toLocaleString("en-US")}</> :
+      !projectCardSales(cards) ? "Check the number of cards sold." :
+      !method ? "Choose a tier method." : "Enter four increasing whole numbers, starting above 1."}</p>
+  </details>;
+}
 
 export function ProfitCalculator() {
   const [input, setInput] = useState("100");
@@ -67,7 +94,7 @@ export function ProfitCalculator() {
               })}
             </tbody>
           </table>
-          <p>If higher rates apply only to cards sold in each tier, calculate each tier separately and add the profits together.</p>
+          <Agreement cards={input} />
         </div>
       </div>
     </section>
