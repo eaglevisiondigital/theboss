@@ -1,3 +1,4 @@
+import { ChildWallet } from "@/components/boss-bucks/child-wallet";
 import { integratedReview, isPortalReview } from "@/lib/portal-review";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export default async function AccountPage() {
       <Link href="/es/merchants" lang="es">Para comercios</Link>
       <Link href="/es/trial" lang="es">Prueba de Boss Bucks</Link>
     </nav>}
+    {integratedReview() && <ChildWallet />}
     {account.person && <h2>{account.person.label}</h2>}
     {superAdministrator === null && <p role="status">{account.unavailable || account.provisioned
       ? "We could not check your platform role." : "No active profile is linked to this account."}</p>}

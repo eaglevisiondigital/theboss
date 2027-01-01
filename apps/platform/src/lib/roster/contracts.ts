@@ -1,6 +1,6 @@
 import { isRecord, uuid } from "../communications/input";
 
-export type RosterChoice = { id: string; label: string; unit?: string; organization?: string; organizationId?: string };
+export type RosterChoice = { id: string; label: string; readOnly?: boolean; unit?: string; organization?: string; organizationId?: string };
 export type RosterMember = RosterChoice & { jersey: string; position: string };
 export type RosterReview = RosterMember & {
   operation: "add" | "correct" | "transfer";
@@ -44,6 +44,7 @@ function label(value: unknown, max = 200) {
 function choice(row: Record<string, unknown>): RosterChoice | null {
   return uuid(row.id) && typeof row.label === "string" ? {
     id: row.id, label: label(row.label),
+    ...(row.read_only === true ? { readOnly: true } : {}),
     ...(typeof row.unit === "string" ? { unit: label(row.unit) } : {}),
     ...(typeof row.organization === "string" ? { organization: label(row.organization) } : {}),
     ...(uuid(row.organization_id) ? { organizationId: row.organization_id } : {}),

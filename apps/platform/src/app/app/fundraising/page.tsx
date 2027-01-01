@@ -1,3 +1,4 @@
+import { integratedReview } from "@/lib/portal-review";
 import { fundraisingPageTrace } from "@/lib/fundraising/diagnostics-server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,6 +74,7 @@ export default async function FundraisingPage({ searchParams }: { searchParams: 
     <h1>{moneyBoard ? "Digital Money Board" : "Fundraising"}</h1>
     <nav aria-label="Engage Fundraising" className="fundraising-share">
       <Link href={scope.size ? `${route}?${scope}` : route} aria-current={!moneyBoard ? "page" : undefined}>Campaigns</Link>
+      {integratedReview() && organizationId && data.can_create && <Link href={`/app/sponsors?org=${organizationId}`}>Sponsors</Link>}
       <Link href={boardHref(undefined, "")} aria-current={moneyBoard ? "page" : undefined}>Money Boards</Link>
     </nav>
     <form method="get" className="fundraising-filters">

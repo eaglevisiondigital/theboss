@@ -1,3 +1,5 @@
+import { ChildWallet } from "@/components/boss-bucks/child-wallet";
+import { integratedReview } from "@/lib/portal-review";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
@@ -11,6 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function BucksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSession("/app/boss-bucks");
   const input = await searchParams;
+  if (integratedReview()) return <><h1>Boss Bucks Wallet</h1><ChildWallet child={input.child} account={input.account} /></>;
   const admin = await loadAdminView("home", input.org);
   const organization = input.view === "organization";
   const org = typeof input.org === "string" ? input.org : admin.organizationId ?? undefined;

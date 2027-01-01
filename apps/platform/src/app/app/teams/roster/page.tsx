@@ -40,7 +40,13 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       </form>}
       {organization && team && currentTeam && <>
         <p>{currentOrganization?.label} / {currentTeam.unit} / {currentTeam.label}</p>
-        <RosterWorkspace key={`${team}:${page}`} data={data} organization={organization} team={team} page={page} />
+        {currentTeam.readOnly ? <section className="admin-section">
+          <h2>Current athletes</h2>
+          <p>Organization team · Read only</p>
+          <ul>{data.members.map(m=><li key={m.id}>{m.label} {m.jersey}</li>)}</ul>
+          {page>0 && <Link href={`/app/teams/roster?org=${organization}&team=${team}&page=${page-1}`}>Previous</Link>}
+          {data.hasMore && <Link href={`/app/teams/roster?org=${organization}&team=${team}&page=${page+1}`}>Next</Link>}
+        </section> : <RosterWorkspace key={`${team}:${page}`} data={data} organization={organization} team={team} page={page} />}
       </>}
     </>}
   </>;

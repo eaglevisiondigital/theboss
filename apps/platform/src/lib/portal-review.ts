@@ -12,6 +12,7 @@ export function integratedReview() {
 // A wider read surface only for the pinned integration build. The proxy
 // still verifies the owner gate first and /app requires a verified session.
 const integratedReads = new Set([
+  "/api/child-ledger", "/api/sponsors", "/app/sponsors",
   "/app/families", "/app/people", "/app/athletes", "/app/registrations",
   "/app/teams", "/app/teams/roster", "/app/games", "/app/calendar",
   "/app/boss-bucks", "/app/boss-bucks/deals", "/app/boss-bucks/status",
@@ -26,6 +27,8 @@ const integratedReads = new Set([
 // Only noncash actions for the exact integrated TEST build. Route handlers
 // validate the parsed command again before any RPC. No generic admin writes.
 const commands = new Map<string, readonly string[]>([
+  ["/api/child-ledger", ["apply"]],
+  ["/api/sponsors", ["add", "update", "remove"]],
   ["/app/attendance/mutate", ["response.set"]],
   ["/app/volunteers/mutate", ["assignment.signup", "assignment.cancel"]],
   ["/app/registrations/mutate", ["registration.start", "registration.save", "registration.submit",

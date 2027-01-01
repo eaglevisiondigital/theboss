@@ -236,3 +236,13 @@ test("the PR 100 launcher passes the branch guard only with verified deploy-prev
   assert.throws(() => platformBranchSettings({ ...input, CONTEXT: "production" }));
   assert.throws(() => platformBranchSettings({ ...input, REVIEW_ID: "99" }));
 });
+
+test("only the integrated preview allows child fee posting and sponsor changes", () => {
+  for (const path of ["/api/child-ledger","/api/sponsors"]) {
+    assert.equal(reviewAccess(path,"POST",false),false);
+    assert.equal(reviewAccess(path,"GET",true),true);
+    assert.equal(reviewAccess(path,"POST",true),true);
+    assert.equal(reviewAccess(path,"DELETE",true),false);
+  }
+  assert.equal(reviewAccess("/app/boss-bucks/mutate","POST",true),false);
+});

@@ -1,3 +1,5 @@
+import { ChildWallet } from "@/components/boss-bucks/child-wallet";
+import { integratedReview } from "@/lib/portal-review";
 import { Suspense } from "react";
 import { loadCommunications } from "@/lib/communications/data";
 import { FamilyMessages } from "@/components/family-hub/messages";
@@ -110,6 +112,7 @@ async function Career({ query, person, organization }: {
 async function FamilyWallet({ selection, household, query }: {
   selection: ReturnType<typeof familyCalendarSelection>; household: string; query: Filters;
 }) {
+  if (integratedReview()) return <ChildWallet child={query.child} />;
   const wallet = await loadHouseholdWallet(selection, household);
   const filters = Object.fromEntries(
     Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"),

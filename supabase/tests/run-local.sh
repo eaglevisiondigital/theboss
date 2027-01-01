@@ -30,7 +30,7 @@ phase8b1_upgrade=false
 grouped_only=false
 global_only=false
 if [[ $# == 2 && "$1" == --test && ( "$2" == decision_67_quarantine.sql ||
-  "$2" == round5_signed_sessions.sql || "$2" == preview/verify-round10-access-fixture.sql ) ]]; then
+  "$2" == round5_signed_sessions.sql || "$2" == preview/verify-round10-access-fixture.sql || "$2" == preview/child-ledger.sql ) ]]; then
   selected_test=$2
 elif [[ $# != 0 ]]; then
   if [[ $# == 1 && "$1" == --engage ]]; then
