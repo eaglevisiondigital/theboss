@@ -255,3 +255,37 @@ test("only the integrated preview allows child fee posting and sponsor changes",
   }
   assert.equal(reviewAccess("/app/boss-bucks/mutate","POST",true),false);
 });
+
+test("PR 100 TEST checkout pins project, origin, path and method without opening provider routes", t => {
+  const pins = {
+    BOSS_NINE_REVIEW: "true",
+    BOSS_PORTAL_REVIEW_ORIGIN: "https://deploy-preview-100--thebossplatform.netlify.app",
+    NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "platform",
+    NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: stagingProject,
+    NEXT_PUBLIC_SUPABASE_URL: `https://${stagingProject}.supabase.co`,
+  };
+  const saved = { ...process.env };
+  t.after(() => {
+    for (const k of Object.keys(pins)) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  });
+  Object.assign(process.env, pins);
+  const board = "/fundraise/" + "a".repeat(48);
+  const checkout = board + "/test-checkout";
+  assert.ok(reviewAccess(board, "GET"));
+  assert.ok(reviewAccess(checkout, "POST"));
+  assert.equal(reviewAccess(board, "POST"), false);
+  assert.equal(reviewAccess(checkout, "GET"), false);
+  assert.equal(reviewAccess(checkout, "POST", false), false);
+  for (const path of [board + "/cart", board + "/support", "/api/payments/webhooks/test",
+    "/fundraise/invalid/test-checkout", checkout + "/extra"])
+    assert.equal(reviewAccess(path, "POST"), false);
+  for (const [key, value] of Object.entries(pins)) {
+    process.env[key] = "wrong";
+    assert.equal(reviewAccess(checkout, "POST"), false);
+    assert.equal(reviewAccess(board, "GET"), false);
+    process.env[key] = value;
+  }
+});

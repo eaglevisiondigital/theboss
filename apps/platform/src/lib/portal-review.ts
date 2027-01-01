@@ -47,7 +47,22 @@ export function reviewCommandAllowed(path: string, operation: string) {
   return integratedReview() && commands.get(path)?.includes(operation) === true;
 }
 
+export const winterBoard = "8c411be3-2ca8-c393-2d88-e18351f55d93";
+export const testSupporter = "52737581-1a10-464c-99a0-11d5e360afd9";
+
+export function pr100TestCheckoutEnabled() {
+  return integratedReview() &&
+    process.env.BOSS_PORTAL_REVIEW_ORIGIN === "https://deploy-preview-100--thebossplatform.netlify.app" &&
+    process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" &&
+    process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF === stagingProject &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL === `https://${stagingProject}.supabase.co`;
+}
+
 export function reviewAccess(path: string, method: string, nine = integratedReview()) {
+  if (nine && pr100TestCheckoutEnabled()) {
+    if (/^\/fundraise\/[a-f0-9]{48}$/.test(path)) return method === "GET" || method === "HEAD";
+    if (/^\/fundraise\/[a-f0-9]{48}\/test-checkout$/.test(path)) return method === "POST";
+  }
   if (method === "POST") return path === "/auth/login" || path === "/auth/logout"
     || (nine && (commands.has(path) || discountForms.has(path)));
   if (method !== "GET" && method !== "HEAD") return false;

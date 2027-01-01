@@ -1,20 +1,23 @@
+import { TestCheckout } from "./test-checkout";
 import { exactMoney, type PublicFundraising } from "@/lib/fundraising/contracts";
 import type { MoneyBoard } from "@/lib/money-board/contracts";
 import { PreviewAmounts } from "./preview-amounts";
 
-export function SupporterPreview({ board, data, path, offset, qr }: {
+export function SupporterPreview({ board, data, path, offset, qr, testCheckout }: {
   board: MoneyBoard;
   data: PublicFundraising;
   path: string;
   offset: number;
   qr: boolean;
+  testCheckout?: boolean;
 }) {
   const { currency, progress, goal_minor: goal } = board;
   return <main id="main-content" className="container fundraising-public">
     <p className="eyebrow">{data.campaign.organization_name} · {data.campaign.name}</p>
     <h1>{board.title}</h1>
     {data.fundraiser && <h2>{data.fundraiser.display_name}</h2>}
-    <p>Digital Money Board preview. Reservations and payments are disabled.</p>
+    {testCheckout ? <TestCheckout path={path} tile={board.tiles.find(t => t.ordinal === 5)} />
+      : <p>Digital Money Board preview. Reservations and payments are disabled.</p>}
     <div className="fundraising-progress">
       <strong>{exactMoney(progress.net_raised_minor, currency)} confirmed</strong>
       <span>Goal {exactMoney(goal, currency)}</span>

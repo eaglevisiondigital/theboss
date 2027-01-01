@@ -1,3 +1,6 @@
+import { isPortalReview, pr100TestCheckoutEnabled, winterBoard, testSupporter } from "@/lib/portal-review";
+import { getVerifiedIdentity } from "@/lib/auth/verified-identity";
+import { createClient } from "@/lib/supabase/server";
 import { fundraisingPageTrace } from "@/lib/fundraising/diagnostics-server";
 import Image from "next/image";
 import "@/components/money-board/approved.css";
@@ -21,6 +24,12 @@ export default async function FundraisePage({ params, searchParams }: { params: 
  const data = await loadPublicFundraising(path, ordinal,trace);
  if (!data) notFound();
  const grouped = await loadMoneyBoard(path, ordinal, trace);
+ if (isPortalReview()) {
+   if (!pr100TestCheckoutEnabled() || grouped?.board_id !== winterBoard || grouped.currency !== "USD" || grouped.currency !== data.campaign.currency) notFound();
+   const identity = await getVerifiedIdentity(await createClient());
+   return <SupporterPreview board={grouped} data={data} path={path} offset={ordinal}
+     qr={query.source === "qr"} testCheckout={identity?.subject === testSupporter} />;
+ }
  if (platform && (grouped || data.board)) {
    if (!grouped || grouped.currency !== data.campaign.currency) notFound();
    return <SupporterPreview board={grouped} data={data} path={path} offset={ordinal} qr={query.source === "qr"} />;
