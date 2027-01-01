@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function ChildFee({ account, child, fee, label }: { account:string; child:string; fee:string; label:string }) {
+export function ChildFee({ account, child, fee, children }: { account:string; child:string; fee:string; children:ReactNode }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   async function apply() {
@@ -14,6 +14,8 @@ export function ChildFee({ account, child, fee, label }: { account:string; child
       else setMessage(response.status === 409 ? "Insufficient funds for this child." : "Fee unavailable.");
     } catch { setMessage("Unable to confirm. Refresh to check the ledger."); }
   }
-  return <div><button type="button" className="button button-outline" disabled={message==="Checking…"} onClick={apply}>{label}</button>
+  return <div><button type="button" className="button button-outline" disabled={message==="Checking…"} onClick={apply}>
+    <span style={{ font: "inherit" }}>{children}</span>
+  </button>
     <p role="status">{message}</p></div>;
 }
