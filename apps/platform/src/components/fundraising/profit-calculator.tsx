@@ -24,13 +24,13 @@ function Agreement({ cards }: { cards: string }) {
       </select>
     </label>
     {CARD_TIERS.slice(1).map(({ perCard }, i) =>
-      <label key={perCard}>First card at {usd.format(perCard)}
+      <label key={perCard}><span>First card at <sup>$</sup>{perCard}</span>
         <input inputMode="numeric" value={minimums[i]} onChange={event => {
           const value = event.target.value;
           setMinimums(previous => previous.map((old, j) => j === i ? value : old));
         }} />
       </label>)}
-    <p role="status">{profit !== null ? `Estimated profit under these terms is ${usd.format(profit)}` :
+    <p role="status">{profit !== null ? <>Estimated profit under these terms is <sup>$</sup>{profit.toLocaleString("en-US")}</> :
       !projectCardSales(cards) ? "Check the number of cards sold." :
       !method ? "Choose a tier method." : "Enter four increasing whole numbers, starting above 1."}</p>
   </details>;
