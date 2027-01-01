@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ProfitCalculator } from "../src/components/fundraising/profit-calculator";
 import { PublicHeader } from "../src/components/public-header";
-import { CARD_PRICE, CARD_TIERS, MAX_CARDS, projectCardSales } from "../src/lib/fundraising/card-projection";
+import { agreementProfit, CARD_PRICE, CARD_TIERS, MAX_CARDS, projectCardSales } from "../src/lib/fundraising/card-projection";
 
 test("the first tier begins at one card and higher starting counts stay unspecified", () => {
   assert.equal(CARD_PRICE, 25);
@@ -60,7 +60,11 @@ test("public navigation links to the organizer page and keeps sign-in available"
 });
 
 test("the calculator labels the live estimate and shows conditional comparisons only", () => {
-  const html = renderToStaticMarkup(createElement(ProfitCalculator));
+  const markup = renderToStaticMarkup(createElement(ProfitCalculator));
+  const amounts = markup.match(/<sup>\$<\/sup>(?=\d)/g) ?? [];
+  assert.ok(amounts.length >= 14);
+  assert.equal(amounts.length, markup.match(/\$/g)?.length);
+  const html = markup.replaceAll("<sup>$</sup>", "$");
   assert.match(html, /<label for="cards-sold">Cards sold<\/label>/);
   assert.match(html, /<output for="cards-sold" aria-live="polite"[^>]*>Projected profit at \$10 per card<strong>\$1,000/);
   assert.match(html, /\$25 per card · \$2,500 in sales/);
@@ -68,4 +72,49 @@ test("the calculator labels the live estimate and shows conditional comparisons 
   assert.match(html, /one rate to every card/);
   assert.equal(html.match(/scope="row"/g)?.length, 5);
   assert.doesNotMatch(html, /<form|type="submit"|\u2014/);
+});
+
+test("progressive and retroactive plans include the first card at each new rate", () => {
+  const thresholds = ["11", "21", "31", "41"];
+  for (const [cards, progressive, retroactive] of [
+    [0, 0, 0], [10, 100, 100], [11, 112, 132], [21, 234, 294],
+    [31, 376, 496], [41, 538, 738], [42, 556, 756],
+  ]) {
+    assert.equal(agreementProfit(String(cards), "progressive", thresholds), progressive);
+    assert.equal(agreementProfit(String(cards), "retroactive", thresholds), retroactive);
+  }
+});
+
+test("uneven tier widths match a card-by-card count up to and past the last tier", () => {
+  const thresholds = ["2", "7", "12", "26"];
+  let profit = 0;
+  for (let n = 1; n <= 30; n++) {
+    const rate = n < 2 ? 10 : n < 7 ? 12 : n < 12 ? 14 : n < 26 ? 16 : 18;
+    profit += rate;
+    assert.equal(agreementProfit(String(n), "progressive", thresholds), profit);
+    assert.equal(agreementProfit(String(n), "retroactive", thresholds), n * rate);
+  }
+});
+
+test("agreement terms preserve whole dollar precision at the supported maximum", () => {
+  const cap = String(MAX_CARDS);
+  const terms = ["2", "3", "4", cap];
+  const projection = agreementProfit(cap, "progressive", terms);
+  assert.ok(projection);
+  assert.equal(BigInt(projection), 10n + 12n + 14n + (BigInt(cap) - 4n) * 16n + 18n);
+  assert.equal(agreementProfit(cap, "retroactive", terms), MAX_CARDS * 18);
+  assert.equal(agreementProfit(String(MAX_CARDS + 1), "progressive", terms), null);
+});
+
+test("incomplete, unordered or unsupported terms produce no estimate", () => {
+  for (const terms of [
+    [], ["1", "2", "3", "4"], ["2", "3", "3", "4"], ["2", "4", "3", "5"],
+    ["2", "3", "4", ""], ["2", "3", "4", "5.5"], ["2", "3", "4", "5e1"],
+    ["2", "3", "4", String(MAX_CARDS + 1)], ["2", "3", "4", "5", "6"],
+  ]) {
+    assert.equal(agreementProfit("100", "progressive", terms), null);
+  }
+  assert.equal(agreementProfit("100", "", ["2", "3", "4", "5"]), null);
+  assert.equal(agreementProfit("bad", "retroactive", ["2", "3", "4", "5"]), null);
+  assert.match(renderToStaticMarkup(createElement(ProfitCalculator)), /First card at .*18/);
 });

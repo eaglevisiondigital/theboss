@@ -350,3 +350,50 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
     max-width: 100%;
   }
 }
+
+.money-board sup.board-dollar {
+  font-size: .5em;
+  line-height: 0;
+  vertical-align: .76em;
+  letter-spacing: 0;
+}
+
+/* Keep the phone's first amounts immediately below Donate and Spin.
+   Show range and search controls above the grid while searching. */
+@media (max-width: 600px) {
+  .money-board .board-section {
+    display: flex;
+    flex-direction: column;
+  }
+  .money-board .board-section > .mode-control {
+    order: -4;
+    margin-bottom: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .money-board .board-section > .spin-panel:not([hidden]) { order: -3; }
+  .money-board .board-section > .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    order: -1;
+  }
+  .money-board .board-section > .amount-navigation:has(#jump-row:not([hidden])) {
+    order: -2;
+  }
+  .money-board .board-section .tiles > button { min-width: 0; }
+  .money-board .board-section .tile-attribution { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 600px) {
+  .money-board .board-section > button.more-cue {
+    order: -1;
+    width: 100%;
+    min-height: 44px;
+  }
+  .money-board .board-section .tile { scroll-margin-block: 90px 165px; }
+}
+
+.money-board sup.range-dollar {
+  font-size: .5em;
+  line-height: 0;
+  vertical-align: .76em;
+  letter-spacing: 0;
+}

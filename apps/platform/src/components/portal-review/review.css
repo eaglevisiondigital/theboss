@@ -19,6 +19,11 @@
 
 .review-portal :is(button,input,select){font:inherit;color:inherit;letter-spacing:inherit}
 .review-portal :is(a,button,input,select):focus-visible{outline:3px solid #2277c8;outline-offset:2px}
+/* Fundraising fields keep their dark surface from globals.css. */
+.review-portal .fundraising-form :is(input:not([type=checkbox]),select,textarea),
+.review-portal .fundraising-filters select{color:#fff;color-scheme:dark}
+.review-portal .fundraising-form :is(input,textarea)::placeholder{color:#bbb;opacity:1}
+.review-portal .fundraising-form textarea:focus-visible{outline:3px solid #2277c8;outline-offset:2px}
 .review-portal h1{font-size:clamp(2rem,3.3vw,3.25rem);line-height:1.05;letter-spacing:-.055em;font-weight:900;margin:0 0 1.45rem}
 .review-portal h2{font-size:clamp(1.25rem,1.8vw,1.7rem);line-height:1.15;letter-spacing:-.045em;font-weight:800;margin:0 0 .9rem}
 .review-portal h3{letter-spacing:-.03em;margin:0}

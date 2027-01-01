@@ -5,7 +5,7 @@ import { Header } from "./shell";
 
 type MemberFrame = MemberProps & { wallet?: boolean; spanish?: boolean; coupons?: ReadonlyMap<string, string> };
 type Frame = Pick<MemberProps, "name" | "csrf" | "trialRevision" | "error">;
-type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal";
+type Action = "signup" | "preferences" | "cancel" | "campaign" | "location" | "donation" | "deal" | "redeem";
 const statusLabels = { trial: "Active trial", cancelled: "Trial cancelled", premium: "Premium active", expired: "Expired" };
 
 function Page({ frame, children }: { frame: Frame; children: ReactNode }) {
@@ -121,7 +121,7 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
       <dl>
         <div><dt>Trial start</dt><dd><DateStamp value={member.start} /></dd></div>
         <div><dt>{member.cancelledAt ? "Original trial end" : member.days + "-day trial end"}</dt><dd><DateStamp value={member.trialEnd} /></dd></div>
-        <div><dt>Benefit year end</dt><dd><DateStamp value={member.trialBenefitEnd} /></dd></div>
+        <div><dt>Qualifying gift deadline</dt><dd><DateStamp value={member.trialBenefitEnd} /></dd></div>
       </dl>
       {member.premiumAt && <dl>
         <div><dt>Premium activated</dt><dd><DateStamp value={member.premiumAt} /></dd></div>
@@ -141,9 +141,13 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
           <h2>Nearby deals</h2>
           {frame.deals.length ? frame.deals.map(deal => <article className="trial-row" key={deal.id}>
             <h3><OfferText value={deal.title} /></h3>
-            {member.status === "premium" && deal.code ?
-              <span>Deal code <strong className="trial-code">{deal.code}</strong></span> :
-              <span className="muted">Code available with premium</span>}
+            {member.status !== "premium" ? <span className="muted">Code available with premium</span>
+              : deal.code ? <span role="status">TEST code <strong className="trial-code">{deal.code}</strong></span>
+              : <TrialForm frame={frame} action="redeem">
+                <input type="hidden" name="dealId" value={deal.id} />
+                <small>Sample code only. No merchant use is recorded.</small>
+                <button className="btn" aria-label={"Redeem " + deal.title}>Redeem</button>
+              </TrialForm>}
           </article>) : <p className="muted">No nearby deals yet.</p>}
         </section>}
         <section className="panel stack">
@@ -160,14 +164,11 @@ function Membership({ member, frame }: { member: Member; frame: MemberFrame }) {
       <div className="stack">
         <section className="panel stack">
           <h2>Membership</h2>
-          <p>Your benefit year ends one year after your trial starts.</p>
+          <p>Your first qualifying donation starts your benefit year.</p>
           {member.premiumAt ?
-            <p>Your first qualifying donation unlocked one full year of premium from the donation date.</p> :
-            <>
-              <p><strong>Activation deadline</strong> <DateStamp value={member.trialBenefitEnd} /></p>
-              <p>Your first donation of <Money cents={2500} /> or more to {member.choiceName} before that deadline
-                unlocks one full year of premium from the donation date.</p>
-            </>}
+            <p>You receive one full year of premium from the donation date. Later gifts do not extend it.</p> :
+            <p>Give <Money cents={2500} /> or more in one donation to {member.choiceName} before the first anniversary of your trial
+              to unlock one full year of premium from the donation date.</p>}
           {member.cancelledAt && <p>Your trial stopped on <DateStamp value={member.cancelledAt} />.</p>}
           {member.status === "expired" && <p>Your membership has expired.</p>}
           {member.status === "trial" && <>

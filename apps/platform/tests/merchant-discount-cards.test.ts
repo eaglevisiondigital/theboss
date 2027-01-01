@@ -42,7 +42,7 @@ test("merchant previews compose the current photo, logo, local time and terms wi
   assert.ok(preview.includes(merchant.logo) && preview.includes(deal.photo));
   assert.match(preview, /BOSS .*PLUS/);
   assert.match(preview, /Unlimited use/);
-  assert.match(preview, /12\.5% off, up to \$20\.35/);
+  assert.match(preview, /12\.5% off, up to <sup>\$<\/sup>20\.35/);
   assert.match(preview, /Synthetic offer &amp; terms/);
   assert.match(preview, /Main Street · Wichita/);
   assert.match(preview, /8:00 AM CST/);
@@ -54,8 +54,13 @@ test("edits regenerate each offer shape, the cap and the merchant's own words", 
   const preview = (patch: Partial<Deal>) =>
     render(createElement(cards.DealCard, { deal: { ...updated, ...patch }, merchant, location }));
   const fixed = { offer_type: "fixed_amount_off", amount_minor: 500 } as const;
-  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /\$5 off when you spend \$20/);
+  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /<sup>\$<\/sup>5 off when you spend <sup>\$<\/sup>20/);
   assert.doesNotMatch(preview(fixed), /when you spend/);
+  const branded = preview({ ...fixed, amount_minor: 575, variants: { store: "Save $5.75" }, exclusions: "Items under $8" });
+  assert.ok(branded.includes("<sup>$</sup>5.75 off"));
+  assert.ok(branded.includes("Save <sup>$</sup>5.75"));
+  assert.ok(branded.includes("Items under <sup>$</sup>8"));
+  assert.doesNotMatch(branded, /\$\d/);
   assert.match(preview({ offer_type: "buy_one" }), /Buy one, get one free/);
   assert.match(preview({ offer_type: "buy_two" }), /Buy two, get one free/);
   assert.match(preview({ offer_type: "free_item" }), /Free item with purchase/);
@@ -183,4 +188,16 @@ test("the rendered QR preserves every module and a four-module white border", ()
     }
   }
   assert.equal(render(createElement(ScanSymbol, { code: "invalid", format: "qr" })), "");
+});
+
+test("member directions and call use this branch without publishing a code or placing a call", () => {
+  const branch = { ...location, latitude: 0, longitude: -97.74, phone: "3165550123" };
+  const card = render(createElement(cards.DealCard, { deal, merchant, location: branch, action: async () => ({}) }));
+  assert.match(card, /<summary>Directions<\/summary>/);
+  assert.ok(card.includes('href="https://maps.apple.com/?daddr=0%2C-97.74&amp;dirflg=d" rel="noreferrer"'));
+  assert.ok(card.includes('href="https://www.google.com/maps/dir/?api=1&amp;destination=0%2C-97.74&amp;travelmode=driving" rel="noreferrer"'));
+  assert.match(card, /href="tel:\+13165550123">Call \(316\) 555-0123/);
+  assert.doesNotMatch(card, /<code>|name="token"/);
+  const preview = render(createElement(cards.DealCard, { deal, merchant, location: branch }));
+  assert.doesNotMatch(preview, /maps\.apple|google\.com|tel:/);
 });

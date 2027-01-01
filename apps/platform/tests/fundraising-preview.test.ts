@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PreviewAmounts } from "../src/components/fundraising/preview-amounts";
 import { SupporterPreview } from "../src/components/fundraising/supporter-preview";
@@ -70,6 +71,42 @@ test("family preview strips staff and sibling details and respects the active sh
   }
 });
 
+test("a published scheduled campaign opens links at its start without republishing", () => {
+  const start = Date.parse(campaign.starts_at);
+  const end = Date.parse(campaign.ends_at);
+  const source = { ...data, campaigns: [{ ...campaign, status: "scheduled" }] };
+  for (const [at, open] of [[start - 1, false], [start, true], [end - 1, true], [end, false]] as const) {
+    const staff = previewFundraisingPage(source, query, at).data.campaigns[0];
+    assert.equal(staff.public_path, open ? path : null);
+    assert.equal(staff.boards[0].public_path, open ? path : undefined);
+    const family = previewFundraisingPage(
+      { ...source, mode: "family" }, { mode: "family", child_id: uuid(4) }, at,
+    ).data.campaigns[0];
+    assert.equal(family.fundraisers[0].can_share, open);
+    assert.equal(family.fundraisers[0].path, open ? path : null);
+    assert.equal(family.public_path, null);
+    assert.equal(family.fundraisers[0].board?.public_path, undefined);
+    assert.equal(family.fundraisers.length, 1);
+  }
+});
+
+test("dates alone do not open links for inactive campaigns or private boards", () => {
+  for (const status of ["draft", "paused", "completed", "canceled", "archived"]) {
+    const source = { ...data, campaigns: [{ ...campaign, status }] };
+    const result = previewFundraisingPage(source, query, now).data.campaigns[0];
+    assert.equal(result.public_path, null);
+    assert.equal(result.boards[0].public_path, undefined);
+    assert.equal(result.fundraisers[0].path, null);
+  }
+  const source = {
+    ...data, campaigns: [{ ...campaign, status: "scheduled", public_path: null,
+      boards: [{ ...board, visibility: "private" }] }],
+  };
+  const result = previewFundraisingPage(source, query, now).data.campaigns[0];
+  assert.equal(result.public_path, null);
+  assert.equal(result.boards[0].public_path, undefined);
+});
+
 test("only a real extra campaign produces the next cursor", () => {
   const campaigns = Array.from({ length: 31 }, (_, n) => ({ ...campaign, id: uuid(n + 1) }));
   const first = previewFundraisingPage({ ...data, campaigns }, query, now);
@@ -108,8 +145,8 @@ test("board amount pages are bounded, exact and never invent a remote tile statu
     count: 103, currency: "USD", start: 1, increment: 3, offset, signed, tiles: [], href: n => "?offset=" + n,
   }));
   const last = render(100, true);
-  assert.match(last, /\$3\.01/);
-  assert.match(last, /\$3\.07/);
+  assert.match(last, /<sup[^>]*>\$<\/sup>3\.01/);
+  assert.match(last, /<sup[^>]*>\$<\/sup>3\.07/);
   assert.equal((last.match(/Status unavailable/g) ?? []).length, 3);
   assert.match(last, /href="\?offset=50"/);
   assert.doesNotMatch(last, /Next amounts|tile-available/);
@@ -129,9 +166,41 @@ test("supporter preview shows 225 confirmed and 300 pending with no reservation 
     fundraiser: null, board, leaderboard: [], supporters: [], payment_available: false,
   };
   const html = renderToStaticMarkup(createElement(SupporterPreview, { board: grouped, data: publicData, path, offset: 0, qr: false }));
-  assert.match(html, /\$2\.25 confirmed/);
-  assert.match(html, /\$3\.00 pending checkout/);
+  assert.match(html, /<sup[^>]*>\$<\/sup>2\.25 confirmed/);
+  assert.match(html, /<sup[^>]*>\$<\/sup>3\.00 pending checkout/);
+  assert.equal(html.match(/<sup[^>]*>\$<\/sup>/g)?.length, 6);
   assert.match(html, /<progress[^>]*value="225"/);
   assert.equal((html.match(/class="money-tile/g) ?? []).length, 3);
   assert.doesNotMatch(html, /<form|<button|\/cart|\/support|\/mutate/);
+});
+
+test("supporter TEST checkout keeps its fixed price, labels and tile eligibility", () => {
+  const router = { bfcacheId: "preview-test", back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {} };
+  const render = (state: MoneyBoard["tiles"][number]["state"], amount = 500, enabled = true) => {
+    const tiles = Array.from({ length: 5 }, (_, index) => ({
+      id: uuid(index + 1), ordinal: index + 1, amount_minor: index === 4 ? amount : 100 * (index + 1),
+      state: index === 4 ? state : "available" as const, display_name: null,
+    }));
+    const grouped: MoneyBoard = {
+      ...board, version: 2, board_id: uuid(3), generation_id: uuid(77), currency: "USD", max_tiles: 3,
+      tile_count: 5, tiles, payment_available: false,
+      progress: { scope: "money_board", ...board.progress_v2!, claimed_count: 1, reserved_count: 1, available_count: 3 },
+    };
+    const publicData: PublicFundraising = {
+      campaign: { ...campaign, indexable: false, allow_anonymous: false, allow_recurring: false,
+        allow_fee_cover: false, direct_support: false, reward_policy: {}, branding: {} },
+      fundraiser: null, board, leaderboard: [], supporters: [], payment_available: false,
+    };
+    return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router },
+      createElement(SupporterPreview, { board: grouped, data: publicData, path, offset: 0, qr: true, testCheckout: enabled })));
+  };
+  const before = render("available");
+  assert.equal(before.match(/<sup[^>]*>\$<\/sup>/g)?.length, 10);
+  const copy = before.replace(/<[^>]*>/g, "");
+  assert.match(copy, /Tile 5 · \$5\.00 USD. This simulation uses no real money\./);
+  assert.match(copy, /Confirm \$5\.00 TEST payment/);
+  assert.match(render("claimed"), /View TEST receipt/);
+  for (const html of [render("reserved"), render("payment_pending"), render("available", 600), render("available", 500, false)]) {
+    assert.doesNotMatch(html, /<button|View TEST receipt|Confirm .*TEST payment/);
+  }
 });

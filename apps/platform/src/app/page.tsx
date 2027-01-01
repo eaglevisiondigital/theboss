@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
+import { SignInArrow } from "@/components/sign-in-arrow";
 
 export default function PlatformLandingPage() {
   return (
@@ -15,7 +16,7 @@ export default function PlatformLandingPage() {
             </p>
             <Link className="button button-primary" href="/login">
               Sign in to The Boss
-              <span aria-hidden="true">↗</span>
+              <SignInArrow />
             </Link>
           </div>
           <div className="hero-art" aria-hidden="true">

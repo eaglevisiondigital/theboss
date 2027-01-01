@@ -25,7 +25,10 @@ export function previewFundraisingPage(data: FundraisingData, query: Record<stri
   const boardAccess = !family && data.can_view_money_boards === true && data.money_board_available === true;
   const rows = data.campaigns.slice(0, previewCampaignLimit);
   const campaigns = rows.map(c => {
-    const active = c.status === "active" && Date.parse(c.starts_at) <= now && now < Date.parse(c.ends_at);
+    // A published campaign may stay scheduled after its start. Follow the
+    // start-inclusive, end-exclusive window in boss_private.fundraising_active.
+    const active = (c.status === "active" || c.status === "scheduled") &&
+      Date.parse(c.starts_at) <= now && now < Date.parse(c.ends_at);
     const board = (b: Board) => ({
       ...b, raised_minor: b.progress_v2?.net_raised_minor ?? b.raised_minor,
       public_path: boardAccess && active && b.status === "published" && b.visibility === "public" &&

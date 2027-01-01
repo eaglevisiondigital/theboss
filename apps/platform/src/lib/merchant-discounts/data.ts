@@ -28,7 +28,7 @@ export async function loadOffice(id?: string) {
   return !result.error && validOffice(result.data) ? result.data : null;
 }
 
-export async function loadOffers(filters: { market?: string; offset: number }) {
+export async function loadOffers(filters: { market?: string; deal_id?: string; offset: number }) {
   const result = await discountRequest({ action: "feed", ...filters });
   return !result.error && validFeed(result.data) ? result.data : null;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PreviewAmounts } from "./preview-amounts";
-import { money, sharePath, type Board, type Campaign, type FundraisingData, type Tile } from "@/lib/fundraising/contracts";
+import { sharePath, type Board, type Campaign, type FundraisingData, type Tile } from "@/lib/fundraising/contracts";
+import { money } from "./display-money";
 
 const tileLabels: Record<Tile["state"], string> = {
   available: "Available",

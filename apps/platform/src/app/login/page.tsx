@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signInOptions } from "@/lib/auth/preview";
 import { PublicHeader } from "@/components/public-header";
+import { SignInArrow } from "@/components/sign-in-arrow";
 import { ReviewLogin } from "@/components/portal-review/shell";
 import { isPortalReview } from "@/lib/portal-review";
 import { getSafeNextPath } from "@/lib/auth/redirects";
@@ -70,7 +71,7 @@ export default async function LoginPage({
       {review && errorMessage && <strong role="alert" id="login-error">{errorMessage}</strong>}
       <button className={review ? "primary" : "button button-primary"} type="submit">
         Sign in
-        <span aria-hidden="true">{review ? "›" : "↗"}</span>
+        {review ? <span aria-hidden="true">›</span> : <SignInArrow />}
       </button>
       {review && <p>Payments are off.</p>}
     </form>

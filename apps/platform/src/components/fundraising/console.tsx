@@ -7,7 +7,8 @@ import { FundraisingQr } from "./qr";
 import { EndFundraiser } from "./end-fundraiser";
 import { PreviewReport } from "./preview-report";
 import { fundraisingReportHref } from "@/lib/fundraising/report";
-import { currencyDigits, minorAmount, money, preview, type Board, type Campaign, type FundraisingData, type FundraisingCommand } from "@/lib/fundraising/contracts";
+import { currencyDigits, minorAmount, preview, type Board, type Campaign, type FundraisingData, type FundraisingCommand } from "@/lib/fundraising/contracts";
+import { money } from "./display-money";
 import type { Json } from "@/lib/supabase/database.types";
 export function FundraisingConsole({
  data, organizationId, family = false, showParticipantBoards = true, diagnosticId, teamId, unitId,

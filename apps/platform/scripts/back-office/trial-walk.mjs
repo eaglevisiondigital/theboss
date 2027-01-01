@@ -174,7 +174,7 @@ async function home(page, person, status, stage) {
   const premium = status === "Premium active";
   const trialLabel = status === "Trial cancelled" ? "Original trial end" : person.days + "-day trial end";
   assert.deepEqual(await overview.locator("dt").allTextContents(), [
-    "Trial start", trialLabel, "Benefit year end", ...(premium ? ["Premium activated", "Premium end"] : []),
+    "Trial start", trialLabel, "Qualifying gift deadline", ...(premium ? ["Premium activated", "Premium end"] : []),
   ]);
   const times = overview.locator("time");
   assert.equal(await times.count(), premium ? 5 : 3);
@@ -189,7 +189,7 @@ async function home(page, person, status, stage) {
     assert.equal(trialEnd, schedule.ends[person.days]);
     assert.equal(trialBenefitEnd, schedule.signupAnniversary);
   }
-  assert.match(await body(page), /Your benefit year ends one year after your trial starts/);
+  assert.match(await body(page), /Your first qualifying donation starts your benefit year/);
   assert.equal(trialEnd, new Date(Date.parse(start) + person.days * 86400000).toISOString());
   assert.equal(benefitEnd, anniversary(premiumAt ?? start));
   if (premium) assert.ok(premiumAt > start && premiumAt < anniversary(start));
@@ -313,12 +313,14 @@ async function walk() {
   await shot(admin, "trial-admin-after-donation");
   await visit(one, "/");
   await home(one, austin, "Premium active", "TEST donation");
-  assert.ok((await one.locator(".trial-code").allTextContents()).includes(deal.code));
+  assert.ok(!(await one.content()).includes(deal.code));
+  await submit(one, "redeem");
+  assert.deepEqual(await one.locator(".trial-code").allTextContents(), [deal.code]);
   await shot(one, "trial-one-premium");
 
   const returningOne = await signIn(austin.account, "/", mobile);
   await home(returningOne, austin, "Premium active", "new sign-in");
-  assert.ok((await returningOne.locator(".trial-code").allTextContents()).includes(deal.code));
+  assert.ok(!(await returningOne.content()).includes(deal.code));
   await shot(returningOne, "trial-one-return");
   const returningTwo = await signIn(dallas.account);
   await home(returningTwo, dallas, "Trial cancelled", "new sign-in");

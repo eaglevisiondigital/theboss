@@ -1,5 +1,5 @@
-/* global document, navigator */
-// The device position is used in this page only. No cookies, requests or storage.
+/* global document, navigator, sessionStorage */
+// The device position is used in this page only. No position is stored or sent.
 const places = document.querySelector("#places");
 const button = document.querySelector("#locate");
 const statusLine = document.querySelector("#distance-status");
@@ -45,3 +45,31 @@ if (navigator.geolocation) {
     if (permission.state === "granted") locate();
   }).catch(() => {});
 } else unavailable();
+
+// The loopback wallet uses static markup. Mirror the offer card's tab-only
+// map choice without storing the member's position or any store details.
+function showDirections(app) {
+  for (const details of places.querySelectorAll(".bucks-actions details")) {
+    const target = details.querySelector('a[data-map="' + app + '"]');
+    if (!target) continue;
+    const link = target.cloneNode(false);
+    link.removeAttribute("data-map");
+    link.dataset.directions = "";
+    link.textContent = "Directions";
+    details.parentNode.querySelector("[data-directions]")?.remove();
+    details.before(link);
+    details.querySelector("summary").textContent = "Change maps app";
+    details.open = false;
+  }
+}
+
+for (const link of places.querySelectorAll("a[data-map]")) {
+  link.addEventListener("click", () => {
+    try { sessionStorage.setItem("boss-map-app", link.dataset.map); } catch { /* Storage is optional. */ }
+    showDirections(link.dataset.map);
+  });
+}
+try {
+  const app = sessionStorage.getItem("boss-map-app");
+  if (app === "apple" || app === "google") showDirections(app);
+} catch { /* Keep the two direct links. */ }

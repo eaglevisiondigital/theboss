@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { copy } from "@/components/member/format";
 import { Brand } from "@/components/brand";
 import { ProfitCalculator } from "@/components/fundraising/profit-calculator";
 import { CARD_PRICE, CARD_TIERS } from "@/lib/fundraising/card-projection";
@@ -52,8 +53,8 @@ export default function OrganizersPage() {
           <div className="organizer-intro">
             <h1 id="organizer-title">Plan a <br /><span>Boss Bucks</span><br /> fundraiser.</h1>
             <p>
-              Supporters would buy a ${CARD_PRICE} discount card. Depending on how many you sell, your group
-              could put ${CARD_TIERS[0].perCard} to ${CARD_TIERS[CARD_TIERS.length - 1].perCard} per card toward travel, uniforms or field trips.
+              Supporters would buy a <sup>$</sup>{CARD_PRICE} discount card. Depending on how many you sell, your group
+              could put <sup>$</sup>{CARD_TIERS[0].perCard} to <sup>$</sup>{CARD_TIERS[CARD_TIERS.length - 1].perCard} per card toward travel, uniforms or field trips.
             </p>
             <a href="#calculator" className="organizer-action">Estimate Your Profit <span aria-hidden="true">↓</span></a>
             <p className="organizer-status">BOSS is not live and is not processing funds.</p>
@@ -62,13 +63,13 @@ export default function OrganizersPage() {
         <ProfitCalculator />
         <section className="organizer-costs" id="costs" aria-labelledby="costs-title">
           <h2 id="costs-title">What could it <span>cover?</span></h2>
-          <p>These examples use the starting rate of ${CARD_TIERS[0].perCard} per card.</p>
+          <p>These examples use the starting rate of <sup>$</sup>{CARD_TIERS[0].perCard} per card.</p>
           <div className="cost-examples">
             {examples.map(({ title, icon, cost }) => (
               <article key={title}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>
                 <h3>{title}</h3>
-                <p>{cost}</p>
+                <p>{copy(cost)}</p>
               </article>
             ))}
           </div>

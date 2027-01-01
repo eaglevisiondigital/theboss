@@ -50,11 +50,11 @@ test("the free trial can be cancelled anytime and needs no donation or card", ()
 });
 
 test("Premium requires one qualifying donation and runs from that gift", () => {
-  assert.match(html, /una sola donación de \$25 o más<\/strong> al equipo o a la organización que elegiste/);
+  assert.match(html, /una sola donación de <sup>\$<\/sup>25 o más<\/strong> al equipo o a la organización que elegiste/);
   assert.match(html, /El plazo termina cuando se cumple un año desde el inicio de la prueba/);
   assert.match(html, /Las donaciones pequeñas no se suman/);
   assert.match(html, /un año completo<\/strong> desde la primera donación que cumpla los requisitos/);
-  assert.doesNotMatch(html, /más de \$25/);
+  assert.doesNotMatch(html, /más de <sup>\$<\/sup>25|\$\d/);
 });
 
 test("the form keeps contact, recipient and ZIP fields separate from optional address and alerts", () => {
