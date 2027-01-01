@@ -43,7 +43,7 @@ The flag selects a disposable in-memory database and fixes the trial clock for t
 | Round Rock | 60 | 2026-12-28 16:30 | 2027-02-26 16:30 | Hawks Soccer |
 | Dallas | 90 | 2026-12-28 16:30 | 2027-03-28 16:30 | Lake District |
 
-The [lifecycle tests](../../tests/trial-lifecycle.test.ts) verify the final active millisecond and exact expiry. The [signed-in test](../../tests/back-office-portal.test.ts) verifies that the original benefit-year end of December 28, 2027 remains visible alongside the separate premium end after a later qualifying TEST event. Ordinary previews use server time.
+The [lifecycle tests](../../tests/trial-lifecycle.test.ts) verify the final active millisecond and exact expiry. The [signed-in test](../../tests/back-office-portal.test.ts) verifies that the original qualifying gift deadline of December 28, 2027 remains visible alongside the separate premium end after a later qualifying TEST event. Ordinary previews use server time.
 
 ## One-year premium proof
 

@@ -208,12 +208,14 @@ test("two signed-in BOSS accounts retain their identities across trial, cancella
     }
   }
   const returning = await (await (await login("trial-one")).get("/")).text();
-  assert.match(returning, /Premium active.*Owls Basketball.*Benefit year end.*Premium activated.*Premium end.*TEST-ONLY/);
+  assert.match(returning, /Your first qualifying donation starts your benefit year/);
+  assert.doesNotMatch(returning, /benefit year ends one year after your trial starts/i);
+  assert.match(returning, /Premium active.*Owls Basketball.*Qualifying gift deadline.*Premium activated.*Premium end.*TEST-ONLY/);
   for (const stamp of [schedule.start, schedule.ends[30], schedule.signupAnniversary, schedule.next, schedule.premiumEnd]) {
     assert.ok(returning.includes(stamp), stamp);
   }
   const cancelled = await (await (await login("trial-two")).get("/")).text();
-  assert.match(cancelled, /Trial cancelled.*Lake District.*Activation deadline/);
+  assert.match(cancelled, /Trial cancelled.*Lake District.*Qualifying gift deadline/);
   assert.doesNotMatch(cancelled, /TEST-ONLY|trial-preferences|Nearby deal ·/);
   assert.ok(cancelled.includes(schedule.ends[90]));
   const registry = await (await admin.get("/trial-admin")).text();

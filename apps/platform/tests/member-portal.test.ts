@@ -104,7 +104,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   const enrolled = await member(db, id, now());
   assert.ok(enrolled);
   assert.deepEqual(membershipDates(await (await owner.get("/membership")).text()), [
-    ["Trial start", enrolled.start], [enrolled.days + "-day trial end", enrolled.trialEnd], ["Benefit year end", enrolled.trialBenefitEnd],
+    ["Trial start", enrolled.start], [enrolled.days + "-day trial end", enrolled.trialEnd], ["Qualifying gift deadline", enrolled.trialBenefitEnd],
   ]);
   const admin = await login("platform-admin");
   assert.match(await (await admin.get("/trial-admin")).text(), /one full year of premium\. Later donations do not extend it\./);
@@ -129,7 +129,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
   assert.match(membership, /one full year of premium from the donation date\./);
   assert.deepEqual(membershipDates(membership), [
     ["Trial start", enrolled.start], [enrolled.days + "-day trial end", enrolled.trialEnd],
-    ["Benefit year end", enrolled.trialBenefitEnd], ["Premium activated", donatedAt], ["Premium end", premium.benefitEnd],
+    ["Qualifying gift deadline", enrolled.trialBenefitEnd], ["Premium activated", donatedAt], ["Premium end", premium.benefitEnd],
   ]);
   assert.equal((await owner.get("/wallet?find=austin")).status, 200);
   for (const query of ["find=a&find=b", "find=a&person=x", "find=" + "a".repeat(81)])
@@ -213,7 +213,7 @@ test("signed-in signup, premium redemption and receipt reload share one member a
     assert.match(archived, /Your membership has expired\./);
     assert.deepEqual(membershipDates(archived), [
       ["Trial start", start], ["30-day trial end", "2023-03-31T00:00:00.000Z"],
-      ["Benefit year end", "2024-03-01T00:00:00.000Z"], ["Premium activated", activation], ["Premium end", end],
+      ["Qualifying gift deadline", "2024-03-01T00:00:00.000Z"], ["Premium activated", activation], ["Premium end", end],
     ]);
   });
 });
