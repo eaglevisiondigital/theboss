@@ -33,8 +33,8 @@ begin
     values(membership,product,'person',person_b,'US','FL','Emerald Coast','trial');
   insert into public.discount_member_sources(membership_id,revision_id,kind,source_key,tier,starts_at,ends_at)
     values(membership,revision,'fundraising_trial','pr100-'||membership,'local',now(),now()+interval '30 days');
-  insert into public.merchant_locations(id,merchant_id,market_id,name,address,city,postal_code,timezone)
-    values(place,shop,area,'PR100 Cafe','100 Synthetic Street','Pensacola','32501','America/Chicago');
+  insert into public.merchant_locations(id,merchant_id,market_id,name,address,city,postal_code,timezone,phone)
+    values(place,shop,area,'PR100 Cafe','100 Synthetic Street','Pensacola','32501','America/Chicago','8505550100');
   insert into boss_private.discounts_location_coordinates(location_id,latitude,longitude) values(place,30.42,-87.22);
   insert into boss_private.merchant_discount_states values(place,'FL');
   insert into boss_private.merchant_discount_profiles(merchant_id,logo,enrollment) values(shop,image,1);
