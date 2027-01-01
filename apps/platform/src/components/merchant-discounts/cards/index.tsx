@@ -1,3 +1,4 @@
+import { copy } from "../../member/format";
 import type { ConfirmAction, Deal, IssueAction, Location, Merchant, RedemptionMethod } from "@/lib/merchant-discounts/contracts";
 import { MemberRedemption, Register, Uses } from "./redemption";
 import { ScanSymbol } from "./symbols";
@@ -84,9 +85,9 @@ export function DealCard({ deal, merchant, location, action }: CardProps) {
         </p>
         <div>
           <h3>{merchant.name}</h3>
-          <p className={styles.headline}>{title}</p>
-          {title !== words && <p>{words}</p>}
-          {deal.exclusions && <p><strong>Exclusions</strong><br />{deal.exclusions}</p>}
+          <p className={styles.headline}>{copy(title)}</p>
+          {title !== words && <p>{copy(words)}</p>}
+          {deal.exclusions && <p><strong>Exclusions</strong><br />{copy(deal.exclusions)}</p>}
         </div>
         <div className={styles.address}>
           <strong>{location.name} · {location.market}</strong>

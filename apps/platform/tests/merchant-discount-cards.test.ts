@@ -42,7 +42,7 @@ test("merchant previews compose the current photo, logo, local time and terms wi
   assert.ok(preview.includes(merchant.logo) && preview.includes(deal.photo));
   assert.match(preview, /BOSS .*PLUS/);
   assert.match(preview, /Unlimited use/);
-  assert.match(preview, /12\.5% off, up to \$20\.35/);
+  assert.match(preview, /12\.5% off, up to <sup>\$<\/sup>20\.35/);
   assert.match(preview, /Synthetic offer &amp; terms/);
   assert.match(preview, /Main Street · Wichita/);
   assert.match(preview, /8:00 AM CST/);
@@ -54,8 +54,13 @@ test("edits regenerate each offer shape, the cap and the merchant's own words", 
   const preview = (patch: Partial<Deal>) =>
     render(createElement(cards.DealCard, { deal: { ...updated, ...patch }, merchant, location }));
   const fixed = { offer_type: "fixed_amount_off", amount_minor: 500 } as const;
-  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /\$5 off when you spend \$20/);
+  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /<sup>\$<\/sup>5 off when you spend <sup>\$<\/sup>20/);
   assert.doesNotMatch(preview(fixed), /when you spend/);
+  const branded = preview({ ...fixed, amount_minor: 575, variants: { store: "Save $5.75" }, exclusions: "Items under $8" });
+  assert.ok(branded.includes("<sup>$</sup>5.75 off"));
+  assert.ok(branded.includes("Save <sup>$</sup>5.75"));
+  assert.ok(branded.includes("Items under <sup>$</sup>8"));
+  assert.doesNotMatch(branded, /\$\d/);
   assert.match(preview({ offer_type: "buy_one" }), /Buy one, get one free/);
   assert.match(preview({ offer_type: "buy_two" }), /Buy two, get one free/);
   assert.match(preview({ offer_type: "free_item" }), /Free item with purchase/);

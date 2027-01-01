@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useState } from "react";
 import type { ConfirmAction, Confirmation, Deal, IssueAction, IssueState } from "@/lib/merchant-discounts/contracts";
+import { copy } from "../../member/format";
 import { ScanSymbol } from "./symbols";
 import styles from "./cards.module.css";
 
@@ -81,7 +82,7 @@ export function Receipt({ receipt, limits, done }: {
       {!hidden && <>
         <strong>{redemption_method === "app" ? "Show this screen at the counter" :
           scan ? "Hold this up to the scanner" : "Give this code to the cashier"}</strong>
-        {instructions && <p>{instructions}</p>}
+        {instructions && <p>{copy(instructions)}</p>}
         {scan && <ScanSymbol code={token} format={redemption_method} />}
         <code>{token}</code>
         <p>Ask the cashier to confirm by <time dateTime={expires_at}>
@@ -152,7 +153,7 @@ export function Register({ action, locationId, firstRequest }: {
       <div role="status">
         {!pending && (result.error || (result.redemption_id && <>
           <strong>Confirmed in TEST</strong>
-          <p>{result.description}</p>
+          <p>{copy(result.description ?? "")}</p>
           <small>Receipt {result.redemption_id}</small>
         </>))}
       </div>
