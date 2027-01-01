@@ -72,7 +72,8 @@ export function StatsReview({ org, game, role, initial }: Props) {
       <label>Authorized fixed-view recording <input name="recording" type="file" accept="video/mp4" required /></label>
       <button disabled={busy} className="button button-primary">Attach recording</button>
     </form>}
-    {role !== "scorer" && !state && <p>{role === "reader" ? "No certified game yet." : "Awaiting the scorekeeper’s recording."}</p>}
+    {role === "reader" && !official && <p>No certified game yet.</p>}
+    {role === "reviewer" && !state && <p>Awaiting the scorekeeper’s recording.</p>}
     <p role="status">{message}</p>
     {state?.events && draft && <>
       <p>Team {state.teamId} · SHA-256 <code>{state.digest}</code></p>
