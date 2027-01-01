@@ -20,7 +20,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       {denied ? "You do not have access to this roster." : "Roster review is temporarily unavailable."}
     </p> : <>
       <form method="get" className="record-search">
-        <label>Organization
+        <label className="form-field">Organization
           <select name="org" required defaultValue={organization ?? ""}>
             <option value="" disabled>Select organization</option>
             {data.organizations.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
@@ -30,7 +30,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       </form>
       {organization && <form method="get" className="record-search">
         <input type="hidden" name="org" value={organization} />
-        <label>Program and team
+        <label className="form-field">Program and team
           <select name="team" required defaultValue={team ?? ""}>
             <option value="" disabled>Select team</option>
             {data.teams.map(choice => <option key={choice.id} value={choice.id}>{choice.unit} / {choice.label}</option>)}

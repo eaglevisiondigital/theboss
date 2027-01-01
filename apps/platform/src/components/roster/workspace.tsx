@@ -195,7 +195,7 @@ export function RosterWorkspace({ data, organization, team, page }: {
               operation: "transfer", team_id: target.id, source_membership_id: member.id, ...assignmentFields(event),
             }, rosterHref(target.organizationId, target.id));
           }}>
-            <label>Destination organization, program and team
+            <label className="form-field">Destination organization, program and team
               <select name="target" required defaultValue="">
                 <option value="" disabled>Choose destination</option>
                 {data.targets.map(target =>
