@@ -350,3 +350,10 @@ body:has(.money-board) > .skip-link:not(:focus) { top:-100px; }
     max-width: 100%;
   }
 }
+
+.money-board sup.range-dollar {
+  font-size: .5em;
+  line-height: 0;
+  vertical-align: .76em;
+  letter-spacing: 0;
+}
