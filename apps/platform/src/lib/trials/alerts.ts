@@ -1,23 +1,11 @@
+import { distance } from "../discounts/distance";
 import { coordinatePair } from "../discounts/discovery";
 import type { Db } from "./database";
 import { members } from "./lifecycle";
 import { homePoints, resolveHome } from "./locations";
-import type { Deal, Delivery, Member, Point } from "./types";
+import type { Deal, Delivery, Member } from "./types";
 
 export { addLocation, locations, resolveHome, seedLocations } from "./locations";
-
-// Great-circle distance on a sphere using the mean Earth radius in miles.
-// Compare before rounding, including the 30-mile boundary.
-function distance(a: Point, b: Point) {
-  const radians = Math.PI / 180;
-  const lat = Math.sin((b.latitude - a.latitude) * radians / 2);
-  const lng = Math.sin((b.longitude - a.longitude) * radians / 2);
-  const h = lat * lat + Math.cos(a.latitude * radians) * Math.cos(b.latitude * radians) * lng * lng;
-  const radius = 6371.0088 / 1.609344;
-  const miles = 2 * radius * Math.asin(Math.sqrt(Math.min(1, h)));
-  // Remove only floating-point noise from coordinate subtraction at the edge.
-  return Math.abs(miles - 30) <= 4 * radius * Number.EPSILON ? 30 : miles;
-}
 
 function plain(value: string, limit: number) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= limit &&
