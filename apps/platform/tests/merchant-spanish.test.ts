@@ -42,6 +42,8 @@ test("the Spanish sections follow the English merchant outline with concrete off
     assert.ok(offers.includes(`<h4>${type}</h4>`));
   }
   assert.equal(offers.match(/<li>/g)?.length, 4);
+  for (const amount of [5, 30, 15]) assert.ok(offers.includes("<sup>$</sup>" + amount));
+  assert.doesNotMatch(offers, /\$\d/);
   const cards = participation.match(/<article>.*?<\/article>/gs) ?? [];
   assert.equal(cards.filter(card => card.includes("<h3>")).length, 3);
   assert.equal(cards.filter(card => card.includes("<h4>")).length, 6);

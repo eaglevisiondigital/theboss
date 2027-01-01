@@ -5,3 +5,5 @@
 
 /* Both Spanish pages have their own localized skip link. */
 body:has([lang="es"] > .skip-link) > .skip-link { display: none; }
+
+:is(.trial-es, .merchants-es) sup { font-size: .5em; line-height: 0; vertical-align: .75em; }
