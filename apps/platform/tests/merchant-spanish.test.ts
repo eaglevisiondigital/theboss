@@ -33,6 +33,7 @@ test("the merchant page uses the approved Boss Plus mark and four full-size exam
 });
 
 test("the Spanish sections follow the English merchant outline with concrete offer terms", () => {
+  assert.match(html, /class="merchants-es"/);
   const sections = [...html.matchAll(/<section [^>]*aria-labelledby="([^"]+)"[^>]*>(.*?)<\/section>/gs)];
   assert.deepEqual(sections.map(match => match[1]), ["titulo", "aporte", "busqueda", "oferta", "pasos", "contacto"]);
   const discovery = sections[2][2], offers = sections[3][2], participation = sections[4][2];
@@ -42,6 +43,8 @@ test("the Spanish sections follow the English merchant outline with concrete off
     assert.ok(offers.includes(`<h4>${type}</h4>`));
   }
   assert.equal(offers.match(/<li>/g)?.length, 4);
+  for (const amount of [5, 30, 15]) assert.ok(offers.includes("<sup>$</sup>" + amount));
+  assert.doesNotMatch(offers, /\$\d/);
   const cards = participation.match(/<article>.*?<\/article>/gs) ?? [];
   assert.equal(cards.filter(card => card.includes("<h3>")).length, 3);
   assert.equal(cards.filter(card => card.includes("<h4>")).length, 6);

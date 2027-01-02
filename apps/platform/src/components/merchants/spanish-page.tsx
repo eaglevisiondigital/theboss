@@ -1,3 +1,4 @@
+import { copy as offerCopy } from "../member/format";
 import Image from "next/image";
 import { Brand } from "@/components/brand";
 
@@ -169,7 +170,7 @@ export function SpanishMerchantPage() {
                 {offers.map(([symbol, title, copy]) => (
                   <div key={title}>
                     <span aria-hidden="true">{symbol}</span>
-                    <div><h4>{title}</h4><p>{copy}</p></div>
+                    <div><h4>{title}</h4><p>{offerCopy(copy)}</p></div>
                   </div>
                 ))}
               </div>

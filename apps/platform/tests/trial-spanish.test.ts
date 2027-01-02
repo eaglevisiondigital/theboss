@@ -37,10 +37,21 @@ test("the city campaign fixes the trial length and survives the language switch"
     const page = renderToStaticMarkup(createElement(SpanishTrialPage, { campaign }));
     assert.ok(page.includes(`<em>${expected[campaign.id]} días</em>`));
     assert.ok(page.includes(`La campaña de ${campaign.city} fija la duración`));
+    assert.ok(page.includes("<sup>$</sup>25 o más"));
     assert.ok(page.includes(`href="https://theboss.biz/trial/${campaign.id}"`));
     assert.equal(page.match(/<select/g)?.length, 1);
     assert.doesNotMatch(page, /<option[^>]*>[^<]*días|type="radio"/);
   }
+});
+
+test("Spanish trial and merchant pages share the approved raised dollar size", async () => {
+  assert.match(html, /class="trial-es"/);
+  const css = await readFile("src/app/es/spanish.css", "utf8");
+  const rule = css.match(/:is\(\.trial-es,\s*\.merchants-es\)\s+sup\s*\{([^}]*)\}/)?.[1];
+  assert.ok(rule);
+  assert.match(rule, /font-size:\s*0?\.58em\s*;/);
+  assert.match(rule, /line-height:\s*0\s*;/);
+  assert.match(rule, /vertical-align:\s*0?\.75em\s*;/);
 });
 
 test("the free trial can be cancelled anytime and needs no donation or card", () => {
@@ -50,11 +61,11 @@ test("the free trial can be cancelled anytime and needs no donation or card", ()
 });
 
 test("Premium requires one qualifying donation and runs from that gift", () => {
-  assert.match(html, /una sola donación de \$25 o más<\/strong> al equipo o a la organización que elegiste/);
+  assert.match(html, /una sola donación de <sup>\$<\/sup>25 o más<\/strong> al equipo o a la organización que elegiste/);
   assert.match(html, /El plazo termina cuando se cumple un año desde el inicio de la prueba/);
   assert.match(html, /Las donaciones pequeñas no se suman/);
   assert.match(html, /un año completo<\/strong> desde la primera donación que cumpla los requisitos/);
-  assert.doesNotMatch(html, /más de \$25/);
+  assert.doesNotMatch(html, /más de <sup>\$<\/sup>25|\$\d/);
 });
 
 test("the form keeps contact, recipient and ZIP fields separate from optional address and alerts", () => {

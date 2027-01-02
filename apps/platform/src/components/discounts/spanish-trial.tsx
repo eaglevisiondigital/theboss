@@ -41,7 +41,7 @@ export function SpanishTrialPage({ campaign }: { campaign?: Campaign }) {
               <h2 id="membresia">Cómo obtener Premium</h2>
             </div>
             <p>Durante la prueba podrías ver ofertas cerca de ti. Con Premium podrías usar los códigos de descuento en las zonas que cubra tu membresía.</p>
-            <p>Para obtener Premium, tendrías que hacer <strong>una sola donación de $25 o más</strong> al equipo o a la organización que elegiste. El plazo termina cuando se cumple un año desde el inicio de la prueba.</p>
+            <p>Para obtener Premium, tendrías que hacer <strong>una sola donación de <sup>$</sup>25 o más</strong> al equipo o a la organización que elegiste. El plazo termina cuando se cumple un año desde el inicio de la prueba.</p>
             <p>Las donaciones pequeñas no se suman. Premium duraría <strong>un año completo</strong> desde la primera donación que cumpla los requisitos.</p>
             <p className="trial-notice">Esta página es una demostración. BOSS aún no está en funcionamiento ni procesa pagos.</p>
           </aside>
