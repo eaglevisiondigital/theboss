@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NextResponse } from "next/server";
-import { copySessionResponse, preventAuthCaching } from "../src/lib/supabase/response";
+import { NextRequest, NextResponse } from "next/server";
+import { copySessionResponse, preventAuthCaching, sessionResponse } from "../src/lib/supabase/response";
 
 function assertProtectedResponse(response: NextResponse) {
   assert.equal(response.headers.get("X-Frame-Options"), "DENY");
@@ -60,4 +60,43 @@ test("rejected auth responses receive the same security policy without changing 
   assert.equal(result.cookies.getAll().length, 0);
   assertProtectedResponse(result);
   assert.deepEqual(await result.json(), { error: "Request not permitted." });
+});
+
+test("only a signed TEST offer document with a single valid deal can use location for ranking", t => {
+  const original = process.env;
+  t.after(() => { process.env = original; });
+  process.env = { ...original, NEXT_PUBLIC_BOSS_PREVIEW_SURFACE: "platform",
+    NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF: "cfgezlchrknnmpluipjj" };
+  const member = { subject: crypto.randomUUID() };
+  const offers = "/app/merchants/discounts/offers";
+  const detail = offers + "?market=Tulsa&offset=0&deal=" + crypto.randomUUID();
+  const selected = detail + "&branch=" + crypto.randomUUID();
+  const near = "/app/boss-bucks/discounts/near-me";
+  const response = (path: string, signed = true, headers = {}, method = "GET") => {
+    const request = new NextRequest("https://boss.invalid" + path, {
+      method, headers: { "sec-fetch-dest": "document", ...headers },
+    });
+    return sessionResponse(request, NextResponse.next(), signed ? member : null);
+  };
+  for (const path of [detail, selected, near]) {
+    const signed = response(path);
+    assert.equal(signed.headers.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=(self)");
+    assert.equal(signed.headers.get("Cache-Control"), "private, no-store, max-age=0");
+    assertProtectedResponse(response(path, false));
+  }
+  for (const path of [offers, offers + "?deal=bad", detail + "&branch=bad",
+    detail + "&deal=" + crypto.randomUUID(), selected + "&branch=" + crypto.randomUUID(),
+    detail.replace("offers", "intake"), detail.replace("offers", "offers/extra"), "/app/account"]) {
+    assertProtectedResponse(response(path));
+  }
+  assertProtectedResponse(response(detail, true, {}, "POST"));
+  for (const headers of [{ "sec-fetch-dest": "empty" }, { "sec-fetch-dest": "iframe" },
+    { purpose: "prefetch" }, { "sec-purpose": "prefetch" }]) {
+    assertProtectedResponse(response(detail, true, headers));
+  }
+  process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE = "other";
+  assertProtectedResponse(response(detail));
+  process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE = "platform";
+  process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF = "other";
+  assertProtectedResponse(response(detail));
 });
