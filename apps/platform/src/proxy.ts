@@ -1,4 +1,4 @@
-import { isPortalReview, reviewAccess } from "@/lib/portal-review";
+import { isPortalReview, reviewAccess, testGiftPage, testGiftRecord } from "@/lib/portal-review";
 import { getPublicEnvironment } from "@/lib/env/public";
 import { FUNDRAISING_CORRELATION_HEADER, FUNDRAISING_PARENT_HEADER, fundraisingDiagnosticRoute, validFundraisingCorrelation } from "@/lib/fundraising/diagnostics";
 import { type NextRequest, NextResponse } from "next/server";
@@ -50,6 +50,7 @@ export async function proxy(request: NextRequest) {
 
 function sessionRouteOrApi(path: string) {
   return path === "/" || path === "/login" || path === "/app" || path.startsWith("/app/")
+    || path === testGiftPage || path === testGiftRecord
     || path.startsWith("/auth/") || path.startsWith("/api/");
 }
 

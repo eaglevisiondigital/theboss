@@ -1,10 +1,10 @@
-import { stagingProject } from "../portal-review";
+import { isPortalReview, pr100TestGiftEnabled, stagingProject } from "../portal-review";
 
 export function giftPreview() {
+  if (isPortalReview()) return pr100TestGiftEnabled();
   return process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" &&
     process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF === stagingProject &&
-    process.env.NEXT_PUBLIC_SUPABASE_URL === `https://${stagingProject}.supabase.co` &&
-    !process.env.BOSS_PORTAL_REVIEW_ORIGIN;
+    process.env.NEXT_PUBLIC_SUPABASE_URL === `https://${stagingProject}.supabase.co`;
 }
 
 export function cents(value: string) {

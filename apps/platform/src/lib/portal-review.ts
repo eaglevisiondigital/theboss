@@ -50,7 +50,7 @@ export function reviewCommandAllowed(path: string, operation: string) {
 export const winterBoard = "8c411be3-2ca8-c393-2d88-e18351f55d93";
 export const testSupporter = "52737581-1a10-464c-99a0-11d5e360afd9";
 
-export function pr100TestCheckoutEnabled() {
+function pr100TestPreviewEnabled() {
   return integratedReview() &&
     process.env.BOSS_PORTAL_REVIEW_ORIGIN === "https://deploy-preview-100--thebossplatform.netlify.app" &&
     process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" &&
@@ -58,7 +58,22 @@ export function pr100TestCheckoutEnabled() {
     process.env.NEXT_PUBLIC_SUPABASE_URL === `https://${stagingProject}.supabase.co`;
 }
 
+export function pr100TestCheckoutEnabled() {
+  return pr100TestPreviewEnabled();
+}
+
+export function pr100TestGiftEnabled() {
+  return pr100TestPreviewEnabled() &&
+    process.env.BOSS_PLATFORM_ORIGIN === process.env.BOSS_PORTAL_REVIEW_ORIGIN;
+}
+
+export const testGiftPage = "/fundraise/test-donation";
+export const testGiftRecord = testGiftPage + "/record";
+
 export function reviewAccess(path: string, method: string, nine = integratedReview()) {
+  if (nine && (path === testGiftPage || path === testGiftRecord)) {
+    return pr100TestGiftEnabled() && (path === testGiftPage ? method === "GET" : method === "POST");
+  }
   if (nine && pr100TestCheckoutEnabled()) {
     if (/^\/fundraise\/[a-f0-9]{48}$/.test(path)) return method === "GET" || method === "HEAD";
     if (/^\/fundraise\/[a-f0-9]{48}\/test-checkout$/.test(path)) return method === "POST";
