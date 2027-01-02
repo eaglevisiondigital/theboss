@@ -19499,6 +19499,7 @@ export type Database = {
       boss_attendance_read: { Args: { p_query: Json }; Returns: Json }
       boss_bucks_mutate: { Args: { command: Json }; Returns: Json }
       boss_bucks_read: { Args: { query?: Json }; Returns: Json }
+      boss_j053_support: { Args: { p_request: string; p_amount: number; p_action: string; p_mode: string }; Returns: Json }
       boss_pr100_test_checkout: { Args: { p_path: string; p_tile: string; p_mode: string }; Returns: Json }
       boss_child_ledger: { Args: { command: Json }; Returns: Json }
       boss_review_sponsor: { Args: { command: Json }; Returns: Json }
