@@ -129,11 +129,12 @@ function SettlementView({ ctx }: { ctx: Context }) {
     <h2>{org.name}</h2>
     <p>Each organization settles through its own merchant account to its own bank.</p>
     <div className="actions"><span className="badge">Merchant setup pending</span><span className="badge">Bank setup pending</span></div>
+    {org.merchantRef && <p role="status">TEST · {org.merchantRef}. These sample records move no money.</p>}
     <h3>Settlements</h3>
     <div className="table-wrap"><table>
       <thead><tr><th>Date</th><th>Bank</th><th>Amount</th><th>Status</th></tr></thead>
       <tbody>{org.settlements.map(row => <tr key={row.id}>
-        <td>{row.date}</td><td>{row.bankRef}</td><td><Money cents={row.amountCents} /></td><td>{row.status}</td>
+        <td>{row.date}</td><td>{row.bankRef}<br />{row.transactionRef}</td><td><Money cents={row.amountCents} /></td><td>{row.status}</td>
       </tr>)}
       {!org.settlements.length && <tr><td colSpan={4}>No settlements.</td></tr>}</tbody>
     </table></div>

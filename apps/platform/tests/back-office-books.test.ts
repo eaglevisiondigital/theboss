@@ -212,3 +212,18 @@ test("organization settlement and chargeback slots are empty, scoped and disconn
   assert.equal(render({ ...org, actor: actor("platform-admin") }), "");
   assert.throws(() => updateBooks(org, form("settle", "camp")));
 });
+
+test("TEST read-back displays only matched organization, merchant and sale", async () => {
+  const { settlementProof } = await import("../scripts/back-office/settlement-proof");
+  const { district, other } = await settlementProof();
+  const org = context("org-admin");
+  const testReport = {settlements:[...district.settlements,...other.settlements],
+    chargebacks:[...district.chargebacks,{...district.chargebacks[0],transactionRef:"TEST-UNMATCHED"}]};
+  const html = render({...org,testReport});
+  assert.match(html,/TEST-merchant-district/);
+  assert.match(html,/TEST-bank-district/);
+  assert.match(html,/125.*settled.*TEST-T1.*2027-01-12.*25.*open/);
+  assert.doesNotMatch(html,/TEST-UNMATCHED|TEST-bank-other|<form|<button/);
+  assert.equal(render({...org,testReport,actor:actor("school-admin")}),"");
+  assert.equal(render({...org,testReport,actor:{...org.actor,minor:true}}),"");
+});
