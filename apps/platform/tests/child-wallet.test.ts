@@ -58,10 +58,13 @@ test("child balance, signed activity and fee button raise only the dollar sign",
   assert.equal(html.match(/<sup style="font-size:0\.5em;line-height:0;vertical-align:super">\$<\/sup>/g)?.length, 4);
 });
 
-test("the picker and a mismatched account show no child amounts or fee buttons", async () => {
-  for (const input of [{}, { child, account: child }]) {
+test("the picker excludes checkout session IDs and shows no amounts or fee buttons without a matching account", async () => {
+  const checkoutSession = "cs_test_child_wallet_123";
+  for (const input of [{}, { child, account: child }, { child, account: checkoutSession }]) {
     const html = await render(input);
     assert.match(html, /Select a child/);
+    assert.ok(html.includes(`?child=${child}&amp;account=${account}`));
+    assert.ok(!html.includes(checkoutSession));
     assert.doesNotMatch(html, /\$|<button|TEST grant/);
   }
 });
