@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import test, { before } from "node:test";
 import { createElement } from "react";
@@ -37,12 +38,21 @@ const deal: Deal = {
   starts_at: "2026-12-29T14:00:00Z", ends_at: "2027-12-29T14:00:00Z", usage_limit: null, redemptions: 0,
 };
 
+test("offer cards and cashier confirmations share the approved raised dollar size", async () => {
+  const css = await readFile("src/components/merchant-discounts/cards/cards.module.css", "utf8");
+  const rule = css.match(/\.card\s+sup,\s*\.check\s+sup\s*\{([^}]*)\}/)?.[1];
+  assert.ok(rule);
+  assert.match(rule, /font-size:\s*0?\.58em\s*;/);
+  assert.match(rule, /line-height:\s*0\s*;/);
+  assert.match(rule, /vertical-align:\s*0?\.75em\s*;/);
+});
+
 test("merchant previews compose the current photo, logo, local time and terms without issuing a code", () => {
   const preview = render(createElement(cards.DealCard, { deal, merchant, location }));
   assert.ok(preview.includes(merchant.logo) && preview.includes(deal.photo));
   assert.match(preview, /BOSS .*PLUS/);
   assert.match(preview, /Unlimited use/);
-  assert.match(preview, /12\.5% off, up to \$20\.35/);
+  assert.match(preview, /12\.5% off, up to <sup>\$<\/sup>20\.35/);
   assert.match(preview, /Synthetic offer &amp; terms/);
   assert.match(preview, /Main Street · Wichita/);
   assert.match(preview, /8:00 AM CST/);
@@ -54,8 +64,13 @@ test("edits regenerate each offer shape, the cap and the merchant's own words", 
   const preview = (patch: Partial<Deal>) =>
     render(createElement(cards.DealCard, { deal: { ...updated, ...patch }, merchant, location }));
   const fixed = { offer_type: "fixed_amount_off", amount_minor: 500 } as const;
-  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /\$5 off when you spend \$20/);
+  assert.match(preview({ ...fixed, minimum_minor: 2000 }), /<sup>\$<\/sup>5 off when you spend <sup>\$<\/sup>20/);
   assert.doesNotMatch(preview(fixed), /when you spend/);
+  const branded = preview({ ...fixed, amount_minor: 575, variants: { store: "Save $5.75" }, exclusions: "Items under $8" });
+  assert.ok(branded.includes("<sup>$</sup>5.75 off"));
+  assert.ok(branded.includes("Save <sup>$</sup>5.75"));
+  assert.ok(branded.includes("Items under <sup>$</sup>8"));
+  assert.doesNotMatch(branded, /\$\d/);
   assert.match(preview({ offer_type: "buy_one" }), /Buy one, get one free/);
   assert.match(preview({ offer_type: "buy_two" }), /Buy two, get one free/);
   assert.match(preview({ offer_type: "free_item" }), /Free item with purchase/);
