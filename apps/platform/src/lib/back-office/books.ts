@@ -212,9 +212,9 @@ export function teamBooks(ctx: Context) {
   return { team: team.name, account, drives, fees: feeRows(ctx) };
 }
 
-// Design only. No merchant identifier, bank data, gateway adapter or write action.
+// Synthetic review references only. No provider or bank access.
 type Settlement = {
-  id: string; organizationId: string; merchantRef: string; bankRef: string;
+  id: string; organizationId: string; merchantRef: string; bankRef: string; transactionRef: string;
   amountCents: number; date: string; status: "pending" | "settled" | "failed";
 };
 type Chargeback = {
@@ -222,14 +222,22 @@ type Chargeback = {
   amountCents: number; respondBy: string; status: "open" | "won" | "lost";
 };
 
+export type SettlementReport = { settlements: Settlement[]; chargebacks: Chargeback[] };
+
 export function settlementBooks(ctx: Context) {
   if (ctx.actor.minor || ctx.page !== "settlement" || ctx.role !== "org-admin") return null;
-  return ctx.actor.staff.filter(s => s.role === "org-admin").map(org => ({
-    name: org.name,
-    design: merchantDesign(org.scopeId),
-    merchantRef: null,
-    bankRef: null,
-    settlements: [] as readonly Settlement[],
-    chargebacks: [] as readonly Chargeback[],
-  }));
+  return ctx.actor.staff.filter(s => s.role === "org-admin").map(org => {
+    const matches = (row: Settlement | Chargeback) => row.organizationId === org.scopeId &&
+      row.merchantRef === "TEST-merchant-" + org.scopeId;
+    const settlements = ctx.testReport?.settlements.filter(row => matches(row) &&
+      row.bankRef === "TEST-bank-" + org.scopeId) ?? [];
+    const chargebacks = ctx.testReport?.chargebacks.filter(row => matches(row) &&
+      settlements.some(s => s.transactionRef === row.transactionRef)) ?? [];
+    return {
+      name: org.name, design: merchantDesign(org.scopeId),
+      merchantRef: settlements[0]?.merchantRef ?? null,
+      bankRef: settlements[0]?.bankRef ?? null,
+      settlements, chargebacks,
+    };
+  });
 }

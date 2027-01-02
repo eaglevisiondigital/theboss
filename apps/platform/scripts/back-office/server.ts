@@ -25,6 +25,9 @@ if (host && (!/^[a-z0-9.-]+$/.test(host) || !host.includes("."))) throw Error("I
 const allowed = new Set(["http://127.0.0.1:" + port, "http://localhost:" + port]);
 if (host) allowed.add("https://" + host);
 const assets = portalAssets();
+const settlementMode = process.argv.includes("--settlement-proof");
+if (settlementMode && host) throw Error("Use settlement review on loopback only.");
+const settlementProof = settlementMode ? import("./settlement-proof").then(m => m.settlementProof()) : undefined;
 const boardMode = process.argv.includes("--local-board");
 const memberMode = process.argv.includes("--local-member");
 if (memberMode) {
@@ -83,7 +86,7 @@ async function serve(req: IncomingMessage) {
   for (const [key, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(key, v);
   return portal(new Request(origin + req.url, { method: req.method, headers,
     body: req.method === "POST" ? new Uint8Array(Buffer.concat(parts)) : undefined }), {
-    origin, engageOrigin, trialClock, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
+    origin, engageOrigin, trialClock, settlementProof, fundraising: true, board: cluster ? boardRoute : undefined, revision: head, asset: path => assets.get(path),
     member: memberMode ? { route: memberRoute, alertCoupons, accounts: memberAccounts, onSignup: sampleHistory, onActivity: publishMemberDealAlerts } : undefined,
     verify(id, passcode) {
       const code = credentials.get(id);

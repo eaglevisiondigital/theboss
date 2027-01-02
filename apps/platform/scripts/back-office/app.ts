@@ -36,6 +36,7 @@ export type Adapter = {
     onSignup: typeof import("../member/preview").sampleHistory;
     onActivity: typeof import("../../src/lib/member/deals").publishMemberDealAlerts;
   };
+  settlementProof?: Promise<{ district: import("../../src/lib/back-office/books").SettlementReport }>;
   trialClock?: () => string;
   board?: typeof import("./board-route").boardRoute;
   verify: (account: string, code: string) => boolean;
@@ -224,6 +225,9 @@ export async function portal(request: Request, store: Adapter): Promise<Response
   }
   if (!office) return post ? stop() : html(createElement(Account, {name: actor.name, csrf: session.csrf}));
   const { ctx } = office;
+  if (store.settlementProof && ctx.page === "settlement" && ctx.role === "org-admin" && !ctx.actor.minor) {
+    ctx.testReport = (await store.settlementProof).district;
+  }
   if (!home) {
     if (url.pathname === "/app/messages" && ctx.page === "overview" && url.searchParams.has("campaign")) {
       return html(handoff(ctx, store.engageOrigin));

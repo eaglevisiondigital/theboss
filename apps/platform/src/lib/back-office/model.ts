@@ -1,6 +1,6 @@
 import type { PortalAccess } from "../portal/access";
 import type { Agreement, Payout } from "./agreements";
-import type { Books } from "./books";
+import type { Books, SettlementReport } from "./books";
 import type { Sponsor } from "./sponsors";
 
 export type Sale = {
@@ -53,6 +53,7 @@ export type Campaign = {
 export type State = { groups?: Group[]; teamSettings?: Record<string, PageSettings>; campaigns: Campaign[]; books: Books; revision: number };
 export type Page = "preview" | "groups" | "sponsors" | "fundraisers" | "overview" | "challenges" | "roster" | "share" | "payouts" | "family" | "books" | "settlement" | "platform" | "school" | "organization" | "discounts";
 export type Context = {
+  testReport?: SettlementReport;
   state: State;
   actor: PortalAccess;
   role: "coordinator" | "coach" | "parent" | "team-admin" | "org-admin" | "school-admin" | "platform-admin";
