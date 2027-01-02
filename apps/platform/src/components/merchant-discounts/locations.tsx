@@ -1,12 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { distance } from "@/lib/discounts/distance";
 import { coordinatePair } from "@/lib/discounts/discovery";
 import type { OfferPlace } from "@/lib/merchant-discounts/locations";
 
 type Point = { latitude: number; longitude: number };
+
+// Permissions-Policy lasts for the document. Let the browser follow even
+// shared shell links natively while viewing a deal, including its error states.
+export function OfferDocumentNavigation() {
+  useEffect(() => {
+    function followLink(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.origin !== window.location.origin || link.hasAttribute("download") ||
+        (link.target && link.target !== "_self") || link.getAttribute("href")?.startsWith("#")) return;
+      // Stop Next Link from turning this into a client transition. Keep the native click.
+      event.stopPropagation();
+    }
+    document.addEventListener("click", followLink, true);
+    return () => document.removeEventListener("click", followLink, true);
+  }, []);
+  return null;
+}
 
 export function OfferLocations({ places, path }: { places: OfferPlace[]; path: string }) {
   const [origin, setOrigin] = useState<Point | null>(null);
@@ -48,9 +66,9 @@ export function OfferLocations({ places, path }: { places: OfferPlace[]; path: s
     </button>
     <p role="status">{status}</p>
     <ol>{ranked.map(({ place, miles }) => <li key={place.location_id}>
-      <Link prefetch={false} href={path + "&branch=" + place.location_id}>
+      <a href={path + "&branch=" + place.location_id}>
         {place.location_name}{miles !== null && " · " + miles.toFixed(1) + " mi"}
-      </Link>
+      </a>
       <p>{place.address}, {place.city}, {place.state} {place.postal_code}</p>
     </li>)}</ol>
   </section>;

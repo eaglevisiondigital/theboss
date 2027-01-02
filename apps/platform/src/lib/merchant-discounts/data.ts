@@ -3,13 +3,11 @@ import { notFound } from "next/navigation";
 import { requireSession } from "../auth/session";
 import { createClient } from "../supabase/server";
 import type { Json } from "../supabase/database.types";
+import { inDiscountTest } from "./access";
 import { basePath } from "./contracts";
 import { validFeed, validOffice } from "./responses";
 
-export function inDiscountTest() {
-  return process.env.NEXT_PUBLIC_BOSS_PREVIEW_SURFACE === "platform" &&
-    process.env.NEXT_PUBLIC_BOSS_PREVIEW_SUPABASE_PROJECT_REF === "cfgezlchrknnmpluipjj";
-}
+export { inDiscountTest } from "./access";
 
 export async function discountRequest(command: Record<string, Json>) {
   if (!inDiscountTest()) notFound();

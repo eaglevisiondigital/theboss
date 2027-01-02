@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { OfferLocations } from "@/components/merchant-discounts/locations";
+import { OfferDocumentNavigation, OfferLocations } from "@/components/merchant-discounts/locations";
 import { uuid } from "@/lib/communications/input";
 import { offerLocations } from "@/lib/merchant-discounts/locations";
 import { DealCard } from "@/components/merchant-discounts/cards";
@@ -23,15 +23,17 @@ export default async function Offers({ searchParams }: PageProps<"/app/merchants
       ...(market && { market }), offset: start, deal_id: id,
     }));
     const deal = result?.selected;
+    const detailPath = path(offset) + "&deal=" + id;
     return <>
-      <Link href={path(offset)}>Back to member offers</Link>
+      <OfferDocumentNavigation />
+      <a href={path(offset)}>Back to member offers</a>
       <h1>{result?.merchant ?? "Offer"} locations</h1>
-      {!result ? <p role="alert">We could not load every location. Please try again.</p>
+      {!result ? <p role="alert">We could not load every location. <a href={detailPath}>Try again</a>.</p>
         : !result.places.length ? <p role="status">No eligible locations for this offer.</p> : <>
           {deal ? <DealCard deal={deal} action={issue} merchant={{ name: deal.merchant_name, logo: deal.logo }}
             location={{ ...deal, id: deal.location_id, name: deal.location_name }} />
             : branch && <p role="status">Choose another location. This one is no longer available.</p>}
-          <OfferLocations places={result.places} path={path(offset) + "&deal=" + id} />
+          <OfferLocations places={result.places} path={detailPath} />
         </>}
     </>;
   }
@@ -52,7 +54,7 @@ export default async function Offers({ searchParams }: PageProps<"/app/merchants
       ? "No offers match this selection." : "A membership covering a participating market is required."}</p>}
     <div className={styles.grid}>
       {data.deals.map(deal => <div className={styles.group} key={deal.id + deal.location_id}>
-        <Link prefetch={false} href={path(offset) + "&deal=" + deal.id}>Find the nearest {deal.merchant_name} location for this offer</Link>
+        <a href={path(offset) + "&deal=" + deal.id}>Find the nearest {deal.merchant_name} location for this offer</a>
         <DealCard deal={deal} action={issue} merchant={{ name: deal.merchant_name, logo: deal.logo }}
           location={{ ...deal, id: deal.location_id, name: deal.location_name }} />
       </div>)}

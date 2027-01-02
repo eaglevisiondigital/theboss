@@ -15,6 +15,8 @@ export async function offerLocations(id: string, location: string | undefined,
   for (let offset = 0; offset < 100; offset += 12) {
     const page = await load(offset);
     if (!page || page.deals.length + offset > 100 || (page.has_more && page.deals.length !== 12)) return null;
+    // The previous page promised more. Do not expose stale places or a stale card.
+    if (offset > 0 && page.deals.length === 0) return null;
     for (const deal of page.deals) {
       version ??= deal.version;
       merchant ??= deal.merchant_name;

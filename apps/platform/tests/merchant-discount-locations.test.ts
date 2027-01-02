@@ -44,3 +44,22 @@ test("a missing, inconsistent, or oversized feed must not be described as neares
   assert.equal(await offerLocations("other", undefined, async () => page(0, 1)), null);
   assert.equal(await offerLocations("offer", undefined, async n => page(n, 12, true)), null);
 });
+
+test("an empty first page is a complete result with no selection", async () => {
+  const result = await offerLocations("offer", "0", async offset => {
+    assert.equal(offset, 0);
+    return page(0, 0);
+  });
+  assert.deepEqual(result?.places, []);
+  assert.equal(result.selected, undefined);
+});
+
+test("an empty continuation discards the whole list and the previously selected branch", async () => {
+  const offsets: number[] = [];
+  const result = await offerLocations("offer", "0", async offset => {
+    offsets.push(offset);
+    return offset ? page(12, 0) : page(0, 12, true);
+  });
+  assert.deepEqual(offsets, [0, 12]);
+  assert.equal(result, null);
+});
