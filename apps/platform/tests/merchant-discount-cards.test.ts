@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import test, { before } from "node:test";
 import { createElement } from "react";
@@ -36,6 +37,15 @@ const deal: Deal = {
   daily_limit: null, total_limit: null, usage_timezone: "America/Chicago", variants: {}, exclusions: "",
   starts_at: "2026-12-29T14:00:00Z", ends_at: "2027-12-29T14:00:00Z", usage_limit: null, redemptions: 0,
 };
+
+test("offer cards and cashier confirmations share the approved raised dollar size", async () => {
+  const css = await readFile("src/components/merchant-discounts/cards/cards.module.css", "utf8");
+  const rule = css.match(/\.card\s+sup,\s*\.check\s+sup\s*\{([^}]*)\}/)?.[1];
+  assert.ok(rule);
+  assert.match(rule, /font-size:\s*0?\.58em\s*;/);
+  assert.match(rule, /line-height:\s*0\s*;/);
+  assert.match(rule, /vertical-align:\s*0?\.75em\s*;/);
+});
 
 test("merchant previews compose the current photo, logo, local time and terms without issuing a code", () => {
   const preview = render(createElement(cards.DealCard, { deal, merchant, location }));

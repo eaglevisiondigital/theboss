@@ -14,7 +14,7 @@
 .art { display: block; width: 100%; }
 .details { display: grid; gap: 1rem; padding: 1rem 1.2rem 1.2rem; }
 .details > * { min-width: 0; }
-.card sup, .check sup { font-size: .5em; line-height: 0; vertical-align: .75em; }
+.card sup, .check sup { font-size: .58em; line-height: 0; vertical-align: .75em; }
 .card p, .card h3, .check p { margin: 0; }
 .card h3 { font-size: 1rem; letter-spacing: -.015em; }
 
