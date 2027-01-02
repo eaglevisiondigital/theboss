@@ -33,6 +33,7 @@ test("the merchant page uses the approved Boss Plus mark and four full-size exam
 });
 
 test("the Spanish sections follow the English merchant outline with concrete offer terms", () => {
+  assert.match(html, /class="merchants-es"/);
   const sections = [...html.matchAll(/<section [^>]*aria-labelledby="([^"]+)"[^>]*>(.*?)<\/section>/gs)];
   assert.deepEqual(sections.map(match => match[1]), ["titulo", "aporte", "busqueda", "oferta", "pasos", "contacto"]);
   const discovery = sections[2][2], offers = sections[3][2], participation = sections[4][2];
