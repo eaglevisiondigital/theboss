@@ -6,6 +6,12 @@
 
 **Custody note.** This is the January 1 audit as graded. DT supplied the December register after the audit. The historical evidence limits below describe what was available when the January grades were assigned. The two January tables preserve the accepted [150 checks](register.csv) and [114 open checks](open-checks.csv). Other file names refer to the offline evidence archive. Private message and Library links have been removed.
 
+### Phase 0 hosted TEST closeout
+
+DT accepted the hosted TEST proof for [#101](https://github.com/eaglevisiondigital/theboss/pull/101) on scheduled campaign links (J034 and J066, D009) and [#102](https://github.com/eaglevisiondigital/theboss/pull/102) on sponsor eligibility at expiry (J076, D137). Both checks are closed for that scope. The earlier browser connection failure describes the January audit run. It no longer blocks these two acceptances.
+
+The source for both passes is DT's follow-on grade. The PR descriptions and discussions available at closeout did not show a separate signed session receipt. The wider launch workflow, sponsor recognition across roles (J075) and advertising remain separate. The January grades and 114 open checks are preserved. No merge or production authorization follows from this grade.
+
 ### December and January identity review
 
 The [crosswalk](crosswalk.csv) follows all 150 original asks in source order. D001 through D150 identify December source lines. DT retains the exact wording in the private register. The public copy uses short titles. Each row has a current assessment, evidence and remaining work.
